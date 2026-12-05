@@ -1,0 +1,203 @@
+{
+ "_note": "市町（地域農業再生協議会）段階の産地交付金。確認できた市町から items を埋め、status を 'confirmed' にする。crop: wcs / corn / annual / perennial / feedrice / any。position: main（基幹作）/ second（二毛作）/ both。amount は円/10a。checked は確認日、src は根拠資料のURL。",
+ "fy": "R8",
+ "cities": [
+  {
+   "name": "宇都宮市",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "上三川町",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "鹿沼市",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "日光市",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "真岡市",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "益子町",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "茂木町",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "市貝町",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "芳賀町",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "栃木市",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "小山市",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "下野市",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "壬生町",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "野木町",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "矢板市",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "さくら市",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "塩谷町",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "高根沢町",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "那須烏山市",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "那珂川町",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "大田原市",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "那須塩原市",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "那須町",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "足利市",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  },
+  {
+   "name": "佐野市",
+   "status": "unverified",
+   "checked": null,
+   "src": "",
+   "items": []
+  }
+ ],
+ "example": {
+  "name": "（記入例）〇〇町",
+  "status": "confirmed",
+  "checked": "2027-01-15",
+  "src": "https://example.jp/vision.pdf",
+  "items": [
+   {
+    "crop": "any",
+    "use": "耕畜連携助成（資源循環・堆肥散布）",
+    "position": "both",
+    "amount": 0,
+    "req": "畜産農家との利用供給協定"
+   },
+   {
+    "crop": "annual",
+    "use": "二毛作助成",
+    "position": "second",
+    "amount": 0,
+    "req": "基幹作と異なる作物"
+   }
+  ]
+ }
+}

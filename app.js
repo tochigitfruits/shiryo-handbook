@@ -18,7 +18,7 @@ const STAGES = [
 ];
 
 /* ---------- 保存 ---------- */
-const blank = () => ({ fav: [], take: [], unk: [], quiz: {}, sessions: [], feed: 0, stage: 0, lastMsg: '', profile: { org: '', y: '' } });
+const blank = () => ({ fav: [], take: [], unk: [], quiz: {}, sessions: [], feed: 0, stage: 0, lastMsg: '', profile: { org: '', y: '' }, agreed: '', sim: null, myMuni: {} });
 let S = blank();
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 保存不可の端末は一時保存 */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('この端末では記録を保存できません'); } };
@@ -192,7 +192,7 @@ function viewSub() {
   const sb = D.sub; const sen = sb.programs.find(p => p.id === 'senryaku');
   $view.innerHTML = `
   <a class="notice tap" style="display:block;text-decoration:none;color:inherit" href="#sub/next"><b>⚠ ${esc(sb.transition.title)}</b><br><span class="small">何が変わるか見る →</span></a>
-  <a class="btn pri block" href="#sub/diag">🧭 かんたん診断（3〜4タップ）</a>
+  <div class="grid2"><a class="btn pri" href="#sub/diag">🧭 かんたん診断</a><a class="btn pri" href="#sub/sim">📊 経営シミュレーション</a></div>
   <h2>早見表 <span class="badge b-fy">${esc(sen.fy)}年度</span></h2>
   <div class="card tw"><table><tr><th>作物（交付対象水田・基幹作）</th><th class="num">10aあたり</th></tr>
   ${sen.rates.map(r => `<tr><td>${esc(r.crop)}${r.note ? `<div class="muted small">${esc(r.note)}</div>` : ''}</td><td class="num"><b>${r.amount ? SH.man(r.amount) : SH.man(r.amountMin) + '〜' + SH.man(r.amountMax)}</b>${r.standard ? `<div class="muted small">標準${SH.man(r.standard)}</div>` : ''}</td></tr>`).join('')}
@@ -568,25 +568,172 @@ async function makeCode() {
   if (sh) sh.onclick = () => navigator.share({ title: '飼料ハンドブック集計コード', text: code }).catch(() => {});
 }
 
+/* ================= このアプリについて（免責・基準日） ================= */
+function viewAbout(gate) {
+  const M = D.meta;
+  document.querySelectorAll('.tabs a').forEach(a => a.classList.remove('on'));
+  $view.innerHTML = `${gate ? '' : '<a class="back" href="#ask">← もどる</a>'}
+  <h2>${gate ? 'ご利用の前に' : 'このアプリについて'}</h2>
+  <div class="card"><h3 style="margin-top:0">免責事項</h3><ul class="dots">${M.disclaimer.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div class="card"><h3 style="margin-top:0">情報の基準日：${esc(M.asOf)}</h3>
+  <div class="tw"><table>${M.basis.map(b => { const so = b.src && srcById(b.src); return `<tr><th style="width:38%">${esc(b.label)}</th><td>${esc(b.asOf)}${so ? `<br><a class="small" href="${esc(so.url)}" target="_blank" rel="noopener">原典</a>` : ''}</td></tr>`; }).join('')}</table></div>
+  <p class="muted small">版 ${esc(M.version)}。出典ごとの確認日は「資料」タブに表示しています。</p></div>
+  ${gate ? '<button class="btn pri block" id="agree">内容を確認しました。使い始める</button>' : `<p class="muted small">同意日：${esc(S.agreed)}</p><p class="small"><a href="review.html">校閲用一覧</a>・<a href="admin.html">集計（専門員向け）</a></p>`}`;
+  const a = document.getElementById('agree');
+  if (a) a.onclick = () => { S.agreed = SH.today(); save(); if (!location.hash || location.hash === '#about') location.hash = '#ask'; else route(); };
+}
+
+/* ================= 経営シミュレーション ================= */
+const SIM_CROPS = [
+  { id: 'wcs', key: 'wcs', label: 'WCS用稲', unit: 'ロール' },
+  { id: 'corn', key: 'corn', label: '青刈りとうもろこし', unit: 'kg' },
+  { id: 'annual', key: 'annual', label: 'イタリアン・ソルガム等（毎年播種）', unit: 'kg' },
+  { id: 'perSown', key: 'perennial', label: '多年生牧草（播種する年）', unit: 'kg' },
+  { id: 'perHarv', key: 'perennial', label: '多年生牧草（収穫のみの年）', unit: 'kg' },
+  { id: 'feedrice', key: 'feedrice', label: '飼料用米（多収品種・標準単価）', unit: 'kg' }
+];
+// 仮置き単価（円/10a）。R8は公表単価、R9は案・報道ベースで未公表のものはR8を据え置き
+const SIM_RATES = {
+  R8: { wcs: 80000, corn: 35000, annual: 35000, perSown: 35000, perHarv: 10000, feedrice: 80000, prefWcs: 1000, prefRice: 3000, prefLocal: 2000 },
+  R9: { wcs: 80000, wcsHigh: 90000, corn: 35000, annual: 35000, perSown: 35000, perHarv: 10000, feedrice: 90000, prefWcs: 1000, prefRice: 3000, prefLocal: 2000 }
+};
+const RATE_LABEL = { wcs: 'WCS用稲', wcsHigh: 'WCS用稲（基準単収1.5倍以上）', corn: '青刈りとうもろこし', annual: 'イタリアン・ソルガム等', perSown: '多年生牧草（播種年）', perHarv: '多年生牧草（収穫のみ）', feedrice: '飼料用米（多収）', prefWcs: '県産地交付金：WCS用稲', prefRice: '県産地交付金：飼料用米', prefLocal: '県産地交付金：地域内流通' };
+const RATE_NOTE = { R8: '令和8年度の公表単価', R9: '令和9年度の案（2026-11-20報道）。WCS・飼料用米以外は未公表のためR8を仮置き。県産地交付金もR8を仮置き' };
+const COSTS = [['seed', '種苗'], ['fert', '肥料・堆肥'], ['chem', '農薬'], ['work', '作業委託・機械'], ['other', 'その他']];
+function simInit() {
+  if (!S.sim) S.sim = { year: 'R8', city: '', rates: {}, lines: [simLine('wcs')] };
+  return S.sim;
+}
+function simLine(crop) { return { crop, area: 100, pos: 'main', qty: '', price: '', eff: true, local: false, high: false, muni: [], cost: {} }; }
+function rate(k) { const sm = S.sim; const o = sm.rates[sm.year] || {}; return o[k] !== undefined ? o[k] : SIM_RATES[sm.year][k]; }
+function muniItems(city) {
+  const c = D.muni.cities.find(x => x.name === city);
+  const central = c ? c.items.map((it, i) => ({ ...it, uid: 'c' + i, mine: false })) : [];
+  const mine = (S.myMuni[city] || []).map((it, i) => ({ ...it, uid: 'm' + i, mine: true }));
+  return central.concat(mine);
+}
+function simCalc(l) {
+  const ct = SIM_CROPS.find(c => c.id === l.crop);
+  const per10 = {};
+  // 戦略作物助成は基幹作のみ
+  per10.national = l.pos === 'main' ? (l.crop === 'wcs' && S.sim.year === 'R9' && l.high ? rate('wcsHigh') : rate(l.crop)) : 0;
+  let pref = 0;
+  if (l.pos === 'main' && l.eff && l.crop === 'wcs') pref += rate('prefWcs');
+  if (l.pos === 'main' && l.eff && l.crop === 'feedrice') pref += rate('prefRice');
+  if (l.pos === 'main' && l.local && l.crop === 'feedrice') pref += rate('prefLocal');
+  per10.pref = pref;
+  per10.muni = muniItems(S.sim.city).filter(it => l.muni.includes(it.uid) && (it.crop === 'any' || it.crop === ct.key) && (it.position === 'both' || it.position === l.pos)).reduce((a, it) => a + (Number(it.amount) || 0), 0);
+  per10.sale = (Number(l.qty) || 0) * (Number(l.price) || 0);
+  per10.cost = COSTS.reduce((a, [k]) => a + (Number(l.cost[k]) || 0), 0);
+  const f = (Number(l.area) || 0) / 10;
+  const sub = per10.national + per10.pref + per10.muni;
+  return { per10, sub, f, total: { sub: sub * f, sale: per10.sale * f, cost: per10.cost * f, net: (sub + per10.sale - per10.cost) * f } };
+}
+const yen0 = n => Math.round(n).toLocaleString('ja-JP');
+function viewSim() {
+  const sm = simInit();
+  const city = sm.city; const cityRec = D.muni.cities.find(c => c.name === city);
+  const items = muniItems(city);
+  const res = sm.lines.map(simCalc);
+  const T = res.reduce((a, r) => ({ sub: a.sub + r.total.sub, sale: a.sale + r.total.sale, cost: a.cost + r.total.cost, net: a.net + r.total.net }), { sub: 0, sale: 0, cost: 0, net: 0 });
+  const area = sm.lines.reduce((a, l) => a + (Number(l.area) || 0), 0);
+  const inp = (path, v, ph = '', w = '') => `<input type="text" inputmode="decimal" data-p="${path}" value="${esc(v ?? '')}" placeholder="${esc(ph)}" ${w ? `style="width:${w}"` : ''}>`;
+  $view.innerHTML = `<a class="back" href="#sub">← 交付金へ</a><h2>経営シミュレーション</h2>
+  <div class="notice small">交付対象水田での作付を前提にした試算です。単価は<b>仮置き</b>（${esc(RATE_NOTE[sm.year])}）で、下の「単価の設定」で変えられます。結果は収支を保証するものではありません。</div>
+  <div class="card">
+    <label class="small">単価の基準</label>
+    <div class="chips">${['R8', 'R9'].map(y => `<button class="chip ${sm.year === y ? 'on' : ''}" data-year="${y}">${y === 'R8' ? '令和8年度' : '令和9年度（案）'}</button>`).join('')}</div>
+    <label class="small" for="city">市町（産地交付金の上乗せ）</label>
+    <select id="city"><option value="">市町の上乗せを入れない</option>${D.muni.cities.map(c => `<option ${c.name === city ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+    ${city ? `<p class="small">${cityRec && cityRec.status === 'confirmed' ? `<span class="badge b-ok">確認済 ${esc(cityRec.checked)}</span>${cityRec.src ? `<a href="${esc(cityRec.src)}" target="_blank" rel="noopener">根拠</a>` : ''}` : '<span class="badge b-draft">未確認</span>この市町の単価はまだ登録されていません。確認した単価を下で入力できます（この端末のみ）。'}</p>
+    <details ${items.length ? '' : 'open'}><summary>${esc(city)}の単価を入力する</summary>
+      ${(S.myMuni[city] || []).map((it, i) => `<div class="row small" style="align-items:center;margin:4px 0"><span style="flex:1">${esc(it.use)}（${esc(SIM_KEYLABEL[it.crop])}・${it.position === 'main' ? '基幹作' : it.position === 'second' ? '二毛作' : '両方'}）${yen0(it.amount)}円/10a</span><button class="btn" data-mdel="${i}">削除</button></div>`).join('')}
+      <input type="text" id="mu-use" placeholder="使途名（例：耕畜連携助成・堆肥散布）">
+      <div class="grid2" style="margin-top:6px"><select id="mu-crop">${Object.entries(SIM_KEYLABEL).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select>
+      <select id="mu-pos"><option value="both">基幹作・二毛作とも</option><option value="main">基幹作</option><option value="second">二毛作</option></select></div>
+      <div class="grid2" style="margin-top:6px"><input type="text" id="mu-amt" inputmode="numeric" placeholder="単価 円/10a"><button class="btn" id="mu-add">追加</button></div>
+      <p class="muted small">確認した資料名と年度をメモしておくと、後で専門員がデータに登録できます。共通データへの登録は data/municipal.json に行います。</p>
+    </details>` : ''}
+  </div>
+  ${sm.lines.map((l, i) => { const r = res[i]; const ct = SIM_CROPS.find(c => c.id === l.crop); const ok = items.filter(it => (it.crop === 'any' || it.crop === ct.key) && (it.position === 'both' || it.position === l.pos));
+    return `<div class="card"><div class="row" style="align-items:center"><b style="flex:1">作付 ${i + 1}</b>${sm.lines.length > 1 ? `<button class="btn" data-ldel="${i}">削除</button>` : ''}</div>
+    <select data-p="lines.${i}.crop">${SIM_CROPS.map(c => `<option value="${c.id}" ${c.id === l.crop ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select>
+    <div class="grid2" style="margin-top:6px"><div><label class="small">面積（a）</label>${inp(`lines.${i}.area`, l.area)}</div>
+    <div><label class="small">作期</label><select data-p="lines.${i}.pos"><option value="main" ${l.pos === 'main' ? 'selected' : ''}>基幹作</option><option value="second" ${l.pos === 'second' ? 'selected' : ''}>二毛作（裏作）</option></select></div></div>
+    ${l.crop === 'wcs' || l.crop === 'feedrice' ? `<label class="small" style="display:block;margin-top:6px"><input type="checkbox" data-c="lines.${i}.eff" ${l.eff ? 'checked' : ''}> 生産性向上の取組を1つ以上行う（県産地交付金の要件）</label>` : ''}
+    ${l.crop === 'feedrice' ? `<label class="small" style="display:block"><input type="checkbox" data-c="lines.${i}.local" ${l.local ? 'checked' : ''}> 県内の実需者へ供給（地域内流通）</label>` : ''}
+    ${l.crop === 'wcs' && sm.year === 'R9' ? `<label class="small" style="display:block"><input type="checkbox" data-c="lines.${i}.high" ${l.high ? 'checked' : ''}> 基準単収の1.5倍以上（案）</label>` : ''}
+    ${ok.length ? `<div class="small" style="margin-top:6px">市町の上乗せ：${ok.map(it => `<label style="display:block"><input type="checkbox" data-m="${i}" value="${it.uid}" ${l.muni.includes(it.uid) ? 'checked' : ''}> ${esc(it.use)} ${yen0(it.amount)}円${it.mine ? '（端末入力）' : ''}</label>`).join('')}</div>` : ''}
+    <details><summary>販売額と経費（10aあたり・任意）</summary>
+      <div class="grid2"><div><label class="small">数量（${esc(ct.unit)}/10a）</label>${inp(`lines.${i}.qty`, l.qty, '例：20')}</div><div><label class="small">販売単価（円/${esc(ct.unit)}）</label>${inp(`lines.${i}.price`, l.price, '例：0')}</div></div>
+      <div class="grid2" style="margin-top:6px">${COSTS.map(([k, lab]) => `<div><label class="small">${lab}（円/10a）</label>${inp(`lines.${i}.cost.${k}`, l.cost[k])}</div>`).join('')}</div>
+    </details>
+    <div class="tw" style="margin-top:6px"><table class="small"><tr><th></th><th class="num">10aあたり</th><th class="num">この作付</th></tr>
+      <tr><td>戦略作物助成</td><td class="num">${yen0(r.per10.national)}</td><td class="num">${yen0(r.per10.national * r.f)}</td></tr>
+      <tr><td>県の産地交付金</td><td class="num">${yen0(r.per10.pref)}</td><td class="num">${yen0(r.per10.pref * r.f)}</td></tr>
+      <tr><td>市町の上乗せ</td><td class="num">${yen0(r.per10.muni)}</td><td class="num">${yen0(r.per10.muni * r.f)}</td></tr>
+      <tr><td>販売額</td><td class="num">${yen0(r.per10.sale)}</td><td class="num">${yen0(r.total.sale)}</td></tr>
+      <tr><td>経費</td><td class="num">−${yen0(r.per10.cost)}</td><td class="num">−${yen0(r.total.cost)}</td></tr>
+      <tr><td><b>差引</b></td><td class="num"><b>${yen0(r.sub + r.per10.sale - r.per10.cost)}</b></td><td class="num"><b>${yen0(r.total.net)}</b></td></tr></table></div>
+    ${l.pos === 'second' ? '<p class="muted small">二毛作の裏作は戦略作物助成の対象外です。</p>' : ''}</div>`; }).join('')}
+  <button class="btn block" id="addLine">＋ 作付を追加</button>
+  <h3>合計（${(area / 100).toLocaleString('ja-JP', { maximumFractionDigits: 2 })} ha）</h3>
+  <div class="card tw"><table><tr><td>交付金</td><td class="num"><b>${yen0(T.sub)}円</b></td></tr><tr><td>販売額</td><td class="num">${yen0(T.sale)}円</td></tr><tr><td>経費</td><td class="num">−${yen0(T.cost)}円</td></tr>
+  <tr><td><b>差引（所得の目安）</b></td><td class="num"><span class="big" style="font-size:22px">${yen0(T.net)}円</span></td></tr></table>
+  <p class="muted small">基準：${esc(RATE_NOTE[sm.year])}。情報は${esc(D.meta.asOf)}時点。</p></div>
+  <details class="card"><summary>単価の設定（仮置き・円/10a）</summary>
+    <p class="muted small">${esc(RATE_NOTE[sm.year])}。確認した単価に書き換えると、この端末に保存されます。</p>
+    ${Object.keys(SIM_RATES[sm.year]).map(k => `<div class="meter" style="grid-template-columns:1fr 7em"><span class="small">${esc(RATE_LABEL[k])}</span><input type="text" inputmode="numeric" data-rate="${k}" value="${rate(k)}"></div>`).join('')}
+    <button class="btn block" id="rreset">初期値に戻す</button></details>
+  <button class="btn block" id="cpSim" style="margin-top:8px">結果をコピー</button>
+  <p class="muted small">${esc(D.sub.disclaimer)}</p>`;
+  const set = (path, v) => { const ks = path.split('.'); let o = sm; ks.slice(0, -1).forEach(k => { o = o[k]; }); o[ks.at(-1)] = v; };
+  $view.querySelectorAll('[data-p]').forEach(el => el.onchange = () => { set(el.dataset.p, el.value); save(); keepScroll(viewSim); });
+  $view.querySelectorAll('[data-c]').forEach(el => el.onchange = () => { set(el.dataset.c, el.checked); save(); keepScroll(viewSim); });
+  $view.querySelectorAll('[data-m]').forEach(el => el.onchange = () => { const l = sm.lines[+el.dataset.m]; l.muni = el.checked ? [...l.muni, el.value] : l.muni.filter(x => x !== el.value); save(); keepScroll(viewSim); });
+  $view.querySelectorAll('[data-year]').forEach(b => b.onclick = () => { sm.year = b.dataset.year; save(); keepScroll(viewSim); });
+  $view.querySelectorAll('[data-ldel]').forEach(b => b.onclick = () => { sm.lines.splice(+b.dataset.ldel, 1); save(); keepScroll(viewSim); });
+  $view.querySelectorAll('[data-rate]').forEach(el => el.onchange = () => { const v = Number(el.value.replace(/[^\d.]/g, '')); sm.rates[sm.year] = sm.rates[sm.year] || {}; if (!isNaN(v)) sm.rates[sm.year][el.dataset.rate] = v; save(); keepScroll(viewSim); });
+  $view.querySelectorAll('[data-mdel]').forEach(b => b.onclick = () => { S.myMuni[city].splice(+b.dataset.mdel, 1); sm.lines.forEach(l => { l.muni = []; }); save(); keepScroll(viewSim); });
+  document.getElementById('city').onchange = e => { sm.city = e.target.value; sm.lines.forEach(l => { l.muni = []; }); save(); keepScroll(viewSim); };
+  document.getElementById('addLine').onclick = () => { sm.lines.push(simLine('corn')); save(); keepScroll(viewSim); };
+  document.getElementById('rreset').onclick = () => { sm.rates[sm.year] = {}; save(); keepScroll(viewSim); };
+  const add = document.getElementById('mu-add');
+  if (add) add.onclick = () => {
+    const use = document.getElementById('mu-use').value.trim(); const amt = Number(document.getElementById('mu-amt').value.replace(/[^\d]/g, ''));
+    if (!use || !amt) { toast('使途名と単価を入れてください'); return; }
+    (S.myMuni[city] = S.myMuni[city] || []).push({ use, crop: document.getElementById('mu-crop').value, position: document.getElementById('mu-pos').value, amount: amt, d: SH.today() });
+    save(); keepScroll(viewSim); toast('この端末に保存しました');
+  };
+  document.getElementById('cpSim').onclick = () => {
+    const lines = sm.lines.map((l, i) => { const r = res[i]; return `${SIM_CROPS.find(c => c.id === l.crop).label} ${l.area}a（${l.pos === 'main' ? '基幹作' : '二毛作'}）：交付金${yen0(r.total.sub)}円・販売${yen0(r.total.sale)}円・経費${yen0(r.total.cost)}円・差引${yen0(r.total.net)}円`; });
+    copy(`【経営シミュレーション（試算）】${city ? city + '・' : ''}${RATE_NOTE[sm.year]}\n${lines.join('\n')}\n合計 差引${yen0(T.net)}円（交付金${yen0(T.sub)}円）\n※仮置き単価による試算。${D.meta.asOf}時点の情報。交付の可否は地域農業再生協議会が判断します。`);
+  };
+}
+const SIM_KEYLABEL = { any: '飼料作物すべて', wcs: 'WCS用稲', corn: '青刈りとうもろこし', annual: 'イタリアン・ソルガム等', perennial: '多年生牧草', feedrice: '飼料用米' };
+function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
+
 /* ================= ルーター ================= */
 function route() {
   const h = (location.hash || '#ask').slice(1).split('/');
-  const tab = h[0] || 'ask';
+  let tab = h[0] || 'ask';
+  if (!S.agreed && tab !== 'about') { viewAbout(true); return; }
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   window.scrollTo(0, 0);
   if (tab === 'ask') h[1] === 'c' ? viewCard(h[2]) : viewAsk();
-  else if (tab === 'sub') h[1] === 'p' ? viewProgram(h[2]) : h[1] === 'diag' ? viewDiag() : h[1] === 'next' ? viewNext() : viewSub();
+  else if (tab === 'sub') h[1] === 'sim' ? viewSim() : h[1] === 'p' ? viewProgram(h[2]) : h[1] === 'diag' ? viewDiag() : h[1] === 'next' ? viewNext() : viewSub();
   else if (tab === 'lib') h[1] === 'var' ? viewVar() : h[1] === 'sehi' ? viewSehi() : h[1] === 's' ? viewLibSrc(h[2]) : viewLib();
   else if (tab === 'learn') h[1] === 'run' ? viewRun() : viewLearn();
   else if (tab === 'rec') viewRec();
+  else if (tab === 'about') viewAbout(false);
   else viewAsk();
 }
 function netState() { document.getElementById('net').hidden = online(); }
 
 async function init() {
   try {
-    const [qa, sub, src, vr, qz, fe] = await Promise.all(['qa', 'subsidies', 'sources', 'varieties', 'quiz', 'fertilizer'].map(SH.load));
-    Object.assign(D, { qa, sub, sources: src.sources, var: vr, quiz: qz, fert: fe });
+    const [qa, sub, src, vr, qz, fe, meta, muni] = await Promise.all(['qa', 'subsidies', 'sources', 'varieties', 'quiz', 'fertilizer', 'meta', 'municipal'].map(SH.load));
+    Object.assign(D, { qa, sub, sources: src.sources, var: vr, quiz: qz, fert: fe, meta, muni });
   } catch (e) {
     $view.innerHTML = `<p class="empty">データを読み込めませんでした。通信できる場所で一度開いてください。<br><span class="small">${esc(e.message)}</span></p>`;
     return;
@@ -595,7 +742,7 @@ async function init() {
   window.addEventListener('hashchange', route);
   window.addEventListener('online', () => { netState(); route(); });
   window.addEventListener('offline', () => { netState(); route(); });
-  netState(); route();
+  netState(); document.getElementById('asof').textContent = D.meta.asOf; route();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 init();

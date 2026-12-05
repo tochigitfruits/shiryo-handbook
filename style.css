@@ -78,3 +78,9 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .empty{color:var(--sub);text-align:center;padding:24px 0}
 mark{background:#ffe58a;color:#000;border-radius:3px}
 @media print{.tabs,.top,.search,.no-print{display:none!important}body{padding:0}}
+
+.info{color:#fff;text-decoration:none;font-size:20px;min-width:40px;min-height:40px;display:flex;align-items:center;justify-content:center}
+@media (prefers-color-scheme:dark){.info{color:#10160f}}
+.foot{max-width:720px;margin:8px auto 0;padding:0 12px;text-align:center;font-size:12px}
+.foot a{color:var(--sub)}
+details.card>summary{margin:-4px 0}
