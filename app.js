@@ -500,23 +500,8 @@ function finish() {
   <div class="row"><a class="btn pri" href="#learn">もう1回</a><a class="btn" href="#rec">きろくを見る</a></div>`;
 }
 function cowSVG(stage) {
-  const sc = [0.62, 0.74, 0.86, 1, 1].at(stage) || 0.62;
-  const udder = stage >= 3 ? '<ellipse cx="66" cy="66" rx="9" ry="6" fill="#f2b8c0"/>' : '';
-  const ribbon = stage >= 4 ? '<circle cx="30" cy="50" r="7" fill="#d4a017"/><path d="M26 56l-3 10 7-5 7 5-3-10" fill="#c0392b"/>' : '';
-  return `<svg viewBox="0 0 120 96" role="img" aria-label="${STAGES[stage].name}"><g transform="translate(${60 - 60 * sc} ${92 - 92 * sc}) scale(${sc})">
-  <ellipse cx="60" cy="90" rx="44" ry="4" fill="#0002"/>
-  <rect x="34" y="62" width="8" height="26" rx="3" fill="#5a4a3a"/><rect x="48" y="64" width="8" height="24" rx="3" fill="#5a4a3a"/>
-  <rect x="74" y="64" width="8" height="24" rx="3" fill="#5a4a3a"/><rect x="88" y="62" width="8" height="26" rx="3" fill="#5a4a3a"/>
-  <ellipse cx="64" cy="52" rx="40" ry="22" fill="#fbfaf6" stroke="#3a332c" stroke-width="2"/>
-  <path d="M50 34c8 2 12 10 6 16s-16 0-14-8z" fill="#3a332c"/><path d="M80 44c6-2 12 4 8 10s-12 2-10-4z" fill="#3a332c"/>
-  ${udder}
-  <path d="M104 48c6 2 8 10 4 18" stroke="#3a332c" stroke-width="3" fill="none"/>
-  <ellipse cx="22" cy="40" rx="16" ry="14" fill="#fbfaf6" stroke="#3a332c" stroke-width="2"/>
-  <ellipse cx="14" cy="47" rx="9" ry="7" fill="#f2c7b8"/><circle cx="11" cy="46" r="1.4" fill="#3a332c"/><circle cx="17" cy="46" r="1.4" fill="#3a332c"/>
-  <circle cx="18" cy="35" r="2.2" fill="#3a332c"/><circle cx="29" cy="35" r="2.2" fill="#3a332c"/>
-  <path d="M10 28l-6-6M34 28l6-6" stroke="#c9b48a" stroke-width="4" stroke-linecap="round"/>
-  <ellipse cx="7" cy="32" rx="6" ry="3" fill="#fbfaf6" stroke="#3a332c" stroke-width="1.5"/><ellipse cx="38" cy="32" rx="6" ry="3" fill="#fbfaf6" stroke="#3a332c" stroke-width="1.5"/>
-  ${ribbon}</g></svg>`;
+  const st = Math.max(0, Math.min(4, stage || 0));
+  return `<img class="cowimg" src="img/cow-${st + 1}.png" width="232" height="219" alt="${STAGES[st].name}">`;
 }
 
 /* ================= きろく ================= */

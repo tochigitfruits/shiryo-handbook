@@ -65,7 +65,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .bar>i{display:block;height:100%;background:var(--green)}
 .meter{display:grid;grid-template-columns:8.5em 1fr 3em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
 .cow{display:flex;gap:12px;align-items:center}
-.cow svg{flex:none;width:120px;height:96px}
+.cow svg,.cow .cowimg{flex:none;width:128px;height:auto}
 .say{background:var(--green2);border-radius:var(--r);padding:10px 12px;position:relative;font-weight:600}
 .progress{font-size:14px;color:var(--sub);margin-bottom:4px}
 .toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;z-index:9;max-width:90vw}
