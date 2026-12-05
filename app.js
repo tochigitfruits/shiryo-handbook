@@ -552,6 +552,8 @@ function viewRec() {
   <label class="small">所属（任意）</label><input id="org" type="text" value="${esc(S.profile.org)}" placeholder="例：〇〇農業振興事務所">
   <label class="small">経験年数（任意）</label><select id="yrs">${SH.YEARS.map(([v, l]) => `<option value="${v}" ${S.profile.y === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
   <button class="btn pri block" id="mk" style="margin-top:8px">コードを作る</button><div id="codeOut"></div></div>
+  <div class="card"><b>専門員の方へ</b><p class="small" style="margin:4px 0 8px">集まったコードはこちらで集計します。校閲用の一覧もここから開けます。</p>
+  <div class="row"><a class="btn" href="admin.html">📊 集計ページ</a><a class="btn" href="review.html">📝 校閲用一覧</a></div></div>
   <details class="no-print" style="margin-top:16px"><summary>記録を消す</summary><button class="btn block" id="wipe">この端末の学習記録をすべて消す</button></details>`;
   $view.querySelectorAll('[data-memo]').forEach(el => el.onchange = () => { S.take[+el.dataset.memo].memo = el.value; save(); });
   $view.querySelectorAll('[data-done]').forEach(b => b.onclick = () => { const t = S.take[+b.dataset.done]; t.done = !t.done; save(); viewRec(); });
