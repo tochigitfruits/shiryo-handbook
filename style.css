@@ -63,7 +63,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .opt.ng{background:var(--red2);border-color:var(--red)}
 .bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
 .bar>i{display:block;height:100%;background:var(--green)}
-.meter{display:grid;grid-template-columns:5.5em 1fr 3em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.meter{display:grid;grid-template-columns:8.5em 1fr 3em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
 .cow{display:flex;gap:12px;align-items:center}
 .cow svg{flex:none;width:120px;height:96px}
 .say{background:var(--green2);border-radius:var(--r);padding:10px 12px;position:relative;font-weight:600}

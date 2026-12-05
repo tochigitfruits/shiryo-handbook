@@ -1,7 +1,7 @@
 /* オフライン対応：アプリ本体とデータを端末に保存。データは通信できるときに裏で更新する。 */
-const CACHE = 'shiryo-v2';
+const CACHE = 'shiryo-v3';
 const ASSETS = ['./', 'index.html', 'style.css', 'common.js', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
-  'data/qa.json', 'data/subsidies.json', 'data/sources.json', 'data/varieties.json', 'data/quiz.json', 'data/fertilizer.json', 'data/meta.json', 'data/municipal.json',
+  'data/qa.json', 'data/subsidies.json', 'data/sources.json', 'data/varieties.json', 'data/quiz.json', 'data/fertilizer.json', 'data/meta.json', 'data/municipal.json', 'data/games.json', 'vendor/qrcode.js',
   'admin.html', 'review.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

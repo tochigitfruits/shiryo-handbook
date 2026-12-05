@@ -385,9 +385,16 @@ function viewLearn() {
     <button class="btn" data-m="seido">💴 交付金だけ</button>
     <button class="btn" data-m="new">🔰 新任コース</button>
   </div>
+  <h3>ミニゲーム</h3>
+  <div class="grid2">
+    <a class="tile" href="#learn/g/price" data-g><b>💴 単価あて</b><span>スライダーで交付単価を当てる</span></a>
+    <a class="tile" href="#learn/g/sort" data-g><b>👉 仕分け</b><span>対象？対象外？スワイプで</span></a>
+    <a class="tile" href="#learn/g/time" data-g><b>⏱ 適期あて60秒</b><span>収穫適期を早押し</span></a>
+  </div>
   <h3>分類を選ぶ</h3>
   <div class="grid2">${D.qa.categories.map(c => `<button class="btn" data-m="cat" data-c="${c.id}">${c.icon} ${esc(c.label)}</button>`).join('')}</div>
   <p class="muted small" style="margin-top:12px">年度で変わる問題（交付金の単価など）は令和${esc(D.sub.currentFiscalYear.replace('R', ''))}年度の内容です。</p>`;
+  $view.querySelectorAll('[data-g]').forEach(a => a.addEventListener('click', () => { G = null; }));
   $view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
     const qs = buildSession(b.dataset.m, b.dataset.c);
     if (!qs.length) { toast('出題できる問題がありません'); return; }
@@ -533,6 +540,7 @@ function viewRec() {
   <h3>分類ごとの正答率（飼料設計表）</h3><div class="card">
   ${D.qa.categories.map(c => { const a = acc[c.id]; const p = a.n ? Math.round(a.c / a.n * 100) : 0; return `<div class="meter"><span>${c.icon}${esc(c.label)}</span><div class="bar"><i style="width:${p}%"></i></div><span class="small">${a.n ? p + '%' : '－'}</span></div>`; }).join('')}</div>
   ${worst.length ? `<h3>苦手な問題</h3><div class="card">${worst.map(x => `<p class="small" style="margin:6px 0">${esc(x.q.q)}<br><span class="muted">${x.s.c}/${x.s.n}回正解</span></p>`).join('')}</div>` : ''}
+  ${S.games && Object.keys(S.games).length ? `<h3>ミニゲームの自己ベスト</h3><div class="card small">${[['price', '単価あて', '点'], ['sort', '仕分け', '問'], ['time', '適期あて60秒', '問']].filter(([k]) => S.games[k]).map(([k, l, u]) => `<div>${l}：<b>${S.games[k].best}${u}</b>（${S.games[k].plays}回）</div>`).join('')}</div>` : ''}
   <h3>持ち帰り（宿題）</h3>
   ${S.take.length ? S.take.map((t, i) => `<div class="card"><p class="q">${t.done ? '✅ ' : ''}${esc(t.q)}</p><div class="muted small">${esc(t.d)}</div>
     <input type="text" data-memo="${i}" placeholder="メモ（誰に・何を調べる）" value="${esc(t.memo)}">
@@ -559,13 +567,107 @@ function viewRec() {
 async function makeCode() {
   const q = {};
   Object.entries(S.quiz).forEach(([id, s]) => { q[id] = [s.n, s.c]; });
-  const payload = { v: 1, d: SH.today(), o: S.profile.org || '', y: S.profile.y || '', q, u: S.unk.map(u => u.t).slice(-50), t: S.take.length, s: S.sessions.length, st: S.stage || 0 };
+  const payload = { v: 1, d: SH.today(), o: S.profile.org || '', y: S.profile.y || '', q, u: S.unk.map(u => u.t).slice(-50), t: S.take.length, s: S.sessions.length, st: S.stage || 0, g: S.games || {} };
   const code = await SH.encode(payload);
   const out = document.getElementById('codeOut');
-  out.innerHTML = `<div class="code" style="margin-top:8px">${esc(code)}</div><div class="row" style="margin-top:6px"><button class="btn" id="cpc">コピー</button>${navigator.share ? '<button class="btn" id="shc">送る</button>' : ''}</div>`;
+  let qr = '';
+  try { if (typeof qrcode === 'function') { const qq = qrcode(0, 'L'); qq.addData(code); qq.make(); qr = `<div style="background:#fff;padding:8px;border-radius:8px;margin-top:8px;text-align:center">${qq.createSvgTag({ cellSize: 3, margin: 2, scalable: true })}</div><p class="muted small">専門員の端末で読み取るか、下のコードをコピーして送ってください。</p>`; } } catch (e) { qr = ''; }
+  out.innerHTML = qr + `<div class="code" style="margin-top:8px">${esc(code)}</div><div class="row" style="margin-top:6px"><button class="btn" id="cpc">コピー</button>${navigator.share ? '<button class="btn" id="shc">送る</button>' : ''}</div>`;
   document.getElementById('cpc').onclick = () => copy(code);
   const sh = document.getElementById('shc');
   if (sh) sh.onclick = () => navigator.share({ title: '飼料ハンドブック集計コード', text: code }).catch(() => {});
+}
+
+/* ================= ミニゲーム ================= */
+let G = null;
+function gameDone(id, score, max, correct) {
+  S.games = S.games || {};
+  const g = S.games[id] || { best: 0, plays: 0 };
+  const isBest = score > g.best;
+  g.plays++; g.best = Math.max(g.best, score); S.games[id] = g;
+  S.feed += correct; save();
+  return isBest && g.plays > 1;
+}
+function gameResult(title, id, score, max, correct, wrongs) {
+  const best = gameDone(id, score, max, correct);
+  const msg = best ? '自己ベスト更新です。牛もうれしそうです。' : score >= max * 0.8 ? 'お見事です。現場でもすぐ答えられそうです。' : 'おつかれさまでした。もう一回で確実に覚えられます。';
+  $view.innerHTML = `<h2>${esc(title)}</h2><div class="card"><div class="cow">${cowSVG(S.stage || 0)}<div><div class="big">${score}${max ? ' / ' + max : ''}</div><div class="muted small">自己ベスト ${S.games[id].best}・良質粗飼料 ${correct}個を給与</div></div></div><div class="say" style="margin-top:8px">${esc(msg)}</div></div>
+  ${wrongs.length ? '<h3>おさらい</h3>' + wrongs.map(w => `<div class="card small">${w}</div>`).join('') : ''}
+  <div class="row"><a class="btn pri" href="#learn/g/${id}" id="again">もう1回</a><a class="btn" href="#learn">まなぶへ</a></div>`;
+  document.getElementById('again').onclick = e => { e.preventDefault(); G = null; route(); };
+}
+function viewGame(id) {
+  const GD = D.games;
+  if (id === 'price') return gamePrice(GD.price);
+  if (id === 'sort') return gameSort(GD.sort);
+  if (id === 'time') return gameTime(GD.timing);
+  location.hash = '#learn';
+}
+function gamePrice(items) {
+  if (!G || G.id !== 'price') G = { id: 'price', qs: shuffle(items).slice(0, 5), i: 0, score: 0, ok: 0, wr: [], shown: false, v: null };
+  const it = G.qs[G.i];
+  if (G.v === null) G.v = Math.round(it.max / 2 / it.step) * it.step;
+  const diff = Math.abs(G.v - it.a) / it.step;
+  const pts = diff === 0 ? 100 : diff <= 1 ? 70 : diff <= 3 ? 30 : 0;
+  $view.innerHTML = `<div class="progress">単価あて ${G.i + 1} / ${G.qs.length}　<span class="badge b-fy">${esc(it.fy)}</span>　得点 ${G.score}</div>
+  <div class="card"><p class="q" style="font-size:17px">${esc(it.q)}</p>
+  <div class="big" style="text-align:center" id="pv">${G.v.toLocaleString()}円</div>
+  <input type="range" id="pr" min="0" max="${it.max}" step="${it.step}" value="${G.v}" style="width:100%;height:44px" ${G.shown ? 'disabled' : ''}>
+  <div class="row small muted"><span style="flex:1">0</span><span>${it.max.toLocaleString()}円</span></div>
+  ${G.shown ? `<div class="say">${pts === 100 ? 'ぴったり！' : pts ? '惜しい！' : '正解は…'} <b>${it.a.toLocaleString()}円</b>（+${pts}点）</div><a class="small" href="#ask/c/${it.qa}">カードを開く</a>` : ''}</div>
+  <button class="btn pri block" id="go">${G.shown ? (G.i + 1 < G.qs.length ? '次へ' : '結果を見る') : 'これで決定'}</button>`;
+  const r = document.getElementById('pr');
+  r.oninput = () => { G.v = Number(r.value); document.getElementById('pv').textContent = G.v.toLocaleString() + '円'; };
+  document.getElementById('go').onclick = () => {
+    if (!G.shown) {
+      const d2 = Math.abs(G.v - it.a) / it.step; const p = d2 === 0 ? 100 : d2 <= 1 ? 70 : d2 <= 3 ? 30 : 0;
+      G.score += p; if (p === 100) G.ok++; else G.wr.push(`${esc(it.q)}<br>正解：<b>${it.a.toLocaleString()}円</b>（あなた：${G.v.toLocaleString()}円）`);
+      G.shown = true; viewGame('price');
+    } else if (G.i + 1 < G.qs.length) { G.i++; G.shown = false; G.v = null; viewGame('price'); }
+    else { const g = G; G = null; gameResult('単価あて', 'price', g.score, g.qs.length * 100, g.ok, g.wr); }
+  };
+}
+function gameSort(items) {
+  if (!G || G.id !== 'sort') G = { id: 'sort', qs: shuffle(items).slice(0, 10), i: 0, ok: 0, wr: [], shown: null };
+  const it = G.qs[G.i];
+  $view.innerHTML = `<div class="progress">仕分け ${G.i + 1} / ${G.qs.length}　正解 ${G.ok}</div>
+  <p class="muted small">対象になる？ ならない？ 左右にスワイプ、またはボタンで。</p>
+  <div class="card" id="sw" style="min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;font-weight:700;touch-action:pan-y;transition:transform .15s">${esc(it.t)}</div>
+  ${G.shown !== null ? `<div class="say">${G.shown === it.ok ? '⭕ 正解' : '❌ 不正解'}：${it.ok ? '対象' : '対象外'}。${esc(it.ex)}</div><a class="small" href="#ask/c/${it.qa}">カードを開く</a>
+  <button class="btn pri block" id="nx" style="margin-top:8px">${G.i + 1 < G.qs.length ? '次へ' : '結果を見る'}</button>`
+  : `<div class="grid2"><button class="btn" id="ng" style="min-height:60px">← 対象外</button><button class="btn pri" id="ok" style="min-height:60px">対象 →</button></div>`}`;
+  const judge = v => { if (G.shown !== null) return; G.shown = v; if (v === it.ok) G.ok++; else G.wr.push(`${esc(it.t)}<br>正解：<b>${it.ok ? '対象' : '対象外'}</b>。${esc(it.ex)}`); viewGame('sort'); };
+  const ok = document.getElementById('ok'); if (ok) { ok.onclick = () => judge(true); document.getElementById('ng').onclick = () => judge(false); }
+  const nx = document.getElementById('nx');
+  if (nx) nx.onclick = () => { if (G.i + 1 < G.qs.length) { G.i++; G.shown = null; viewGame('sort'); } else { const g = G; G = null; gameResult('仕分け', 'sort', g.ok, g.qs.length, g.ok, g.wr); } };
+  const sw = document.getElementById('sw'); let x0 = null;
+  sw.onpointerdown = e => { x0 = e.clientX; };
+  sw.onpointermove = e => { if (x0 !== null && G.shown === null) sw.style.transform = `translateX(${e.clientX - x0}px) rotate(${(e.clientX - x0) / 30}deg)`; };
+  sw.onpointerup = sw.onpointercancel = e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; sw.style.transform = ''; if (Math.abs(dx) > 70) judge(dx > 0); };
+}
+function gameTime(items) {
+  if (!G || G.id !== 'time') {
+    G = { id: 'time', pool: shuffle(items), i: 0, ok: 0, n: 0, wr: [], end: Date.now() + 60000, lock: false };
+    clearInterval(gameTime.t);
+    gameTime.t = setInterval(() => {
+      if (!G || G.id !== 'time' || !location.hash.startsWith('#learn/g/time')) { clearInterval(gameTime.t); return; }
+      const left = Math.max(0, Math.ceil((G.end - Date.now()) / 1000));
+      const el = document.getElementById('left'); if (el) el.textContent = left;
+      if (left <= 0) { clearInterval(gameTime.t); const g = G; G = null; gameResult('適期あて60秒', 'time', g.ok, 0, g.ok, g.wr.slice(0, 8)); }
+    }, 250);
+  }
+  const it = G.pool[G.i % G.pool.length];
+  if (!it.order || G.lastI !== G.i) { it.order = shuffle(it.c.map((_, k) => k)); G.lastI = G.i; }
+  $view.innerHTML = `<div class="progress">適期あて　残り <b id="left">${Math.max(0, Math.ceil((G.end - Date.now()) / 1000))}</b> 秒　正解 ${G.ok}</div>
+  <div class="card"><div class="muted small">収穫・刈取りの適期は？</div><p class="q" style="font-size:19px">${esc(it.q)}</p>
+  ${it.order.map(k => `<button class="btn opt" data-k="${k}">${esc(it.c[k])}</button>`).join('')}</div>`;
+  $view.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    if (G.lock) return; const k = +b.dataset.k; G.n++;
+    if (k === it.a) { G.ok++; b.classList.add('ok'); }
+    else { b.classList.add('ng'); $view.querySelector(`[data-k="${it.a}"]`).classList.add('ok'); if (!G.wr.some(w => w.includes(it.q))) G.wr.push(`${esc(it.q)}：<b>${esc(it.c[it.a])}</b> <a href="#ask/c/${it.qa}">カード</a>`); }
+    G.lock = true;
+    setTimeout(() => { if (!G) return; G.lock = false; G.i++; viewGame('time'); }, k === it.a ? 350 : 900);
+  });
 }
 
 /* ================= このアプリについて（免責・基準日） ================= */
@@ -723,7 +825,7 @@ function route() {
   if (tab === 'ask') h[1] === 'c' ? viewCard(h[2]) : viewAsk();
   else if (tab === 'sub') h[1] === 'sim' ? viewSim() : h[1] === 'p' ? viewProgram(h[2]) : h[1] === 'diag' ? viewDiag() : h[1] === 'next' ? viewNext() : viewSub();
   else if (tab === 'lib') h[1] === 'var' ? viewVar() : h[1] === 'sehi' ? viewSehi() : h[1] === 's' ? viewLibSrc(h[2]) : viewLib();
-  else if (tab === 'learn') h[1] === 'run' ? viewRun() : viewLearn();
+  else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2]) : viewLearn();
   else if (tab === 'rec') viewRec();
   else if (tab === 'about') viewAbout(false);
   else viewAsk();
@@ -732,8 +834,8 @@ function netState() { document.getElementById('net').hidden = online(); }
 
 async function init() {
   try {
-    const [qa, sub, src, vr, qz, fe, meta, muni] = await Promise.all(['qa', 'subsidies', 'sources', 'varieties', 'quiz', 'fertilizer', 'meta', 'municipal'].map(SH.load));
-    Object.assign(D, { qa, sub, sources: src.sources, var: vr, quiz: qz, fert: fe, meta, muni });
+    const [qa, sub, src, vr, qz, fe, meta, muni, games] = await Promise.all(['qa', 'subsidies', 'sources', 'varieties', 'quiz', 'fertilizer', 'meta', 'municipal', 'games'].map(SH.load));
+    Object.assign(D, { qa, sub, sources: src.sources, var: vr, quiz: qz, fert: fe, meta, muni, games });
   } catch (e) {
     $view.innerHTML = `<p class="empty">データを読み込めませんでした。通信できる場所で一度開いてください。<br><span class="small">${esc(e.message)}</span></p>`;
     return;
