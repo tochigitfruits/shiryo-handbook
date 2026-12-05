@@ -1,0 +1,602 @@
+/* 飼料作物 現場ハンドブック 本体
+   データの正本は data/*.json。数値・文言はここに書かず、データから描画する。 */
+'use strict';
+(() => {
+const { esc } = SH;
+const $view = document.getElementById('view');
+const D = {};               // 読み込んだデータ
+const KEY = 'shiryo.v1';
+const INTERVALS = [0, 1, 3, 7, 21];      // ライトナー5段の出題間隔（日）
+const SESSION = 10;
+const CROPS = [['', 'すべて'], ['corn', 'トウモロコシ'], ['wcs', '稲WCS'], ['italian', 'イタリアン'], ['grass', '牧草・草地'], ['sorghum', 'ソルガム']];
+const STAGES = [
+  { name: '子牛', need: 0, cover: 0 },
+  { name: '育成牛', need: 15, cover: 1 },
+  { name: '初妊牛', need: 50, cover: 4 },
+  { name: '搾乳牛', need: 120, cover: 10 },
+  { name: '高能力牛', need: 250, cover: 20 }
+];
+
+/* ---------- 保存 ---------- */
+const blank = () => ({ fav: [], take: [], unk: [], quiz: {}, sessions: [], feed: 0, stage: 0, lastMsg: '', profile: { org: '', y: '' } });
+let S = blank();
+try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 保存不可の端末は一時保存 */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('この端末では記録を保存できません'); } };
+
+/* ---------- 小物 ---------- */
+let toastT;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200);
+}
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (arr, avoid) => { const c = arr.filter(x => x !== avoid); const p = c.length ? c : arr; return p[Math.floor(Math.random() * p.length)]; };
+const srcById = id => D.sources.find(s => s.id === id);
+const cardById = id => D.qa.cards.find(c => c.id === id);
+const catLabel = id => (D.qa.categories.find(c => c.id === id) || {}).label || id;
+const online = () => navigator.onLine !== false;
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast('コピーしました'); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('コピーしました'); } catch (_) { toast('コピーできませんでした'); }
+    ta.remove();
+  }
+}
+function badgeStatus(st) {
+  return st === 'proposed' ? '<span class="badge b-prop">案</span>'
+    : st === 'unverified' ? '<span class="badge b-draft">未確認</span>'
+    : '<span class="badge b-ok">公表資料で確認</span>';
+}
+function srcLine(list) {
+  if (!list || !list.length) return '';
+  return '<div class="src">出典：' + list.map(x => {
+    const id = typeof x === 'string' ? x : x.id; const p = typeof x === 'string' ? '' : x.p;
+    const s = srcById(id); if (!s) return esc(id);
+    return `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.org)}「${esc(s.title)}」</a>${p ? ' p.' + esc(p) : ''}${online() ? '' : '（要通信）'}`;
+  }).join('<br>') + '</div>';
+}
+
+/* ---------- 検索の正規化 ---------- */
+const SYN = [
+  [/デントコーン|青刈りトウモロコシ|コーン|トーモロコシ/g, 'トウモロコシ'],
+  [/ホールクロップ(サイレージ)?|イネwcs|稲wcs|稲発酵粗飼料|飼料イネ|飼料用イネ/g, 'wcs'],
+  [/ソルゴー/g, 'ソルガム'],
+  [/イタリアンライグラス|イタリアン/g, 'イタリアン'],
+  [/補助金|助成金|助成|交付金/g, '交付金'],
+  [/肥料|追肥|基肥|施肥/g, '施肥'],
+  [/除草剤|雑草|草とり|くさ/g, '雑草'],
+  [/刈りどき|刈り時|刈取り|刈り取り|収穫/g, '収穫'],
+  [/キロ/g, 'kg']
+];
+function norm(s) {
+  s = String(s || '').normalize('NFKC').toLowerCase();
+  s = s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  SYN.forEach(([re, to]) => { s = s.replace(re, to); });
+  return s.replace(/[\s、。？！?!・「」（）()]/g, '');
+}
+let INDEX = [];
+function buildIndex() {
+  INDEX = D.qa.cards.map(c => ({
+    c,
+    hi: norm([c.q, ...(c.ask || [])].join(' ')),
+    lo: norm([c.answer, ...(c.detail || []), c.caution || ''].join(' '))
+  }));
+}
+function search(q) {
+  const toks = String(q).normalize('NFKC').split(/\s+/).map(norm).filter(Boolean);
+  if (!toks.length) return [];
+  let out = []; const loose = [];
+  INDEX.forEach(x => {
+    let score = 0, miss = 0;
+    for (const t of toks) {
+      if (x.hi.includes(t)) score += 3; else if (x.lo.includes(t)) score += 1; else miss++;
+    }
+    if (!miss) out.push([score, x.c]);
+    else if (score && miss <= toks.length / 2) loose.push([score, x.c]);
+  });
+  if (!out.length) out = loose;   // 全語一致がなければ、半分以上一致したものを出す
+  if (!out.length && toks.length === 1 && toks[0].length >= 4) {
+    // 長い1語は2文字ずつの一致でゆるく拾う
+    const t = toks[0]; const grams = []; for (let i = 0; i < t.length - 1; i++) grams.push(t.slice(i, i + 2));
+    INDEX.forEach(x => {
+      const hit = grams.filter(g => x.hi.includes(g) || x.lo.includes(g)).length;
+      if (hit / grams.length >= 0.5) out.push([hit / grams.length, x.c]);
+    });
+  }
+  return out.sort((a, b) => b[0] - a[0]).map(x => x[1]);
+}
+
+/* ================= きかれた ================= */
+const askState = { q: '', cat: '', crop: '' };
+function cardMini(c) {
+  return `<a class="card tap" style="display:block;text-decoration:none;color:inherit" href="#ask/c/${c.id}">
+    <p class="q">${S.fav.includes(c.id) ? '★ ' : ''}${esc(c.q)}</p>
+    <div class="muted">${esc(c.answer.length > 70 ? c.answer.slice(0, 70) + '…' : c.answer)}</div></a>`;
+}
+function viewAsk() {
+  $view.innerHTML = `
+  <div class="search"><input id="q" type="search" placeholder="生産者の言葉で検索（例：WCS 刈り遅れ）" value="${esc(askState.q)}" autocomplete="off" enterkeyhint="search">
+  <div class="chips" id="cats">${[{ id: '', label: 'すべて', icon: '' }, ...D.qa.categories].map(c => `<button class="chip ${askState.cat === c.id ? 'on' : ''}" data-cat="${c.id}">${c.icon || ''}${esc(c.label)}</button>`).join('')}</div>
+  <div class="chips" id="crops">${CROPS.map(([id, l]) => `<button class="chip ${askState.crop === id ? 'on' : ''}" data-crop="${id}">${esc(l)}</button>`).join('')}</div></div>
+  <div id="list"></div>`;
+  const q = document.getElementById('q');
+  q.addEventListener('input', () => { askState.q = q.value; renderList(); });
+  $view.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { askState.cat = b.dataset.cat; viewAsk(); });
+  $view.querySelectorAll('[data-crop]').forEach(b => b.onclick = () => { askState.crop = b.dataset.crop; viewAsk(); });
+  renderList();
+}
+function renderList() {
+  const el = document.getElementById('list');
+  let cards = askState.q.trim() ? search(askState.q) : D.qa.cards.slice();
+  if (askState.cat) cards = cards.filter(c => c.cat === askState.cat);
+  if (askState.crop) cards = cards.filter(c => c.crop === askState.crop || (askState.crop === 'grass' && c.crop === 'italian') || (c.crop === 'all' && askState.crop));
+  if (!askState.q.trim()) cards.sort((a, b) => (S.fav.includes(b.id) ? 1 : 0) - (S.fav.includes(a.id) ? 1 : 0));
+  let html = '';
+  if (askState.q.trim()) html += `<p class="muted">${cards.length}件</p>`;
+  html += cards.map(cardMini).join('');
+  if (askState.q.trim() && !cards.length) {
+    html += `<div class="empty">該当するカードがありません。<br><button class="btn" id="addUnk" style="margin-top:10px">この質問を記録する</button><p class="small">記録した質問は集計コードに含まれ、次の更新の材料になります。</p></div>`;
+  }
+  el.innerHTML = html;
+  const b = document.getElementById('addUnk');
+  if (b) b.onclick = () => {
+    const t = askState.q.trim().slice(0, 120);
+    if (!S.unk.some(u => u.t === t)) { S.unk.push({ t, d: SH.today() }); save(); }
+    toast('質問を記録しました（きろく タブで確認できます）');
+  };
+}
+function viewCard(id) {
+  const c = cardById(id);
+  if (!c) { $view.innerHTML = '<p class="empty">カードが見つかりません</p>'; return; }
+  const related = D.qa.cards.filter(x => x.id !== c.id && x.cat === c.cat && (x.crop === c.crop || !c.crop)).slice(0, 3);
+  let link = '';
+  if (c.link === 'varieties') link = `<a class="btn block" href="#lib/var">品種の一覧を見る</a>`;
+  else if (c.link && c.link.startsWith('subsidy:')) {
+    const k = c.link.slice(8);
+    link = `<a class="btn block" href="${k === 'transition' ? '#sub/next' : '#sub/p/' + k}">制度の説明を見る</a>`;
+  }
+  if (c.cat === 'sehi') link += `<a class="btn block" style="margin-top:8px" href="#lib/sehi">施肥基準の表と計算</a>`;
+  $view.innerHTML = `<a class="back" href="#ask">← 一覧へ</a>
+  <div class="card">
+    <p class="q">${esc(c.q)}</p>
+    ${c.review !== 'checked' ? '<span class="badge b-draft">確認中</span>' : '<span class="badge b-ok">確認済</span>'}
+    <p class="ans">${esc(c.answer)}</p>
+    ${c.detail && c.detail.length ? `<details><summary>くわしく（根拠・数値）</summary><ul class="dots">${c.detail.map(d => `<li>${esc(d)}</li>`).join('')}</ul></details>` : ''}
+    ${c.caution ? `<div class="notice small">⚠ ${esc(c.caution)}</div>` : ''}
+    ${srcLine(c.src)}
+  </div>
+  ${link}
+  <div class="row no-print" style="margin-top:10px">
+    <button class="btn" id="fav">${S.fav.includes(c.id) ? '★ お気に入り' : '☆ お気に入り'}</button>
+    <button class="btn" id="take">持ち帰り</button>
+    <button class="btn" id="cp">コピー</button>
+  </div>
+  ${related.length ? '<h3>関連</h3>' + related.map(cardMini).join('') : ''}`;
+  document.getElementById('fav').onclick = () => {
+    S.fav = S.fav.includes(c.id) ? S.fav.filter(x => x !== c.id) : [...S.fav, c.id]; save(); viewCard(id);
+  };
+  document.getElementById('take').onclick = () => {
+    S.take.push({ id: c.id, q: c.q, d: SH.today(), memo: '', done: false }); save();
+    toast('持ち帰りリストに入れました');
+  };
+  document.getElementById('cp').onclick = () => {
+    const s = (c.src || []).map(x => { const so = srcById(x.id); return so ? `${so.org}「${so.title}」${x.p ? ' p.' + x.p : ''}` : x.id; }).join('／');
+    copy(`Q. ${c.q}\nA. ${c.answer}\n（出典：${s}）`);
+  };
+}
+
+/* ================= 交付金 ================= */
+function viewSub() {
+  const sb = D.sub; const sen = sb.programs.find(p => p.id === 'senryaku');
+  $view.innerHTML = `
+  <a class="notice tap" style="display:block;text-decoration:none;color:inherit" href="#sub/next"><b>⚠ ${esc(sb.transition.title)}</b><br><span class="small">何が変わるか見る →</span></a>
+  <a class="btn pri block" href="#sub/diag">🧭 かんたん診断（3〜4タップ）</a>
+  <h2>早見表 <span class="badge b-fy">${esc(sen.fy)}年度</span></h2>
+  <div class="card tw"><table><tr><th>作物（交付対象水田・基幹作）</th><th class="num">10aあたり</th></tr>
+  ${sen.rates.map(r => `<tr><td>${esc(r.crop)}${r.note ? `<div class="muted small">${esc(r.note)}</div>` : ''}</td><td class="num"><b>${r.amount ? SH.man(r.amount) : SH.man(r.amountMin) + '〜' + SH.man(r.amountMax)}</b>${r.standard ? `<div class="muted small">標準${SH.man(r.standard)}</div>` : ''}</td></tr>`).join('')}
+  </table><p class="muted small">戦略作物助成（水田活用の直接支払交付金）。地域の産地交付金が上乗せされる場合があります。</p></div>
+  <h2>制度の一覧</h2>
+  ${sb.programs.map(p => `<a class="card tap" style="display:block;text-decoration:none;color:inherit" href="#sub/p/${p.id}">
+    <p class="q">${esc(p.name)} <span class="badge b-fy">${esc(p.fy)}</span>${p.status !== 'confirmed' ? badgeStatus(p.status) : ''}</p>
+    <div class="muted">${esc(p.oneLine)}</div></a>`).join('')}
+  <h2>問い合わせ先</h2>
+  <div class="card">${sb.contacts.map(c => `<p style="margin:6px 0"><b>${esc(c.name)}</b>${c.tel ? ` <a href="tel:${esc(c.tel)}">${esc(c.tel)}</a>` : ''}<br><span class="muted small">${esc(c.for)}</span></p>`).join('')}</div>
+  <p class="muted small">${esc(sb.disclaimer)}（${esc(sb.asOf)} 時点）</p>`;
+}
+function viewProgram(id) {
+  const p = D.sub.programs.find(x => x.id === id);
+  if (!p) { $view.innerHTML = '<p class="empty">見つかりません</p>'; return; }
+  const list = (t, a) => a && a.length ? `<h3>${t}</h3><ul class="dots">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  let html = `<a class="back" href="#sub">← 交付金へ</a><div class="card">
+    <p class="q" style="font-size:18px">${esc(p.name)}</p>
+    <span class="badge b-fy">${esc(p.fy)}</span>${badgeStatus(p.status)}<span class="muted small">${esc(p.parent || '')}・${esc(p.type || '')}</span>
+    <p class="ans">${esc(p.oneLine)}</p>`;
+  if (p.rates) html += `<h3>単価（10aあたり）</h3><div class="tw"><table>${p.rates.map(r => `<tr><td>${esc(r.crop)}${r.note ? `<div class="muted small">${esc(r.note)}</div>` : ''}</td><td class="num"><b>${r.amount ? SH.man(r.amount) : r.amountMin ? SH.man(r.amountMin) + '〜' + SH.man(r.amountMax) : '上限' + SH.man(r.amountMax)}</b></td></tr>`).join('')}</table></div>`;
+  html += list('要件', p.requirements) + list('メニュー', p.menus) + list('しくみ', p.mechanism) + list('落とし穴', p.pitfalls);
+  if (p.window) html += `<h3>窓口</h3><p>${esc(p.window)}</p>`;
+  const t = p.tochigiPrefecture;
+  if (t) {
+    html += `<h3>栃木県の設定 <span class="badge b-fy">${esc(t.fy)}</span></h3><p class="muted small">${esc(t.note)}</p>
+    <div class="tw"><table><tr><th>使途</th><th class="num">円/10a</th></tr>${t.items.map(i => `<tr><td>${esc(i.use)}<div class="muted small">${esc(i.req)}</div></td><td class="num"><b>${Number(i.amount).toLocaleString()}</b></td></tr>`).join('')}</table></div>
+    ${t.gap ? `<div class="notice small">${esc(t.gap)}</div>` : ''}
+    ${t.wcsEfforts ? `<details><summary>WCS用稲で認められる「生産性向上の取組」</summary><ul class="dots">${t.wcsEfforts.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
+    ${t.policy ? `<h3>県の方針</h3><p>${esc(t.policy)}</p>` : ''}
+    ${t.area ? `<h3>作付面積（ha）</h3><div class="tw"><table><tr><th>作物</th><th class="num">R7実績</th><th class="num">R8予定</th></tr>${t.area.rows.map(r => `<tr><td>${esc(r.crop)}${r.r7second ? `<div class="muted small">うち二毛作 ${r.r7second.toLocaleString()}</div>` : ''}</td><td class="num">${r.r7.toLocaleString()}</td><td class="num">${r.r8.toLocaleString()}</td></tr>`).join('')}</table></div>` : ''}`;
+  }
+  if (p.municipalities) html += `<h3>市町別</h3><div class="notice small">市町（地域農業再生協議会）ごとの設定は収集中です。各市町・JAの窓口で確認してください。</div>`;
+  html += srcLine(p.sources) + '</div>';
+  const qs = D.qa.cards.filter(c => c.link === 'subsidy:' + p.id);
+  if (qs.length) html += '<h3>よく聞かれること</h3>' + qs.map(cardMini).join('');
+  $view.innerHTML = html;
+}
+function viewNext() {
+  const t = D.sub.transition;
+  $view.innerHTML = `<a class="back" href="#sub">← 交付金へ</a><div class="card">
+  <p class="q" style="font-size:18px">${esc(t.title)}</p>${badgeStatus(t.status)}
+  <ul class="dots">${t.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+  <div class="notice small">案・報道段階の内容を含みます。要綱の公表後に更新します。</div>${srcLine(t.sources)}</div>`;
+}
+let diag = {};
+function diagResult() {
+  for (const r of D.sub.diagnosis.rules) {
+    const keys = Object.keys(r.if);
+    if (keys.some(k => diag[k] !== undefined && diag[k] !== r.if[k])) continue;
+    if (keys.some(k => diag[k] === undefined)) return null;
+    return r.result;
+  }
+  return { headline: '該当なし', programs: [], advice: '条件の組み合わせを協議会に確認してください。' };
+}
+function viewDiag() {
+  const qs = D.sub.diagnosis.questions;
+  const res = diagResult();
+  const answered = qs.filter(q => diag[q.id] !== undefined);
+  let html = `<a class="back" href="#sub">← 交付金へ</a><h2>かんたん診断 <span class="badge b-fy">${esc(D.sub.currentFiscalYear)}</span></h2>`;
+  html += answered.map(q => `<div class="muted small">${esc(q.text)} → <b>${esc(q.options.find(o => o.v === diag[q.id]).label)}</b></div>`).join('');
+  if (!res) {
+    const next = qs.find(q => diag[q.id] === undefined && (!q.showIf || Object.entries(q.showIf).every(([k, v]) => diag[k] === v)));
+    html += `<div class="card"><p class="q" style="font-size:18px">${esc(next.text)}</p>${next.options.map(o => `<button class="btn opt" data-k="${next.id}" data-v="${o.v}">${esc(o.label)}</button>`).join('')}</div>`;
+  } else {
+    html += `<div class="card"><div class="muted small">結果</div><div class="big">${esc(res.headline)}</div><p>${esc(res.advice)}</p>
+      ${res.programs.map(id => { const p = D.sub.programs.find(x => x.id === id); return p ? `<a class="btn block" style="margin:6px 0" href="#sub/p/${id}">${esc(p.name)}</a>` : ''; }).join('')}
+      <p class="muted small">${esc(D.sub.disclaimer)}</p></div>`;
+  }
+  html += `<button class="btn block" id="reset" style="margin-top:8px">最初から</button>`;
+  $view.innerHTML = html;
+  $view.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { diag[b.dataset.k] = b.dataset.v; viewDiag(); });
+  document.getElementById('reset').onclick = () => { diag = {}; viewDiag(); };
+}
+
+/* ================= 資料 ================= */
+function viewLib() {
+  const groups = [[1, '栃木県'], [2, '国・再生協議会'], [3, '協会・報道']];
+  $view.innerHTML = `<div class="grid2">
+    <a class="tile" href="#lib/var"><b>🌽 奨励品種</b><span>令和8年度 県特性表</span></a>
+    <a class="tile" href="#lib/sehi"><b>🧪 施肥基準</b><span>県基準の表と堆肥の差引計算</span></a></div>
+  ${groups.map(([pr, lab]) => `<h2>${lab}</h2>` + D.sources.filter(s => s.priority === pr).map(s => {
+    const n = D.qa.cards.filter(c => (c.src || []).some(x => x.id === s.id)).length;
+    return `<div class="card"><a href="${esc(s.url)}" target="_blank" rel="noopener"><b>${esc(s.title)}</b></a>${online() ? '' : ' <span class="muted small">（要通信）</span>'}
+      <div class="muted small">${esc(s.org)}${s.checked ? '・確認 ' + esc(s.checked) : ''}${s.readable ? '・' + esc(s.readable) : ''}</div>
+      ${n ? `<a class="small" href="#lib/s/${s.id}">この資料に基づくカード ${n}件 →</a>` : ''}</div>`;
+  }).join('')).join('')}`;
+}
+function viewLibSrc(id) {
+  const s = srcById(id);
+  const cs = D.qa.cards.filter(c => (c.src || []).some(x => x.id === id));
+  $view.innerHTML = `<a class="back" href="#lib">← 資料へ</a><h2>${esc(s ? s.title : id)}</h2>${cs.map(cardMini).join('')}`;
+}
+let varTab = 'corn';
+function viewVar() {
+  const V = D.var; const isNew = a => /令[6-9]/.test(a || '');
+  const tabs = [['corn', 'トウモロコシ'], ['italian', 'イタリアン'], ['wcsRice', '稲WCS'], ['orchardgrass', 'オーチャード']];
+  const rows = V[varTab] || [];
+  let tbl = '';
+  if (varTab === 'corn') {
+    tbl = `<table><tr><th>品種</th><th>早晩</th><th class="num">RM</th><th class="num">乾物kg</th><th>地帯</th></tr>${rows.map(r => `<tr><td><b>${esc(r.name)}</b>${isNew(r.adopted) ? '<span class="badge b-new">新</span>' : ''}<div class="muted small">${esc(r.brand)}・${esc(r.adopted)}<br>${esc(r.note)}<br>栽植 ${esc(r.density)}本/10a</div></td><td>${esc(r.class)}</td><td class="num">${r.rm}</td><td class="num">${r.dm.toLocaleString()}</td><td>${esc(r.zone)}</td></tr>`).join('')}</table><p class="muted small">地帯は 平坦・中間・高冷 の順（◎適 ○可 △やや不適）。</p>`;
+  } else {
+    tbl = `<table><tr><th>品種</th><th>早晩</th><th>特性</th></tr>${rows.map(r => `<tr><td><b>${esc(r.name)}</b>${r.certified ? '☆' : ''}${isNew(r.adopted) ? '<span class="badge b-new">新</span>' : ''}<div class="muted small">${esc(r.adopted)}</div></td><td>${esc(r.class)}</td><td class="small">${esc([r.ploidy, r.lodging ? '耐倒伏' + r.lodging : '', r.use, r.note].filter(Boolean).join('・'))}</td></tr>`).join('')}</table><p class="muted small">☆は認定品種。</p>`;
+  }
+  $view.innerHTML = `<a class="back" href="#lib">← 資料へ</a><h2>奨励品種 <span class="badge b-fy">${esc(V.fy)}</span></h2>
+  <div class="chips">${tabs.map(([k, l]) => `<button class="chip ${varTab === k ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</div>
+  <div class="card tw">${tbl}${srcLine([V.src])}</div>
+  <p class="muted small">ソルガム・エンバク・ライムギ・クローバー類は原本の照合後に追加します。</p>`;
+  $view.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { varTab = b.dataset.v; viewVar(); });
+}
+let sehiCrop = 'corn', sehiT = '';
+function viewSehi() {
+  const F = D.fert; const c = F.crops.find(x => x.id === sehiCrop);
+  const per = c.compost ? c.compost.minus.map(v => v / (c.compost.kg / 1000)) : [0, 0, 0];
+  const t = parseFloat(sehiT);
+  let calc = '';
+  if (!isNaN(t) && t >= 0) {
+    calc = c.rows.map(r => {
+      const red = per.map(v => v * t);
+      const capN = r.base[0] * 0.3; const nCut = Math.min(red[0], capN);
+      const out = [Math.max(0, r.base[0] - nCut), Math.max(0, r.base[1] - red[1]), Math.max(0, r.base[2] - red[2])];
+      return `<tr><td>${esc(r.label)}</td>${out.map(v => `<td class="num"><b>${v.toFixed(1)}</b></td>`).join('')}</tr>`;
+    }).join('');
+    calc = `<table><tr><th>基肥（化学肥料）</th><th class="num">N</th><th class="num">P₂O₅</th><th class="num">K₂O</th></tr>${calc}</table>
+    <p class="muted small">堆肥1tあたり N${per[0].toFixed(1)}・P₂O₅ ${per[1].toFixed(1)}・K₂O ${per[2].toFixed(1)}kg を差し引き（県基準の施用例から割り戻し）。窒素の代替は基肥窒素の30%までで頭打ち。追肥は変えない。土壌診断の結果で補正してください。</p>`;
+  }
+  $view.innerHTML = `<a class="back" href="#lib">← 資料へ</a><h2>施肥基準（kg/10a）</h2>
+  <select id="crop">${F.crops.map(x => `<option value="${x.id}" ${x.id === sehiCrop ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+  <div class="card tw">
+    <div class="muted small">目標収量 ${esc(c.yield)} kg/10a・適正pH ${esc(c.ph)}${c.zone ? '・' + esc(c.zone) : ''}</div>
+    <table><tr><th></th><th></th><th class="num">N</th><th class="num">P₂O₅</th><th class="num">K₂O</th></tr>
+    ${c.rows.map(r => `<tr><td rowspan="3">${esc(r.label)}</td><td>基肥</td>${r.base.map(v => `<td class="num">${v || '－'}</td>`).join('')}</tr>
+      <tr><td>追肥</td>${r.top.map(v => `<td class="num">${v || '－'}</td>`).join('')}</tr>
+      <tr><td><b>合計</b></td>${r.base.map((v, i) => `<td class="num"><b>${v + r.top[i]}</b></td>`).join('')}</tr>`).join('')}
+    </table>
+    <p class="small">播種・栽植：${esc(c.density)}</p>
+    ${c.compost ? `<p class="small">堆肥施用例：オガクズ牛ふん堆肥 ${c.compost.kg.toLocaleString()}kg → 基肥から N${c.compost.minus[0]}・P₂O₅ ${c.compost.minus[1]}・K₂O ${c.compost.minus[2]}kg を差し引く</p>` : ''}
+    ${c.lime ? `<p class="small">苦土炭カル ${esc(c.lime)}</p>` : ''}
+    ${c.notes.length ? `<ul class="dots small">${c.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+    ${srcLine([{ id: F.src, p: F.p }])}
+  </div>
+  <h3>堆肥を入れたときの基肥計算</h3>
+  <div class="card"><label class="small" for="t">オガクズ牛ふん堆肥（t/10a）</label>
+  <input id="t" type="text" inputmode="decimal" placeholder="例：3" value="${esc(sehiT)}"><div id="calc" class="tw" style="margin-top:8px">${calc}</div></div>`;
+  document.getElementById('crop').onchange = e => { sehiCrop = e.target.value; viewSehi(); };
+  const ti = document.getElementById('t');
+  ti.onchange = () => { sehiT = ti.value; viewSehi(); };
+  ti.addEventListener('keyup', e => { if (e.key === 'Enter') ti.blur(); });
+}
+
+/* ================= まなぶ ================= */
+let run = null;
+function qStat(id) { return S.quiz[id] || null; }
+function catAcc() {
+  const m = {};
+  D.qa.categories.forEach(c => { m[c.id] = { n: 0, c: 0 }; });
+  D.quiz.items.forEach(q => { const s = qStat(q.id); if (s && m[q.cat]) { m[q.cat].n += s.n; m[q.cat].c += s.c; } });
+  return m;
+}
+function buildSession(mode, cat) {
+  const today = SH.today();
+  let pool = D.quiz.items;
+  if (mode === 'cat') pool = pool.filter(q => q.cat === cat);
+  if (mode === 'seido') pool = pool.filter(q => q.cat === 'seido');
+  if (mode === 'new') pool = pool.filter(q => q.lv === 1);
+  const chosen = new Set();
+  const take = (arr, n) => { for (const q of arr) { if (chosen.size >= SESSION || n <= 0) break; if (!chosen.has(q)) { chosen.add(q); n--; } } };
+  const due = pool.filter(q => { const s = qStat(q.id); return s && s.d <= today; }).sort((a, b) => qStat(a.id).b - qStat(b.id).b);
+  take(due, 5);
+  take(shuffle(pool.filter(q => !qStat(q.id))), 3);
+  const acc = catAcc();
+  const weak = Object.entries(acc).filter(([, v]) => v.n >= 3).sort((a, b) => a[1].c / a[1].n - b[1].c / b[1].n)[0];
+  if (weak) take(shuffle(pool.filter(q => q.cat === weak[0])), 2);
+  take(shuffle(pool.filter(q => !qStat(q.id) || qStat(q.id).d <= today)), SESSION);
+  take(shuffle(pool), SESSION);
+  return shuffle([...chosen]).map(q => {
+    const order = shuffle(q.c.map((_, i) => i));
+    return { q, order, answer: order.indexOf(q.a), chosen: null };
+  });
+}
+function viewLearn() {
+  const today = SH.today();
+  const due = D.quiz.items.filter(q => { const s = qStat(q.id); return s && s.d <= today; }).length;
+  const fresh = D.quiz.items.filter(q => !qStat(q.id)).length;
+  $view.innerHTML = `<h2>5分クイズ</h2>
+  <div class="card"><p>1回10問・約5分。間違えた問題は間隔をあけて繰り返し出ます。</p>
+  <p class="muted small">今日の復習 ${due}問・まだ解いていない問題 ${fresh}問・全${D.quiz.items.length}問</p>
+  <button class="btn pri block" data-m="auto">おまかせで始める</button></div>
+  <div class="grid2">
+    <button class="btn" data-m="seido">💴 交付金だけ</button>
+    <button class="btn" data-m="new">🔰 新任コース</button>
+  </div>
+  <h3>分類を選ぶ</h3>
+  <div class="grid2">${D.qa.categories.map(c => `<button class="btn" data-m="cat" data-c="${c.id}">${c.icon} ${esc(c.label)}</button>`).join('')}</div>
+  <p class="muted small" style="margin-top:12px">年度で変わる問題（交付金の単価など）は令和${esc(D.sub.currentFiscalYear.replace('R', ''))}年度の内容です。</p>`;
+  $view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+    const qs = buildSession(b.dataset.m, b.dataset.c);
+    if (!qs.length) { toast('出題できる問題がありません'); return; }
+    run = { qs, i: 0, ok: 0, start: Date.now(), mode: b.dataset.m };
+    location.hash = '#learn/run';
+  });
+}
+function viewRun() {
+  if (!run) { location.hash = '#learn'; return; }
+  const it = run.qs[run.i];
+  const q = it.q;
+  const done = it.chosen !== null;
+  $view.innerHTML = `<div class="progress">${run.i + 1} / ${run.qs.length}　${catLabel(q.cat)}${q.fy ? ` <span class="badge b-fy">${esc(q.fy)}</span>` : ''}</div>
+  <div class="bar"><i style="width:${(run.i + (done ? 1 : 0)) / run.qs.length * 100}%"></i></div>
+  <div class="card"><p class="q" style="font-size:17px">${esc(q.q)}</p>
+  ${it.order.map((oi, k) => `<button class="btn opt ${done && k === it.answer ? 'ok' : ''} ${done && k === it.chosen && k !== it.answer ? 'ng' : ''}" data-k="${k}" ${done ? 'disabled' : ''}>${esc(q.c[oi])}</button>`).join('')}
+  ${done ? `<div class="say" style="margin-top:8px">${it.chosen === it.answer ? '⭕ 正解' : '❌ 正解は「' + esc(q.c[q.a]) + '」'}</div><p>${esc(q.ex)}</p>${q.qa ? `<a class="small" href="#ask/c/${q.qa}" target="_self">くわしく（カードを開く）</a>` : ''}` : ''}
+  </div>
+  ${done ? `<button class="btn pri block" id="next">${run.i + 1 < run.qs.length ? '次へ' : '結果を見る'}</button>` : `<button class="btn block" id="quit">やめる</button>`}`;
+  $view.querySelectorAll('[data-k]').forEach(b => b.onclick = () => answer(Number(b.dataset.k)));
+  const n = document.getElementById('next'); if (n) n.onclick = () => { run.i++; if (run.i >= run.qs.length) finish(); else viewRun(); };
+  const qq = document.getElementById('quit'); if (qq) qq.onclick = () => { if (run.i > 0) finish(); else { run = null; location.hash = '#learn'; } };
+}
+function answer(k) {
+  const it = run.qs[run.i]; if (it.chosen !== null) return;
+  it.chosen = k;
+  const ok = k === it.answer;
+  const today = SH.today();
+  const s = S.quiz[it.q.id] || { b: 0, d: today, n: 0, c: 0 };
+  s.n++; if (ok) { s.c++; s.b = Math.min(s.b + 1, 4); } else s.b = 0;
+  s.d = SH.addDays(today, ok ? INTERVALS[s.b] : 0);
+  S.quiz[it.q.id] = s;
+  if (ok) run.ok++;
+  save(); viewRun();
+}
+
+/* ---------- 牛と声かけ ---------- */
+const MSG = {
+  first: ['はじめての給与です。これから一緒に育てましょう。'],
+  done: ['今日も給与ありがとう。いい乳が出そうです。', 'おつかれさまでした。粗飼料、しっかり食べました。', '5分の積み重ねが、現場での一言になります。', '反すうしながら、今日の内容をかみしめています。'],
+  perfect: ['全問正解。牛も満足そうです。', '満点です。これなら現場で聞かれても落ち着いて答えられます。'],
+  back: ['{n}日ぶりですね。牛も顔を上げました。待ってたよ。', 'おかえりなさい。また一緒に育てましょう。'],
+  streak: ['{n}日連続の給与です。毛ヅヤが良くなってきました。'],
+  improve: ['{c}、前回より正解が増えています。確実に身についています。'],
+  stage: ['{s}に成長しました。ここまでの積み重ねの成果です。'],
+  weak: ['{c}は少し苦手のようです。次回は多めに出しますね。']
+};
+const fill = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k]);
+function streak() {
+  const days = [...new Set(S.sessions.map(s => s.date))].sort().reverse();
+  if (!days.length) return 0;
+  let n = 0, cur = SH.today();
+  if (days[0] !== cur) { if (SH.daysBetween(days[0], cur) > 1) return 0; cur = days[0]; }
+  for (const d of days) { if (d === cur) { n++; cur = SH.addDays(cur, -1); } else break; }
+  return n;
+}
+function catCorrect() {
+  const m = {}; D.qa.categories.forEach(c => { m[c.id] = 0; });
+  D.quiz.items.forEach(q => { const s = qStat(q.id); if (s) m[q.cat] = (m[q.cat] || 0) + s.c; });
+  return m;
+}
+function stageNow() {
+  const total = Object.values(catCorrect()).reduce((a, b) => a + b, 0);
+  const cc = catCorrect(); let st = 0;
+  STAGES.forEach((s, i) => {
+    const covered = Object.values(cc).filter(v => v >= s.cover).length;
+    const needCover = i === 0 ? 0 : i === 1 ? 4 : D.qa.categories.length;
+    if (total >= s.need && covered >= needCover) st = i;
+  });
+  return st;
+}
+function finish() {
+  const answered = run.qs.filter(x => x.chosen !== null);
+  const today = SH.today();
+  const prev = S.sessions[S.sessions.length - 1];
+  const cats = {};
+  answered.forEach(x => { const c = x.q.cat; cats[c] = cats[c] || [0, 0]; cats[c][0]++; if (x.chosen === x.answer) cats[c][1]++; });
+  S.sessions.push({ date: today, n: answered.length, ok: run.ok, cats });
+  S.feed += run.ok;
+  const before = S.stage || 0; const now = stageNow(); S.stage = Math.max(before, now);
+  // 声かけの選択
+  const msgs = [];
+  if (!prev) msgs.push(pick(MSG.first));
+  else if (SH.daysBetween(prev.date, today) >= 7) msgs.push(fill(pick(MSG.back, S.lastMsg), { n: SH.daysBetween(prev.date, today) }));
+  if (now > before) msgs.push(fill(pick(MSG.stage), { s: STAGES[now].name }));
+  const sk = streak();
+  if ([3, 7, 14, 30, 60, 100].includes(sk) && prev && prev.date !== today) msgs.push(fill(pick(MSG.streak), { n: sk }));
+  if (answered.length && run.ok === answered.length && answered.length >= 5) msgs.push(pick(MSG.perfect, S.lastMsg));
+  if (prev && prev.cats) {
+    const up = Object.keys(cats).find(c => prev.cats[c] && cats[c][1] > prev.cats[c][1]);
+    if (up && msgs.length < 2) msgs.push(fill(pick(MSG.improve), { c: catLabel(up) }));
+  }
+  const weak = Object.entries(cats).find(([, v]) => v[0] >= 2 && v[1] / v[0] < 0.5);
+  if (weak && msgs.length < 2) msgs.push(fill(pick(MSG.weak), { c: catLabel(weak[0]) }));
+  if (!msgs.length) msgs.push(pick(MSG.done, S.lastMsg));
+  S.lastMsg = msgs[msgs.length - 1];
+  save();
+  const r = run; run = null;
+  $view.innerHTML = `<h2>おつかれさまでした</h2>
+  <div class="card"><div class="cow">${cowSVG(S.stage)}<div><div class="big">${r.ok} / ${answered.length}</div><div class="muted small">良質粗飼料 ${r.ok}個を給与しました</div></div></div>
+  ${msgs.map(m => `<div class="say" style="margin-top:8px">${esc(m)}</div>`).join('')}</div>
+  ${answered.filter(x => x.chosen !== x.answer).length ? '<h3>まちがえた問題</h3>' + answered.filter(x => x.chosen !== x.answer).map(x => `<div class="card"><p class="q">${esc(x.q.q)}</p><div>正解：<b>${esc(x.q.c[x.q.a])}</b></div>${x.q.qa ? `<a class="small" href="#ask/c/${x.q.qa}">カードを開く</a>` : ''}</div>`).join('') : ''}
+  <div class="row"><a class="btn pri" href="#learn">もう1回</a><a class="btn" href="#rec">きろくを見る</a></div>`;
+}
+function cowSVG(stage) {
+  const sc = [0.62, 0.74, 0.86, 1, 1].at(stage) || 0.62;
+  const udder = stage >= 3 ? '<ellipse cx="66" cy="66" rx="9" ry="6" fill="#f2b8c0"/>' : '';
+  const ribbon = stage >= 4 ? '<circle cx="30" cy="50" r="7" fill="#d4a017"/><path d="M26 56l-3 10 7-5 7 5-3-10" fill="#c0392b"/>' : '';
+  return `<svg viewBox="0 0 120 96" role="img" aria-label="${STAGES[stage].name}"><g transform="translate(${60 - 60 * sc} ${92 - 92 * sc}) scale(${sc})">
+  <ellipse cx="60" cy="90" rx="44" ry="4" fill="#0002"/>
+  <rect x="34" y="62" width="8" height="26" rx="3" fill="#5a4a3a"/><rect x="48" y="64" width="8" height="24" rx="3" fill="#5a4a3a"/>
+  <rect x="74" y="64" width="8" height="24" rx="3" fill="#5a4a3a"/><rect x="88" y="62" width="8" height="26" rx="3" fill="#5a4a3a"/>
+  <ellipse cx="64" cy="52" rx="40" ry="22" fill="#fbfaf6" stroke="#3a332c" stroke-width="2"/>
+  <path d="M50 34c8 2 12 10 6 16s-16 0-14-8z" fill="#3a332c"/><path d="M80 44c6-2 12 4 8 10s-12 2-10-4z" fill="#3a332c"/>
+  ${udder}
+  <path d="M104 48c6 2 8 10 4 18" stroke="#3a332c" stroke-width="3" fill="none"/>
+  <ellipse cx="22" cy="40" rx="16" ry="14" fill="#fbfaf6" stroke="#3a332c" stroke-width="2"/>
+  <ellipse cx="14" cy="47" rx="9" ry="7" fill="#f2c7b8"/><circle cx="11" cy="46" r="1.4" fill="#3a332c"/><circle cx="17" cy="46" r="1.4" fill="#3a332c"/>
+  <circle cx="18" cy="35" r="2.2" fill="#3a332c"/><circle cx="29" cy="35" r="2.2" fill="#3a332c"/>
+  <path d="M10 28l-6-6M34 28l6-6" stroke="#c9b48a" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="7" cy="32" rx="6" ry="3" fill="#fbfaf6" stroke="#3a332c" stroke-width="1.5"/><ellipse cx="38" cy="32" rx="6" ry="3" fill="#fbfaf6" stroke="#3a332c" stroke-width="1.5"/>
+  ${ribbon}</g></svg>`;
+}
+
+/* ================= きろく ================= */
+function viewRec() {
+  const st = S.stage || 0; const cc = catCorrect();
+  const total = Object.values(cc).reduce((a, b) => a + b, 0);
+  const next = STAGES[st + 1];
+  const acc = catAcc(); const sk = streak();
+  const worst = D.quiz.items.map(q => ({ q, s: qStat(q.id) })).filter(x => x.s && x.s.n >= 1 && x.s.c < x.s.n).sort((a, b) => a.s.c / a.s.n - b.s.c / b.s.n).slice(0, 5);
+  let hint = '';
+  if (next) {
+    const lack = D.qa.categories.filter(c => (cc[c.id] || 0) < next.cover);
+    hint = total < next.need ? `${next.name}まで あと正解${next.need - total}問` : '';
+    if (lack.length && st >= 1) hint += `${hint ? '。' : ''}${lack.map(c => c.label).join('・')}の飼料が足りません（バランスよく）`;
+  }
+  $view.innerHTML = `
+  <div class="card"><div class="cow">${cowSVG(st)}<div><div class="muted small">いまの段階</div><div class="big">${STAGES[st].name}</div>
+  <div class="small">累計正解 ${total}・連続給与 ${sk}日・学習 ${S.sessions.length}回</div></div></div>
+  ${hint ? `<p class="muted small">${esc(hint)}</p>` : ''}
+  ${S.lastMsg ? `<div class="say">${esc(S.lastMsg)}</div>` : '<div class="say">まなぶ タブで5分クイズをすると、牛が育ちます。</div>'}</div>
+  <h3>分類ごとの正答率（飼料設計表）</h3><div class="card">
+  ${D.qa.categories.map(c => { const a = acc[c.id]; const p = a.n ? Math.round(a.c / a.n * 100) : 0; return `<div class="meter"><span>${c.icon}${esc(c.label)}</span><div class="bar"><i style="width:${p}%"></i></div><span class="small">${a.n ? p + '%' : '－'}</span></div>`; }).join('')}</div>
+  ${worst.length ? `<h3>苦手な問題</h3><div class="card">${worst.map(x => `<p class="small" style="margin:6px 0">${esc(x.q.q)}<br><span class="muted">${x.s.c}/${x.s.n}回正解</span></p>`).join('')}</div>` : ''}
+  <h3>持ち帰り（宿題）</h3>
+  ${S.take.length ? S.take.map((t, i) => `<div class="card"><p class="q">${t.done ? '✅ ' : ''}${esc(t.q)}</p><div class="muted small">${esc(t.d)}</div>
+    <input type="text" data-memo="${i}" placeholder="メモ（誰に・何を調べる）" value="${esc(t.memo)}">
+    <div class="row" style="margin-top:6px"><a class="btn" href="#ask/c/${t.id}">カード</a><button class="btn" data-done="${i}">${t.done ? '未了に戻す' : '回答した'}</button><button class="btn" data-del="${i}">削除</button></div></div>`).join('') : '<p class="muted small">カードの「持ち帰り」で追加できます。</p>'}
+  <h3>カードがなかった質問</h3>
+  ${S.unk.length ? `<div class="card">${S.unk.map((u, i) => `<div class="row" style="align-items:center"><span style="flex:1">${esc(u.t)} <span class="muted small">${esc(u.d)}</span></span><button class="btn" data-udel="${i}">削除</button></div>`).join('')}</div>` : '<p class="muted small">検索で見つからなかった質問を記録できます。</p>'}
+  <h3>集計コード（専門員へ提出）</h3>
+  <div class="card"><p class="small">学習の記録を匿名のコードにします。氏名は入りません。専門員がまとめて集計し、みんなが苦手な所を研修に生かします。</p>
+  <label class="small">所属（任意）</label><input id="org" type="text" value="${esc(S.profile.org)}" placeholder="例：〇〇農業振興事務所">
+  <label class="small">経験年数（任意）</label><select id="yrs">${SH.YEARS.map(([v, l]) => `<option value="${v}" ${S.profile.y === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+  <button class="btn pri block" id="mk" style="margin-top:8px">コードを作る</button><div id="codeOut"></div></div>
+  <details class="no-print" style="margin-top:16px"><summary>記録を消す</summary><button class="btn block" id="wipe">この端末の学習記録をすべて消す</button></details>`;
+  $view.querySelectorAll('[data-memo]').forEach(el => el.onchange = () => { S.take[+el.dataset.memo].memo = el.value; save(); });
+  $view.querySelectorAll('[data-done]').forEach(b => b.onclick = () => { const t = S.take[+b.dataset.done]; t.done = !t.done; save(); viewRec(); });
+  $view.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { S.take.splice(+b.dataset.del, 1); save(); viewRec(); });
+  $view.querySelectorAll('[data-udel]').forEach(b => b.onclick = () => { S.unk.splice(+b.dataset.udel, 1); save(); viewRec(); });
+  document.getElementById('org').onchange = e => { S.profile.org = e.target.value.slice(0, 40); save(); };
+  document.getElementById('yrs').onchange = e => { S.profile.y = e.target.value; save(); };
+  document.getElementById('mk').onclick = makeCode;
+  document.getElementById('wipe').onclick = () => {
+    if (confirm('学習記録・持ち帰り・お気に入りをすべて消します。よろしいですか？')) { S = blank(); save(); viewRec(); toast('消しました'); }
+  };
+}
+async function makeCode() {
+  const q = {};
+  Object.entries(S.quiz).forEach(([id, s]) => { q[id] = [s.n, s.c]; });
+  const payload = { v: 1, d: SH.today(), o: S.profile.org || '', y: S.profile.y || '', q, u: S.unk.map(u => u.t).slice(-50), t: S.take.length, s: S.sessions.length, st: S.stage || 0 };
+  const code = await SH.encode(payload);
+  const out = document.getElementById('codeOut');
+  out.innerHTML = `<div class="code" style="margin-top:8px">${esc(code)}</div><div class="row" style="margin-top:6px"><button class="btn" id="cpc">コピー</button>${navigator.share ? '<button class="btn" id="shc">送る</button>' : ''}</div>`;
+  document.getElementById('cpc').onclick = () => copy(code);
+  const sh = document.getElementById('shc');
+  if (sh) sh.onclick = () => navigator.share({ title: '飼料ハンドブック集計コード', text: code }).catch(() => {});
+}
+
+/* ================= ルーター ================= */
+function route() {
+  const h = (location.hash || '#ask').slice(1).split('/');
+  const tab = h[0] || 'ask';
+  document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
+  window.scrollTo(0, 0);
+  if (tab === 'ask') h[1] === 'c' ? viewCard(h[2]) : viewAsk();
+  else if (tab === 'sub') h[1] === 'p' ? viewProgram(h[2]) : h[1] === 'diag' ? viewDiag() : h[1] === 'next' ? viewNext() : viewSub();
+  else if (tab === 'lib') h[1] === 'var' ? viewVar() : h[1] === 'sehi' ? viewSehi() : h[1] === 's' ? viewLibSrc(h[2]) : viewLib();
+  else if (tab === 'learn') h[1] === 'run' ? viewRun() : viewLearn();
+  else if (tab === 'rec') viewRec();
+  else viewAsk();
+}
+function netState() { document.getElementById('net').hidden = online(); }
+
+async function init() {
+  try {
+    const [qa, sub, src, vr, qz, fe] = await Promise.all(['qa', 'subsidies', 'sources', 'varieties', 'quiz', 'fertilizer'].map(SH.load));
+    Object.assign(D, { qa, sub, sources: src.sources, var: vr, quiz: qz, fert: fe });
+  } catch (e) {
+    $view.innerHTML = `<p class="empty">データを読み込めませんでした。通信できる場所で一度開いてください。<br><span class="small">${esc(e.message)}</span></p>`;
+    return;
+  }
+  buildIndex();
+  window.addEventListener('hashchange', route);
+  window.addEventListener('online', () => { netState(); route(); });
+  window.addEventListener('offline', () => { netState(); route(); });
+  netState(); route();
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+init();
+})();

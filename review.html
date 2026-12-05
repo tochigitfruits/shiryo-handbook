@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="googlebot" content="noindex,nofollow">
+<title>校閲用一覧｜飼料作物 現場ハンドブック</title>
+<link rel="stylesheet" href="style.css">
+<style>body{padding-bottom:24px}main{max-width:1100px}td{font-size:13px}@media print{th,td{font-size:10px}}</style>
+</head>
+<body>
+<header class="top"><h1>校閲用一覧（Q&A・クイズ）</h1></header>
+<main>
+  <p class="muted small">「確認中」のカードを校閲する一覧です。修正は data/qa.json・data/quiz.json に反映し、確認済みのカードは review を "checked" にします。</p>
+  <div class="row no-print"><button class="btn" id="c1">Q&A CSV</button><button class="btn" id="c2">クイズ CSV</button><button class="btn" onclick="window.print()">印刷</button></div>
+  <h2>Q&A カード</h2><div class="tw" id="t1"></div>
+  <h2>クイズ</h2><div class="tw" id="t2"></div>
+  <p class="small"><a href="index.html">ハンドブックへ戻る</a></p>
+</main>
+<script src="common.js"></script>
+<script>
+'use strict';
+(async () => {
+  const esc = SH.esc;
+  const [qa, quiz, src] = await Promise.all([SH.load('qa'), SH.load('quiz'), SH.load('sources')]);
+  const cl = id => (qa.categories.find(c => c.id === id) || {}).label || id;
+  const sn = x => { const s = src.sources.find(s => s.id === x.id); return (s ? s.org + '「' + s.title + '」' : x.id) + (x.p ? ' p.' + x.p : ''); };
+  const rows = qa.cards.map(c => [c.id, cl(c.cat), c.q, c.answer, (c.detail || []).join(' / '), c.caution || '', (c.src || []).map(sn).join(' / '), c.review]);
+  document.getElementById('t1').innerHTML = `<table><tr><th>id</th><th>分類</th><th>質問</th><th>結論</th><th>根拠</th><th>注意</th><th>出典</th><th>状態</th></tr>${rows.map(r => '<tr>' + r.map(v => `<td>${esc(v)}</td>`).join('') + '</tr>').join('')}</table>`;
+  const qrows = quiz.items.map(q => [q.id, cl(q.cat), q.lv, q.fy || '', q.q, q.c[q.a], q.c.filter((_, i) => i !== q.a).join(' / '), q.ex, q.qa]);
+  document.getElementById('t2').innerHTML = `<table><tr><th>id</th><th>分類</th><th>Lv</th><th>年度</th><th>問題</th><th>正解</th><th>誤答</th><th>解説</th><th>カード</th></tr>${qrows.map(r => '<tr>' + r.map(v => `<td>${esc(v)}</td>`).join('') + '</tr>').join('')}</table>`;
+  document.getElementById('c1').onclick = () => SH.download('qa_review.csv', SH.csv([['id', '分類', '質問', '結論', '根拠', '注意', '出典', '状態'], ...rows]));
+  document.getElementById('c2').onclick = () => SH.download('quiz_review.csv', SH.csv([['id', '分類', 'Lv', '年度', '問題', '正解', '誤答', '解説', 'カード'], ...qrows]));
+})();
+</script>
+</body>
+</html>

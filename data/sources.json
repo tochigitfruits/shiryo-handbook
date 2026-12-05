@@ -1,0 +1,275 @@
+{
+ "_note": "出典マスタ。本文の転載はせず、要約＋原典リンクで使う。checked は内容を確認した日。",
+ "sources": [
+  {
+   "id": "tochigi-manual-1",
+   "org": "栃木県",
+   "title": "飼料作物の栽培と利用（指導者向けマニュアル）分割(1) 地帯概要・栽培基準・作付体系・奨励品種",
+   "url": "https://www.pref.tochigi.lg.jp/g06/gyoseijyoho/documents/1_tochigi_saibaimanual1.pdf",
+   "priority": 1,
+   "checked": "2026-12-05",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-manual-2",
+   "org": "栃木県",
+   "title": "同 分割(2) 雑草防除・病害虫防除",
+   "url": "https://www.pref.tochigi.lg.jp/g06/gyoseijyoho/documents/1_tochigi_saibaimanual2.pdf",
+   "priority": 1,
+   "checked": "2026-12-05",
+   "readable": "text（薬剤表は列崩れ・原本確認要）"
+  },
+  {
+   "id": "tochigi-manual-3",
+   "org": "栃木県",
+   "title": "同 分割(3) 獣害対策・施肥設計",
+   "url": "https://www.pref.tochigi.lg.jp/g06/gyoseijyoho/documents/1_tochigi_saibaimanual3.pdf",
+   "priority": 1,
+   "checked": "2026-12-05",
+   "readable": "text（p.86表は列崩れ）"
+  },
+  {
+   "id": "tochigi-manual-4",
+   "org": "栃木県",
+   "title": "同 分割(4) 利用方式・作業機械・品質評価・コントラクター",
+   "url": "https://www.pref.tochigi.lg.jp/g06/gyoseijyoho/documents/2_tochigisai_baimanual.pdf",
+   "priority": 1,
+   "checked": "2026-12-05",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-manual-5",
+   "org": "栃木県",
+   "title": "同 分割(5) 飼料特性・給与例・疾病",
+   "url": "https://www.pref.tochigi.lg.jp/g06/gyoseijyoho/documents/3_tochigi_saibaimanual.pdf",
+   "priority": 1,
+   "checked": "2026-12-05",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-hinshu-r8",
+   "org": "栃木県",
+   "title": "令和8年度飼料作物奨励品種等特性表",
+   "url": "https://www.pref.tochigi.lg.jp/g06/gyoseijyoho/documents/20260213173204.pdf",
+   "priority": 1,
+   "checked": "2026-12-05",
+   "readable": "text（一部記号の列対応は原本確認要）"
+  },
+  {
+   "id": "tochigi-wcs-point",
+   "org": "栃木県",
+   "title": "高品質な稲WCS生産のポイントについて（令和8年10月）",
+   "url": "https://www.pref.tochigi.lg.jp/g06/gyoseijyoho/documents/20261014102943.pdf",
+   "priority": 1,
+   "checked": "2026-12-05",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-suiden-merit",
+   "org": "栃木県",
+   "title": "水田での飼料作物生産のメリットについて（令和8年10月）",
+   "url": "https://www.pref.tochigi.lg.jp/g06/gyoseijyoho/documents/20261014102901.pdf",
+   "priority": 1,
+   "checked": "2026-12-05",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-kankyoshiryo",
+   "org": "栃木県",
+   "title": "環境飼料（資料一覧ページ）",
+   "url": "https://www.pref.tochigi.lg.jp/g06/gyoseijyoho/kanyoshiryo.html",
+   "priority": 1,
+   "checked": "2026-12-05",
+   "readable": "html"
+  },
+  {
+   "id": "tochigi-sehikijun-h29",
+   "org": "栃木県",
+   "title": "栃木県農作物施肥基準（平成29年3月）第5章(8) 飼料作物（pp.124-129）",
+   "url": "https://www.pref.tochigi.lg.jp/g04/work/nougyou/keiei-gijyutsu/documents/t_sehi_5_8.pdf",
+   "priority": 1,
+   "checked": "2026-12-05",
+   "readable": "スキャン画像。2026-12-05に画像から読み取り（作型模式図の日付は未数値化）"
+  },
+  {
+   "id": "tochigi-vision-r8",
+   "org": "栃木県農業再生協議会",
+   "title": "令和8(2026)年度栃木県水田収益力強化ビジョン（産地交付金の活用方法の概要を含む）",
+   "url": "https://www.tcchu-ja.or.jp/saiseikyo/vision/",
+   "priority": 1,
+   "checked": "2026-12-05",
+   "readable": "text（提供PDF 260930-2.pdf）"
+  },
+  {
+   "id": "tochigi-vision-r6",
+   "org": "栃木県農業再生協議会／関東農政局掲載",
+   "title": "令和6(2024)年度栃木県水田収益力強化ビジョン",
+   "url": "https://www.maff.go.jp/kanto/seisan/attach/pdf/suiden_syuueki_kyouka_visionR6-2.pdf",
+   "priority": 2,
+   "checked": "2026-12-05",
+   "readable": "text（令和6年度版。令和8年度版は未確認）"
+  },
+  {
+   "id": "tochigi-saiseikyo",
+   "org": "栃木県農業再生協議会",
+   "title": "栃木県農業再生協議会（ビジョン・産地交付金の県設定）",
+   "url": "https://www.tcchu-ja.or.jp/saiseikyo/",
+   "priority": 2,
+   "checked": "2026-12-05",
+   "readable": "html"
+  },
+  {
+   "id": "maff-suikatsu",
+   "org": "農林水産省",
+   "title": "水田活用の直接支払交付金（制度ページ）",
+   "url": "https://www.maff.go.jp/j/syouan/keikaku/soukatu/220816.html",
+   "priority": 2,
+   "checked": "2026-12-05",
+   "readable": "html"
+  },
+  {
+   "id": "maff-r8-pr",
+   "org": "農林水産省",
+   "title": "令和8年度予算概算決定 水田活用の直接支払交付金等（PR版）",
+   "url": "https://www.maff.go.jp/j/budget/pdf/r8kettei_pr4.pdf",
+   "priority": 2,
+   "checked": "2026-12-05",
+   "readable": "text"
+  },
+  {
+   "id": "maff-r8-qa",
+   "org": "農林水産省",
+   "title": "令和8年産 水田活用の直接支払交付金予算に係るQ&A（令和8年4月8日時点）",
+   "url": "https://www.maff.go.jp/j/syouan/keikaku/soukatu/attach/pdf/220816-73.pdf",
+   "priority": 2,
+   "checked": "2026-12-05",
+   "readable": "text（一部のみ確認）"
+  },
+  {
+   "id": "maff-pamph",
+   "org": "農林水産省",
+   "title": "経営所得安定対策等の概要（パンフレット）",
+   "url": "https://www.maff.go.jp/j/kobetu_ninaite/keiei/pdf/attach/pdf/pamph-24.pdf",
+   "priority": 2,
+   "checked": "2026-12-05",
+   "readable": "text"
+  },
+  {
+   "id": "maff-mizuhari",
+   "org": "農林水産省（郡山市掲載）",
+   "title": "5年水張りルールの変更について（令和7年4月）",
+   "url": "https://www.city.koriyama.lg.jp/uploaded/life/150304_323707_misc.pdf",
+   "priority": 2,
+   "checked": "2026-12-05",
+   "readable": "text"
+  },
+  {
+   "id": "maff-hatachika",
+   "org": "農林水産省",
+   "title": "畑地化促進事業の要望調査について（令和8年度単価表）",
+   "url": "https://www.maff.go.jp/j/syouan/keikaku/soukatu/hatatika_youbou.html",
+   "priority": 2,
+   "checked": "2026-12-05",
+   "readable": "html"
+  },
+  {
+   "id": "maff-r9-shin",
+   "org": "農林水産省",
+   "title": "新たな水田政策（コメの中長期対策）の基本的考え方・仕組み（令和9年度概算要求 参考資料）",
+   "url": "https://www.maff.go.jp/j/kanbo/budget/attach/pdf/movie_r9yokyu-13.pdf",
+   "priority": 2,
+   "checked": "2026-12-05",
+   "readable": "text"
+  },
+  {
+   "id": "jacom-20261120",
+   "org": "農業協同組合新聞",
+   "title": "飼料用米 生産性向上で10a9万円 新水田政策の単価示す 農水省（2026-11-20）",
+   "url": "https://www.jacom.or.jp/articles/zzfs9JWRBRlYN4J-1j1Aw",
+   "priority": 3,
+   "checked": "2026-12-05",
+   "readable": "html（報道。確定は要綱で確認）"
+  },
+  {
+   "id": "maff-shiryo-r9",
+   "org": "農林水産省",
+   "title": "国産飼料生産・利用拡大対策（令和9年度概算要求PR版）",
+   "url": "https://www.maff.go.jp/j/budget/pdf/r9yokyu_pr032.pdf",
+   "priority": 2,
+   "checked": "2026-12-05",
+   "readable": "text（補助率とメニューの対応は図崩れ）"
+  },
+  {
+   "id": "maff-shiryo-koubo",
+   "org": "農林水産省",
+   "title": "国産飼料生産・利用拡大緊急対策事業（令和7年度補正）公募ページ",
+   "url": "https://www.maff.go.jp/j/supply/hozyo/chikusan/260916_230-1.html",
+   "priority": 2,
+   "checked": "2026-12-05",
+   "readable": "html"
+  },
+  {
+   "id": "maff-cluster-r9",
+   "org": "農林水産省",
+   "title": "畜産クラスター事業等（令和9年度概算要求 参考資料）",
+   "url": "https://www.maff.go.jp/j/kanbo/budget/attach/pdf/movie_r9yokyu-9.pdf",
+   "priority": 2,
+   "checked": "2026-12-05",
+   "readable": "text"
+  },
+  {
+   "id": "maff-esakatsu-r8",
+   "org": "農林水産省",
+   "title": "飼料生産基盤に立脚した酪農・肉用牛産地支援（令和8年度）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/esa_katu/attach/pdf/r8_esa_katu-12.pdf",
+   "priority": 2,
+   "checked": "2026-12-05",
+   "readable": "text"
+  },
+  {
+   "id": "gafsa-list",
+   "org": "日本草地畜産種子協会",
+   "title": "技術資料関係報告書（一覧）",
+   "url": "https://souchi.lin.gr.jp/skill/5.php",
+   "priority": 3,
+   "checked": "2026-12-05",
+   "readable": "html"
+  },
+  {
+   "id": "gafsa-wcs7",
+   "org": "日本草地畜産種子協会",
+   "title": "稲発酵粗飼料 生産・給与技術マニュアル 第7版（令和2年3月）",
+   "url": "https://souchi.lin.gr.jp/skill/pdf/manual_vol7.pdf",
+   "priority": 3,
+   "checked": "2026-12-05",
+   "readable": "文字化けのため画像から読み取り（取組みのポイント pp.1-4、Q&A pp.200-210）"
+  },
+  {
+   "id": "gafsa-nouko-r2",
+   "org": "日本草地畜産種子協会",
+   "title": "国産濃厚飼料の生産・利用に関する事例集（令和2年3月）",
+   "url": "https://souchi.lin.gr.jp/skill/pdf/concentrated-feed_cases202003.pdf",
+   "priority": 3,
+   "checked": "2026-12-05",
+   "readable": "text"
+  },
+  {
+   "id": "gafsa-shoryoku-r8",
+   "org": "日本草地畜産種子協会",
+   "title": "飼料作物生産に応用可能な省力的・効率的栽培技術の生産事例集（令和8年4月）",
+   "url": "https://souchi.lin.gr.jp/skill/pdf/2026_advancedcase_study_report.pdf",
+   "priority": 3,
+   "checked": null,
+   "readable": "未確認"
+  },
+  {
+   "id": "gafsa-zasso-r8",
+   "org": "日本草地畜産種子協会",
+   "title": "草地改良技術等普及対策優良事例集（令和8年3月）",
+   "url": "https://souchi.lin.gr.jp/pdf/202603_grassland-technology_case.pdf",
+   "priority": 3,
+   "checked": null,
+   "readable": "未確認"
+  }
+ ]
+}

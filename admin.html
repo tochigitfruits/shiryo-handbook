@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="googlebot" content="noindex,nofollow">
+<title>集計（専門員向け）｜飼料作物 現場ハンドブック</title>
+<link rel="stylesheet" href="style.css">
+<style>body{padding-bottom:24px}main{max-width:960px}</style>
+</head>
+<body>
+<header class="top"><h1>学習記録の集計（専門員向け）</h1></header>
+<main>
+  <p class="muted small">各自の「きろく」タブで作った集計コードを貼り付けてください。複数のコードは改行で区切ってまとめて貼れます。データはこの端末の中だけで処理し、外部には送りません。</p>
+  <textarea id="in" rows="7" placeholder="SH1z.xxxx..."></textarea>
+  <div class="row no-print" style="margin-top:8px">
+    <button class="btn pri" id="go">集計する</button>
+    <button class="btn" id="csv" disabled>問題別CSV</button>
+    <button class="btn" id="csv2" disabled>未収載の質問CSV</button>
+    <button class="btn" onclick="window.print()">印刷</button>
+  </div>
+  <div id="out"></div>
+  <p class="small"><a href="index.html">ハンドブックへ戻る</a></p>
+</main>
+<script src="common.js"></script>
+<script>
+'use strict';
+(async () => {
+  const esc = SH.esc;
+  const [qa, quiz] = await Promise.all([SH.load('qa'), SH.load('quiz')]);
+  const cats = qa.categories; const items = quiz.items;
+  const cl = id => (cats.find(c => c.id === id) || {}).label || id;
+  let lastQ = [], lastU = [];
+  document.getElementById('go').onclick = async () => {
+    const codes = [...new Set((document.getElementById('in').value.match(/SH1[zj]\.[A-Za-z0-9_-]+/g) || []))];
+    const recs = []; const errs = [];
+    for (const c of codes) { try { recs.push(await SH.decode(c)); } catch (e) { errs.push(e.message); } }
+    const out = document.getElementById('out');
+    if (!recs.length) { out.innerHTML = '<p class="empty">読み取れるコードがありません。</p>'; return; }
+    // 問題別
+    const Q = {}; items.forEach(q => { Q[q.id] = { q, n: 0, c: 0, people: 0 }; });
+    const C = {}; cats.forEach(c => { C[c.id] = { n: 0, c: 0 }; });
+    const byY = {}; const U = {};
+    recs.forEach(r => {
+      const y = r.y || '未回答'; byY[y] = byY[y] || { people: 0, n: 0, c: 0 }; byY[y].people++;
+      Object.entries(r.q || {}).forEach(([id, [n, c]]) => {
+        if (!Q[id]) return; Q[id].n += n; Q[id].c += c; Q[id].people++;
+        C[Q[id].q.cat].n += n; C[Q[id].q.cat].c += c; byY[y].n += n; byY[y].c += c;
+      });
+      (r.u || []).forEach(t => { U[t] = (U[t] || 0) + 1; });
+    });
+    const pct = (c, n) => n ? Math.round(c / n * 100) : null;
+    const worst = Object.values(Q).filter(x => x.n >= 3).sort((a, b) => a.c / a.n - b.c / b.n).slice(0, 10);
+    const yl = v => (SH.YEARS.find(x => x[0] === v) || [v, v])[1];
+    lastQ = Object.values(Q); lastU = Object.entries(U).sort((a, b) => b[1] - a[1]);
+    out.innerHTML = `
+      <h2>概要</h2><div class="card">提出 <b>${recs.length}</b> 人・学習回数 計 <b>${recs.reduce((a, r) => a + (r.s || 0), 0)}</b> 回・持ち帰り 計 <b>${recs.reduce((a, r) => a + (r.t || 0), 0)}</b> 件${errs.length ? `<br><span class="muted small">読めなかったコード ${errs.length} 件</span>` : ''}</div>
+      <h2>分類別の正答率</h2><div class="card">${cats.map(c => { const p = pct(C[c.id].c, C[c.id].n); return `<div class="meter"><span>${c.icon}${esc(c.label)}</span><div class="bar"><i style="width:${p || 0}%"></i></div><span class="small">${p === null ? '－' : p + '%'}</span></div>`; }).join('')}</div>
+      <h2>正答率の低い問題（3回以上出題）</h2><div class="card tw"><table><tr><th>問題</th><th>分類</th><th class="num">正答率</th><th class="num">回答数</th></tr>
+      ${worst.map(x => `<tr><td>${esc(x.q.q)}<div class="muted small">正解：${esc(x.q.c[x.q.a])}</div></td><td>${esc(cl(x.q.cat))}</td><td class="num"><b>${pct(x.c, x.n)}%</b></td><td class="num">${x.n}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">データ不足</td></tr>'}</table></div>
+      <h2>経験年数別</h2><div class="card tw"><table><tr><th>経験年数</th><th class="num">人数</th><th class="num">正答率</th></tr>
+      ${Object.entries(byY).map(([y, v]) => `<tr><td>${esc(yl(y))}</td><td class="num">${v.people}</td><td class="num">${pct(v.c, v.n) ?? '－'}%</td></tr>`).join('')}</table></div>
+      <h2>カードがなかった質問（Q&A追加の候補）</h2><div class="card">${lastU.length ? lastU.map(([t, n]) => `<div>${esc(t)} <span class="muted small">×${n}</span></div>`).join('') : '<span class="muted">なし</span>'}</div>`;
+    document.getElementById('csv').disabled = false; document.getElementById('csv2').disabled = false;
+  };
+  document.getElementById('csv').onclick = () => SH.download(`shiryo_quiz_${SH.today()}.csv`, SH.csv([['id', '分類', '問題', '正解', '回答数', '正解数', '正答率(%)', '回答者数'], ...lastQ.map(x => [x.q.id, cl(x.q.cat), x.q.q, x.q.c[x.q.a], x.n, x.c, x.n ? Math.round(x.c / x.n * 100) : '', x.people])]));
+  document.getElementById('csv2').onclick = () => SH.download(`shiryo_unknown_${SH.today()}.csv`, SH.csv([['質問', '件数'], ...lastU]));
+})();
+</script>
+</body>
+</html>
