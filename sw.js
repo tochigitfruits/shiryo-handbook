@@ -1,5 +1,5 @@
 /* オフライン対応：アプリ本体とデータを端末に保存。データは通信できるときに裏で更新する。 */
-const CACHE = 'shiryo-v5';
+const CACHE = 'shiryo-v6';
 const ASSETS = ['./', 'index.html', 'style.css', 'common.js', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'favicon.ico',
   'data/qa.json', 'data/subsidies.json', 'data/sources.json', 'data/varieties.json', 'data/quiz.json', 'data/fertilizer.json', 'data/meta.json', 'data/municipal.json', 'data/games.json', 'vendor/qrcode.js',
   'admin.html', 'review.html'];
