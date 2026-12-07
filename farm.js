@@ -813,6 +813,25 @@ function runShow(c, L) {
   <a class="btn block" href="#farm/card">記念カードを作る</a>`;
 }
 
+/* ---------- LINEで送る ---------- */
+function lineShare(text) {
+  const url = 'https://line.me/R/share?text=' + encodeURIComponent(text);
+  const w = window.open(url, '_blank'); if (!w) location.href = url;
+}
+function baseUrl() { return location.href.replace(/[#?].*$/, '').replace(/index\.html$/, ''); }
+function sendIdText() {
+  return `【飼料作物 現場ハンドブック】\nプレゼント受け取り用の牧場IDです：${f.uid}\n\n（贈る人へ）このIDだけで受け取れるプレゼントコードはこちらから作れます\n${baseUrl()}admin.html#gift=${f.uid}`;
+}
+function giftBox() {
+  return `<div class="card"><b>🎁 プレゼントを受け取る</b><p class="small">牧場ID <b style="font-family:ui-monospace,monospace">${esc(f.uid)}</b> を、贈ってくれる人にLINEで送ります。送り先はLINEで選べます。届いたコードはこの牧場でしか受け取れません。</p>
+  <div class="row"><button class="btn pri" id="sendLine">LINEで牧場IDを送る</button>${navigator.share ? '<button class="btn" id="sendOther">ほかのアプリで送る</button>' : ''}<button class="btn" id="cpid">IDをコピー</button></div></div>`;
+}
+function bindGiftBox() {
+  const a = $('sendLine'); if (a) a.onclick = () => lineShare(sendIdText());
+  const b = $('sendOther'); if (b) b.onclick = () => navigator.share({ text: sendIdText() }).catch(() => {});
+  const c = $('cpid'); if (c) c.onclick = () => A.copy(f.uid);
+}
+
 /* ---------- 交流（QR） ---------- */
 async function encodeAs(prefix, obj) { return (await SH.encode(obj)).replace(/^SH1/, prefix); }
 async function decodeAny(code) {
@@ -831,6 +850,7 @@ function viewSwap(code) {
   <video id="vid" playsinline muted style="width:100%;display:none;border-radius:8px;margin-top:6px"></video><canvas id="cv" hidden></canvas>
   <textarea id="pc" rows="2" placeholder="またはコードを貼り付け（SHC1… / SHT1…）" style="margin-top:6px"></textarea><button class="btn block" id="rd" style="margin-top:6px">読み込む</button>
   <div id="res"></div></div>
+  ${giftBox()}
   <p class="muted small">交流した牧場 ${f.friends.length}軒。交流が多いほど、生まれる子牛の能力に良い組合せが出やすくなります（上限あり）。</p>`;
   $('mkc').onclick = async () => {
     const c = all().find(x => x.id === $('mc').value) || f.cow;
@@ -842,7 +862,13 @@ function viewSwap(code) {
   };
   $('rd').onclick = () => readCode($('pc').value);
   $('cam').onclick = startCam;
-  if (code) { readCode(decodeURIComponent(code)); return; }
+  bindGiftBox();
+  if (code) {
+    const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    if (!standalone) $('res').insertAdjacentHTML('beforebegin', `<div class="say small" style="margin:8px 0">ホーム画面のアイコンからこのアプリを使っている場合、受け取りはアプリ側でしてください（ブラウザとアプリは記録が別です）。<br>下のボタンでコードをコピー → アプリの「農場 → 交流」の欄に貼り付けて「読み込む」。</div><button class="btn block" id="cpcode">コードをコピー</button>`);
+    const cc = $('cpcode'); if (cc) cc.onclick = () => A.copy(decodeURIComponent(code));
+    readCode(decodeURIComponent(code)); return;
+  }
   if (swapIn) showIn();
 }
 async function loadJsQR() {
@@ -977,14 +1003,14 @@ function viewSet() {
   const r = onRest(); const t = today();
   V().innerHTML = back() + `<h2>⚙️ 設定</h2>
   <div class="card"><label class="small">牧場名（任意・本名や所属は入れない）</label><input type="text" id="fn" value="${esc(f.name)}" maxlength="20" placeholder="例：なかよし牧場"></div>
-  <div class="card"><b>牧場ID：<span style="font-family:ui-monospace,monospace;font-size:20px">${esc(f.uid)}</span></b> <button class="btn" id="cpid">コピー</button><p class="muted small">プレゼントを受け取るときに、贈る人へ伝えるIDです。この牧場だけが受け取れるコードを作れます。</p></div>
+  ${giftBox()}
   <div class="card"><label class="row" style="align-items:center"><input type="checkbox" id="sd" ${f.show ? 'checked' : ''}> 死亡までの日数を表示する</label><p class="muted small">オフでも、牛の様子（元気がない・不調・病気）は表示されます。</p></div>
   <div class="card"><b>おやすみ届</b>${pic('helper', '🧑‍🌾', 'tiny')}<p class="small">出張・休暇のあいだ、酪農ヘルパーが世話をします。期間中は体調が悪くなりません。回数の制限はありません（1回${F.health.restMax}日まで・延長できます）。</p>
   ${r ? `<p class="small">おやすみ届中：${r.from}〜${r.to}</p><div class="row"><button class="btn" id="ext">${F.health.restMax}日延長</button><button class="btn" id="end">今日で終える</button></div>`
     : `<label class="small">最終日</label><input type="date" id="rt" min="${t}" max="${SH.addDays(t, F.health.restMax - 1)}" value="${SH.addDays(t, 6)}"><button class="btn pri block" id="rs" style="margin-top:6px">おやすみ届を出す</button>`}</div>
   <div class="card small">今の猶予：${thresholds().join(' / ')}日（元気がない／不調／病気／死亡）。知識の定着率 ${Math.round(mastery() * 100)}%（復習で長い間隔まで進んだ問題の割合）が上がると猶予が延びます。</div>
   <a class="btn block" href="#farm/rec">学習記録・集計コード</a>`;
-  $('cpid').onclick = () => A.copy(f.uid);
+  bindGiftBox();
   $('fn').onchange = e => { f.name = e.target.value.trim().slice(0, 20); A.save(); };
   $('sd').onchange = e => { f.show = e.target.checked; A.save(); };
   const rs = $('rs'); if (rs) rs.onclick = () => { const to = $('rt').value; if (!to || to < t) return; f.rests.push({ from: t, to }); A.save(); A.toast('おやすみ届を出しました'); keep(viewSet); };

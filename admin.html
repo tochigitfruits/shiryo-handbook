@@ -53,6 +53,8 @@
   let lastQ = [], lastU = [];
   const farmCfg = await SH.load('farm');
   document.getElementById('gg').innerHTML = farmCfg.shop.filter(s => s.gift).map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join('');
+  const gm = /gift=([A-Za-z0-9]{6})/.exec(location.hash);
+  if (gm) { document.getElementById('gt').value = gm[1].toUpperCase(); const d = new Date(); d.setDate(d.getDate() + 30); document.getElementById('ge').value = d.toISOString().slice(0, 10); setTimeout(() => document.getElementById('gb').scrollIntoView({ block: 'center' }), 300); }
   document.getElementById('gb').onclick = async () => {
     const obj = { t: 'train', n: 'プレゼント', g: document.getElementById('gg').value, m: document.getElementById('gm').value.trim(), id: Math.random().toString(36).slice(2, 10) };
     const to = document.getElementById('gt').value.trim().toUpperCase(); if (to) obj.to = to;
@@ -61,7 +63,12 @@
     const code = (await SH.encode(obj)).replace(/^SH1/, 'SHT1');
     const url = location.href.replace(/admin\.html.*$/, '') + '#farm/swap/' + code;
     let qr = ''; try { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = `<div style="background:#fff;padding:8px;border-radius:8px;margin-top:8px;text-align:center;max-width:320px">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div>`; } catch (e) {}
-    document.getElementById('go2').innerHTML = qr + `<div class="code" style="margin-top:6px">${esc(url)}</div><p class="muted small">${to ? `牧場ID ${esc(to)} だけが受け取れます。` : '牧場IDなし：コードを知っている人は誰でも受け取れます（1端末1回）。'}${exp ? `期限 ${esc(exp)}。` : ''}スマホのカメラで読むとアプリが開きます。</p>`;
+    const msg = `【飼料作物 現場ハンドブック】プレゼントが届きました🎁\n${obj.m}\n\n下のリンクを開いて「受け取る」を押してください${exp ? `（受け取り期限 ${exp}）` : ''}\n${url}\n\n※ホーム画面のアイコンからアプリを使っている人は、このメッセージをコピーして、アプリの「農場 → 交流」の欄に貼り付けて「読み込む」を押してください。`;
+    document.getElementById('go2').innerHTML = qr + `<div class="row" style="margin-top:8px"><button class="btn pri" id="gl">LINEで送る</button><button class="btn" id="gc">リンクをコピー</button></div>
+      <div class="code" style="margin-top:6px">${esc(url)}</div>
+      <p class="muted small">${to ? `牧場ID ${esc(to)} だけが受け取れます。` : '牧場IDなし：コードを知っている人は誰でも受け取れます（1端末1回）。'}${exp ? `期限 ${esc(exp)}。` : ''}スマホのカメラで読むか、リンクを開くとアプリが開きます。</p>`;
+    document.getElementById('gl').onclick = () => { const u = 'https://line.me/R/share?text=' + encodeURIComponent(msg); const w = window.open(u, '_blank'); if (!w) location.href = u; };
+    document.getElementById('gc').onclick = () => navigator.clipboard.writeText(url).then(() => alert('コピーしました')).catch(() => {});
   };
   document.getElementById('tc').innerHTML = '<option value="">なし</option>' + cats.map(c => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
   document.getElementById('tg').onclick = async () => {
