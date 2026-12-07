@@ -819,477 +819,477 @@
   "corn-3": {
    "no": "164",
    "ja": "トウモロコシ（収穫期・黄熟）",
-   "ready": false
+   "ready": true
   },
   "corn-lodged": {
    "no": "165",
    "ja": "トウモロコシ（倒伏）",
-   "ready": false
+   "ready": true
   },
   "grass-1": {
    "no": "166",
    "ja": "牧草地（まばら）",
-   "ready": false
+   "ready": true
   },
   "grass-2": {
    "no": "167",
    "ja": "牧草地（普通）",
-   "ready": false
+   "ready": true
   },
   "grass-3": {
    "no": "168",
    "ja": "牧草地（密）",
-   "ready": false
+   "ready": true
   },
   "grass-head": {
    "no": "169",
    "ja": "牧草（出穂）",
-   "ready": false
+   "ready": true
   },
   "italian": {
    "no": "170",
    "ja": "イタリアンライグラス",
-   "ready": false
+   "ready": true
   },
   "sorghum": {
    "no": "171",
    "ja": "ソルガム",
-   "ready": false
+   "ready": true
   },
   "wcs-paddy": {
    "no": "172",
    "ja": "WCS用イネの田",
-   "ready": false
+   "ready": true
   },
   "wcs-roll": {
    "no": "173",
    "ja": "WCS用イネのロール",
-   "ready": false
+   "ready": true
   },
   "weedy": {
    "no": "174",
    "ja": "雑草だらけの草地",
-   "ready": false
+   "ready": true
   },
   "few-weeds": {
    "no": "175",
    "ja": "雑草の少ない草地",
-   "ready": false
+   "ready": true
   },
   "clean-grass": {
    "no": "176",
    "ja": "きれいな草地",
-   "ready": false
+   "ready": true
   },
   "w-gishigishi": {
    "no": "177",
    "ja": "雑草：ギシギシ",
-   "ready": false
+   "ready": true
   },
   "w-warunasubi": {
    "no": "178",
    "ja": "雑草：ワルナスビ",
-   "ready": false
+   "ready": true
   },
   "w-ichibi": {
    "no": "179",
    "ja": "雑草：イチビ",
-   "ready": false
+   "ready": true
   },
   "w-arechiuri": {
    "no": "180",
    "ja": "雑草：アレチウリ",
-   "ready": false
+   "ready": true
   },
   "hay": {
    "no": "181",
    "ja": "乾草",
-   "ready": false
+   "ready": true
   },
   "good-silage": {
    "no": "182",
    "ja": "良質サイレージ",
-   "ready": false
+   "ready": true
   },
   "bad-silage": {
    "no": "183",
    "ja": "変敗サイレージ",
-   "ready": false
+   "ready": true
   },
   "tmr": {
    "no": "184",
    "ja": "TMR",
-   "ready": false
+   "ready": true
   },
   "rice-straw": {
    "no": "185",
    "ja": "稲わら",
-   "ready": false
+   "ready": true
   },
   "compost": {
    "no": "186",
    "ja": "堆肥の山",
-   "ready": false
+   "ready": true
   },
   "seed-bag": {
    "no": "187",
    "ja": "種子袋",
-   "ready": false
+   "ready": true
   },
   "fert-bag": {
    "no": "188",
    "ja": "肥料袋",
-   "ready": false
+   "ready": true
   },
   "soil-test": {
    "no": "189",
    "ja": "土壌採取と分析票",
-   "ready": false
+   "ready": true
   },
   "moisture": {
    "no": "190",
    "ja": "水分計",
-   "ready": false
+   "ready": true
   },
   "tilled": {
    "no": "191",
    "ja": "耕起した畑",
-   "ready": false
+   "ready": true
   },
   "tractor": {
    "no": "192",
    "ja": "トラクタ",
-   "ready": false
+   "ready": true
   },
   "mower": {
    "no": "193",
    "ja": "モーア",
-   "ready": false
+   "ready": true
   },
   "tedder": {
    "no": "194",
    "ja": "テッダ",
-   "ready": false
+   "ready": true
   },
   "rake": {
    "no": "195",
    "ja": "レーキ",
-   "ready": false
+   "ready": true
   },
   "baler": {
    "no": "196",
    "ja": "ロールベーラ",
-   "ready": false
+   "ready": true
   },
   "wrapper": {
    "no": "197",
    "ja": "ラッピングマシン",
-   "ready": false
+   "ready": true
   },
   "harvester": {
    "no": "198",
    "ja": "コーンハーベスタ",
-   "ready": false
+   "ready": true
   },
   "wcs-harvester": {
    "no": "199",
    "ja": "WCS収穫機",
-   "ready": false
+   "ready": true
   },
   "spreader": {
    "no": "200",
    "ja": "マニュアスプレッダ",
-   "ready": false
+   "ready": true
   },
   "broadcaster": {
    "no": "201",
    "ja": "ブロードキャスタ",
-   "ready": false
+   "ready": true
   },
   "seeder": {
    "no": "202",
    "ja": "播種機",
-   "ready": false
+   "ready": true
   },
   "plow": {
    "no": "203",
    "ja": "プラウ",
-   "ready": false
+   "ready": true
   },
   "grab": {
    "no": "204",
    "ja": "ベールグラブ",
-   "ready": false
+   "ready": true
   },
   "mixer": {
    "no": "205",
    "ja": "TMRミキサー",
-   "ready": false
+   "ready": true
   },
   "loader": {
    "no": "206",
    "ja": "ホイールローダ",
-   "ready": false
+   "ready": true
   },
   "truck": {
    "no": "207",
    "ja": "トラック",
-   "ready": false
+   "ready": true
   },
   "drone": {
    "no": "208",
    "ja": "ドローン",
-   "ready": false
+   "ready": true
   },
   "contractor": {
    "no": "209",
    "ja": "コントラクターの作業班",
-   "ready": false
+   "ready": true
   },
   "coin": {
    "no": "210",
    "ja": "学習ポイントの硬貨",
-   "ready": false
+   "ready": true
   },
   "money-bag": {
    "no": "211",
    "ja": "資金袋",
-   "ready": false
+   "ready": true
   },
   "bill": {
    "no": "212",
    "ja": "つけ払いの請求書",
-   "ready": false
+   "ready": true
   },
   "report": {
    "no": "213",
    "ja": "月次レポート",
-   "ready": false
+   "ready": true
   },
   "stock-box": {
    "no": "214",
    "ja": "飼料在庫の箱",
-   "ready": false
+   "ready": true
   },
   "title-1": {
    "no": "215",
    "ja": "称号バッジ 見習い",
-   "ready": false
+   "ready": true
   },
   "title-2": {
    "no": "216",
    "ja": "称号バッジ 担当",
-   "ready": false
+   "ready": true
   },
   "title-3": {
    "no": "217",
    "ja": "称号バッジ 中堅",
-   "ready": false
+   "ready": true
   },
   "title-4": {
    "no": "218",
    "ja": "称号バッジ 名人",
-   "ready": false
+   "ready": true
   },
   "title-5": {
    "no": "219",
    "ja": "称号バッジ 伝説",
-   "ready": false
+   "ready": true
   },
   "cat-shukaku": {
    "no": "220",
    "ja": "分野バッジ 収穫・調製",
-   "ready": false
+   "ready": true
   },
   "cat-hinshu": {
    "no": "221",
    "ja": "分野バッジ 品種",
-   "ready": false
+   "ready": true
   },
   "cat-sehi": {
    "no": "222",
    "ja": "分野バッジ 施肥",
-   "ready": false
+   "ready": true
   },
   "cat-zasso": {
    "no": "223",
    "ja": "分野バッジ 雑草・病害虫",
-   "ready": false
+   "ready": true
   },
   "cat-eiyo": {
    "no": "224",
    "ja": "分野バッジ 栄養・給与",
-   "ready": false
+   "ready": true
   },
   "cat-seido": {
    "no": "225",
    "ja": "分野バッジ 制度",
-   "ready": false
+   "ready": true
   },
   "streak-7": {
    "no": "226",
    "ja": "連続メダル 7日",
-   "ready": false
+   "ready": true
   },
   "streak-30": {
    "no": "227",
    "ja": "連続メダル 30日",
-   "ready": false
+   "ready": true
   },
   "streak-100": {
    "no": "228",
    "ja": "連続メダル 100日",
-   "ready": false
+   "ready": true
   },
   "streak-365": {
    "no": "229",
    "ja": "連続メダル 365日",
-   "ready": false
+   "ready": true
   },
   "levelup": {
    "no": "230",
    "ja": "レベルアップ（星と紙ふぶき）",
-   "ready": false
+   "ready": true
   },
   "mission": {
    "no": "231",
    "ja": "ミッション達成の印",
-   "ready": false
+   "ready": true
   },
   "chest": {
    "no": "232",
    "ja": "宝箱（支援物資）",
-   "ready": false
+   "ready": true
   },
   "zukan": {
    "no": "233",
    "ja": "図鑑の本",
-   "ready": false
+   "ready": true
   },
   "ledger": {
    "no": "234",
    "ja": "牛台帳",
-   "ready": false
+   "ready": true
   },
   "milk-bottle": {
    "no": "235",
    "ja": "牛乳びん",
-   "ready": false
+   "ready": true
   },
   "cheese": {
    "no": "236",
    "ja": "チーズ",
-   "ready": false
+   "ready": true
   },
   "yogurt": {
    "no": "237",
    "ja": "ヨーグルト",
-   "ready": false
+   "ready": true
   },
   "icecream": {
    "no": "238",
    "ja": "アイスクリーム",
-   "ready": false
+   "ready": true
   },
   "butter": {
    "no": "239",
    "ja": "バター",
-   "ready": false
+   "ready": true
   },
   "guest-mark": {
    "no": "240",
    "ja": "預かり牛の目印（旗つき首輪）",
-   "ready": false
+   "ready": true
   },
   "handshake": {
    "no": "241",
    "ja": "握手する2人の農家",
-   "ready": false
+   "ready": true
   },
   "phones": {
    "no": "242",
    "ja": "スマホを見せ合う2人",
-   "ready": false
+   "ready": true
   },
   "seminar": {
    "no": "243",
    "ja": "研修会（講師と受講者）",
-   "ready": false
+   "ready": true
   },
   "letter": {
    "no": "244",
    "ja": "手紙",
-   "ready": false
+   "ready": true
   },
   "auction": {
    "no": "245",
    "ja": "子牛市場のせり",
-   "ready": false
+   "ready": true
   },
   "ship-calf": {
    "no": "246",
    "ja": "出荷トラックに乗る子牛",
-   "ready": false
+   "ready": true
   },
   "season-summer": {
    "no": "247",
    "ja": "夏の牛（麦わら帽子）",
-   "ready": false
+   "ready": true
   },
   "season-winter": {
    "no": "248",
    "ja": "冬の牛（マフラー）",
-   "ready": false
+   "ready": true
   },
   "season-spring": {
    "no": "249",
    "ja": "春の牛（桜）",
-   "ready": false
+   "ready": true
   },
   "season-autumn": {
    "no": "250",
    "ja": "秋の牛（紅葉）",
-   "ready": false
+   "ready": true
   },
   "season-newyear": {
    "no": "251",
    "ja": "正月の牛（しめ飾り）",
-   "ready": false
+   "ready": true
   },
   "birthday": {
    "no": "252",
    "ja": "誕生日の牛（ケーキ）",
-   "ready": false
+   "ready": true
   },
   "hot-sun": {
    "no": "253",
    "ja": "猛暑の太陽",
-   "ready": false
+   "ready": true
   },
   "rain": {
    "no": "254",
    "ja": "長雨の雲",
-   "ready": false
+   "ready": true
   },
   "typhoon": {
    "no": "255",
    "ja": "台風",
-   "ready": false
+   "ready": true
   },
   "snowman": {
    "no": "256",
    "ja": "雪だるまと牛舎",
-   "ready": false
+   "ready": true
   },
   "rainbow": {
    "no": "257",
    "ja": "虹",
-   "ready": false
+   "ready": true
   },
   "robot-rake": {
    "no": "258",
    "ja": "ロボット集草機（寄付記念）",
-   "ready": false
+   "ready": true
   }
  }
 }
