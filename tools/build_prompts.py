@@ -1,0 +1,98 @@
+"""画像プロンプト一式を作る: prompts.html / data/assets.json / 画像プロンプト.txt（引数で出力先）"""
+import json, sys, os, html
+sys.path.insert(0, os.path.dirname(__file__))
+from assets_list import L, GROUPS
+
+ROOT = os.path.join(os.path.dirname(__file__), '..')
+STYLE = ("Cute flat cartoon illustration in exactly the same style as the attached reference image of cows: "
+         "thick dark brown outlines, soft flat pastel colors, simple soft shading, gentle Japanese picture-book look. "
+         "Exactly ONE subject, centered, whole subject visible with a little margin. "
+         "Plain pure white background (#FFFFFF) with nothing else: no ground, no shadow, no scenery, no frame. "
+         "No text, no letters, no numbers, no watermark. Square 1:1 image.")
+
+def prompt(en):
+    return f"Subject: {en}.\n{STYLE}"
+
+assert len(L) == len({k for k, _, _ in L}), 'キー重複'
+items = [{"no": f"{i+1:03d}", "key": k, "ja": ja, "prompt": prompt(en)} for i, (k, ja, en) in enumerate(L)]
+
+# assets.json（既に ready のものは保持）
+ap = os.path.join(ROOT, 'data', 'assets.json')
+old = json.load(open(ap, encoding='utf-8'))['items'] if os.path.exists(ap) else {}
+assets = {"note": "画像の有無。ready=true の画像だけ表示し、無いものはアプリ側で代替表示する。tools/build_prompts.py が生成。",
+          "items": {it["key"]: {"no": it["no"], "ja": it["ja"], "ready": bool(old.get(it["key"], {}).get("ready"))} for it in items}}
+json.dump(assets, open(ap, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+# テキスト
+txt = ["Gemini 画像プロンプト（優先順）", "使い方：毎回、今の牛の絵（5頭並び）を参考画像として添付してから、1件ずつ貼り付けて作成。", ""]
+n = 0
+for g, c in GROUPS:
+    txt.append(f"======== {g}（{items[n]['no']}–{items[n+c-1]['no']}） ========")
+    for it in items[n:n+c]:
+        txt += ["", f"### {it['no']} {it['ja']}", it['prompt']]
+    n += c
+    txt.append("")
+out_txt = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'prompts.txt')
+open(out_txt, 'w', encoding='utf-8').write("\n".join(txt))
+
+# prompts.html
+data = json.dumps([{"no": it["no"], "ja": it["ja"], "p": it["prompt"]} for it in items], ensure_ascii=False)
+groups = json.dumps(GROUPS, ensure_ascii=False)
+page = """<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet"><meta name="googlebot" content="noindex,nofollow">
+<title>画像プロンプト｜飼料作物 現場ハンドブック</title>
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="stylesheet" href="style.css">
+<style>body{padding-bottom:24px}.p{font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0}
+.it.done{opacity:.55}.it.done .q:before{content:"✅ "}.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0}</style>
+</head><body>
+<header class="top"><h1>Gemini 画像プロンプト（優先順）</h1></header>
+<main>
+<div class="card small"><b>使い方</b><ol style="margin:6px 0;padding-left:1.4em">
+<li>Geminiで新しいチャットを開き、今の牛の絵（5頭並び）を添付する</li>
+<li>下の「コピー」→ Geminiに貼り付けて作成</li>
+<li>できたら「作成済み」にチェック（この端末に保存されます）</li>
+<li>上限まで作ったら、Geminiのライブラリを1画面12枚以下でスクショしてClaudeに貼る</li></ol>
+番号順に作ると取り込みが確実です。</div>
+<div class="sticky"><div class="row"><button class="btn" id="nx">次の未作成へ</button><label class="btn"><input type="checkbox" id="hide"> 作成済みを隠す</label></div>
+<div class="bar" style="margin-top:6px"><i id="pg"></i></div><div class="muted small" id="pt"></div></div>
+<div id="list"></div>
+<p class="small"><a href="index.html">ハンドブックへ戻る</a></p>
+</main>
+<script>
+'use strict';
+const D = __DATA__, G = __GROUPS__, K = 'shiryo.prompts';
+let done = {}; try { done = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) {}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function draw() {
+  const hide = document.getElementById('hide').checked; let n = 0, h = '';
+  G.forEach(([g, c]) => { const part = D.slice(n, n + c); n += c;
+    const rows = part.filter(x => !(hide && done[x.no]));
+    if (!rows.length) return;
+    h += `<h3>${esc(g)}</h3>` + rows.map(x => `<div class="card it ${done[x.no] ? 'done' : ''}" id="p${x.no}"><p class="q">${x.no}　${esc(x.ja)}</p><div class="p">${esc(x.p)}</div>
+    <div class="row"><button class="btn pri" data-c="${x.no}">コピー</button><label class="btn"><input type="checkbox" data-d="${x.no}" ${done[x.no] ? 'checked' : ''}> 作成済み</label></div></div>`).join(''); });
+  document.getElementById('list').innerHTML = h;
+  const k = D.filter(x => done[x.no]).length;
+  document.getElementById('pg').style.width = (k / D.length * 100) + '%';
+  document.getElementById('pt').textContent = `作成済み ${k} / ${D.length}`;
+}
+document.addEventListener('click', async e => {
+  const c = e.target.closest('[data-c]'); if (!c) return;
+  const x = D.find(y => y.no === c.dataset.c);
+  try { await navigator.clipboard.writeText(x.p); } catch (err) { const t = document.createElement('textarea'); t.value = x.p; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  c.textContent = 'コピーしました'; setTimeout(() => { c.textContent = 'コピー'; }, 1500);
+});
+document.addEventListener('change', e => {
+  const d = e.target.dataset && e.target.dataset.d; if (!d) return;
+  if (e.target.checked) done[d] = 1; else delete done[d];
+  try { localStorage.setItem(K, JSON.stringify(done)); } catch (err) {}
+  const y = window.scrollY; draw(); window.scrollTo(0, y);
+});
+document.getElementById('hide').onchange = draw;
+document.getElementById('nx').onclick = () => { const x = D.find(y => !done[y.no]); if (x) document.getElementById('p' + x.no).scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+draw();
+</script></body></html>
+""".replace('__DATA__', data).replace('__GROUPS__', groups)
+open(os.path.join(ROOT, 'prompts.html'), 'w', encoding='utf-8').write(page)
+print(len(items), 'items')

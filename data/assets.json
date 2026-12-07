@@ -1,0 +1,1290 @@
+{
+ "note": "画像の有無。ready=true の画像だけ表示し、無いものはアプリ側で代替表示する。tools/build_prompts.py が生成。",
+ "items": {
+  "cow-calf-sick": {
+   "no": "001",
+   "ja": "主役・病気（子牛）",
+   "ready": false
+  },
+  "cow-heifer-sick": {
+   "no": "002",
+   "ja": "主役・病気（育成牛）",
+   "ready": false
+  },
+  "cow-milker-sick": {
+   "no": "003",
+   "ja": "主役・病気（搾乳牛）",
+   "ready": false
+  },
+  "cow-preg-sick": {
+   "no": "004",
+   "ja": "主役・病気（初妊牛）",
+   "ready": false
+  },
+  "cow-elite-sick": {
+   "no": "005",
+   "ja": "主役・病気（高能力牛）",
+   "ready": false
+  },
+  "cow-calf-low": {
+   "no": "006",
+   "ja": "主役・元気がない（子牛）",
+   "ready": false
+  },
+  "cow-heifer-low": {
+   "no": "007",
+   "ja": "主役・元気がない（育成牛）",
+   "ready": false
+  },
+  "cow-milker-low": {
+   "no": "008",
+   "ja": "主役・元気がない（搾乳牛）",
+   "ready": false
+  },
+  "cow-preg-low": {
+   "no": "009",
+   "ja": "主役・元気がない（初妊牛）",
+   "ready": false
+  },
+  "cow-elite-low": {
+   "no": "010",
+   "ja": "主役・元気がない（高能力牛）",
+   "ready": false
+  },
+  "cow-calf-happy": {
+   "no": "011",
+   "ja": "主役・回復して喜ぶ（子牛）",
+   "ready": false
+  },
+  "cow-heifer-happy": {
+   "no": "012",
+   "ja": "主役・回復して喜ぶ（育成牛）",
+   "ready": false
+  },
+  "cow-milker-happy": {
+   "no": "013",
+   "ja": "主役・回復して喜ぶ（搾乳牛）",
+   "ready": false
+  },
+  "cow-preg-happy": {
+   "no": "014",
+   "ja": "主役・回復して喜ぶ（初妊牛）",
+   "ready": false
+  },
+  "cow-elite-happy": {
+   "no": "015",
+   "ja": "主役・回復して喜ぶ（高能力牛）",
+   "ready": false
+  },
+  "cow-calf-eat": {
+   "no": "016",
+   "ja": "主役・食べている（子牛）",
+   "ready": false
+  },
+  "cow-heifer-eat": {
+   "no": "017",
+   "ja": "主役・食べている（育成牛）",
+   "ready": false
+  },
+  "cow-milker-eat": {
+   "no": "018",
+   "ja": "主役・食べている（搾乳牛）",
+   "ready": false
+  },
+  "cow-preg-eat": {
+   "no": "019",
+   "ja": "主役・食べている（初妊牛）",
+   "ready": false
+  },
+  "cow-elite-eat": {
+   "no": "020",
+   "ja": "主役・食べている（高能力牛）",
+   "ready": false
+  },
+  "vet": {
+   "no": "021",
+   "ja": "獣医",
+   "ready": false
+  },
+  "advisor": {
+   "no": "022",
+   "ja": "普及指導員（プレイヤー役）",
+   "ready": false
+  },
+  "ail-nitrate": {
+   "no": "023",
+   "ja": "症状：硝酸塩中毒",
+   "ready": false
+  },
+  "ail-tetany": {
+   "no": "024",
+   "ja": "症状：グラステタニー",
+   "ready": false
+  },
+  "ail-milkfever": {
+   "no": "025",
+   "ja": "症状：乳熱（起立不能）",
+   "ready": false
+  },
+  "ail-spoiled": {
+   "no": "026",
+   "ja": "症状：変敗サイレージで食い止まり",
+   "ready": false
+  },
+  "ail-overfat": {
+   "no": "027",
+   "ja": "症状：過肥",
+   "ready": false
+  },
+  "good-hay": {
+   "no": "028",
+   "ja": "良質な乾草の束",
+   "ready": false
+  },
+  "mineral": {
+   "no": "029",
+   "ja": "鉱塩",
+   "ready": false
+  },
+  "vetbag": {
+   "no": "030",
+   "ja": "往診かばんと聴診器",
+   "ready": false
+  },
+  "medicine": {
+   "no": "031",
+   "ja": "注射器と薬びん",
+   "ready": false
+  },
+  "memorial": {
+   "no": "032",
+   "ja": "畜魂碑（花を供えた石碑）",
+   "ready": false
+  },
+  "helper": {
+   "no": "033",
+   "ja": "酪農ヘルパー",
+   "ready": false
+  },
+  "farmer-m": {
+   "no": "034",
+   "ja": "酪農家（男性）",
+   "ready": false
+  },
+  "farmer-f": {
+   "no": "035",
+   "ja": "酪農家（女性）",
+   "ready": false
+  },
+  "farmer-old": {
+   "no": "036",
+   "ja": "高齢の農家",
+   "ready": false
+  },
+  "milking-cow": {
+   "no": "037",
+   "ja": "ミルカーを装着した牛",
+   "ready": false
+  },
+  "forestrip": {
+   "no": "038",
+   "ja": "前搾りカップ",
+   "ready": false
+  },
+  "towel": {
+   "no": "039",
+   "ja": "乳頭清拭のタオル",
+   "ready": false
+  },
+  "dipcup": {
+   "no": "040",
+   "ja": "ディッピングカップ",
+   "ready": false
+  },
+  "milker-unit": {
+   "no": "041",
+   "ja": "ミルカーユニット",
+   "ready": false
+  },
+  "bucket-milker": {
+   "no": "042",
+   "ja": "バケットミルカー",
+   "ready": false
+  },
+  "feeding": {
+   "no": "043",
+   "ja": "飼槽に餌を入れる人",
+   "ready": false
+  },
+  "push-feed": {
+   "no": "044",
+   "ja": "餌寄せ",
+   "ready": false
+  },
+  "hay-fork": {
+   "no": "045",
+   "ja": "乾草とフォーク",
+   "ready": false
+  },
+  "feed-bag": {
+   "no": "046",
+   "ja": "配合飼料の袋",
+   "ready": false
+  },
+  "shovel": {
+   "no": "047",
+   "ja": "スコップと除糞",
+   "ready": false
+  },
+  "wheelbarrow": {
+   "no": "048",
+   "ja": "一輪車",
+   "ready": false
+  },
+  "sawdust": {
+   "no": "049",
+   "ja": "敷料（おがくず）の山",
+   "ready": false
+  },
+  "brush": {
+   "no": "050",
+   "ja": "ブラシ",
+   "ready": false
+  },
+  "brushed-cow": {
+   "no": "051",
+   "ja": "ブラッシングされて喜ぶ牛",
+   "ready": false
+  },
+  "drinking": {
+   "no": "052",
+   "ja": "水槽で水を飲む牛",
+   "ready": false
+  },
+  "bottle": {
+   "no": "053",
+   "ja": "哺乳びん",
+   "ready": false
+  },
+  "bottle-calf": {
+   "no": "054",
+   "ja": "哺乳される子牛",
+   "ready": false
+  },
+  "thermometer": {
+   "no": "055",
+   "ja": "体温計",
+   "ready": false
+  },
+  "hoof-trim": {
+   "no": "056",
+   "ja": "削蹄",
+   "ready": false
+  },
+  "estrus": {
+   "no": "057",
+   "ja": "発情のサイン（乗駕）",
+   "ready": false
+  },
+  "ai-tech": {
+   "no": "058",
+   "ja": "人工授精師",
+   "ready": false
+  },
+  "ultrasound": {
+   "no": "059",
+   "ja": "妊娠鑑定（エコー）",
+   "ready": false
+  },
+  "patrol": {
+   "no": "060",
+   "ja": "見回りの懐中電灯とノート",
+   "ready": false
+  },
+  "bcs-thin": {
+   "no": "061",
+   "ja": "BCS やせすぎの成牛",
+   "ready": false
+  },
+  "bcs-ok": {
+   "no": "062",
+   "ja": "BCS 適正の成牛",
+   "ready": false
+  },
+  "bcs-fat": {
+   "no": "063",
+   "ja": "BCS 過肥の成牛",
+   "ready": false
+  },
+  "glossy": {
+   "no": "064",
+   "ja": "毛づやの良い牛",
+   "ready": false
+  },
+  "dirty": {
+   "no": "065",
+   "ja": "汚れた牛",
+   "ready": false
+  },
+  "heat-stress": {
+   "no": "066",
+   "ja": "暑さであえぐ牛",
+   "ready": false
+  },
+  "dry-cow": {
+   "no": "067",
+   "ja": "乾乳牛",
+   "ready": false
+  },
+  "pre-calving": {
+   "no": "068",
+   "ja": "分娩直前の牛",
+   "ready": false
+  },
+  "lame": {
+   "no": "069",
+   "ja": "跛行する牛",
+   "ready": false
+  },
+  "mastitis": {
+   "no": "070",
+   "ja": "乳房が腫れた牛（乳房炎）",
+   "ready": false
+  },
+  "scours": {
+   "no": "071",
+   "ja": "下痢の子牛",
+   "ready": false
+  },
+  "old-cow": {
+   "no": "072",
+   "ja": "老齢の牛",
+   "ready": false
+  },
+  "hall-of-fame": {
+   "no": "073",
+   "ja": "殿堂入りの牛（花輪）",
+   "ready": false
+  },
+  "walk": {
+   "no": "074",
+   "ja": "歩く牛",
+   "ready": false
+  },
+  "ruminate": {
+   "no": "075",
+   "ja": "座って反芻する牛",
+   "ready": false
+  },
+  "moo": {
+   "no": "076",
+   "ja": "鳴く牛",
+   "ready": false
+  },
+  "pair": {
+   "no": "077",
+   "ja": "寄り添う2頭",
+   "ready": false
+  },
+  "sleep": {
+   "no": "078",
+   "ja": "眠る牛",
+   "ready": false
+  },
+  "tongue": {
+   "no": "079",
+   "ja": "舌を出す牛",
+   "ready": false
+  },
+  "calf-jump": {
+   "no": "080",
+   "ja": "跳ねる子牛",
+   "ready": false
+  },
+  "nuzzle": {
+   "no": "081",
+   "ja": "人に甘える牛",
+   "ready": false
+  },
+  "tail": {
+   "no": "082",
+   "ja": "尻尾を振る牛",
+   "ready": false
+  },
+  "lookback": {
+   "no": "083",
+   "ja": "こちらを振り向く牛",
+   "ready": false
+  },
+  "calf-b": {
+   "no": "084",
+   "ja": "別の斑紋の子牛",
+   "ready": false
+  },
+  "heifer-b": {
+   "no": "085",
+   "ja": "別の斑紋の育成牛",
+   "ready": false
+  },
+  "cow-b": {
+   "no": "086",
+   "ja": "別の斑紋の成牛",
+   "ready": false
+  },
+  "cow-white": {
+   "no": "087",
+   "ja": "白の多い成牛",
+   "ready": false
+  },
+  "cow-black": {
+   "no": "088",
+   "ja": "黒の多い成牛",
+   "ready": false
+  },
+  "red-hol": {
+   "no": "089",
+   "ja": "赤白ホルスタイン",
+   "ready": false
+  },
+  "wagyu-calf": {
+   "no": "090",
+   "ja": "黒毛和種の子牛",
+   "ready": false
+  },
+  "wagyu-cow": {
+   "no": "091",
+   "ja": "黒毛和種の繁殖牛",
+   "ready": false
+  },
+  "wagyu-pair": {
+   "no": "092",
+   "ja": "黒毛和種の親子",
+   "ready": false
+  },
+  "jersey-calf": {
+   "no": "093",
+   "ja": "ジャージーの子牛",
+   "ready": false
+  },
+  "jersey": {
+   "no": "094",
+   "ja": "ジャージーの成牛",
+   "ready": false
+  },
+  "brownswiss": {
+   "no": "095",
+   "ja": "ブラウンスイス",
+   "ready": false
+  },
+  "f1-calf": {
+   "no": "096",
+   "ja": "交雑種（F1）の子牛",
+   "ready": false
+  },
+  "f1-steer": {
+   "no": "097",
+   "ja": "交雑種（F1）の肥育牛",
+   "ready": false
+  },
+  "sire-milk": {
+   "no": "098",
+   "ja": "種雄牛ホルスタイン（乳量型）",
+   "ready": false
+  },
+  "sire-type": {
+   "no": "099",
+   "ja": "種雄牛ホルスタイン（体型型）",
+   "ready": false
+  },
+  "sire-long": {
+   "no": "100",
+   "ja": "種雄牛ホルスタイン（乳器・長命型）",
+   "ready": false
+  },
+  "sire-wagyu": {
+   "no": "101",
+   "ja": "種雄牛 黒毛和種",
+   "ready": false
+  },
+  "sire-jersey": {
+   "no": "102",
+   "ja": "種雄牛ジャージー",
+   "ready": false
+  },
+  "straw": {
+   "no": "103",
+   "ja": "凍結精液ストローと液体窒素ボンベ",
+   "ready": false
+  },
+  "pedigree": {
+   "no": "104",
+   "ja": "血統登録証",
+   "ready": false
+  },
+  "eartag": {
+   "no": "105",
+   "ja": "耳標",
+   "ready": false
+  },
+  "birth": {
+   "no": "106",
+   "ja": "誕生の場面（母牛と生まれたての子牛）",
+   "ready": false
+  },
+  "twins": {
+   "no": "107",
+   "ja": "双子の子牛",
+   "ready": false
+  },
+  "show-ring": {
+   "no": "108",
+   "ja": "共進会のリング",
+   "ready": false
+  },
+  "showman": {
+   "no": "109",
+   "ja": "引き手と牛（リード姿）",
+   "ready": false
+  },
+  "judge": {
+   "no": "110",
+   "ja": "審査員",
+   "ready": false
+  },
+  "ros-gc": {
+   "no": "111",
+   "ja": "ロゼット 名誉賞",
+   "ready": false
+  },
+  "ros-rgc": {
+   "no": "112",
+   "ja": "ロゼット 準名誉賞",
+   "ready": false
+  },
+  "ros-hon": {
+   "no": "113",
+   "ja": "ロゼット 優等賞",
+   "ready": false
+  },
+  "ros-1": {
+   "no": "114",
+   "ja": "ロゼット 1等賞",
+   "ready": false
+  },
+  "ros-2": {
+   "no": "115",
+   "ja": "ロゼット 2等賞",
+   "ready": false
+  },
+  "ros-3": {
+   "no": "116",
+   "ja": "ロゼット 3等賞",
+   "ready": false
+  },
+  "trophy": {
+   "no": "117",
+   "ja": "優勝トロフィー",
+   "ready": false
+  },
+  "pennant": {
+   "no": "118",
+   "ja": "優勝旗",
+   "ready": false
+  },
+  "clipping": {
+   "no": "119",
+   "ja": "毛刈り（クリッピング）",
+   "ready": false
+  },
+  "washing": {
+   "no": "120",
+   "ja": "洗い場で洗われる牛",
+   "ready": false
+  },
+  "topline": {
+   "no": "121",
+   "ja": "トップラインを整える",
+   "ready": false
+  },
+  "champion": {
+   "no": "122",
+   "ja": "表彰される牛（肩掛け）",
+   "ready": false
+  },
+  "banner": {
+   "no": "123",
+   "ja": "横断幕（無地）",
+   "ready": false
+  },
+  "transporter": {
+   "no": "124",
+   "ja": "家畜運搬車",
+   "ready": false
+  },
+  "photo-frame": {
+   "no": "125",
+   "ja": "記念写真の枠",
+   "ready": false
+  },
+  "barn-s": {
+   "no": "126",
+   "ja": "牛舎（小）",
+   "ready": false
+  },
+  "barn-m": {
+   "no": "127",
+   "ja": "牛舎（中）",
+   "ready": false
+  },
+  "barn-l": {
+   "no": "128",
+   "ja": "牛舎（大）",
+   "ready": false
+  },
+  "freestall": {
+   "no": "129",
+   "ja": "フリーストール牛舎",
+   "ready": false
+  },
+  "parlor": {
+   "no": "130",
+   "ja": "搾乳パーラー",
+   "ready": false
+  },
+  "robot": {
+   "no": "131",
+   "ja": "搾乳ロボット",
+   "ready": false
+  },
+  "autofeeder": {
+   "no": "132",
+   "ja": "自動給餌機",
+   "ready": false
+  },
+  "fan": {
+   "no": "133",
+   "ja": "送風機",
+   "ready": false
+  },
+  "mist": {
+   "no": "134",
+   "ja": "細霧装置",
+   "ready": false
+  },
+  "hutch": {
+   "no": "135",
+   "ja": "カーフハッチ",
+   "ready": false
+  },
+  "heifer-barn": {
+   "no": "136",
+   "ja": "育成舎",
+   "ready": false
+  },
+  "calving-pen": {
+   "no": "137",
+   "ja": "分娩房",
+   "ready": false
+  },
+  "compost-shed": {
+   "no": "138",
+   "ja": "堆肥舎",
+   "ready": false
+  },
+  "bunker": {
+   "no": "139",
+   "ja": "バンカーサイロ",
+   "ready": false
+  },
+  "tower": {
+   "no": "140",
+   "ja": "タワーサイロ",
+   "ready": false
+  },
+  "feed-store": {
+   "no": "141",
+   "ja": "飼料庫",
+   "ready": false
+  },
+  "bulk-tank": {
+   "no": "142",
+   "ja": "バルククーラー",
+   "ready": false
+  },
+  "milk-truck": {
+   "no": "143",
+   "ja": "集乳車",
+   "ready": false
+  },
+  "milk-can": {
+   "no": "144",
+   "ja": "牛乳缶",
+   "ready": false
+  },
+  "fence": {
+   "no": "145",
+   "ja": "木の柵",
+   "ready": false
+  },
+  "efence": {
+   "no": "146",
+   "ja": "電気牧柵",
+   "ready": false
+  },
+  "gate": {
+   "no": "147",
+   "ja": "牧区のゲート",
+   "ready": false
+  },
+  "sign": {
+   "no": "148",
+   "ja": "農場の看板（無地）",
+   "ready": false
+  },
+  "tree": {
+   "no": "149",
+   "ja": "木",
+   "ready": false
+  },
+  "trough-empty": {
+   "no": "150",
+   "ja": "飼槽（空）",
+   "ready": false
+  },
+  "trough-full": {
+   "no": "151",
+   "ja": "飼槽（満）",
+   "ready": false
+  },
+  "waterbowl": {
+   "no": "152",
+   "ja": "ウォーターカップ",
+   "ready": false
+  },
+  "machine-shed": {
+   "no": "153",
+   "ja": "機械庫",
+   "ready": false
+  },
+  "office": {
+   "no": "154",
+   "ja": "事務所",
+   "ready": false
+  },
+  "paddock": {
+   "no": "155",
+   "ja": "パドック",
+   "ready": false
+  },
+  "dairy-plant": {
+   "no": "156",
+   "ja": "加工所（六次化）",
+   "ready": false
+  },
+  "shop": {
+   "no": "157",
+   "ja": "直売所",
+   "ready": false
+  },
+  "bale1": {
+   "no": "158",
+   "ja": "ロールベール1個",
+   "ready": false
+  },
+  "bale-pile": {
+   "no": "159",
+   "ja": "ロールベールの山",
+   "ready": false
+  },
+  "wrap-row": {
+   "no": "160",
+   "ja": "ラップサイレージの列",
+   "ready": false
+  },
+  "moldy-bale": {
+   "no": "161",
+   "ja": "カビの生えたロール",
+   "ready": false
+  },
+  "corn-1": {
+   "no": "162",
+   "ja": "トウモロコシ（幼苗）",
+   "ready": false
+  },
+  "corn-2": {
+   "no": "163",
+   "ja": "トウモロコシ（生育中）",
+   "ready": false
+  },
+  "corn-3": {
+   "no": "164",
+   "ja": "トウモロコシ（収穫期・黄熟）",
+   "ready": false
+  },
+  "corn-lodged": {
+   "no": "165",
+   "ja": "トウモロコシ（倒伏）",
+   "ready": false
+  },
+  "grass-1": {
+   "no": "166",
+   "ja": "牧草地（まばら）",
+   "ready": false
+  },
+  "grass-2": {
+   "no": "167",
+   "ja": "牧草地（普通）",
+   "ready": false
+  },
+  "grass-3": {
+   "no": "168",
+   "ja": "牧草地（密）",
+   "ready": false
+  },
+  "grass-head": {
+   "no": "169",
+   "ja": "牧草（出穂）",
+   "ready": false
+  },
+  "italian": {
+   "no": "170",
+   "ja": "イタリアンライグラス",
+   "ready": false
+  },
+  "sorghum": {
+   "no": "171",
+   "ja": "ソルガム",
+   "ready": false
+  },
+  "wcs-paddy": {
+   "no": "172",
+   "ja": "WCS用イネの田",
+   "ready": false
+  },
+  "wcs-roll": {
+   "no": "173",
+   "ja": "WCS用イネのロール",
+   "ready": false
+  },
+  "weedy": {
+   "no": "174",
+   "ja": "雑草だらけの草地",
+   "ready": false
+  },
+  "few-weeds": {
+   "no": "175",
+   "ja": "雑草の少ない草地",
+   "ready": false
+  },
+  "clean-grass": {
+   "no": "176",
+   "ja": "きれいな草地",
+   "ready": false
+  },
+  "w-gishigishi": {
+   "no": "177",
+   "ja": "雑草：ギシギシ",
+   "ready": false
+  },
+  "w-warunasubi": {
+   "no": "178",
+   "ja": "雑草：ワルナスビ",
+   "ready": false
+  },
+  "w-ichibi": {
+   "no": "179",
+   "ja": "雑草：イチビ",
+   "ready": false
+  },
+  "w-arechiuri": {
+   "no": "180",
+   "ja": "雑草：アレチウリ",
+   "ready": false
+  },
+  "hay": {
+   "no": "181",
+   "ja": "乾草",
+   "ready": false
+  },
+  "good-silage": {
+   "no": "182",
+   "ja": "良質サイレージ",
+   "ready": false
+  },
+  "bad-silage": {
+   "no": "183",
+   "ja": "変敗サイレージ",
+   "ready": false
+  },
+  "tmr": {
+   "no": "184",
+   "ja": "TMR",
+   "ready": false
+  },
+  "rice-straw": {
+   "no": "185",
+   "ja": "稲わら",
+   "ready": false
+  },
+  "compost": {
+   "no": "186",
+   "ja": "堆肥の山",
+   "ready": false
+  },
+  "seed-bag": {
+   "no": "187",
+   "ja": "種子袋",
+   "ready": false
+  },
+  "fert-bag": {
+   "no": "188",
+   "ja": "肥料袋",
+   "ready": false
+  },
+  "soil-test": {
+   "no": "189",
+   "ja": "土壌採取と分析票",
+   "ready": false
+  },
+  "moisture": {
+   "no": "190",
+   "ja": "水分計",
+   "ready": false
+  },
+  "tilled": {
+   "no": "191",
+   "ja": "耕起した畑",
+   "ready": false
+  },
+  "tractor": {
+   "no": "192",
+   "ja": "トラクタ",
+   "ready": false
+  },
+  "mower": {
+   "no": "193",
+   "ja": "モーア",
+   "ready": false
+  },
+  "tedder": {
+   "no": "194",
+   "ja": "テッダ",
+   "ready": false
+  },
+  "rake": {
+   "no": "195",
+   "ja": "レーキ",
+   "ready": false
+  },
+  "baler": {
+   "no": "196",
+   "ja": "ロールベーラ",
+   "ready": false
+  },
+  "wrapper": {
+   "no": "197",
+   "ja": "ラッピングマシン",
+   "ready": false
+  },
+  "harvester": {
+   "no": "198",
+   "ja": "コーンハーベスタ",
+   "ready": false
+  },
+  "wcs-harvester": {
+   "no": "199",
+   "ja": "WCS収穫機",
+   "ready": false
+  },
+  "spreader": {
+   "no": "200",
+   "ja": "マニュアスプレッダ",
+   "ready": false
+  },
+  "broadcaster": {
+   "no": "201",
+   "ja": "ブロードキャスタ",
+   "ready": false
+  },
+  "seeder": {
+   "no": "202",
+   "ja": "播種機",
+   "ready": false
+  },
+  "plow": {
+   "no": "203",
+   "ja": "プラウ",
+   "ready": false
+  },
+  "grab": {
+   "no": "204",
+   "ja": "ベールグラブ",
+   "ready": false
+  },
+  "mixer": {
+   "no": "205",
+   "ja": "TMRミキサー",
+   "ready": false
+  },
+  "loader": {
+   "no": "206",
+   "ja": "ホイールローダ",
+   "ready": false
+  },
+  "truck": {
+   "no": "207",
+   "ja": "トラック",
+   "ready": false
+  },
+  "drone": {
+   "no": "208",
+   "ja": "ドローン",
+   "ready": false
+  },
+  "contractor": {
+   "no": "209",
+   "ja": "コントラクターの作業班",
+   "ready": false
+  },
+  "coin": {
+   "no": "210",
+   "ja": "学習ポイントの硬貨",
+   "ready": false
+  },
+  "money-bag": {
+   "no": "211",
+   "ja": "資金袋",
+   "ready": false
+  },
+  "bill": {
+   "no": "212",
+   "ja": "つけ払いの請求書",
+   "ready": false
+  },
+  "report": {
+   "no": "213",
+   "ja": "月次レポート",
+   "ready": false
+  },
+  "stock-box": {
+   "no": "214",
+   "ja": "飼料在庫の箱",
+   "ready": false
+  },
+  "title-1": {
+   "no": "215",
+   "ja": "称号バッジ 見習い",
+   "ready": false
+  },
+  "title-2": {
+   "no": "216",
+   "ja": "称号バッジ 担当",
+   "ready": false
+  },
+  "title-3": {
+   "no": "217",
+   "ja": "称号バッジ 中堅",
+   "ready": false
+  },
+  "title-4": {
+   "no": "218",
+   "ja": "称号バッジ 名人",
+   "ready": false
+  },
+  "title-5": {
+   "no": "219",
+   "ja": "称号バッジ 伝説",
+   "ready": false
+  },
+  "cat-shukaku": {
+   "no": "220",
+   "ja": "分野バッジ 収穫・調製",
+   "ready": false
+  },
+  "cat-hinshu": {
+   "no": "221",
+   "ja": "分野バッジ 品種",
+   "ready": false
+  },
+  "cat-sehi": {
+   "no": "222",
+   "ja": "分野バッジ 施肥",
+   "ready": false
+  },
+  "cat-zasso": {
+   "no": "223",
+   "ja": "分野バッジ 雑草・病害虫",
+   "ready": false
+  },
+  "cat-eiyo": {
+   "no": "224",
+   "ja": "分野バッジ 栄養・給与",
+   "ready": false
+  },
+  "cat-seido": {
+   "no": "225",
+   "ja": "分野バッジ 制度",
+   "ready": false
+  },
+  "streak-7": {
+   "no": "226",
+   "ja": "連続メダル 7日",
+   "ready": false
+  },
+  "streak-30": {
+   "no": "227",
+   "ja": "連続メダル 30日",
+   "ready": false
+  },
+  "streak-100": {
+   "no": "228",
+   "ja": "連続メダル 100日",
+   "ready": false
+  },
+  "streak-365": {
+   "no": "229",
+   "ja": "連続メダル 365日",
+   "ready": false
+  },
+  "levelup": {
+   "no": "230",
+   "ja": "レベルアップ（星と紙ふぶき）",
+   "ready": false
+  },
+  "mission": {
+   "no": "231",
+   "ja": "ミッション達成の印",
+   "ready": false
+  },
+  "chest": {
+   "no": "232",
+   "ja": "宝箱（支援物資）",
+   "ready": false
+  },
+  "zukan": {
+   "no": "233",
+   "ja": "図鑑の本",
+   "ready": false
+  },
+  "ledger": {
+   "no": "234",
+   "ja": "牛台帳",
+   "ready": false
+  },
+  "milk-bottle": {
+   "no": "235",
+   "ja": "牛乳びん",
+   "ready": false
+  },
+  "cheese": {
+   "no": "236",
+   "ja": "チーズ",
+   "ready": false
+  },
+  "yogurt": {
+   "no": "237",
+   "ja": "ヨーグルト",
+   "ready": false
+  },
+  "icecream": {
+   "no": "238",
+   "ja": "アイスクリーム",
+   "ready": false
+  },
+  "butter": {
+   "no": "239",
+   "ja": "バター",
+   "ready": false
+  },
+  "guest-mark": {
+   "no": "240",
+   "ja": "預かり牛の目印（旗つき首輪）",
+   "ready": false
+  },
+  "handshake": {
+   "no": "241",
+   "ja": "握手する2人の農家",
+   "ready": false
+  },
+  "phones": {
+   "no": "242",
+   "ja": "スマホを見せ合う2人",
+   "ready": false
+  },
+  "seminar": {
+   "no": "243",
+   "ja": "研修会（講師と受講者）",
+   "ready": false
+  },
+  "letter": {
+   "no": "244",
+   "ja": "手紙",
+   "ready": false
+  },
+  "auction": {
+   "no": "245",
+   "ja": "子牛市場のせり",
+   "ready": false
+  },
+  "ship-calf": {
+   "no": "246",
+   "ja": "出荷トラックに乗る子牛",
+   "ready": false
+  },
+  "season-summer": {
+   "no": "247",
+   "ja": "夏の牛（麦わら帽子）",
+   "ready": false
+  },
+  "season-winter": {
+   "no": "248",
+   "ja": "冬の牛（マフラー）",
+   "ready": false
+  },
+  "season-spring": {
+   "no": "249",
+   "ja": "春の牛（桜）",
+   "ready": false
+  },
+  "season-autumn": {
+   "no": "250",
+   "ja": "秋の牛（紅葉）",
+   "ready": false
+  },
+  "season-newyear": {
+   "no": "251",
+   "ja": "正月の牛（しめ飾り）",
+   "ready": false
+  },
+  "birthday": {
+   "no": "252",
+   "ja": "誕生日の牛（ケーキ）",
+   "ready": false
+  },
+  "hot-sun": {
+   "no": "253",
+   "ja": "猛暑の太陽",
+   "ready": false
+  },
+  "rain": {
+   "no": "254",
+   "ja": "長雨の雲",
+   "ready": false
+  },
+  "typhoon": {
+   "no": "255",
+   "ja": "台風",
+   "ready": false
+  },
+  "snowman": {
+   "no": "256",
+   "ja": "雪だるまと牛舎",
+   "ready": false
+  },
+  "rainbow": {
+   "no": "257",
+   "ja": "虹",
+   "ready": false
+  }
+ }
+}
