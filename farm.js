@@ -906,6 +906,7 @@ function showIn() {
     const gift = obj.g && F.shop.find(s => s.id === obj.g && s.gift);
     if (gift) {
       const bad = obj.s !== SH.sign(obj) ? 'このコードは正しくありません（書き換えられている可能性があります）'
+        : (F.revokedGifts || []).includes(obj.id) ? 'このコードは使えなくなりました（贈った人に新しいコードを頼んでください）'
         : obj.exp && today() > obj.exp ? `受け取り期限（${obj.exp}）を過ぎています`
         : obj.to && obj.to !== f.uid ? 'このプレゼントは別の牧場あてです（牧場IDが違います）'
         : (f.giftIds || []).includes(obj.id) ? 'このプレゼントは受け取り済みです' : '';
