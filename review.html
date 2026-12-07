@@ -27,15 +27,15 @@
 'use strict';
 (async () => {
   const esc = SH.esc;
-  const [qa, quiz, src] = await Promise.all([SH.load('qa'), SH.load('quiz'), SH.load('sources')]);
+  const [qa, quiz, src, qg] = await Promise.all([SH.load('qa'), SH.load('quiz'), SH.load('sources'), SH.load('quiz_gen')]); quiz.items = quiz.items.concat(qg.items);
   const cl = id => (qa.categories.find(c => c.id === id) || {}).label || id;
   const sn = x => { const s = src.sources.find(s => s.id === x.id); return (s ? s.org + '「' + s.title + '」' : x.id) + (x.p ? ' p.' + x.p : ''); };
   const rows = qa.cards.map(c => [c.id, cl(c.cat), c.q, c.answer, (c.detail || []).join(' / '), c.caution || '', (c.src || []).map(sn).join(' / '), c.review]);
   document.getElementById('t1').innerHTML = `<table><tr><th>id</th><th>分類</th><th>質問</th><th>結論</th><th>根拠</th><th>注意</th><th>出典</th><th>状態</th></tr>${rows.map(r => '<tr>' + r.map(v => `<td>${esc(v)}</td>`).join('') + '</tr>').join('')}</table>`;
-  const qrows = quiz.items.map(q => [q.id, cl(q.cat), q.lv, q.fy || '', q.q, q.c[q.a], q.c.filter((_, i) => i !== q.a).join(' / '), q.ex, q.qa]);
-  document.getElementById('t2').innerHTML = `<table><tr><th>id</th><th>分類</th><th>Lv</th><th>年度</th><th>問題</th><th>正解</th><th>誤答</th><th>解説</th><th>カード</th></tr>${qrows.map(r => '<tr>' + r.map(v => `<td>${esc(v)}</td>`).join('') + '</tr>').join('')}</table>`;
+  const qrows = quiz.items.map(q => [q.id + (q.gen ? '（自動）' : ''), q.fam || '', cl(q.cat), q.lv, q.fy || '', q.q, q.c[q.a], q.c.filter((_, i) => i !== q.a).join(' / '), q.ex, q.qa]);
+  document.getElementById('t2').innerHTML = `<table><tr><th>id</th><th>論点</th><th>分類</th><th>Lv</th><th>年度</th><th>問題</th><th>正解</th><th>誤答</th><th>解説</th><th>カード</th></tr>${qrows.map(r => '<tr>' + r.map(v => `<td>${esc(v)}</td>`).join('') + '</tr>').join('')}</table>`;
   document.getElementById('c1').onclick = () => SH.download('qa_review.csv', SH.csv([['id', '分類', '質問', '結論', '根拠', '注意', '出典', '状態'], ...rows]));
-  document.getElementById('c2').onclick = () => SH.download('quiz_review.csv', SH.csv([['id', '分類', 'Lv', '年度', '問題', '正解', '誤答', '解説', 'カード'], ...qrows]));
+  document.getElementById('c2').onclick = () => SH.download('quiz_review.csv', SH.csv([['id', '論点', '分類', 'Lv', '年度', '問題', '正解', '誤答', '解説', 'カード'], ...qrows]));
 })();
 </script>
 </body>

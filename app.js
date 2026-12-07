@@ -353,22 +353,38 @@ function catAcc() {
   return m;
 }
 function buildSession(mode, cat) {
+  // 方針：①復習の時期が来た問題 ②まだ解いていない問題 を優先し、正解して復習待ちの問題は出さない。
+  // 同じ論点（fam）の言い換えは1回に1問まで。おまかせ・新任は1分類3問までにして偏りを防ぐ。
   const today = SH.today();
   let pool = D.quiz.items;
   if (mode === 'cat') pool = pool.filter(q => q.cat === cat);
   if (mode === 'seido') pool = pool.filter(q => q.cat === 'seido');
   if (mode === 'new') pool = pool.filter(q => q.lv === 1);
-  const chosen = new Set();
-  const take = (arr, n) => { for (const q of arr) { if (chosen.size >= SESSION || n <= 0) break; if (!chosen.has(q)) { chosen.add(q); n--; } } };
-  const due = pool.filter(q => { const s = qStat(q.id); return s && s.d <= today; }).sort((a, b) => qStat(a.id).b - qStat(b.id).b);
-  take(due, 5);
-  take(shuffle(pool.filter(q => !qStat(q.id))), 3);
+  const cand = pool.map(q => ({ q, s: qStat(q.id) }));
+  // 今日すでに出た論点（言い換え・同じ問い方の別解答を含む）は、今日はもう出さない
+  const famsToday = new Set(D.quiz.items.filter(q => { const st = qStat(q.id); return st && st.l === today; }).map(q => q.fam || q.id));
+  const notToday = x => (!x.s || x.s.l !== today) && !famsToday.has(x.q.fam || x.q.id);
+  const due = cand.filter(x => x.s && x.s.d <= today && notToday(x));
+  const fresh = cand.filter(x => !x.s && notToday(x));
+  const capCat = (mode === 'auto' || mode === 'new') ? 3 : 99;
+  const chosen = []; const fams = new Set(); const perCat = {};
+  const add = x => {
+    const f = x.q.fam || x.q.id;
+    if (fams.has(f) || chosen.includes(x) || (perCat[x.q.cat] || 0) >= capCat) return false;
+    chosen.push(x); fams.add(f); perCat[x.q.cat] = (perCat[x.q.cat] || 0) + 1; return true;
+  };
+  const take = (list, n) => { for (const x of list) { if (chosen.length >= SESSION || n <= 0) break; if (add(x)) n--; } };
+  take(shuffle(due).sort((a, b) => a.s.b - b.s.b), 4);                     // 苦手（箱の低いもの）から復習
   const acc = catAcc();
   const weak = Object.entries(acc).filter(([, v]) => v.n >= 3).sort((a, b) => a[1].c / a[1].n - b[1].c / b[1].n)[0];
-  if (weak) take(shuffle(pool.filter(q => q.cat === weak[0])), 2);
-  take(shuffle(pool.filter(q => !qStat(q.id) || qStat(q.id).d <= today)), SESSION);
-  take(shuffle(pool), SESSION);
-  return shuffle([...chosen]).map(q => {
+  if (weak && mode !== 'cat' && mode !== 'seido') take(shuffle(fresh.filter(x => x.q.cat === weak[0])), 2);
+  take(shuffle(fresh), SESSION);                                             // 新しい問題
+  take(shuffle(due), SESSION);                                               // 残りの復習
+  if (chosen.length < SESSION) {                                             // 足りないときだけ前倒し（今日まだ出ていない、復習日の近い順）
+    take(cand.filter(x => x.s && x.s.d > today && notToday(x)).sort((a, b) => (a.s.d < b.s.d ? -1 : 1)), SESSION);
+  }
+  if (chosen.length < 5) take(shuffle(cand.filter(x => x.s && x.s.b === 0)), SESSION);   // 今日まちがえた問題のやり直し
+  return shuffle(chosen).map(({ q }) => {
     const order = shuffle(q.c.map((_, i) => i));
     return { q, order, answer: order.indexOf(q.a), chosen: null };
   });
@@ -379,7 +395,7 @@ function viewLearn() {
   const fresh = D.quiz.items.filter(q => !qStat(q.id)).length;
   $view.innerHTML = `<h2>5分クイズ</h2>
   <div class="card"><p>1回10問・約5分。間違えた問題は間隔をあけて繰り返し出ます。</p>
-  <p class="muted small">今日の復習 ${due}問・まだ解いていない問題 ${fresh}問・全${D.quiz.items.length}問</p>
+  <p class="muted small">今日の復習 ${due}問・まだ解いていない問題 ${fresh}問・全${D.quiz.items.length}問（正解した問題は、1日後→3日後→7日後→21日後に復習で出ます）</p>
   <button class="btn pri block" data-m="auto">おまかせで始める</button></div>
   <div class="grid2">
     <button class="btn" data-m="seido">💴 交付金だけ</button>
@@ -397,7 +413,7 @@ function viewLearn() {
   $view.querySelectorAll('[data-g]').forEach(a => a.addEventListener('click', () => { G = null; }));
   $view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
     const qs = buildSession(b.dataset.m, b.dataset.c);
-    if (!qs.length) { toast('出題できる問題がありません'); return; }
+    if (!qs.length) { toast('今日の分はすべて解きました。また明日'); return; }
     run = { qs, i: 0, ok: 0, start: Date.now(), mode: b.dataset.m };
     location.hash = '#learn/run';
   });
@@ -425,7 +441,8 @@ function answer(k) {
   const today = SH.today();
   const s = S.quiz[it.q.id] || { b: 0, d: today, n: 0, c: 0 };
   s.n++; if (ok) { s.c++; s.b = Math.min(s.b + 1, 4); } else s.b = 0;
-  s.d = SH.addDays(today, ok ? INTERVALS[s.b] : 0);
+  s.d = SH.addDays(today, ok ? INTERVALS[s.b] : 1);
+  s.l = today;
   S.quiz[it.q.id] = s;
   if (ok) run.ok++;
   save(); viewRun();
@@ -821,8 +838,9 @@ function netState() { document.getElementById('net').hidden = online(); }
 
 async function init() {
   try {
-    const [qa, sub, src, vr, qz, fe, meta, muni, games] = await Promise.all(['qa', 'subsidies', 'sources', 'varieties', 'quiz', 'fertilizer', 'meta', 'municipal', 'games'].map(SH.load));
+    const [qa, sub, src, vr, qz, fe, meta, muni, games, qg] = await Promise.all(['qa', 'subsidies', 'sources', 'varieties', 'quiz', 'fertilizer', 'meta', 'municipal', 'games', 'quiz_gen'].map(SH.load));
     Object.assign(D, { qa, sub, sources: src.sources, var: vr, quiz: qz, fert: fe, meta, muni, games });
+    D.quiz.items = D.quiz.items.concat(qg.items);
   } catch (e) {
     $view.innerHTML = `<p class="empty">データを読み込めませんでした。通信できる場所で一度開いてください。<br><span class="small">${esc(e.message)}</span></p>`;
     return;
