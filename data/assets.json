@@ -4,102 +4,102 @@
   "cow-calf-sick": {
    "no": "001",
    "ja": "主役・病気（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-sick": {
    "no": "002",
    "ja": "主役・病気（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-sick": {
    "no": "003",
    "ja": "主役・病気（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-sick": {
    "no": "004",
    "ja": "主役・病気（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-sick": {
    "no": "005",
    "ja": "主役・病気（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-low": {
    "no": "006",
    "ja": "主役・元気がない（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-low": {
    "no": "007",
    "ja": "主役・元気がない（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-low": {
    "no": "008",
    "ja": "主役・元気がない（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-low": {
    "no": "009",
    "ja": "主役・元気がない（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-low": {
    "no": "010",
    "ja": "主役・元気がない（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-happy": {
    "no": "011",
    "ja": "主役・回復して喜ぶ（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-happy": {
    "no": "012",
    "ja": "主役・回復して喜ぶ（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-happy": {
    "no": "013",
    "ja": "主役・回復して喜ぶ（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-happy": {
    "no": "014",
    "ja": "主役・回復して喜ぶ（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-happy": {
    "no": "015",
    "ja": "主役・回復して喜ぶ（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-eat": {
    "no": "016",
    "ja": "主役・食べている（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-eat": {
    "no": "017",
    "ja": "主役・食べている（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-eat": {
    "no": "018",
    "ja": "主役・食べている（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-eat": {
    "no": "019",
    "ja": "主役・食べている（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-eat": {
    "no": "020",
    "ja": "主役・食べている（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "vet": {
    "no": "021",

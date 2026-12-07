@@ -30,7 +30,7 @@ function cowPic(c, mood, cls = 'cowimg') {
   const st = c.main ? mainStage(c) : herdStage(c);
   const br = F.breeds[c.breed] || F.breeds.hol;
   const k = `cow-${STK[st]}-${mood}`;
-  if (c.breed === 'hol' && mood !== 'ok' && asset(k)) return `<img class="${cls}" src="${asset(k)}" alt="${STN[st]}">`;
+  if (c.breed === 'hol' && mood !== 'ok' && asset(k)) return `<img class="${cls} real" src="${asset(k)}" alt="${STN[st]}">`;
   const special = { wag: st === 0 ? 'wagyu-calf' : 'wagyu-cow', jer: st === 0 ? 'jersey-calf' : 'jersey', f1: st === 0 ? 'f1-calf' : 'f1-steer', bs: 'brownswiss', red: 'red-hol' }[c.breed];
   if (special && asset(special)) return `<img class="${cls} m-${mood}" src="${asset(special)}" alt="${esc(br.label)}">`;
   return `<img class="${cls} m-${mood}" src="img/cow-${st + 1}.png" style="${br.filter ? 'filter:' + br.filter : ''}" alt="${esc(br.label)}${STN[st]}">`;
@@ -238,7 +238,7 @@ function scene() {
     <div class="barn">${pic(barnId, '🛖', 'bspr', '牛舎')}</div>
     <div class="decos">${deco}</div>
     ${herd}${guests}
-    <a class="maincow ${'m-' + mood}" href="#farm/cow/${f.cow.id}">${cowPic(f.cow, mood)}${mood === 'sick' ? '<i class="fx">🤒</i>' : mood === 'low' ? '<i class="fx">💧</i>' : mood === 'happy' ? '<i class="fx">✨</i>' : ''}</a>
+    <a class="maincow ${'m-' + mood}" href="#farm/cow/${f.cow.id}">${cowPic(f.cow, mood)}${f.cow.breed === 'hol' && asset(`cow-${STK[mainStage(f.cow)]}-${mood}`) ? '' : mood === 'sick' ? '<i class="fx">🤒</i>' : mood === 'low' ? '<i class="fx">💧</i>' : mood === 'happy' ? '<i class="fx">✨</i>' : ''}</a>
     ${rest ? `<div class="helper">${pic('helper', '🧑‍🌾', 'dspr', '酪農ヘルパー')}</div>` : ''}
     ${ev ? `<div class="evb">${pic(ev.img, ev.emoji, 'tiny', ev.label)}${esc(ev.label)}</div>` : ''}
   </div>`;
@@ -411,13 +411,13 @@ function finishCare() {
   if (f.cow.bcs >= 4.0 && !f.ail) { setAil('overfat', 1); log.push(`${f.cow.name}が太りすぎています（過肥）。手当てが必要です`); }
   else if ((f.stock.roughQ || 1) < 0.35 && rnd() < 0.3 && !f.ail) { setAil('spoiled', 1); log.push('品質の悪い粗飼料で食い止まりが起きました'); }
   f.lastDay = t; f.careDays++; f.xp += 2; careMark();
-  f.today = Object.assign(f.today, { d: t, happy: t, sum: `乳量 合計${r1(milkSum)}kg/日` });
+  f.today = Object.assign(f.today, { d: t, happy: t, sum: milkSum > 0 ? `乳量 合計${r1(milkSum)}kg/日` : '' });
   monthRoll(); missionCheck(log);
   if (care.estrus && care.signOK && canBreed(f.cow)) { f.pendingBreed = t; }
   A.save();
   const r = care; care = null;
   V().innerHTML = back() + `<h2>お世話完了</h2>
-  <div class="card"><div class="cow">${cowPic(f.cow, 'happy')}<div>${milkSum > 0 ? `<div class="big">${r1(milkSum)}kg</div><div class="muted small">今日の乳量（全頭・1日あたり）<br>` : `<div class="big">${STN[mainStage(f.cow)]}</div><div class="muted small">まだ搾乳する牛はいません<br>`}BCS ${f.cow.bcs.toFixed(2)}・乳質 ${F.sccLabel[f.cow.scc]}</div></div></div>
+  <div class="card"><div class="cow">${cowPic(f.cow, 'eat')}<div>${milkSum > 0 ? `<div class="big">${r1(milkSum)}kg</div><div class="muted small">今日の乳量（全頭・1日あたり）<br>` : `<div class="big">${STN[mainStage(f.cow)]}</div><div class="muted small">まだ搾乳する牛はいません<br>`}BCS ${f.cow.bcs.toFixed(2)}・乳質 ${F.sccLabel[f.cow.scc]}</div></div></div>
   ${log.map(l => `<div class="say" style="margin-top:6px">${esc(l)}</div>`).join('')}</div>
   ${f.pendingBreed === t ? '<a class="btn pri block big-btn" href="#farm/breed/main">💕 発情を見つけました。種雄牛を選ぶ</a>' : ''}
   <div class="row"><a class="btn pri" href="#learn">クイズで学習ポイントを稼ぐ</a><a class="btn" href="#farm">農場へ</a></div>`;
