@@ -44,7 +44,22 @@ const SH = {
     }
     return 'SH1j.' + SH.b64u(raw);
   },
-  // プレゼントコードの改ざん防止用の署名（サーバーなしなので、気軽な書き換えを防ぐ程度）
+  // プレゼントコード：発行用キー（秘密鍵）で署名し、アプリは公開鍵で確かめる
+  giftMsg(o) { return new TextEncoder().encode(['shiryo-gift-v2', o.g || '', o.m || '', o.exp || '', o.to || '', o.id || ''].join('|')); },
+  async giftVerify(o, jwk) {
+    try {
+      if (!o.s2 || !crypto.subtle) return false;
+      const key = await crypto.subtle.importKey('jwk', Object.assign({ ext: true }, jwk), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+      return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, SH.unb64u(o.s2), SH.giftMsg(o));
+    } catch (e) { return false; }
+  },
+  async giftSign(o, keyText) {
+    const m = /^SHKEY1\.([A-Za-z0-9_-]+)$/.exec((keyText || '').trim()); if (!m) throw new Error('発行用キーの形式が違います');
+    const key = await crypto.subtle.importKey('pkcs8', SH.unb64u(m[1]), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+    const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, SH.giftMsg(o)));
+    let s = ''; sig.forEach(b => { s += String.fromCharCode(b); });
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  },
   sign(o) {
     const s = ['shiryo-gift-v1', o.g || '', o.m || '', o.exp || '', o.to || '', o.id || ''].join('|');
     let h = 2166136261, h2 = 5381;

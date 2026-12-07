@@ -25,7 +25,9 @@
   </div>
   <div id="out"></div>
   <h2>プレゼントコードを作る</h2>
-  <div class="card no-print"><p class="small">寄付のお礼などに、非売品の設備を贈るコードです。サーバーがないため「全体で1回だけ」にはできません。複製を防ぐには<b>相手の牧場ID</b>を入れてください（相手のアプリの「農場 → 設定」に出ている6文字）。IDを入れたコードは、その牧場でしか受け取れません。期限も付けられます。</p>
+  <div class="card no-print"><p class="small">寄付のお礼などに、非売品の設備を贈るコードです。発行には<b>発行用キー</b>が必要です（ページを開けても、キーがなければ作れません）。サーバーがないため「全体で1回だけ」にはできません。複製を防ぐには<b>相手の牧場ID</b>を入れてください（相手のアプリの「農場 → 設定」に出ている6文字）。IDを入れたコードは、その牧場でしか受け取れません。期限も付けられます。</p>
+  <label class="small">発行用キー（贈る人だけが持つキー。キーがないと発行できません）</label><input type="password" id="gk" placeholder="SHKEY1.…" autocomplete="off">
+  <label class="small row" style="align-items:center"><input type="checkbox" id="gks"> この端末にキーを保存する（自分専用の端末だけ）</label>
   <label class="small">贈る品</label><select id="gg"></select>
   <label class="small">メッセージ</label><input type="text" id="gm" maxlength="60" value="ご寄付ありがとうございました。お礼にお贈りします。">
   <label class="small">相手の牧場ID（任意・入れると複製されても他の人は使えない）</label><input type="text" id="gt" maxlength="6" placeholder="例：K3X9QA" style="text-transform:uppercase">
@@ -56,11 +58,16 @@
   if (/gift/.test(location.hash)) setTimeout(() => document.getElementById('gg').scrollIntoView({ block: 'start' }), 300);
   const gm = /gift=([A-Za-z0-9]{6})/.exec(location.hash);
   if (gm) { document.getElementById('gt').value = gm[1].toUpperCase(); const d = new Date(); d.setDate(d.getDate() + 30); document.getElementById('ge').value = d.toISOString().slice(0, 10); setTimeout(() => document.getElementById('gb').scrollIntoView({ block: 'center' }), 300); }
+  try { const k = localStorage.getItem('shiryo.giftkey'); if (k) { document.getElementById('gk').value = k; document.getElementById('gks').checked = true; } } catch (e) {}
   document.getElementById('gb').onclick = async () => {
+    const keyText = document.getElementById('gk').value.trim();
+    if (!keyText) { alert('発行用キーを入れてください'); return; }
+    try { if (document.getElementById('gks').checked) localStorage.setItem('shiryo.giftkey', keyText); else localStorage.removeItem('shiryo.giftkey'); } catch (e) {}
     const obj = { t: 'train', n: 'プレゼント', g: document.getElementById('gg').value, m: document.getElementById('gm').value.trim(), id: Math.random().toString(36).slice(2, 10) };
     const to = document.getElementById('gt').value.trim().toUpperCase(); if (to) obj.to = to;
     const exp = document.getElementById('ge').value; if (exp) obj.exp = exp;
-    obj.s = SH.sign(obj);
+    try { obj.s2 = await SH.giftSign(obj, keyText); } catch (e) { alert('発行用キーが正しくありません'); return; }
+    if (!(await SH.giftVerify(obj, farmCfg.giftPub))) { alert('発行用キーが正しくありません（このアプリ用のキーではありません）'); return; }
     const code = (await SH.encode(obj)).replace(/^SH1/, 'SHT1');
     const url = location.href.replace(/admin\.html.*$/, '') + '#farm/swap/' + code;
     let qr = ''; try { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = `<div style="background:#fff;padding:8px;border-radius:8px;margin-top:8px;text-align:center;max-width:320px">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div>`; } catch (e) {}

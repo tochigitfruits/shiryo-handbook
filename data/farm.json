@@ -977,5 +977,12 @@
   ],
   "revokedGifts": [
     "donor01"
-  ]
+  ],
+  "giftPub": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "gEiiodlfa-PMgerykAnjboc8mS-hjzBgYpctb_XSNRY",
+    "y": "6Dd0LIIjes4azSJ3i9zutVojiny08NUU32CCma6JtSs"
+  },
+  "giftNote": "プレゼントコードは発行用キー（ECDSA P-256 の秘密鍵、リポジトリには置かない）で署名したものだけ受け付ける。giftPub はその公開鍵。"
 }
