@@ -104,7 +104,7 @@ F = [
  ("jersey-calf", "ジャージーの子牛", "a Jersey calf, light fawn brown, big dark eyes"),
  ("jersey", "ジャージーの成牛", "an adult Jersey cow, fawn brown with a dark face, big gentle eyes"),
  ("brownswiss", "ブラウンスイス", "an adult Brown Swiss cow, grey-brown, large fuzzy ears"),
- ("f1-calf", "交雑種（F1）の子牛", "a crossbred calf (Holstein x Japanese Black), black body with a little white on the belly"),
+ ("f1-calf", "交雑種（F1）の子牛", "a small young calf whose coat is almost entirely SOLID BLACK like a Japanese Black (Wagyu) calf, with NO black-and-white patches, only a tiny white spot on the belly, short legs, big head, no udder (keep only the drawing style of the reference, not its coat pattern)"),
  ("f1-steer", "交雑種（F1）の肥育牛", "a crossbred beef steer (Holstein x Japanese Black), mostly black, muscular"),
  ("sire-milk", "種雄牛ホルスタイン（乳量型）", "a big strong Holstein bull with a nose ring, black-and-white, a small blue milk-drop badge near him"),
  ("sire-type", "種雄牛ホルスタイン（体型型）", "a tall, beautifully proportioned Holstein bull with a nose ring, black-and-white, a small gold star badge near him"),
