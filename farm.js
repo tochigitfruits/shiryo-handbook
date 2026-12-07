@@ -821,7 +821,7 @@ function lineShare(text) {
 }
 function baseUrl() { return location.href.replace(/[#?].*$/, '').replace(/index\.html$/, ''); }
 function sendIdText() {
-  return `【飼料作物 現場ハンドブック】\nプレゼント受け取り用の牧場IDです：${f.uid}\n\n（贈る人へ）このIDだけで受け取れるプレゼントコードはこちらから作れます\n${baseUrl()}admin.html#gift=${f.uid}`;
+  return `【飼料作物 現場ハンドブック】\nプレゼント受け取り用の牧場IDです：${f.uid}\n\n（贈る人へ）このIDだけで受け取れるプレゼントコードはこちらから作れます\n${baseUrl()}gift.html#gift=${f.uid}`;
 }
 function giftBox() {
   return `<div class="card"><b>🎁 プレゼントを受け取る</b><p class="small">牧場ID <b style="font-family:ui-monospace,monospace">${esc(f.uid)}</b> を、贈ってくれる人にLINEで送ります。送り先はLINEで選べます。届いたコードはこの牧場でしか受け取れません。</p>
