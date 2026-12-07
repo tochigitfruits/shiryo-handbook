@@ -280,6 +280,7 @@ Lx = [
  ("rainbow", "虹", "a bright rainbow with two small clouds"),
  ("robot-rake", "自動集草ロボット（圃場）", "a cute small autonomous farm robot that gathers cut grass into a neat windrow, boxy green body with round wheels, a rotating rake in front, a friendly face-like sensor panel"),
  ("robot-pusher", "ロボット集草機（畜舎の餌寄せ・寄付記念）", "a cute round drum-shaped autonomous feed-pushing robot that drives along the feed alley of a cow barn, gently pushing a small pile of scattered green feed toward the feed fence, friendly face-like sensor panel, small red gift ribbon tied on top"),
+ ("cow-brush", "自動カウブラシ（寄付記念）", "an automatic rotating cow brush mounted on a post, a large cylindrical bristle brush, with a happy Holstein cow rubbing her neck against it, small sparkles, small red gift ribbon on the post"),
 ]
 for grp in (B, C, D, E, F, G, H, I, J, K, Lx):
     for k, ja, en in grp:
