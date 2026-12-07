@@ -1299,7 +1299,7 @@
   "cow-brush": {
    "no": "260",
    "ja": "自動カウブラシ（寄付記念）",
-   "ready": false
+   "ready": true
   }
  }
 }
