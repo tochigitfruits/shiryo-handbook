@@ -46,6 +46,7 @@ function newCow(o) {
   const t = {}; F.traits.forEach(([k]) => { t[k] = r1(gauss() * 0.5); });
   return Object.assign({ id: 'C' + uid(), name: '', breed: 'hol', sex: 'F', born: today(), age: 0, gp: 0, bcs: 3.25, coat: 60, hoof: 85, scc: 1, parity: 0, dim: 0, preg: 0, bred: null, dry: false, cyc: 0, t, anc: {}, F: 0, prize: null, calv: [] }, o || {});
 }
+const hasRobot = () => !!(f.fac.robot || f.fac['robot-gift']);
 function ensure() {
   const s = S();
   if (s.farm && s.farm.v) { f = s.farm; return f; }
@@ -333,7 +334,7 @@ function viewCare() {
     <p class="muted small">在庫：粗飼料 ${Math.floor(f.stock.rough)}（品質 ${Math.round((f.stock.roughQ || 0) * 100)}）・配合 ${Math.floor(f.stock.conc)}。足りない分は購入（乾草 ${F.feed.price.hay}LP・配合 ${F.feed.price.conc}LP/頭日）。</p>
   </div>
   ${anyLact ? `<div class="card"><h3 style="margin-top:0">③ 搾乳</h3>
-    ${f.fac.robot ? '<p class="small">搾乳ロボットが搾乳します。</p>' : `<p class="small">正しい順にタップ：</p>
+    ${hasRobot() ? '<p class="small">搾乳ロボットが搾乳します。</p>' : `<p class="small">正しい順にタップ：</p>
     <div class="seq">${care.milk.map((m, i) => `<span class="chip on">${i + 1} ${esc(m)}</span>`).join('') || '<span class="muted small">（まだ）</span>'}</div>
     <div class="row">${care.mOrder.map(m => `<button class="btn" data-mk="${esc(m)}" ${care.milk.includes(m) || care.milkOK !== null ? 'disabled' : ''}>${esc(m)}</button>`).join('')}</div>
     ${care.milkOK !== null ? `<p class="small">${care.milkOK ? '⭕ 正しい手順です。' : '△ 正しくは ' + F.milking.steps.join('→') + '。'}${esc(F.milking.why)}</p>` : care.milk.length ? '<button class="btn" id="mreset">やり直す</button>' : ''}`}
@@ -357,7 +358,7 @@ function viewCare() {
   $('fin').onclick = finishCare;
 }
 function careReady(anyLact) {
-  return care.signOK !== null && (f.fac.autofeeder || care.feed) && (!anyLact || f.fac.robot || care.milkOK !== null) && care.clean;
+  return care.signOK !== null && (f.fac.autofeeder || care.feed) && (!anyLact || hasRobot() || care.milkOK !== null) && care.clean;
 }
 function keep(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
 function feedScoreFor(c) {
@@ -390,7 +391,7 @@ function finishCare() {
   all().forEach(c => {
     const fs = feedScoreFor(c) * (poor ? 0.6 : 1);
     stepCow(c, fs, born, log);
-    const kg = milkKg(c, fs, { milkOK: f.fac.robot ? true : care.milkOK, heatOK: sg.id === 'heat' && care.signOK });
+    const kg = milkKg(c, fs, { milkOK: hasRobot() ? true : care.milkOK, heatOK: sg.id === 'heat' && care.signOK });
     c.milkToday = kg; milkSum += kg;
     if (lactating(c)) f.month.scc.push(c.scc);
   });
@@ -432,11 +433,11 @@ function stepCow(c, fs, born, log) {
   const ch = f.fac.autofeeder ? F.feed.phase[phase(c)].best : care.feed;
   const diff = ids.indexOf(ch) - ids.indexOf(F.feed.phase[phase(c)].best);
   c.bcs = clamp(c.bcs + 0.04 * diff + (phase(c) === 'early' ? -0.02 : 0) + (fs < 0.5 ? -0.02 : 0), 2.0, 4.5);
-  c.coat = clamp(c.coat - 2 + (care.brush ? 15 : 0) + (care.clean === 'full' ? 3 : -4), 0, 100);
+  c.coat = clamp(c.coat - 2 + (f.fac['cow-brush'] ? 5 : 0) + (care.brush ? 15 : 0) + (care.clean === 'full' ? 3 : -4), 0, 100);
   c.hoof = care.trim ? 100 : clamp(c.hoof - 1.5, 0, 100);
   if (lactating(c)) {
-    if (!f.fac.robot && care.milkOK === false) c.scc = Math.min(4, c.scc + 1);
-    else if (care.milkOK || f.fac.robot) { if (rnd() < 0.5) c.scc = Math.max(0, c.scc - 1); }
+    if (!hasRobot() && care.milkOK === false) c.scc = Math.min(4, c.scc + 1);
+    else if (care.milkOK || hasRobot()) { if (rnd() < 0.5) c.scc = Math.max(0, c.scc - 1); }
     if (care.clean === 'half' && rnd() < 0.4) c.scc = Math.min(4, c.scc + 1);
   }
   // 繁殖
@@ -677,7 +678,7 @@ function viewBreed(mode) {
 function viewShop() {
   const lv = farmLv();
   V().innerHTML = back() + `<h2>🏗️ 設備・機械</h2><p class="small">💰 ${lpStr(f.lp)}${f.debt ? `（つけ ${lpStr(f.debt)}。返済が先です）` : ''}・牧場Lv${lv}</p>
-  ${F.shop.filter(s => !s.gift || f.fac[s.id]).map(s => {
+  ${F.shop.filter(s => !s.gift || (s.kind === 'fac' && f.fac[s.id])).map(s => {
     if (s.gift) return `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}</div></div><span class="badge b-ok">非売品</span></div>`;
     const owned = s.multi ? (f.fields.length - 1) >= s.multi : !!f.fac[s.id];
     const can = !owned && lv >= s.lv && f.lp >= s.cost && !f.debt && (!s.req || f.fac[s.req]);
@@ -912,11 +913,23 @@ async function showIn() {
         : obj.to && obj.to !== f.uid ? 'このプレゼントは別の牧場あてです（牧場IDが違います）'
         : (f.giftIds || []).includes(obj.id) ? 'このプレゼントは受け取り済みです' : '';
       if (bad) { el.innerHTML = `<div class="card small" style="color:var(--red)">${esc(bad)}</div>`; return; }
-      const have = !!f.fac[gift.id];
+      const have = gift.kind === 'fac' && !!f.fac[gift.id];
       el.innerHTML = `<div class="card" style="text-align:center">${pic(gift.img, gift.emoji, 'spr lg', gift.label)}<h3>🎁 ${esc(gift.label)}</h3>
       <p class="small">${esc(obj.m || '')}</p><p class="small muted">${esc(gift.desc)}</p>${obj.exp ? `<p class="small muted">受け取り期限：${esc(obj.exp)}</p>` : ''}
       <button class="btn pri block" id="ap" ${have ? 'disabled' : ''}>${have ? '受け取り済みです' : '受け取る'}</button></div>`;
-      const ap = $('ap'); if (ap) ap.onclick = () => { f.giftIds = (f.giftIds || []).concat(obj.id || ''); f.fac[gift.id] = today(); f.msg.push(`🎁 ${gift.label}が牧場に届きました`); A.save(); swapIn = null; location.hash = '#farm'; };
+      const ap = $('ap'); if (ap) ap.onclick = () => {
+        f.giftIds = (f.giftIds || []).concat(obj.id || '');
+        if (gift.kind === 'stock') {
+          const g = gift.grant || {};
+          if (g.rough) { f.stock.roughQ = (f.stock.roughQ * f.stock.rough + (g.q || 0.8) * g.rough) / (f.stock.rough + g.rough); f.stock.rough += g.rough; }
+          if (g.lp) earn(g.lp);
+        } else if (gift.kind === 'sire') {
+          if (!sireById(gift.sire.id)) f.sires.unshift(Object.assign({ from: '寄付記念' }, gift.sire));
+          f.names[gift.sire.id] = gift.sire.name;
+        } else f.fac[gift.id] = today();
+        f.gifts = (f.gifts || []).concat({ id: gift.id, d: today() });
+        f.msg.push(`🎁 ${gift.label}が牧場に届きました`); A.save(); swapIn = null; location.hash = '#farm';
+      };
       return;
     }
     el.innerHTML = `<div class="card">${pic('seminar', '🎓', 'spr md')}<b>${esc(obj.n || '研修会')}</b><p class="small">${obj.lp ? `支援 ${obj.lp}LP・` : ''}${obj.s ? `限定種雄牛「${esc(obj.s.name)}」・` : ''}${obj.cat ? `テーマ「${esc(A.catLabel(obj.cat))}」の出題` : ''}</p>
@@ -973,6 +986,7 @@ function viewZukan() {
   <h3>使った種雄牛</h3>${grid(F.sires.concat(f.sires).map(s => `<div class="zi ${f.seen.sires.includes(s.id) ? '' : 'off'}">${esc(s.name)}</div>`))}
   <h3>治した病気</h3>${grid(C.ailments.map(a => `<div class="zi ${f.seen.ails.includes(a.id) ? '' : 'off'}">${pic(a.img, '🩺', 'tiny')}${esc(a.name)}</div>`))}
   <h3>共進会の賞</h3>${grid(F.show.prizes.map((p, i) => `<div class="zi ${f.shows.some(s => s.p === i) ? '' : 'off'}">${pic(F.show.prizeImg[i], '🎀', 'tiny')}${esc(p)}</div>`))}
+  <h3>いただいた贈り物</h3>${grid(F.shop.filter(s => s.gift).map(s => `<div class="zi ${(f.gifts || []).some(g => g.id === s.id) || f.fac[s.id] ? '' : 'off'}">${pic(s.img, s.emoji, 'tiny')}${esc(s.label)}</div>`))}
   <h3>交流</h3><div class="card small">交流した牧場 ${f.friends.length}軒・相談の信頼度 ${f.trust}・お世話 ${f.careDays}日・治療 ${f.cured}回</div>`;
 }
 
