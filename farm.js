@@ -239,7 +239,7 @@ function scene() {
     <div class="decos">${deco}</div>
     ${herd}${guests}
     <a class="maincow ${'m-' + mood}" href="#farm/cow/${f.cow.id}">${cowPic(f.cow, mood)}${f.cow.breed === 'hol' && asset(`cow-${STK[mainStage(f.cow)]}-${mood}`) ? '' : mood === 'sick' ? '<i class="fx">🤒</i>' : mood === 'low' ? '<i class="fx">💧</i>' : mood === 'happy' ? '<i class="fx">✨</i>' : ''}</a>
-    ${f.fac['robot-rake'] ? `<div class="robo">${pic('robot-rake', '🤖', 'dspr', 'ロボット集草機')}</div>` : ''}
+    ${f.fac['robot-rake'] ? `<div class="robo">${pic('robot-pusher', '🤖', 'dspr', 'ロボット集草機')}</div>` : ''}
     ${rest ? `<div class="helper">${pic('helper', '🧑‍🌾', 'dspr', '酪農ヘルパー')}</div>` : ''}
     ${ev ? `<div class="evb">${pic(ev.img, ev.emoji, 'tiny', ev.label)}${esc(ev.label)}</div>` : ''}
   </div>`;
@@ -299,7 +299,7 @@ function signFor() {
   if (all().some(x => lactating(x) && x.scc >= 3)) cand.push('udder');
   if (c.coat < 30) cand.push('dirty');
   if ((m === 7 || m === 8) && rnd() < 0.6) cand.push('heat');
-  if ((f.stock.roughQ || 1) < 0.45) cand.push('leftover');
+  if ((f.stock.roughQ || 1) < 0.45 && !(f.fac['robot-rake'] && rnd() < 0.6)) cand.push('leftover');
   const id = cand.length ? cand[Math.floor(rnd() * cand.length)] : (rnd() < 0.7 ? 'ok' : 'dirty');
   return F.signs.find(s => s.id === id);
 }
@@ -364,7 +364,7 @@ function feedScoreFor(c) {
   if (f.fac.autofeeder) return 1;
   const ids = F.feed.options.map(o => o.id);
   const d = Math.abs(ids.indexOf(care.feed) - ids.indexOf(F.feed.phase[phase(c)].best));
-  return Math.min(1, [1, 0.6, 0.2][d] + (f.fac.mixer ? 0.1 : 0));
+  return Math.min(1, [1, 0.6, 0.2][d] + (f.fac.mixer ? 0.1 : 0) + (f.fac['robot-rake'] ? 0.1 : 0));
 }
 function finishCare() {
   const t = today(); const log = []; const sg = care.sign;
@@ -379,7 +379,7 @@ function finishCare() {
   const ownUse = Math.min(f.stock.rough, roughNeed); const buyR = roughNeed - ownUse;
   const ownC = Math.min(f.stock.conc, concNeed); const buyC = concNeed - ownC;
   f.stock.rough -= ownUse; f.stock.conc -= ownC;
-  const cost = buyR * F.feed.price.hay + buyC * F.feed.price.conc;
+  const cost = (buyR * F.feed.price.hay + buyC * F.feed.price.conc) * (f.fac['robot-rake'] ? 0.9 : 1);
   if (buyR > 0) f.stock.roughQ = f.stock.rough > 0 ? (f.stock.roughQ * f.stock.rough + 0.6 * buyR) / (f.stock.rough + buyR) : 0.6;
   spend(cost); f.month.feedLp += cost; f.month.own += ownUse; f.month.all += roughNeed;
   const poor = f.debt > F.lp.debtCap;
@@ -731,14 +731,14 @@ function viewFieldQuiz() {
 function finishField() {
   const fl = f.fields[fq.i]; const tk = fq.tk; const cr = F.crops[fl.crop]; const msgs = [];
   fl.q = clamp(fl.q + (fq.ok - 0.8) * 0.2, 0.2, 1);
-  const robo = f.fac['robot-rake'] && ['grass', 'italian', 'wcs'].includes(fl.crop) && tk.id.startsWith('harvest');
+  const robo = f.fac['field-rake'] && ['grass', 'italian', 'wcs'].includes(fl.crop) && tk.id.startsWith('harvest');
   const fee = tk.machine && !f.fac[tk.machine] && !robo ? F.contractor : 0;
   const seed = tk.id === 'sow' ? 5 : 0;
   spend(fee + seed);
   if (fee) msgs.push(`コントラクターに委託（${fee}LP）`); if (seed) msgs.push(`種子・肥料代 ${seed}LP`);
   if (tk.id.startsWith('harvest')) {
     let units = cr.yield * (0.6 + 0.6 * fl.q) * (f.fac['compost-shed'] ? 1.1 : 1) * (robo ? 1.15 : 1);
-    if (robo) msgs.push('ロボット集草機が草を集めました（委託料なし・収量+15%）');
+    if (robo) msgs.push('自動集草ロボットが草を集めました（委託料なし・収量+15%）');
     const t = today();
     if (fl.crop === 'corn' && mon(t) === 9 && hash(t + 'ty') < 0.35) { units *= 0.7; msgs.push('台風で一部が倒伏し、収量が減りました'); }
     const q = clamp(fl.q * (f.fac.bunker ? 1.1 : 1), 0.2, 1);
