@@ -32,7 +32,7 @@
 - 自動作成：GitHub の Actions →「画像を作る（Gemini API）」→ Run workflow（番号の範囲を指定）。事前に Settings → Secrets and variables → Actions に `GEMINI_API_KEY` を登録する（有料）。
 
 ## プレゼントの発行
-- gift.html：寄付のお礼などのプレゼントコードを発行するページ（専門員向けの admin.html とは別）。発行には発行用キー（秘密鍵、リポジトリには置かない）が必要。アプリは data/farm.json の giftPub（公開鍵）で確かめる。
+- 開発者用のプレゼント発行ページ（URLは開発者だけが控える。アプリ・専門員向けページからはリンクしない）。発行には発行用キー（秘密鍵、リポジトリには置かない）が必要。アプリは data/farm.json の giftPub（公開鍵）で確かめる。
 
 ## 同梱ライブラリ
 
