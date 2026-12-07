@@ -132,3 +132,7 @@ details.card>summary{margin:-4px 0}
 .zi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}
 .zi.off{opacity:.35}
 span.zi{display:inline-block;margin:2px}
+
+.scene .robo{position:absolute;left:34%;bottom:4%;width:16%}
+.scene .robo .dspr{width:100%;height:auto}
+.scene .robo .dspr.emo{font-size:30px}

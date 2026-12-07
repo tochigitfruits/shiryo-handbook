@@ -278,6 +278,7 @@ Lx = [
  ("typhoon", "台風", "a typhoon swirl with wind lines"),
  ("snowman", "雪だるまと牛舎", "a snowman in front of a small snowy cow barn"),
  ("rainbow", "虹", "a bright rainbow with two small clouds"),
+ ("robot-rake", "ロボット集草機（寄付記念）", "a cute small autonomous farm robot that gathers cut grass into a neat windrow, boxy green body with round wheels, a rotating rake in front, a friendly face-like sensor panel and a small red gift ribbon tied on top"),
 ]
 for grp in (B, C, D, E, F, G, H, I, J, K, Lx):
     for k, ja, en in grp:

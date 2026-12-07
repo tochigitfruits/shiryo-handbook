@@ -44,6 +44,13 @@ const SH = {
     }
     return 'SH1j.' + SH.b64u(raw);
   },
+  // プレゼントコードの改ざん防止用の署名（サーバーなしなので、気軽な書き換えを防ぐ程度）
+  sign(o) {
+    const s = ['shiryo-gift-v1', o.g || '', o.m || '', o.exp || '', o.to || '', o.id || ''].join('|');
+    let h = 2166136261, h2 = 5381;
+    for (const ch of s) { const c = ch.charCodeAt(0); h ^= c; h = Math.imul(h, 16777619); h2 = (Math.imul(h2, 33) + c) | 0; }
+    return (h >>> 0).toString(36) + (h2 >>> 0).toString(36);
+  },
   async decode(code) {
     const m = /^SH1([zj])\.([A-Za-z0-9_-]+)$/.exec(code.trim());
     if (!m) throw new Error('形式が違います');

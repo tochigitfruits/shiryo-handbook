@@ -216,7 +216,7 @@ function view(h) {
   ensure(); tick();
   const sub = h[1] || '';
   if (f.dead && sub !== 'rec' && sub !== 'set') return viewDead();
-  const map = { care: viewCare, treat: viewTreat, herd: viewHerd, cow: () => viewCowDetail(h[2]), breed: () => viewBreed(h[2]), shop: viewShop, field: () => viewField(h[2]), show: viewShow, swap: viewSwap,
+  const map = { care: viewCare, treat: viewTreat, herd: viewHerd, cow: () => viewCowDetail(h[2]), breed: () => viewBreed(h[2]), shop: viewShop, field: () => viewField(h[2]), show: viewShow, swap: () => viewSwap(h[2]),
     report: viewReport, zukan: viewZukan, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc };
   (map[sub] || viewHome)();
 }
@@ -239,6 +239,7 @@ function scene() {
     <div class="decos">${deco}</div>
     ${herd}${guests}
     <a class="maincow ${'m-' + mood}" href="#farm/cow/${f.cow.id}">${cowPic(f.cow, mood)}${f.cow.breed === 'hol' && asset(`cow-${STK[mainStage(f.cow)]}-${mood}`) ? '' : mood === 'sick' ? '<i class="fx">🤒</i>' : mood === 'low' ? '<i class="fx">💧</i>' : mood === 'happy' ? '<i class="fx">✨</i>' : ''}</a>
+    ${f.fac['robot-rake'] ? `<div class="robo">${pic('robot-rake', '🤖', 'dspr', 'ロボット集草機')}</div>` : ''}
     ${rest ? `<div class="helper">${pic('helper', '🧑‍🌾', 'dspr', '酪農ヘルパー')}</div>` : ''}
     ${ev ? `<div class="evb">${pic(ev.img, ev.emoji, 'tiny', ev.label)}${esc(ev.label)}</div>` : ''}
   </div>`;
@@ -676,7 +677,8 @@ function viewBreed(mode) {
 function viewShop() {
   const lv = farmLv();
   V().innerHTML = back() + `<h2>🏗️ 設備・機械</h2><p class="small">💰 ${lpStr(f.lp)}${f.debt ? `（つけ ${lpStr(f.debt)}。返済が先です）` : ''}・牧場Lv${lv}</p>
-  ${F.shop.map(s => {
+  ${F.shop.filter(s => !s.gift || f.fac[s.id]).map(s => {
+    if (s.gift) return `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}</div></div><span class="badge b-ok">非売品</span></div>`;
     const owned = s.multi ? (f.fields.length - 1) >= s.multi : !!f.fac[s.id];
     const can = !owned && lv >= s.lv && f.lp >= s.cost && !f.debt && (!s.req || f.fac[s.req]);
     return `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}・${s.cost}LP・Lv${s.lv}〜${s.req ? `・要「${esc(F.shop.find(x => x.id === s.req).label)}」` : ''}</div></div>
@@ -729,12 +731,14 @@ function viewFieldQuiz() {
 function finishField() {
   const fl = f.fields[fq.i]; const tk = fq.tk; const cr = F.crops[fl.crop]; const msgs = [];
   fl.q = clamp(fl.q + (fq.ok - 0.8) * 0.2, 0.2, 1);
-  const fee = tk.machine && !f.fac[tk.machine] ? F.contractor : 0;
+  const robo = f.fac['robot-rake'] && ['grass', 'italian', 'wcs'].includes(fl.crop) && tk.id.startsWith('harvest');
+  const fee = tk.machine && !f.fac[tk.machine] && !robo ? F.contractor : 0;
   const seed = tk.id === 'sow' ? 5 : 0;
   spend(fee + seed);
   if (fee) msgs.push(`コントラクターに委託（${fee}LP）`); if (seed) msgs.push(`種子・肥料代 ${seed}LP`);
   if (tk.id.startsWith('harvest')) {
-    let units = cr.yield * (0.6 + 0.6 * fl.q) * (f.fac['compost-shed'] ? 1.1 : 1);
+    let units = cr.yield * (0.6 + 0.6 * fl.q) * (f.fac['compost-shed'] ? 1.1 : 1) * (robo ? 1.15 : 1);
+    if (robo) msgs.push('ロボット集草機が草を集めました（委託料なし・収量+15%）');
     const t = today();
     if (fl.crop === 'corn' && mon(t) === 9 && hash(t + 'ty') < 0.35) { units *= 0.7; msgs.push('台風で一部が倒伏し、収量が減りました'); }
     const q = clamp(fl.q * (f.fac.bunker ? 1.1 : 1), 0.2, 1);
@@ -817,7 +821,7 @@ async function decodeAny(code) {
 }
 function cowCard(c) { return { t: 'cow', fm: { id: f.uid, n: (f.name || 'わたしの牧場').slice(0, 20), lv: farmLv() }, c: { id: c.id, n: c.name, b: c.breed, t: c.t, a: c.anc, st: stageOf(c), p: c.prize || '', pa: c.parity } }; }
 let swapIn = null;
-function viewSwap() {
+function viewSwap(code) {
   const mine = all().filter(c => c.sex === 'F');
   V().innerHTML = back() + `<h2>🤝 交流</h2>
   <p class="small">牛カードをQRで見せ合います。読み込んだ牛は「預託放牧」で預かったり、血統を交配に使ったりできます。牧場名は任意（本名・所属は入れないでください）。学習成績は入りません。</p>
@@ -838,6 +842,7 @@ function viewSwap() {
   };
   $('rd').onclick = () => readCode($('pc').value);
   $('cam').onclick = startCam;
+  if (code) { readCode(decodeURIComponent(code)); return; }
   if (swapIn) showIn();
 }
 async function loadJsQR() {
@@ -865,13 +870,27 @@ async function startCam() {
 }
 function stopCam() { if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; }
 async function readCode(code) {
-  try { swapIn = await decodeAny(code); showIn(); } catch (e) { $('res').innerHTML = `<p class="small" style="color:var(--red)">${esc(e.message)}</p>`; }
+  try { swapIn = await decodeAny(code); showIn(); const r = $('res'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'center' }); } catch (e) { $('res').innerHTML = `<p class="small" style="color:var(--red)">${esc(e.message)}</p>`; }
 }
 function showIn() {
   const { kind, obj, raw } = swapIn; const el = $('res'); if (!el) return;
   const key = today() + ':' + hash(raw);
   const used = !!f.codes[key];
   if (kind === 'SHT1') {
+    const gift = obj.g && F.shop.find(s => s.id === obj.g && s.gift);
+    if (gift) {
+      const bad = obj.s !== SH.sign(obj) ? 'このコードは正しくありません（書き換えられている可能性があります）'
+        : obj.exp && today() > obj.exp ? `受け取り期限（${obj.exp}）を過ぎています`
+        : obj.to && obj.to !== f.uid ? 'このプレゼントは別の牧場あてです（牧場IDが違います）'
+        : (f.giftIds || []).includes(obj.id) ? 'このプレゼントは受け取り済みです' : '';
+      if (bad) { el.innerHTML = `<div class="card small" style="color:var(--red)">${esc(bad)}</div>`; return; }
+      const have = !!f.fac[gift.id];
+      el.innerHTML = `<div class="card" style="text-align:center">${pic(gift.img, gift.emoji, 'spr lg', gift.label)}<h3>🎁 ${esc(gift.label)}</h3>
+      <p class="small">${esc(obj.m || '')}</p><p class="small muted">${esc(gift.desc)}</p>${obj.exp ? `<p class="small muted">受け取り期限：${esc(obj.exp)}</p>` : ''}
+      <button class="btn pri block" id="ap" ${have ? 'disabled' : ''}>${have ? '受け取り済みです' : '受け取る'}</button></div>`;
+      const ap = $('ap'); if (ap) ap.onclick = () => { f.giftIds = (f.giftIds || []).concat(obj.id || ''); f.fac[gift.id] = today(); f.msg.push(`🎁 ${gift.label}が牧場に届きました`); A.save(); swapIn = null; location.hash = '#farm'; };
+      return;
+    }
     el.innerHTML = `<div class="card">${pic('seminar', '🎓', 'spr md')}<b>${esc(obj.n || '研修会')}</b><p class="small">${obj.lp ? `支援 ${obj.lp}LP・` : ''}${obj.s ? `限定種雄牛「${esc(obj.s.name)}」・` : ''}${obj.cat ? `テーマ「${esc(A.catLabel(obj.cat))}」の出題` : ''}</p>
     <button class="btn pri block" id="ap" ${used ? 'disabled' : ''}>${used ? '今日は受け取り済み' : '受け取る'}</button></div>`;
     const ap = $('ap'); if (ap) ap.onclick = () => {
@@ -958,12 +977,14 @@ function viewSet() {
   const r = onRest(); const t = today();
   V().innerHTML = back() + `<h2>⚙️ 設定</h2>
   <div class="card"><label class="small">牧場名（任意・本名や所属は入れない）</label><input type="text" id="fn" value="${esc(f.name)}" maxlength="20" placeholder="例：なかよし牧場"></div>
+  <div class="card"><b>牧場ID：<span style="font-family:ui-monospace,monospace;font-size:20px">${esc(f.uid)}</span></b> <button class="btn" id="cpid">コピー</button><p class="muted small">プレゼントを受け取るときに、贈る人へ伝えるIDです。この牧場だけが受け取れるコードを作れます。</p></div>
   <div class="card"><label class="row" style="align-items:center"><input type="checkbox" id="sd" ${f.show ? 'checked' : ''}> 死亡までの日数を表示する</label><p class="muted small">オフでも、牛の様子（元気がない・不調・病気）は表示されます。</p></div>
   <div class="card"><b>おやすみ届</b>${pic('helper', '🧑‍🌾', 'tiny')}<p class="small">出張・休暇のあいだ、酪農ヘルパーが世話をします。期間中は体調が悪くなりません。回数の制限はありません（1回${F.health.restMax}日まで・延長できます）。</p>
   ${r ? `<p class="small">おやすみ届中：${r.from}〜${r.to}</p><div class="row"><button class="btn" id="ext">${F.health.restMax}日延長</button><button class="btn" id="end">今日で終える</button></div>`
     : `<label class="small">最終日</label><input type="date" id="rt" min="${t}" max="${SH.addDays(t, F.health.restMax - 1)}" value="${SH.addDays(t, 6)}"><button class="btn pri block" id="rs" style="margin-top:6px">おやすみ届を出す</button>`}</div>
   <div class="card small">今の猶予：${thresholds().join(' / ')}日（元気がない／不調／病気／死亡）。知識の定着率 ${Math.round(mastery() * 100)}%（復習で長い間隔まで進んだ問題の割合）が上がると猶予が延びます。</div>
   <a class="btn block" href="#farm/rec">学習記録・集計コード</a>`;
+  $('cpid').onclick = () => A.copy(f.uid);
   $('fn').onchange = e => { f.name = e.target.value.trim().slice(0, 20); A.save(); };
   $('sd').onchange = e => { f.show = e.target.checked; A.save(); };
   const rs = $('rs'); if (rs) rs.onclick = () => { const to = $('rt').value; if (!to || to < t) return; f.rests.push({ from: t, to }); A.save(); A.toast('おやすみ届を出しました'); keep(viewSet); };

@@ -28,4 +28,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add img/a data/assets.json prompts.html
-          git diff --cached --quiet || (git commit -m "画像を追加（${{ inputs.from }}〜${{ inputs.to }}）" && git push)
+          git diff --cached --quiet || (git commit -m "画像を追加（${{ inputs.from }}〜${{ inputs.to }}）" && (git push || (git pull --rebase -X theirs && git push)))

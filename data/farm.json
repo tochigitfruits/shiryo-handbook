@@ -1,124 +1,969 @@
 {
   "note": "農場ギミックの設定値（ゲーム設定）。時間・金額はゲーム用に圧縮した値で、実際の経営指標ではない。お世話の判定文・見回りのサインは一般的な飼養管理の内容で、専門員の校閲待ち（draft）。",
   "review": "draft",
-  "time": { "careDayRealDays": 10, "lactation": 30, "dry": 6, "gestation": 28, "vwp": 5, "estrusCycle": 2, "maxParity": 8, "conception": 0.45, "sexedFemale": 0.9 },
-  "health": { "gap": [4, 7, 14, 21], "need": [0, 1, 2, 3], "mult": [[0.4, 1], [0.7, 2], [1.01, 4]], "restMax": 30 },
-  "lp": { "correct": 1, "firstCorrect": 1, "session": 2, "consult": 3, "start": 30, "startCap": 300, "debtCap": 120, "treat": 4 },
+  "time": {
+    "careDayRealDays": 10,
+    "lactation": 30,
+    "dry": 6,
+    "gestation": 28,
+    "vwp": 5,
+    "estrusCycle": 2,
+    "maxParity": 8,
+    "conception": 0.45,
+    "sexedFemale": 0.9
+  },
+  "health": {
+    "gap": [
+      4,
+      7,
+      14,
+      21
+    ],
+    "need": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "mult": [
+      [
+        0.4,
+        1
+      ],
+      [
+        0.7,
+        2
+      ],
+      [
+        1.01,
+        4
+      ]
+    ],
+    "restMax": 30
+  },
+  "lp": {
+    "correct": 1,
+    "firstCorrect": 1,
+    "session": 2,
+    "consult": 3,
+    "start": 30,
+    "startCap": 300,
+    "debtCap": 120,
+    "treat": 4
+  },
   "feed": {
     "options": [
-      { "id": "rough", "label": "粗飼料主体（粗70：濃30）", "r": 0.7 },
-      { "id": "std", "label": "標準（粗55：濃45）", "r": 0.55 },
-      { "id": "conc", "label": "濃厚飼料多め（粗45：濃55）", "r": 0.45 }
+      {
+        "id": "rough",
+        "label": "粗飼料主体（粗70：濃30）",
+        "r": 0.7
+      },
+      {
+        "id": "std",
+        "label": "標準（粗55：濃45）",
+        "r": 0.55
+      },
+      {
+        "id": "conc",
+        "label": "濃厚飼料多め（粗45：濃55）",
+        "r": 0.45
+      }
     ],
     "phase": {
-      "calf": { "label": "哺乳・育成初期", "best": "rough", "why": "子牛・育成牛は良質な粗飼料でルーメンと骨格を作る時期です（ゲーム設定の目安）。" },
-      "heifer": { "label": "育成", "best": "rough", "why": "育成期は粗飼料主体。太らせすぎは乳腺の発達を妨げます（ゲーム設定の目安）。" },
-      "early": { "label": "泌乳前期", "best": "conc", "why": "泌乳前期はエネルギー不足になりやすく、濃厚飼料をやや多めにします。ルーメンを守るため粗飼料は切らしません（ゲーム設定の目安）。" },
-      "mid": { "label": "泌乳中期", "best": "std", "why": "泌乳中期は乳量に合わせて標準的な粗濃比に（ゲーム設定の目安）。" },
-      "late": { "label": "泌乳後期", "best": "std", "why": "泌乳後期は過肥に注意し、乳量に合わせて濃厚飼料を減らします（ゲーム設定の目安）。" },
-      "dry": { "label": "乾乳期", "best": "rough", "why": "乾乳期は粗飼料主体。カリの少ない粗飼料が分娩後の乳熱予防に有利です（稲WCSの資料による）。" }
+      "calf": {
+        "label": "哺乳・育成初期",
+        "best": "rough",
+        "why": "子牛・育成牛は良質な粗飼料でルーメンと骨格を作る時期です（ゲーム設定の目安）。"
+      },
+      "heifer": {
+        "label": "育成",
+        "best": "rough",
+        "why": "育成期は粗飼料主体。太らせすぎは乳腺の発達を妨げます（ゲーム設定の目安）。"
+      },
+      "early": {
+        "label": "泌乳前期",
+        "best": "conc",
+        "why": "泌乳前期はエネルギー不足になりやすく、濃厚飼料をやや多めにします。ルーメンを守るため粗飼料は切らしません（ゲーム設定の目安）。"
+      },
+      "mid": {
+        "label": "泌乳中期",
+        "best": "std",
+        "why": "泌乳中期は乳量に合わせて標準的な粗濃比に（ゲーム設定の目安）。"
+      },
+      "late": {
+        "label": "泌乳後期",
+        "best": "std",
+        "why": "泌乳後期は過肥に注意し、乳量に合わせて濃厚飼料を減らします（ゲーム設定の目安）。"
+      },
+      "dry": {
+        "label": "乾乳期",
+        "best": "rough",
+        "why": "乾乳期は粗飼料主体。カリの少ない粗飼料が分娩後の乳熱予防に有利です（稲WCSの資料による）。"
+      }
     },
-    "price": { "hay": 1.5, "conc": 2 }
+    "price": {
+      "hay": 1.5,
+      "conc": 2
+    }
   },
-  "milking": { "steps": ["前搾り", "乳頭清拭", "ミルカー装着", "ミルカー離脱", "ディッピング"], "why": "前搾りで異常乳を確認し、清拭してから装着。離脱後すぐにディッピングで乳頭口を守ります。" },
+  "milking": {
+    "steps": [
+      "前搾り",
+      "乳頭清拭",
+      "ミルカー装着",
+      "ミルカー離脱",
+      "ディッピング"
+    ],
+    "why": "前搾りで異常乳を確認し、清拭してから装着。離脱後すぐにディッピングで乳頭口を守ります。"
+  },
   "signs": [
-    { "id": "estrus", "img": "estrus", "emoji": "💕", "text": "ほかの牛に乗られても、じっと動かずに立っている", "a": "発情（スタンディング）", "wrong": ["けんか", "体調不良"], "for": "estrus" },
-    { "id": "leftover", "img": "trough-full", "emoji": "🥣", "text": "朝の飼槽に、えさがいつもより多く残っている", "a": "食い止まり。粗飼料の品質と体調を確認", "wrong": ["満腹なので問題ない", "えさを増やせばよい"] },
-    { "id": "lame", "img": "lame", "emoji": "🦶", "text": "後ろ足をかばって歩いている", "a": "蹄の異常。削蹄・蹄の確認", "wrong": ["発情", "甘えている"] },
-    { "id": "udder", "img": "mastitis", "emoji": "🔥", "text": "乳房の一部が赤く、熱をもって硬い", "a": "乳房炎の疑い。前搾りで乳を確認し獣医に相談", "wrong": ["乳量が多い証拠", "そのまま搾ればよい"] },
-    { "id": "dirty", "img": "dirty", "emoji": "💩", "text": "後ろ足と腹がふん尿で汚れている", "a": "敷料・除ふんの不足。牛床を清潔に", "wrong": ["毛づやが良い", "問題ない"] },
-    { "id": "heat", "img": "heat-stress", "emoji": "🥵", "text": "口を開けて速い呼吸をしている（夏）", "a": "暑熱ストレス。送風・細霧・飲水の確保", "wrong": ["発情", "運動不足"] },
-    { "id": "ok", "img": "ruminate", "emoji": "😌", "text": "横になって、ゆっくり反すうしている", "a": "異常なし。落ち着いている", "wrong": ["病気", "発情"] }
+    {
+      "id": "estrus",
+      "img": "estrus",
+      "emoji": "💕",
+      "text": "ほかの牛に乗られても、じっと動かずに立っている",
+      "a": "発情（スタンディング）",
+      "wrong": [
+        "けんか",
+        "体調不良"
+      ],
+      "for": "estrus"
+    },
+    {
+      "id": "leftover",
+      "img": "trough-full",
+      "emoji": "🥣",
+      "text": "朝の飼槽に、えさがいつもより多く残っている",
+      "a": "食い止まり。粗飼料の品質と体調を確認",
+      "wrong": [
+        "満腹なので問題ない",
+        "えさを増やせばよい"
+      ]
+    },
+    {
+      "id": "lame",
+      "img": "lame",
+      "emoji": "🦶",
+      "text": "後ろ足をかばって歩いている",
+      "a": "蹄の異常。削蹄・蹄の確認",
+      "wrong": [
+        "発情",
+        "甘えている"
+      ]
+    },
+    {
+      "id": "udder",
+      "img": "mastitis",
+      "emoji": "🔥",
+      "text": "乳房の一部が赤く、熱をもって硬い",
+      "a": "乳房炎の疑い。前搾りで乳を確認し獣医に相談",
+      "wrong": [
+        "乳量が多い証拠",
+        "そのまま搾ればよい"
+      ]
+    },
+    {
+      "id": "dirty",
+      "img": "dirty",
+      "emoji": "💩",
+      "text": "後ろ足と腹がふん尿で汚れている",
+      "a": "敷料・除ふんの不足。牛床を清潔に",
+      "wrong": [
+        "毛づやが良い",
+        "問題ない"
+      ]
+    },
+    {
+      "id": "heat",
+      "img": "heat-stress",
+      "emoji": "🥵",
+      "text": "口を開けて速い呼吸をしている（夏）",
+      "a": "暑熱ストレス。送風・細霧・飲水の確保",
+      "wrong": [
+        "発情",
+        "運動不足"
+      ]
+    },
+    {
+      "id": "ok",
+      "img": "ruminate",
+      "emoji": "😌",
+      "text": "横になって、ゆっくり反すうしている",
+      "a": "異常なし。落ち着いている",
+      "wrong": [
+        "病気",
+        "発情"
+      ]
+    }
   ],
   "shop": [
-    { "id": "barn-m", "img": "barn-m", "emoji": "🏠", "label": "牛舎（中）", "cost": 120, "lv": 2, "cap": 5, "desc": "飼える頭数が5頭に" },
-    { "id": "barn-l", "img": "barn-l", "emoji": "🏢", "label": "牛舎（大）", "cost": 300, "lv": 3, "cap": 8, "req": "barn-m", "desc": "飼える頭数が8頭に" },
-    { "id": "freestall", "img": "freestall", "emoji": "🏟️", "label": "フリーストール牛舎", "cost": 600, "lv": 5, "cap": 12, "req": "barn-l", "desc": "飼える頭数が12頭に" },
-    { "id": "hutch", "img": "hutch", "emoji": "🛖", "label": "カーフハッチ", "cost": 40, "lv": 1, "desc": "子牛の育ちが早くなる" },
-    { "id": "fan", "img": "fan", "emoji": "🌀", "label": "送風機", "cost": 60, "lv": 2, "desc": "夏の乳量低下を小さく" },
-    { "id": "mist", "img": "mist", "emoji": "💨", "label": "細霧装置", "cost": 80, "lv": 3, "req": "fan", "desc": "夏の乳量低下をさらに小さく" },
-    { "id": "compost-shed", "img": "compost-shed", "emoji": "🟫", "label": "堆肥舎", "cost": 80, "lv": 2, "desc": "圃場の収量 +10%" },
-    { "id": "bunker", "img": "bunker", "emoji": "🧱", "label": "バンカーサイロ", "cost": 150, "lv": 3, "desc": "自給飼料の品質 +10%" },
-    { "id": "mixer", "img": "mixer", "emoji": "🌀", "label": "TMRミキサー", "cost": 150, "lv": 3, "desc": "給餌の効果 +10%" },
-    { "id": "autofeeder", "img": "autofeeder", "emoji": "🤖", "label": "自動給餌機", "cost": 250, "lv": 4, "desc": "給餌を自動で最適に（お世話の給餌を省略）" },
-    { "id": "robot", "img": "robot", "emoji": "🦾", "label": "搾乳ロボット", "cost": 500, "lv": 5, "desc": "搾乳を自動で（お世話の搾乳を省略）" },
-    { "id": "field", "img": "tilled", "emoji": "🟩", "label": "圃場を増やす", "cost": 100, "lv": 2, "multi": 3, "desc": "作付けできる圃場 +1（最大4）" },
-    { "id": "tractor", "img": "tractor", "emoji": "🚜", "label": "トラクタ", "cost": 100, "lv": 1, "desc": "播種・施肥の委託料が不要に" },
-    { "id": "harvest-set", "img": "baler", "emoji": "🧻", "label": "収穫機械一式（モーア・ロールベーラ・ラッピング）", "cost": 250, "lv": 3, "desc": "牧草・WCSの収穫委託料が不要に" },
-    { "id": "harvester", "img": "harvester", "emoji": "🌽", "label": "コーンハーベスタ", "cost": 200, "lv": 4, "desc": "トウモロコシの収穫委託料が不要に" },
-    { "id": "dairy-plant", "img": "dairy-plant", "emoji": "🧀", "label": "加工所（六次化）", "cost": 400, "lv": 5, "desc": "乳代ボーナス +30%" }
+    {
+      "id": "barn-m",
+      "img": "barn-m",
+      "emoji": "🏠",
+      "label": "牛舎（中）",
+      "cost": 120,
+      "lv": 2,
+      "cap": 5,
+      "desc": "飼える頭数が5頭に"
+    },
+    {
+      "id": "barn-l",
+      "img": "barn-l",
+      "emoji": "🏢",
+      "label": "牛舎（大）",
+      "cost": 300,
+      "lv": 3,
+      "cap": 8,
+      "req": "barn-m",
+      "desc": "飼える頭数が8頭に"
+    },
+    {
+      "id": "freestall",
+      "img": "freestall",
+      "emoji": "🏟️",
+      "label": "フリーストール牛舎",
+      "cost": 600,
+      "lv": 5,
+      "cap": 12,
+      "req": "barn-l",
+      "desc": "飼える頭数が12頭に"
+    },
+    {
+      "id": "hutch",
+      "img": "hutch",
+      "emoji": "🛖",
+      "label": "カーフハッチ",
+      "cost": 40,
+      "lv": 1,
+      "desc": "子牛の育ちが早くなる"
+    },
+    {
+      "id": "fan",
+      "img": "fan",
+      "emoji": "🌀",
+      "label": "送風機",
+      "cost": 60,
+      "lv": 2,
+      "desc": "夏の乳量低下を小さく"
+    },
+    {
+      "id": "mist",
+      "img": "mist",
+      "emoji": "💨",
+      "label": "細霧装置",
+      "cost": 80,
+      "lv": 3,
+      "req": "fan",
+      "desc": "夏の乳量低下をさらに小さく"
+    },
+    {
+      "id": "compost-shed",
+      "img": "compost-shed",
+      "emoji": "🟫",
+      "label": "堆肥舎",
+      "cost": 80,
+      "lv": 2,
+      "desc": "圃場の収量 +10%"
+    },
+    {
+      "id": "bunker",
+      "img": "bunker",
+      "emoji": "🧱",
+      "label": "バンカーサイロ",
+      "cost": 150,
+      "lv": 3,
+      "desc": "自給飼料の品質 +10%"
+    },
+    {
+      "id": "mixer",
+      "img": "mixer",
+      "emoji": "🌀",
+      "label": "TMRミキサー",
+      "cost": 150,
+      "lv": 3,
+      "desc": "給餌の効果 +10%"
+    },
+    {
+      "id": "autofeeder",
+      "img": "autofeeder",
+      "emoji": "🤖",
+      "label": "自動給餌機",
+      "cost": 250,
+      "lv": 4,
+      "desc": "給餌を自動で最適に（お世話の給餌を省略）"
+    },
+    {
+      "id": "robot",
+      "img": "robot",
+      "emoji": "🦾",
+      "label": "搾乳ロボット",
+      "cost": 500,
+      "lv": 5,
+      "desc": "搾乳を自動で（お世話の搾乳を省略）"
+    },
+    {
+      "id": "field",
+      "img": "tilled",
+      "emoji": "🟩",
+      "label": "圃場を増やす",
+      "cost": 100,
+      "lv": 2,
+      "multi": 3,
+      "desc": "作付けできる圃場 +1（最大4）"
+    },
+    {
+      "id": "tractor",
+      "img": "tractor",
+      "emoji": "🚜",
+      "label": "トラクタ",
+      "cost": 100,
+      "lv": 1,
+      "desc": "播種・施肥の委託料が不要に"
+    },
+    {
+      "id": "harvest-set",
+      "img": "baler",
+      "emoji": "🧻",
+      "label": "収穫機械一式（モーア・ロールベーラ・ラッピング）",
+      "cost": 250,
+      "lv": 3,
+      "desc": "牧草・WCSの収穫委託料が不要に"
+    },
+    {
+      "id": "harvester",
+      "img": "harvester",
+      "emoji": "🌽",
+      "label": "コーンハーベスタ",
+      "cost": 200,
+      "lv": 4,
+      "desc": "トウモロコシの収穫委託料が不要に"
+    },
+    {
+      "id": "dairy-plant",
+      "img": "dairy-plant",
+      "emoji": "🧀",
+      "label": "加工所（六次化）",
+      "cost": 400,
+      "lv": 5,
+      "desc": "乳代ボーナス +30%"
+    },
+    {
+      "id": "robot-rake",
+      "img": "robot-rake",
+      "emoji": "🤖",
+      "label": "ロボット集草機（寄付記念）",
+      "cost": 0,
+      "lv": 1,
+      "gift": true,
+      "desc": "寄付へのお礼の非売品。牧草・イタリアンライグラス・WCS用イネの収穫で委託料が不要になり、収量が15%増える"
+    }
   ],
   "contractor": 6,
-  "levels": [0, 40, 120, 250, 450, 700],
-  "titles": [[0, "見習い"], [30, "担当"], [100, "中堅"], [250, "名人"], [500, "伝説"]],
-  "streakMedals": [7, 30, 100, 365],
-  "catTiers": [5, 15, 30],
-  "catDeco": { "shukaku": ["bale1", "bale-pile", "wrap-row"], "hinshu": ["corn-1", "corn-2", "corn-3"], "sehi": ["grass-1", "grass-2", "grass-3"], "zasso": ["weedy", "few-weeds", "clean-grass"], "eiyo": ["trough-empty", "trough-full", "tmr"], "seido": ["tractor", "baler", "wrapper"] },
-  "catEmoji": { "shukaku": "🧻", "hinshu": "🌽", "sehi": "🌱", "zasso": "🌿", "eiyo": "🥣", "seido": "🚜" },
+  "levels": [
+    0,
+    40,
+    120,
+    250,
+    450,
+    700
+  ],
+  "titles": [
+    [
+      0,
+      "見習い"
+    ],
+    [
+      30,
+      "担当"
+    ],
+    [
+      100,
+      "中堅"
+    ],
+    [
+      250,
+      "名人"
+    ],
+    [
+      500,
+      "伝説"
+    ]
+  ],
+  "streakMedals": [
+    7,
+    30,
+    100,
+    365
+  ],
+  "catTiers": [
+    5,
+    15,
+    30
+  ],
+  "catDeco": {
+    "shukaku": [
+      "bale1",
+      "bale-pile",
+      "wrap-row"
+    ],
+    "hinshu": [
+      "corn-1",
+      "corn-2",
+      "corn-3"
+    ],
+    "sehi": [
+      "grass-1",
+      "grass-2",
+      "grass-3"
+    ],
+    "zasso": [
+      "weedy",
+      "few-weeds",
+      "clean-grass"
+    ],
+    "eiyo": [
+      "trough-empty",
+      "trough-full",
+      "tmr"
+    ],
+    "seido": [
+      "tractor",
+      "baler",
+      "wrapper"
+    ]
+  },
+  "catEmoji": {
+    "shukaku": "🧻",
+    "hinshu": "🌽",
+    "sehi": "🌱",
+    "zasso": "🌿",
+    "eiyo": "🥣",
+    "seido": "🚜"
+  },
   "crops": {
-    "corn": { "label": "トウモロコシ", "emoji": "🌽", "yield": 9, "tasks": [
-      { "m": [4, 5], "id": "sow", "label": "播種・基肥", "cat": "sehi", "machine": "tractor" },
-      { "m": [6], "id": "weed", "label": "除草", "cat": "zasso" },
-      { "m": [8, 9], "id": "harvest", "label": "収穫・調製（黄熟期）", "cat": "shukaku", "machine": "harvester" } ] },
-    "italian": { "label": "イタリアンライグラス", "emoji": "🌾", "yield": 6, "tasks": [
-      { "m": [9, 10], "id": "sow", "label": "播種・基肥", "cat": "hinshu", "machine": "tractor" },
-      { "m": [3], "id": "top", "label": "追肥", "cat": "sehi", "machine": "tractor" },
-      { "m": [4, 5], "id": "harvest", "label": "1番草収穫（出穂期）", "cat": "shukaku", "machine": "harvest-set" } ] },
-    "wcs": { "label": "WCS用イネ", "emoji": "🌾", "yield": 7, "tasks": [
-      { "m": [5, 6], "id": "sow", "label": "品種選び・移植", "cat": "hinshu" },
-      { "m": [7], "id": "weed", "label": "除草", "cat": "zasso" },
-      { "m": [9, 10], "id": "harvest", "label": "収穫・ラップ", "cat": "shukaku", "machine": "harvest-set" } ] },
-    "grass": { "label": "永年牧草", "emoji": "🌱", "yield": 4, "tasks": [
-      { "m": [3], "id": "top", "label": "早春の追肥", "cat": "sehi", "machine": "tractor" },
-      { "m": [5, 6], "id": "harvest", "label": "1番草収穫", "cat": "shukaku", "machine": "harvest-set" },
-      { "m": [7, 8], "id": "harvest2", "label": "2番草収穫", "cat": "shukaku", "machine": "harvest-set" },
-      { "m": [9], "id": "top2", "label": "秋の追肥", "cat": "sehi", "machine": "tractor" } ] }
+    "corn": {
+      "label": "トウモロコシ",
+      "emoji": "🌽",
+      "yield": 9,
+      "tasks": [
+        {
+          "m": [
+            4,
+            5
+          ],
+          "id": "sow",
+          "label": "播種・基肥",
+          "cat": "sehi",
+          "machine": "tractor"
+        },
+        {
+          "m": [
+            6
+          ],
+          "id": "weed",
+          "label": "除草",
+          "cat": "zasso"
+        },
+        {
+          "m": [
+            8,
+            9
+          ],
+          "id": "harvest",
+          "label": "収穫・調製（黄熟期）",
+          "cat": "shukaku",
+          "machine": "harvester"
+        }
+      ]
+    },
+    "italian": {
+      "label": "イタリアンライグラス",
+      "emoji": "🌾",
+      "yield": 6,
+      "tasks": [
+        {
+          "m": [
+            9,
+            10
+          ],
+          "id": "sow",
+          "label": "播種・基肥",
+          "cat": "hinshu",
+          "machine": "tractor"
+        },
+        {
+          "m": [
+            3
+          ],
+          "id": "top",
+          "label": "追肥",
+          "cat": "sehi",
+          "machine": "tractor"
+        },
+        {
+          "m": [
+            4,
+            5
+          ],
+          "id": "harvest",
+          "label": "1番草収穫（出穂期）",
+          "cat": "shukaku",
+          "machine": "harvest-set"
+        }
+      ]
+    },
+    "wcs": {
+      "label": "WCS用イネ",
+      "emoji": "🌾",
+      "yield": 7,
+      "tasks": [
+        {
+          "m": [
+            5,
+            6
+          ],
+          "id": "sow",
+          "label": "品種選び・移植",
+          "cat": "hinshu"
+        },
+        {
+          "m": [
+            7
+          ],
+          "id": "weed",
+          "label": "除草",
+          "cat": "zasso"
+        },
+        {
+          "m": [
+            9,
+            10
+          ],
+          "id": "harvest",
+          "label": "収穫・ラップ",
+          "cat": "shukaku",
+          "machine": "harvest-set"
+        }
+      ]
+    },
+    "grass": {
+      "label": "永年牧草",
+      "emoji": "🌱",
+      "yield": 4,
+      "tasks": [
+        {
+          "m": [
+            3
+          ],
+          "id": "top",
+          "label": "早春の追肥",
+          "cat": "sehi",
+          "machine": "tractor"
+        },
+        {
+          "m": [
+            5,
+            6
+          ],
+          "id": "harvest",
+          "label": "1番草収穫",
+          "cat": "shukaku",
+          "machine": "harvest-set"
+        },
+        {
+          "m": [
+            7,
+            8
+          ],
+          "id": "harvest2",
+          "label": "2番草収穫",
+          "cat": "shukaku",
+          "machine": "harvest-set"
+        },
+        {
+          "m": [
+            9
+          ],
+          "id": "top2",
+          "label": "秋の追肥",
+          "cat": "sehi",
+          "machine": "tractor"
+        }
+      ]
+    }
   },
   "events": [
-    { "id": "heat", "m": [7, 8], "label": "猛暑", "img": "hot-sun", "emoji": "☀️", "text": "暑さで乳量が落ちています。送風機・細霧装置があれば低下を抑えられます。" },
-    { "id": "rain", "m": [6], "label": "梅雨", "img": "rain", "emoji": "☔", "text": "長雨の時期。収穫は晴れ間を選び、予乾して水分を下げます。" },
-    { "id": "typhoon", "m": [9], "label": "台風シーズン", "img": "typhoon", "emoji": "🌀", "text": "収穫前のトウモロコシは倒伏に注意。適期を逃さず収穫を。" },
-    { "id": "winter", "m": [12, 1, 2], "label": "冬", "img": "snowman", "emoji": "⛄", "text": "貯蔵飼料の残りを確認する季節。春の収穫まで足りるか計算しましょう。" }
+    {
+      "id": "heat",
+      "m": [
+        7,
+        8
+      ],
+      "label": "猛暑",
+      "img": "hot-sun",
+      "emoji": "☀️",
+      "text": "暑さで乳量が落ちています。送風機・細霧装置があれば低下を抑えられます。"
+    },
+    {
+      "id": "rain",
+      "m": [
+        6
+      ],
+      "label": "梅雨",
+      "img": "rain",
+      "emoji": "☔",
+      "text": "長雨の時期。収穫は晴れ間を選び、予乾して水分を下げます。"
+    },
+    {
+      "id": "typhoon",
+      "m": [
+        9
+      ],
+      "label": "台風シーズン",
+      "img": "typhoon",
+      "emoji": "🌀",
+      "text": "収穫前のトウモロコシは倒伏に注意。適期を逃さず収穫を。"
+    },
+    {
+      "id": "winter",
+      "m": [
+        12,
+        1,
+        2
+      ],
+      "label": "冬",
+      "img": "snowman",
+      "emoji": "⛄",
+      "text": "貯蔵飼料の残りを確認する季節。春の収穫まで足りるか計算しましょう。"
+    }
   ],
   "breeds": {
-    "hol": { "label": "ホルスタイン", "filter": "" },
-    "red": { "label": "赤白ホルスタイン", "filter": "sepia(.8) saturate(2.2) hue-rotate(-25deg)" },
-    "jer": { "label": "ジャージー", "filter": "sepia(1) saturate(1.6) brightness(.95)" },
-    "bs": { "label": "ブラウンスイス", "filter": "grayscale(1) sepia(.5) brightness(.8)" },
-    "wag": { "label": "黒毛和種", "filter": "brightness(.25)" },
-    "f1": { "label": "交雑種（F1）", "filter": "brightness(.35)" }
+    "hol": {
+      "label": "ホルスタイン",
+      "filter": ""
+    },
+    "red": {
+      "label": "赤白ホルスタイン",
+      "filter": "sepia(.8) saturate(2.2) hue-rotate(-25deg)"
+    },
+    "jer": {
+      "label": "ジャージー",
+      "filter": "sepia(1) saturate(1.6) brightness(.95)"
+    },
+    "bs": {
+      "label": "ブラウンスイス",
+      "filter": "grayscale(1) sepia(.5) brightness(.8)"
+    },
+    "wag": {
+      "label": "黒毛和種",
+      "filter": "brightness(.25)"
+    },
+    "f1": {
+      "label": "交雑種（F1）",
+      "filter": "brightness(.35)"
+    }
   },
-  "traits": [["milk", "乳量"], ["comp", "乳成分"], ["frame", "体貌と骨格"], ["feet", "肢蹄"], ["ds", "乳用強健性"], ["udder", "乳器"], ["long", "長命性"]],
-  "sires": [
-    { "id": "S01", "name": "トチノハナ ミルキー", "breed": "hol", "type": "乳量型", "price": 3, "lv": 1, "t": { "milk": 1.6, "comp": 0.2, "frame": 0.2, "feet": 0.3, "ds": 0.6, "udder": 0.4, "long": 0.1 } },
-    { "id": "S02", "name": "ナスノ フォルム", "breed": "hol", "type": "体型型", "price": 3, "lv": 1, "t": { "milk": 0.4, "comp": 0.3, "frame": 1.5, "feet": 0.9, "ds": 0.9, "udder": 1.0, "long": 0.3 } },
-    { "id": "S03", "name": "ニッコウ ロングライフ", "breed": "hol", "type": "乳器・長命連産型", "price": 3, "lv": 1, "t": { "milk": 0.6, "comp": 0.5, "frame": 0.5, "feet": 1.1, "ds": 0.4, "udder": 1.4, "long": 1.5 } },
-    { "id": "S04", "name": "トチギ 黒王", "breed": "wag", "type": "黒毛和種（F1生産）", "price": 4, "lv": 1, "beef": true, "t": { "milk": 0, "comp": 0, "frame": 0, "feet": 0, "ds": 0, "udder": 0, "long": 0 } },
-    { "id": "S05", "name": "カヌマ ゴールド", "breed": "hol", "type": "総合（高能力）", "price": 8, "lv": 3, "t": { "milk": 1.8, "comp": 0.9, "frame": 1.4, "feet": 1.2, "ds": 1.2, "udder": 1.6, "long": 1.0 } },
-    { "id": "S06", "name": "ジャージー サニー", "breed": "jer", "type": "乳成分型", "price": 5, "lv": 3, "t": { "milk": -0.8, "comp": 2.0, "frame": 0.2, "feet": 0.8, "ds": 0.5, "udder": 0.8, "long": 1.2 } },
-    { "id": "S07", "name": "アルペン ブラウン", "breed": "bs", "type": "丈夫・長命", "price": 5, "lv": 4, "t": { "milk": 0.3, "comp": 1.2, "frame": 0.8, "feet": 1.6, "ds": 0.3, "udder": 0.7, "long": 1.8 } },
-    { "id": "S08", "name": "レッドスター ET", "breed": "red", "type": "体型・乳器", "price": 6, "lv": 4, "t": { "milk": 0.9, "comp": 0.6, "frame": 1.6, "feet": 1.0, "ds": 1.1, "udder": 1.5, "long": 0.6 } },
-    { "id": "S09", "name": "ナスノ チャンピオン", "breed": "hol", "type": "共進会向け（体型最上位）", "price": 12, "lv": 5, "t": { "milk": 1.2, "comp": 0.8, "frame": 2.2, "feet": 1.6, "ds": 1.8, "udder": 2.1, "long": 0.8 } }
+  "traits": [
+    [
+      "milk",
+      "乳量"
+    ],
+    [
+      "comp",
+      "乳成分"
+    ],
+    [
+      "frame",
+      "体貌と骨格"
+    ],
+    [
+      "feet",
+      "肢蹄"
+    ],
+    [
+      "ds",
+      "乳用強健性"
+    ],
+    [
+      "udder",
+      "乳器"
+    ],
+    [
+      "long",
+      "長命性"
+    ]
   ],
-  "semen": { "sexed": 9, "sexedNote": "性選別精液：雌が約9割。価格は通常の数倍（ゲーム設定）" },
-  "inbreeding": { "warn": 0.0625, "milkPerPct": 0.06, "note": "近交係数が1%上がると乳期あたり乳量が約30kg下がるとされる（萩谷功 2021, 帯広畜産大学）。目安はいとこ交配相当の6.25%以下。" },
+  "sires": [
+    {
+      "id": "S01",
+      "name": "トチノハナ ミルキー",
+      "breed": "hol",
+      "type": "乳量型",
+      "price": 3,
+      "lv": 1,
+      "t": {
+        "milk": 1.6,
+        "comp": 0.2,
+        "frame": 0.2,
+        "feet": 0.3,
+        "ds": 0.6,
+        "udder": 0.4,
+        "long": 0.1
+      }
+    },
+    {
+      "id": "S02",
+      "name": "ナスノ フォルム",
+      "breed": "hol",
+      "type": "体型型",
+      "price": 3,
+      "lv": 1,
+      "t": {
+        "milk": 0.4,
+        "comp": 0.3,
+        "frame": 1.5,
+        "feet": 0.9,
+        "ds": 0.9,
+        "udder": 1.0,
+        "long": 0.3
+      }
+    },
+    {
+      "id": "S03",
+      "name": "ニッコウ ロングライフ",
+      "breed": "hol",
+      "type": "乳器・長命連産型",
+      "price": 3,
+      "lv": 1,
+      "t": {
+        "milk": 0.6,
+        "comp": 0.5,
+        "frame": 0.5,
+        "feet": 1.1,
+        "ds": 0.4,
+        "udder": 1.4,
+        "long": 1.5
+      }
+    },
+    {
+      "id": "S04",
+      "name": "トチギ 黒王",
+      "breed": "wag",
+      "type": "黒毛和種（F1生産）",
+      "price": 4,
+      "lv": 1,
+      "beef": true,
+      "t": {
+        "milk": 0,
+        "comp": 0,
+        "frame": 0,
+        "feet": 0,
+        "ds": 0,
+        "udder": 0,
+        "long": 0
+      }
+    },
+    {
+      "id": "S05",
+      "name": "カヌマ ゴールド",
+      "breed": "hol",
+      "type": "総合（高能力）",
+      "price": 8,
+      "lv": 3,
+      "t": {
+        "milk": 1.8,
+        "comp": 0.9,
+        "frame": 1.4,
+        "feet": 1.2,
+        "ds": 1.2,
+        "udder": 1.6,
+        "long": 1.0
+      }
+    },
+    {
+      "id": "S06",
+      "name": "ジャージー サニー",
+      "breed": "jer",
+      "type": "乳成分型",
+      "price": 5,
+      "lv": 3,
+      "t": {
+        "milk": -0.8,
+        "comp": 2.0,
+        "frame": 0.2,
+        "feet": 0.8,
+        "ds": 0.5,
+        "udder": 0.8,
+        "long": 1.2
+      }
+    },
+    {
+      "id": "S07",
+      "name": "アルペン ブラウン",
+      "breed": "bs",
+      "type": "丈夫・長命",
+      "price": 5,
+      "lv": 4,
+      "t": {
+        "milk": 0.3,
+        "comp": 1.2,
+        "frame": 0.8,
+        "feet": 1.6,
+        "ds": 0.3,
+        "udder": 0.7,
+        "long": 1.8
+      }
+    },
+    {
+      "id": "S08",
+      "name": "レッドスター ET",
+      "breed": "red",
+      "type": "体型・乳器",
+      "price": 6,
+      "lv": 4,
+      "t": {
+        "milk": 0.9,
+        "comp": 0.6,
+        "frame": 1.6,
+        "feet": 1.0,
+        "ds": 1.1,
+        "udder": 1.5,
+        "long": 0.6
+      }
+    },
+    {
+      "id": "S09",
+      "name": "ナスノ チャンピオン",
+      "breed": "hol",
+      "type": "共進会向け（体型最上位）",
+      "price": 12,
+      "lv": 5,
+      "t": {
+        "milk": 1.2,
+        "comp": 0.8,
+        "frame": 2.2,
+        "feet": 1.6,
+        "ds": 1.8,
+        "udder": 2.1,
+        "long": 0.8
+      }
+    }
+  ],
+  "semen": {
+    "sexed": 9,
+    "sexedNote": "性選別精液：雌が約9割。価格は通常の数倍（ゲーム設定）"
+  },
+  "inbreeding": {
+    "warn": 0.0625,
+    "milkPerPct": 0.06,
+    "note": "近交係数が1%上がると乳期あたり乳量が約30kg下がるとされる（萩谷功 2021, 帯広畜産大学）。目安はいとこ交配相当の6.25%以下。"
+  },
   "show": {
     "note": "審査は日本ホルスタイン登録協会の体型審査の4区分。乳器40・乳用強健性15は協会資料（DAIRYMAN 2024-8）で確認。体貌と骨格・肢蹄の内訳（計45）は要確認のため仮に25・20。",
-    "weights": { "frame": 25, "feet": 20, "ds": 15, "udder": 40 },
-    "months": [4, 7, 10, 1],
+    "weights": {
+      "frame": 25,
+      "feet": 20,
+      "ds": 15,
+      "udder": 40
+    },
+    "months": [
+      4,
+      7,
+      10,
+      1
+    ],
     "lastDay": 20,
     "levels": [
-      { "id": "chiku", "label": "地区共進会", "fee": 10, "mu": 72, "sd": 6, "n": 9, "next": 2 },
-      { "id": "ken", "label": "県共進会", "fee": 20, "mu": 78, "sd": 5, "n": 11, "next": 1 },
-      { "id": "zen", "label": "全国共進会", "fee": 40, "mu": 83, "sd": 4, "n": 15, "next": 0 }
+      {
+        "id": "chiku",
+        "label": "地区共進会",
+        "fee": 10,
+        "mu": 72,
+        "sd": 6,
+        "n": 9,
+        "next": 2
+      },
+      {
+        "id": "ken",
+        "label": "県共進会",
+        "fee": 20,
+        "mu": 78,
+        "sd": 5,
+        "n": 11,
+        "next": 1
+      },
+      {
+        "id": "zen",
+        "label": "全国共進会",
+        "fee": 40,
+        "mu": 83,
+        "sd": 4,
+        "n": 15,
+        "next": 0
+      }
     ],
-    "prizes": ["名誉賞", "準名誉賞", "優等賞", "1等賞", "2等賞", "3等賞"],
-    "prizeImg": ["ros-gc", "ros-rgc", "ros-hon", "ros-1", "ros-2", "ros-3"],
-    "prizeLp": [80, 50, 30, 15, 8, 3],
-    "prep": [["washing", "洗い", "洗い場で全身を洗う"], ["clipping", "毛刈り", "バリカンで毛を整える"], ["topline", "トップライン", "背線の毛を立てて整える"]]
+    "prizes": [
+      "名誉賞",
+      "準名誉賞",
+      "優等賞",
+      "1等賞",
+      "2等賞",
+      "3等賞"
+    ],
+    "prizeImg": [
+      "ros-gc",
+      "ros-rgc",
+      "ros-hon",
+      "ros-1",
+      "ros-2",
+      "ros-3"
+    ],
+    "prizeLp": [
+      80,
+      50,
+      30,
+      15,
+      8,
+      3
+    ],
+    "prep": [
+      [
+        "washing",
+        "洗い",
+        "洗い場で全身を洗う"
+      ],
+      [
+        "clipping",
+        "毛刈り",
+        "バリカンで毛を整える"
+      ],
+      [
+        "topline",
+        "トップライン",
+        "背線の毛を立てて整える"
+      ]
+    ]
   },
-  "sell": { "holM": 6, "f1": 20, "heifer": 35, "cow": 25 },
+  "sell": {
+    "holM": 6,
+    "f1": 20,
+    "heifer": 35,
+    "cow": 25
+  },
   "milkLp": 0.01,
-  "sccFactor": [1.0, 0.97, 0.92, 0.85, 0.7],
-  "sccLabel": ["とても良い", "良い", "ふつう", "やや高い", "高い"]
+  "sccFactor": [
+    1.0,
+    0.97,
+    0.92,
+    0.85,
+    0.7
+  ],
+  "sccLabel": [
+    "とても良い",
+    "良い",
+    "ふつう",
+    "やや高い",
+    "高い"
+  ]
 }

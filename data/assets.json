@@ -1285,6 +1285,11 @@
    "no": "257",
    "ja": "虹",
    "ready": false
+  },
+  "robot-rake": {
+   "no": "258",
+   "ja": "ロボット集草機（寄付記念）",
+   "ready": false
   }
  }
 }
