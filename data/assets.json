@@ -639,182 +639,182 @@
   "barn-l": {
    "no": "128",
    "ja": "牛舎（大）",
-   "ready": false
+   "ready": true
   },
   "freestall": {
    "no": "129",
    "ja": "フリーストール牛舎",
-   "ready": false
+   "ready": true
   },
   "parlor": {
    "no": "130",
    "ja": "搾乳パーラー",
-   "ready": false
+   "ready": true
   },
   "robot": {
    "no": "131",
    "ja": "搾乳ロボット",
-   "ready": false
+   "ready": true
   },
   "autofeeder": {
    "no": "132",
    "ja": "自動給餌機",
-   "ready": false
+   "ready": true
   },
   "fan": {
    "no": "133",
    "ja": "送風機",
-   "ready": false
+   "ready": true
   },
   "mist": {
    "no": "134",
    "ja": "細霧装置",
-   "ready": false
+   "ready": true
   },
   "hutch": {
    "no": "135",
    "ja": "カーフハッチ",
-   "ready": false
+   "ready": true
   },
   "heifer-barn": {
    "no": "136",
    "ja": "育成舎",
-   "ready": false
+   "ready": true
   },
   "calving-pen": {
    "no": "137",
    "ja": "分娩房",
-   "ready": false
+   "ready": true
   },
   "compost-shed": {
    "no": "138",
    "ja": "堆肥舎",
-   "ready": false
+   "ready": true
   },
   "bunker": {
    "no": "139",
    "ja": "バンカーサイロ",
-   "ready": false
+   "ready": true
   },
   "tower": {
    "no": "140",
    "ja": "タワーサイロ",
-   "ready": false
+   "ready": true
   },
   "feed-store": {
    "no": "141",
    "ja": "飼料庫",
-   "ready": false
+   "ready": true
   },
   "bulk-tank": {
    "no": "142",
    "ja": "バルククーラー",
-   "ready": false
+   "ready": true
   },
   "milk-truck": {
    "no": "143",
    "ja": "集乳車",
-   "ready": false
+   "ready": true
   },
   "milk-can": {
    "no": "144",
    "ja": "牛乳缶",
-   "ready": false
+   "ready": true
   },
   "fence": {
    "no": "145",
    "ja": "木の柵",
-   "ready": false
+   "ready": true
   },
   "efence": {
    "no": "146",
    "ja": "電気牧柵",
-   "ready": false
+   "ready": true
   },
   "gate": {
    "no": "147",
    "ja": "牧区のゲート",
-   "ready": false
+   "ready": true
   },
   "sign": {
    "no": "148",
    "ja": "農場の看板（無地）",
-   "ready": false
+   "ready": true
   },
   "tree": {
    "no": "149",
    "ja": "木",
-   "ready": false
+   "ready": true
   },
   "trough-empty": {
    "no": "150",
    "ja": "飼槽（空）",
-   "ready": false
+   "ready": true
   },
   "trough-full": {
    "no": "151",
    "ja": "飼槽（満）",
-   "ready": false
+   "ready": true
   },
   "waterbowl": {
    "no": "152",
    "ja": "ウォーターカップ",
-   "ready": false
+   "ready": true
   },
   "machine-shed": {
    "no": "153",
    "ja": "機械庫",
-   "ready": false
+   "ready": true
   },
   "office": {
    "no": "154",
    "ja": "事務所",
-   "ready": false
+   "ready": true
   },
   "paddock": {
    "no": "155",
    "ja": "パドック",
-   "ready": false
+   "ready": true
   },
   "dairy-plant": {
    "no": "156",
    "ja": "加工所（六次化）",
-   "ready": false
+   "ready": true
   },
   "shop": {
    "no": "157",
    "ja": "直売所",
-   "ready": false
+   "ready": true
   },
   "bale1": {
    "no": "158",
    "ja": "ロールベール1個",
-   "ready": false
+   "ready": true
   },
   "bale-pile": {
    "no": "159",
    "ja": "ロールベールの山",
-   "ready": false
+   "ready": true
   },
   "wrap-row": {
    "no": "160",
    "ja": "ラップサイレージの列",
-   "ready": false
+   "ready": true
   },
   "moldy-bale": {
    "no": "161",
    "ja": "カビの生えたロール",
-   "ready": false
+   "ready": true
   },
   "corn-1": {
    "no": "162",
    "ja": "トウモロコシ（幼苗）",
-   "ready": false
+   "ready": true
   },
   "corn-2": {
    "no": "163",
    "ja": "トウモロコシ（生育中）",
-   "ready": false
+   "ready": true
   },
   "corn-3": {
    "no": "164",
