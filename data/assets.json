@@ -1294,7 +1294,7 @@
   "robot-pusher": {
    "no": "259",
    "ja": "ロボット集草機（畜舎の餌寄せ・寄付記念）",
-   "ready": false
+   "ready": true
   }
  }
 }
