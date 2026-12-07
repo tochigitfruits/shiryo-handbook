@@ -434,16 +434,21 @@ function viewRun() {
   const n = document.getElementById('next'); if (n) n.onclick = () => { run.i++; if (run.i >= run.qs.length) finish(); else viewRun(); };
   const qq = document.getElementById('quit'); if (qq) qq.onclick = () => { if (run.i > 0) finish(); else { run = null; location.hash = '#learn'; } };
 }
+// 1問の結果を記録（クイズ・手当て・圃場作業で共通）。ライトナーの箱を進め、農場に学習ポイントを渡す
+function record(q, ok) {
+  const today = SH.today();
+  const s = S.quiz[q.id] || { b: 0, d: today, n: 0, c: 0 };
+  s.n++; if (ok) { s.c++; s.b = Math.min(s.b + 1, 4); } else s.b = 0;
+  s.d = SH.addDays(today, ok ? INTERVALS[s.b] : 1);
+  s.l = today;
+  S.quiz[q.id] = s;
+  if (window.FARM) FARM.onAnswer(ok, ok && s.c === 1);
+}
 function answer(k) {
   const it = run.qs[run.i]; if (it.chosen !== null) return;
   it.chosen = k;
   const ok = k === it.answer;
-  const today = SH.today();
-  const s = S.quiz[it.q.id] || { b: 0, d: today, n: 0, c: 0 };
-  s.n++; if (ok) { s.c++; s.b = Math.min(s.b + 1, 4); } else s.b = 0;
-  s.d = SH.addDays(today, ok ? INTERVALS[s.b] : 1);
-  s.l = today;
-  S.quiz[it.q.id] = s;
+  record(it.q, ok);
   if (ok) run.ok++;
   save(); viewRun();
 }
@@ -508,13 +513,14 @@ function finish() {
   if (weak && msgs.length < 2) msgs.push(fill(pick(MSG.weak), { c: catLabel(weak[0]) }));
   if (!msgs.length) msgs.push(pick(MSG.done, S.lastMsg));
   S.lastMsg = msgs[msgs.length - 1];
+  if (window.FARM) msgs.push(...FARM.onSession(answered.length, run.ok));
   save();
   const r = run; run = null;
   $view.innerHTML = `<h2>おつかれさまでした</h2>
-  <div class="card"><div class="cow">${cowSVG(S.stage)}<div><div class="big">${r.ok} / ${answered.length}</div><div class="muted small">良質粗飼料 ${r.ok}個を給与しました</div></div></div>
+  <div class="card"><div class="cow">${cowSVG(S.stage)}<div><div class="big">${r.ok} / ${answered.length}</div><div class="muted small">学習ポイント +${r.ok}LP 以上</div></div></div>
   ${msgs.map(m => `<div class="say" style="margin-top:8px">${esc(m)}</div>`).join('')}</div>
   ${answered.filter(x => x.chosen !== x.answer).length ? '<h3>まちがえた問題</h3>' + answered.filter(x => x.chosen !== x.answer).map(x => `<div class="card"><p class="q">${esc(x.q.q)}</p><div>正解：<b>${esc(x.q.c[x.q.a])}</b></div>${x.q.qa ? `<a class="small" href="#ask/c/${x.q.qa}">カードを開く</a>` : ''}</div>`).join('') : ''}
-  <div class="row"><a class="btn pri" href="#learn">もう1回</a><a class="btn" href="#rec">きろくを見る</a></div>`;
+  <div class="row"><a class="btn pri" href="#learn">もう1回</a><a class="btn" href="#farm">農場へ</a></div>`;
 }
 function cowSVG(stage) {
   const st = Math.max(0, Math.min(4, stage || 0));
@@ -534,7 +540,7 @@ function viewRec() {
     hint = total < next.need ? `${next.name}まで あと正解${next.need - total}問` : '';
     if (lack.length && st >= 1) hint += `${hint ? '。' : ''}${lack.map(c => c.label).join('・')}の飼料が足りません（バランスよく）`;
   }
-  $view.innerHTML = `
+  $view.innerHTML = `<a class="back" href="#farm">← 農場へ</a><h2>学習記録</h2>
   <div class="card"><div class="cow">${cowSVG(st)}<div><div class="muted small">いまの段階</div><div class="big">${STAGES[st].name}</div>
   <div class="small">累計正解 ${total}・連続給与 ${sk}日・学習 ${S.sessions.length}回</div></div></div>
   ${hint ? `<p class="muted small">${esc(hint)}</p>` : ''}
@@ -571,7 +577,7 @@ function viewRec() {
 async function makeCode() {
   const q = {};
   Object.entries(S.quiz).forEach(([id, s]) => { q[id] = [s.n, s.c]; });
-  const payload = { v: 1, d: SH.today(), o: S.profile.org || '', y: S.profile.y || '', q, u: S.unk.map(u => u.t).slice(-50), t: S.take.length, s: S.sessions.length, st: S.stage || 0, g: S.games || {} };
+  const payload = { v: 1, d: SH.today(), o: S.profile.org || '', y: S.profile.y || '', q, u: S.unk.map(u => u.t).slice(-50), t: S.take.length, s: S.sessions.length, st: S.stage || 0, g: S.games || {}, f: window.FARM ? FARM.summary() : null };
   const code = await SH.encode(payload);
   const out = document.getElementById('codeOut');
   let qr = '';
@@ -589,7 +595,9 @@ function gameDone(id, score, max, correct) {
   const g = S.games[id] || { best: 0, plays: 0 };
   const isBest = score > g.best;
   g.plays++; g.best = Math.max(g.best, score); S.games[id] = g;
-  S.feed += correct; save();
+  S.feed += correct;
+  if (window.FARM) FARM.onGame(correct);
+  save();
   return isBest && g.plays > 1;
 }
 function gameResult(title, id, score, max, correct, wrongs) {
@@ -678,7 +686,7 @@ function gameTime(items) {
 function viewAbout(gate) {
   const M = D.meta;
   document.querySelectorAll('.tabs a').forEach(a => a.classList.remove('on'));
-  $view.innerHTML = `${gate ? '' : '<a class="back" href="#ask">← もどる</a>'}
+  $view.innerHTML = `${gate ? '' : '<a class="back" href="#farm">← もどる</a>'}
   <h2>${gate ? 'ご利用の前に' : 'このアプリについて'}</h2>
   <div class="card"><h3 style="margin-top:0">免責事項</h3><ul class="dots">${M.disclaimer.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
   <div class="card"><h3 style="margin-top:0">情報の基準日：${esc(M.asOf)}</h3>
@@ -686,7 +694,7 @@ function viewAbout(gate) {
   <p class="muted small">版 ${esc(M.version)}。出典ごとの確認日は「資料」タブに表示しています。</p></div>
   ${gate ? '<button class="btn pri block" id="agree">内容を確認しました。使い始める</button>' : `<p class="muted small">同意日：${esc(S.agreed)}</p><p class="small"><a href="review.html">校閲用一覧</a>・<a href="admin.html">集計（専門員向け）</a></p>`}`;
   const a = document.getElementById('agree');
-  if (a) a.onclick = () => { S.agreed = SH.today(); save(); if (!location.hash || location.hash === '#about') location.hash = '#ask'; else route(); };
+  if (a) a.onclick = () => { S.agreed = SH.today(); save(); if (!location.hash || location.hash === '#about') location.hash = '#farm'; else route(); };
 }
 
 /* ================= 経営シミュレーション ================= */
@@ -821,8 +829,9 @@ function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y);
 
 /* ================= ルーター ================= */
 function route() {
-  const h = (location.hash || '#ask').slice(1).split('/');
-  let tab = h[0] || 'ask';
+  const h = (location.hash || '#farm').slice(1).split('/');
+  let tab = h[0] || 'farm';
+  if (tab === 'rec') { location.replace('#farm/rec'); return; }
   if (!S.agreed && tab !== 'about') { viewAbout(true); return; }
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   window.scrollTo(0, 0);
@@ -830,22 +839,30 @@ function route() {
   else if (tab === 'sub') h[1] === 'sim' ? viewSim() : h[1] === 'p' ? viewProgram(h[2]) : h[1] === 'diag' ? viewDiag() : h[1] === 'next' ? viewNext() : viewSub();
   else if (tab === 'lib') h[1] === 'var' ? viewVar() : h[1] === 'sehi' ? viewSehi() : h[1] === 's' ? viewLibSrc(h[2]) : viewLib();
   else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2]) : viewLearn();
-  else if (tab === 'rec') viewRec();
+  else if (tab === 'farm') FARM.view(h);
   else if (tab === 'about') viewAbout(false);
   else viewAsk();
 }
 function netState() { document.getElementById('net').hidden = online(); }
 
+/* 農場（farm.js）に渡す窓口 */
+const APP = {
+  D, S: () => S, save, toast, copy, shuffle, catLabel, catCorrect, record, viewRec,
+  setAsk(q) { askState.q = q; askState.cat = ''; askState.crop = ''; },
+  startCat(cat) { const qs = buildSession('cat', cat); if (!qs.length) { toast('今日の分はすべて解きました'); location.hash = '#learn'; return; } run = { qs, i: 0, ok: 0, start: Date.now(), mode: 'cat' }; location.hash = '#learn/run'; }
+};
+
 async function init() {
   try {
-    const [qa, sub, src, vr, qz, fe, meta, muni, games, qg] = await Promise.all(['qa', 'subsidies', 'sources', 'varieties', 'quiz', 'fertilizer', 'meta', 'municipal', 'games', 'quiz_gen'].map(SH.load));
-    Object.assign(D, { qa, sub, sources: src.sources, var: vr, quiz: qz, fert: fe, meta, muni, games });
+    const [qa, sub, src, vr, qz, fe, meta, muni, games, qg, farmCfg, care, assets] = await Promise.all(['qa', 'subsidies', 'sources', 'varieties', 'quiz', 'fertilizer', 'meta', 'municipal', 'games', 'quiz_gen', 'farm', 'care', 'assets'].map(SH.load));
+    Object.assign(D, { qa, sub, sources: src.sources, var: vr, quiz: qz, fert: fe, meta, muni, games, farmCfg, care, assets });
     D.quiz.items = D.quiz.items.concat(qg.items);
   } catch (e) {
     $view.innerHTML = `<p class="empty">データを読み込めませんでした。通信できる場所で一度開いてください。<br><span class="small">${esc(e.message)}</span></p>`;
     return;
   }
   buildIndex();
+  FARM.init(APP);
   window.addEventListener('hashchange', route);
   window.addEventListener('online', () => { netState(); route(); });
   window.addEventListener('offline', () => { netState(); route(); });

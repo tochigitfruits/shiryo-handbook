@@ -25,9 +25,17 @@
 - 農薬の銘柄・使用量は載せていません。最新の登録内容を確認してください
 - 検索エンジンには載らない設定（noindex）にしています
 
+## 農場ギミックと画像
+- 仕様：FARM_DESIGN.md。設定値は data/farm.json、手当て問題は data/care.json（すべて確認中）。
+- 画像のプロンプト：prompts.html（tools/assets_list.py が正本。`python3 tools/build_prompts.py` で prompts.html と data/assets.json を再生成）。
+- 画像は img/a/<キー>.png。data/assets.json の ready が true の画像だけ表示し、無い画像は今の牛の絵・絵文字で代替する。
+- 自動作成：GitHub の Actions →「画像を作る（Gemini API）」→ Run workflow（番号の範囲を指定）。事前に Settings → Secrets and variables → Actions に `GEMINI_API_KEY` を登録する（有料）。
+
 ## 同梱ライブラリ
 
 `vendor/qrcode.js`：qrcode-generator 1.4.4（Kazuhiko Arase、MIT License）。集計コードのQR表示に使用。
+
+- vendor/jsQR.js：jsQR 1.4.0（Apache-2.0）。交流画面のカメラ読み取りで使う。
 
 ## 公開
 

@@ -1,0 +1,1001 @@
+/* 農場・毎日のお世話（FARM_DESIGN.md 第3版）
+   app.js が公開する window.APP を使う。設定値は data/farm.json、手当て問題は data/care.json。 */
+'use strict';
+window.FARM = (() => {
+const esc = SH.esc;
+let A, D, F, C;                 // APP, データ, farm.json, care.json
+const $ = id => document.getElementById(id);
+const V = () => document.getElementById('view');
+const today = () => SH.today();
+const rnd = Math.random;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const r1 = x => Math.round(x * 10) / 10;
+const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const hash = s => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
+const uid = () => Math.random().toString(36).slice(2, 8).toUpperCase();
+const ym = d => d.slice(0, 7);
+const mon = d => Number(d.slice(5, 7));
+const STK = ['calf', 'heifer', 'preg', 'milker', 'elite'];
+const STN = ['子牛', '育成牛', '初妊牛', '搾乳牛', '高能力牛'];
+const S = () => A.S();
+let f = null;                   // S.farm
+
+/* ---------- 画像（届いた分だけ使う） ---------- */
+function asset(key) { const it = D.assets && D.assets.items[key]; return it && it.ready ? `img/a/${key}.png` : null; }
+function pic(key, emoji, cls = 'spr', alt = '') {
+  const src = asset(key);
+  return src ? `<img class="${cls}" src="${src}" alt="${esc(alt)}">` : `<span class="${cls} emo" role="img" aria-label="${esc(alt)}">${emoji || '❔'}</span>`;
+}
+function cowPic(c, mood, cls = 'cowimg') {
+  const st = c.main ? mainStage(c) : herdStage(c);
+  const br = F.breeds[c.breed] || F.breeds.hol;
+  const k = `cow-${STK[st]}-${mood}`;
+  if (c.breed === 'hol' && mood !== 'ok' && asset(k)) return `<img class="${cls}" src="${asset(k)}" alt="${STN[st]}">`;
+  const special = { wag: st === 0 ? 'wagyu-calf' : 'wagyu-cow', jer: st === 0 ? 'jersey-calf' : 'jersey', f1: st === 0 ? 'f1-calf' : 'f1-steer', bs: 'brownswiss', red: 'red-hol' }[c.breed];
+  if (special && asset(special)) return `<img class="${cls} m-${mood}" src="${asset(special)}" alt="${esc(br.label)}">`;
+  return `<img class="${cls} m-${mood}" src="img/cow-${st + 1}.png" style="${br.filter ? 'filter:' + br.filter : ''}" alt="${esc(br.label)}${STN[st]}">`;
+}
+
+/* ---------- 準備 ---------- */
+function init(app) {
+  A = app; D = app.D; F = D.farmCfg; C = D.care;
+  ensure(); tick();
+}
+function totalCorrect() { return Object.values(A.catCorrect()).reduce((a, b) => a + b, 0); }
+function newCow(o) {
+  const t = {}; F.traits.forEach(([k]) => { t[k] = r1(gauss() * 0.5); });
+  return Object.assign({ id: 'C' + uid(), name: '', breed: 'hol', sex: 'F', born: today(), age: 0, gp: 0, bcs: 3.25, coat: 60, hoof: 85, scc: 1, parity: 0, dim: 0, preg: 0, bred: null, dry: false, cyc: 0, t, anc: {}, F: 0, prize: null, calv: [] }, o || {});
+}
+function ensure() {
+  const s = S();
+  if (s.farm && s.farm.v) { f = s.farm; return f; }
+  const t = today(); const total = totalCorrect(); const st = s.stage || 0;
+  f = {
+    v: 1, uid: uid(), created: t, name: '', show: false, lastCare: t, lastDay: '', careDays: 0, careLog: [],
+    lp: F.lp.start + Math.min(total, F.lp.startCap), debt: 0, xp: Math.min(total, 300),
+    stock: { rough: 8, roughQ: 0.6, conc: 4 }, cow: null, herd: [], ail: null, rests: [], past: [], hall: [], deaths: 0, cured: 0, ailStat: {},
+    fac: {}, fields: [{ crop: 'grass', q: 0.5, done: {} }], sire: 'S01', sexed: false, sires: [], guests: [], friends: [], codes: {},
+    seen: { sires: [], breeds: ['hol'], ails: [] }, shows: [], qual: 0, medals: [], consult: { d: '', ok: null, id: '' }, trust: 0,
+    month: { m: ym(t), milk: 0, feedLp: 0, own: 0, all: 0, inLp: 0, outLp: 0, scc: [], calv: 0 }, reports: [], names: {}, today: { d: '', log: [] }, dead: null, msg: []
+  };
+  const cow = newCow({ main: true, name: 'はな', gp: total, age: [0, 20, 45, 75, 110][st] });
+  if (st >= 3) { cow.parity = st === 4 ? 2 : 1; cow.dim = 8; cow.calv = [-40]; }
+  else if (st === 2) { cow.preg = 10; cow.bred = { sire: 'S01', ok: true, day: 0 }; }
+  f.cow = cow; f.names[cow.id] = cow.name;
+  s.farm = f; A.save();
+  return f;
+}
+
+/* ---------- 体調（空き日数） ---------- */
+function mastery() {
+  const items = D.quiz.items; if (!items.length) return 0;
+  return items.filter(q => { const x = S().quiz[q.id]; return x && x.b >= 3; }).length / items.length;
+}
+function mult() { const m = mastery(); return F.health.mult.find(([lim]) => m < lim)[1]; }
+function restDaysBetween(a, b) {   // (a, b] のうちおやすみ届の日数
+  let n = 0;
+  (f.rests || []).forEach(r => {
+    const from = r.from > a ? r.from : SH.addDays(a, 1); const to = r.to < b ? r.to : b;
+    if (to >= from) n += SH.daysBetween(from, to) + 1;
+  });
+  return n;
+}
+function onRest() { const t = today(); return (f.rests || []).find(r => r.from <= t && t <= r.to); }
+function gap() { const t = today(); return Math.max(0, SH.daysBetween(f.lastCare, t) - restDaysBetween(f.lastCare, t)); }
+function thresholds() { const m = mult(); return F.health.gap.map(g => g * m); }
+function level() {
+  if (f.dead) return 4;
+  const g = gap(); const th = thresholds();
+  let lv = 0; th.forEach((x, i) => { if (g >= x) lv = i + 1; });
+  return lv;
+}
+function tick() {
+  if (!f || f.dead) return;
+  const lv = level();
+  if (lv >= 4) { die(); return; }
+  if (lv >= 1) {
+    const need = F.health.need[lv];
+    if (!f.ail) setAil(pickAil(), need);
+    else if (f.ail.need < need) { f.ail.left += need - f.ail.need; f.ail.need = need; }
+    A.save();
+  }
+}
+// 牛の段階に合う症状だけ（子牛に乳熱は出さない）
+const AIL_STAGE = { nitrate: 0, spoiled: 0, overfat: 1, tetany: 1, milkfever: 3 };
+function pickAil(cause) {
+  const st = f && f.cow ? mainStage(f.cow) : 0;
+  const ok = C.ailments.filter(a => (AIL_STAGE[a.id] ?? 0) <= st);
+  const list = ok.filter(a => !cause || a.cause.includes(cause));
+  const L = list.length ? list : ok;
+  return L[Math.floor(rnd() * L.length)].id;
+}
+function setAil(id, need) { f.ail = { id, need, left: need, since: today(), tries: 0 }; }
+function die() {
+  const c = f.cow;
+  f.past.push({ name: c.name, stage: STN[mainStage(c)], born: c.born, died: today(), age: Math.round(c.age), parity: c.parity, prize: c.prize });
+  f.deaths++; f.dead = { d: today(), name: c.name };
+  f.herd = []; f.guests = []; f.xp = 0; f.ail = null;
+  f.stock.rough = Math.floor(f.stock.rough / 2); f.stock.conc = Math.floor(f.stock.conc / 2);
+  A.save();
+}
+function healthLabel(lv) { return ['元気', '元気がない', '不調', '病気', '死亡'][lv]; }
+
+/* ---------- 牛の段階・状態 ---------- */
+function mainStage(c) {
+  const cc = A.catCorrect();
+  if (c.parity >= 1) return (c.parity >= 2 && c.gp >= 250 && D.qa.categories.every(k => (cc[k.id] || 0) >= 20)) ? 4 : 3;
+  if (c.preg > 0) return 2;
+  return c.gp >= 15 ? 1 : 0;
+}
+function herdStage(c) { if (c.parity >= 1) return c.parity >= 3 ? 4 : 3; if (c.preg > 0) return 2; return c.age >= 18 ? 1 : 0; }
+function stageOf(c) { return c.main ? mainStage(c) : herdStage(c); }
+function canBreed(c) {
+  if (c.sex !== 'F' || c.breed === 'f1' || c.preg > 0 || c.dry) return false;
+  if (c.parity >= 1) return c.dim >= F.time.vwp;
+  return c.main ? c.gp >= 50 : c.age >= 42;
+}
+function phase(c) {
+  if (c.parity >= 1) return c.dry ? 'dry' : c.dim < 10 ? 'early' : c.dim < 20 ? 'mid' : 'late';
+  if (c.preg >= F.time.gestation - F.time.dry) return 'dry';
+  return stageOf(c) === 0 ? 'calf' : 'heifer';
+}
+const lactating = c => c.parity >= 1 && !c.dry;
+function all() { return [f.cow, ...f.herd].filter(Boolean); }
+function cap() { let n = 3; F.shop.forEach(s => { if (s.cap && f.fac[s.id]) n = Math.max(n, s.cap); }); return n; }
+function farmLv() { let lv = 1; F.levels.forEach((x, i) => { if (f.xp >= x) lv = i + 1; }); return lv; }
+function title() { const sc = f.careDays + totalCorrect() / 5; let t = F.titles[0][1]; F.titles.forEach(([n, l]) => { if (sc >= n) t = l; }); return t; }
+function milkKg(c, feedScore, extra = {}) {
+  if (!lactating(c)) return 0;
+  const br = { jer: 0.7, bs: 0.85, red: 0.95 }[c.breed] || 1;
+  const peak = (30 + 4 * c.t.milk) * br * (c.parity === 1 ? 0.85 : 1);
+  const curve = c.dim < 5 ? 0.8 + 0.04 * c.dim : Math.max(0.35, 1 - 0.025 * (c.dim - 5));
+  const m = mon(today());
+  const heat = (m === 7 || m === 8) ? (f.fac.mist ? 1 : f.fac.fan ? 0.95 : 0.85) * (extra.heatOK ? 1.03 : 1) : 1;
+  const bcsF = c.bcs < 2.5 ? 0.9 : c.bcs > 4 ? 0.93 : 1;
+  const hoofF = c.hoof < 40 ? 0.95 : 1;
+  const q = 0.85 + 0.15 * (f.stock.roughQ || 0.5);
+  return Math.max(0, peak * curve * (0.75 + 0.25 * feedScore) * q * bcsF * hoofF * heat * (f.ail ? 0.7 : 1) * (extra.milkOK === false ? 0.92 : 1));
+}
+
+/* ---------- 学習ポイント ---------- */
+function earn(n) { if (n <= 0) return; let x = n; if (f.debt > 0) { const p = Math.min(f.debt, x); f.debt -= p; x -= p; } f.lp += x; f.month.inLp += n; }
+function spend(n) { if (n <= 0) return; f.month.outLp += n; if (f.lp >= n) f.lp -= n; else { f.debt += n - f.lp; f.lp = 0; } }
+const lpStr = n => `${Math.round(n)}LP`;
+
+/* ---------- app.js からの通知 ---------- */
+function onAnswer(ok, first) {
+  if (!f || f.dead) return;
+  if (ok) { earn(F.lp.correct + (first ? F.lp.firstCorrect : 0)); if (!f.ail) { f.cow.gp++; f.xp++; } }
+}
+function careMark() {
+  const t = today();
+  f.lastCare = t;
+  if (!f.careLog.includes(t)) { f.careLog.push(t); f.careLog = f.careLog.slice(-400); }
+  medalCheck();
+}
+function onSession(n, ok) {
+  if (!f || f.dead) return [];
+  const msgs = [];
+  if (n >= 5) { careMark(); earn(F.lp.session); f.today.quiz = today(); }
+  if (f.ail) msgs.push(`牛は「${ailName(f.ail.id)}」で弱っています。農場で手当てすると、また育つようになります。`);
+  missionCheck(msgs); A.save();
+  return msgs;
+}
+function onGame(correct) { if (!f || f.dead) return; careMark(); earn(correct); A.save(); }
+function ailName(id) { return (C.ailments.find(a => a.id === id) || {}).name || id; }
+function streakCare() {
+  const set = new Set(f.careLog); let n = 0; let d = today();
+  if (!set.has(d)) d = SH.addDays(d, -1);
+  for (let i = 0; i < 800; i++) {
+    const r = (f.rests || []).some(x => x.from <= d && d <= x.to);
+    if (set.has(d)) n++; else if (!r) break;
+    d = SH.addDays(d, -1);
+  }
+  return n;
+}
+function medalCheck() {
+  const n = streakCare();
+  F.streakMedals.forEach(m => { if (n >= m && !f.medals.includes('s' + m)) { f.medals.push('s' + m); f.msg.push(`🏅 連続${m}日のお世話メダルを獲得しました`); } });
+}
+function missionCheck(msgs) {
+  const t = today(); const m = missions();
+  if (m.every(x => x.ok) && f.today.bonus !== t) { f.today.bonus = t; earn(5); (msgs || f.msg).push('🎯 今日のミッションをすべて達成。5LPのボーナスです'); }
+}
+function missions() {
+  const t = today();
+  const quizN = S().sessions.filter(s => s.date === t).reduce((a, s) => a + s.n, 0);
+  return [
+    { label: '毎日のお世話', ok: f.lastDay === t, href: '#farm/care' },
+    { label: 'クイズを5問以上', ok: quizN >= 5, href: '#learn' },
+    { label: '農家の相談に答える', ok: f.consult.d === t && f.consult.ok !== null, href: '#farm/consult' }
+  ];
+}
+
+/* ================= 画面 ================= */
+function view(h) {
+  ensure(); tick();
+  const sub = h[1] || '';
+  if (f.dead && sub !== 'rec' && sub !== 'set') return viewDead();
+  const map = { care: viewCare, treat: viewTreat, herd: viewHerd, cow: () => viewCowDetail(h[2]), breed: () => viewBreed(h[2]), shop: viewShop, field: () => viewField(h[2]), show: viewShow, swap: viewSwap,
+    report: viewReport, zukan: viewZukan, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc };
+  (map[sub] || viewHome)();
+}
+const back = (href = '#farm', label = '農場へ') => `<a class="back" href="${href}">← ${label}</a>`;
+
+function scene() {
+  const lv = level(); const mood = lv === 0 ? (f.today.happy === today() ? 'happy' : 'ok') : lv === 1 ? 'low' : 'sick';
+  const cc = A.catCorrect();
+  const deco = D.qa.categories.map(k => {
+    const tier = F.catTiers.filter(x => (cc[k.id] || 0) >= x).length; if (!tier) return '';
+    return `<span class="deco" title="${esc(k.label)}">${pic(F.catDeco[k.id][tier - 1], F.catEmoji[k.id].repeat(tier), 'dspr', k.label)}</span>`;
+  }).join('');
+  const barnId = ['freestall', 'barn-l', 'barn-m'].find(id => f.fac[id]) || 'barn-s';
+  const herd = f.herd.slice(0, 12).map((c, i) => `<a class="hcow" href="#farm/cow/${c.id}" style="left:${8 + (i % 6) * 15}%;bottom:${i < 6 ? 6 : 24}%">${cowPic(c, 'ok', 'himg')}</a>`).join('');
+  const guests = f.guests.map((g, i) => `<span class="hcow guest" style="right:${4 + i * 14}%;bottom:30%">${cowPic(g, 'ok', 'himg')}<i>🚩</i></span>`).join('');
+  const ev = F.events.find(e => e.m.includes(mon(today())));
+  const rest = onRest();
+  return `<div class="scene s-${['', 'spring', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter', 'winter'][mon(today())] || 'winter'}">
+    <div class="barn">${pic(barnId, '🛖', 'bspr', '牛舎')}</div>
+    <div class="decos">${deco}</div>
+    ${herd}${guests}
+    <a class="maincow ${'m-' + mood}" href="#farm/cow/${f.cow.id}">${cowPic(f.cow, mood)}${mood === 'sick' ? '<i class="fx">🤒</i>' : mood === 'low' ? '<i class="fx">💧</i>' : mood === 'happy' ? '<i class="fx">✨</i>' : ''}</a>
+    ${rest ? `<div class="helper">${pic('helper', '🧑‍🌾', 'dspr', '酪農ヘルパー')}</div>` : ''}
+    ${ev ? `<div class="evb">${pic(ev.img, ev.emoji, 'tiny', ev.label)}${esc(ev.label)}</div>` : ''}
+  </div>`;
+}
+function viewHome() {
+  const lv = level(); const th = thresholds(); const g = gap(); const c = f.cow; const st = mainStage(c);
+  const rest = onRest(); const ms = missions(); const t = today();
+  if (f.needSucc) { location.hash = '#farm/succ'; return; }
+  const msgs = f.msg.splice(0); if (msgs.length) A.save();
+  const ph = F.feed.phase[phase(c)].label;
+  const showOpen = showWindow();
+  const fieldTodo = fieldTasksOpen().length;
+  let status = `${healthLabel(lv)}${f.ail ? `（${esc(ailName(f.ail.id))}）` : ''}`;
+  if (rest) status += `・おやすみ届中（〜${rest.to}）`;
+  const death = th[3] - g;
+  V().innerHTML = `
+  <div class="search" style="position:static"><form id="qf"><input type="search" id="qq" placeholder="きかれたことを検索（例：WCS 水分）" enterkeyhint="search"></form></div>
+  ${scene()}
+  <div class="card stat">
+    <div class="row" style="align-items:center;gap:6px"><b style="font-size:17px">${esc(c.name)}</b><span class="badge b-ok">${STN[st]}</span><span class="badge ${lv ? 'b-prop' : 'b-ok'}">${status}</span></div>
+    <div class="small muted">${esc(f.name || 'わたしの牧場')}・Lv${farmLv()}・${title()}・${ph}${lactating(c) ? `・乳量 ${r1(c.milkToday || 0)}kg/日` : ''}</div>
+    <div class="small">💰 ${lpStr(f.lp)}${f.debt ? `　<span style="color:var(--red)">つけ ${lpStr(f.debt)}</span>` : ''}　🌾 粗飼料 ${Math.floor(f.stock.rough)}　🥣 配合 ${Math.floor(f.stock.conc)}　🐄 ${all().length}/${cap()}頭</div>
+    ${f.show && !rest ? `<div class="small" style="color:${death <= 7 ? 'var(--red)' : 'var(--sub)'}">あと${death}日お世話がないと、${esc(c.name)}は死んでしまいます</div>` : ''}
+    ${mult() > 1 ? `<div class="small muted">ベテラン管理：知識の定着が進んでいるので、不調になるまで${th[0]}日の余裕があります</div>` : ''}
+  </div>
+  ${msgs.map(m => `<div class="say" style="margin:8px 0">${esc(m)}</div>`).join('')}
+  ${f.ail ? `<a class="btn pri block big-btn" href="#farm/treat">🩺 手当てする（あと${f.ail.left}問）</a>`
+    : f.lastDay === t ? `<div class="card small">今日のお世話は済みました。${f.today.sum ? esc(f.today.sum) : ''}</div>`
+    : `<a class="btn pri block big-btn" href="#farm/care">🧺 今日のお世話（約1分）</a>`}
+  <h3>今日のミッション</h3>
+  <div class="card">${ms.map(m => `<a class="mis ${m.ok ? 'ok' : ''}" href="${m.href}">${m.ok ? '✅' : '⬜'} ${esc(m.label)}</a>`).join('')}</div>
+  <div class="grid3">
+    <a class="tile s" href="#learn"><b>✏️ クイズ</b><span>学習ポイントを稼ぐ</span></a>
+    <a class="tile s" href="#farm/consult"><b>📞 相談</b><span>${f.consult.d === t ? '回答済み' : '1件届いています'}</span></a>
+    <a class="tile s" href="#farm/field"><b>🌱 圃場</b><span>${fieldTodo ? `作業${fieldTodo}件` : '今月の作業なし'}</span></a>
+    <a class="tile s" href="#farm/herd"><b>📒 牛台帳</b><span>${all().length}頭</span></a>
+    <a class="tile s" href="#farm/breed/herd"><b>🧬 種雄牛</b><span>交配と血統</span></a>
+    <a class="tile s" href="#farm/shop"><b>🏗️ 設備</b><span>買い物・拡張</span></a>
+    <a class="tile s" href="#farm/show"><b>🏆 共進会</b><span>${showOpen ? '<b style="color:var(--red)">開催中</b>' : '次回 ' + nextShow()}</span></a>
+    <a class="tile s" href="#farm/swap"><b>🤝 交流</b><span>QRで牛を見せ合う</span></a>
+    <a class="tile s" href="#farm/report"><b>📈 経営</b><span>月次レポート</span></a>
+    <a class="tile s" href="#farm/zukan"><b>📖 図鑑</b><span>集めた記録</span></a>
+    <a class="tile s" href="#farm/card"><b>🖼️ 記念カード</b><span>画像で保存</span></a>
+    <a class="tile s" href="#farm/set"><b>⚙️ 設定</b><span>おやすみ届など</span></a>
+  </div>
+  <a class="btn block" href="#farm/rec" style="margin-top:10px">📊 学習記録・集計コード・専門員の方へ</a>`;
+  $('qf').onsubmit = e => { e.preventDefault(); const q = $('qq').value.trim(); A.setAsk(q); location.hash = '#ask'; };
+}
+
+/* ---------- 毎日のお世話 ---------- */
+let care = null;
+function signFor() {
+  const c = f.cow; const m = mon(today());
+  if (care.estrus) return F.signs.find(s => s.id === 'estrus');
+  const cand = [];
+  if (all().some(x => x.hoof < 40)) cand.push('lame');
+  if (all().some(x => lactating(x) && x.scc >= 3)) cand.push('udder');
+  if (c.coat < 30) cand.push('dirty');
+  if ((m === 7 || m === 8) && rnd() < 0.6) cand.push('heat');
+  if ((f.stock.roughQ || 1) < 0.45) cand.push('leftover');
+  const id = cand.length ? cand[Math.floor(rnd() * cand.length)] : (rnd() < 0.7 ? 'ok' : 'dirty');
+  return F.signs.find(s => s.id === id);
+}
+function viewCare() {
+  if (f.ail) { location.hash = '#farm/treat'; return; }
+  const t = today();
+  if (f.lastDay === t) { V().innerHTML = back() + `<div class="card">今日のお世話は済みました。${esc(f.today.sum || '')}</div>`; return; }
+  if (!care || care.d !== t) {
+    const c = f.cow;
+    c.cyc = canBreed(c) ? c.cyc : 0;
+    const estrus = canBreed(c) && (c.cyc % F.time.estrusCycle === 0);
+    care = { d: t, estrus, step: 0, sign: null, signOK: null, feed: null, milk: [], milkOK: null, clean: null, brush: false, trim: false };
+    care.sign = signFor();
+  }
+  const c = f.cow; const s = care.sign;
+  const ph = phase(c); const phase0 = F.feed.phase[ph];
+  const anyLact = all().some(lactating);
+  const opts = s.id === 'estrus' ? [s.a, ...s.wrong] : [s.a, ...s.wrong];
+  care.opts = care.opts || A.shuffle(opts);
+  if (!care.mOrder) care.mOrder = A.shuffle(F.milking.steps);
+  V().innerHTML = back() + `<h2>今日のお世話</h2>
+  <div class="card"><h3 style="margin-top:0">① 見回り</h3>
+    <div class="row" style="align-items:center;flex-wrap:nowrap">${pic(s.img, s.emoji, 'spr md', '')}<p style="margin:0">${esc(c.name)}の様子：<b>${esc(s.text)}</b></p></div>
+    ${care.opts.map(o => `<button class="btn opt ${care.signOK !== null && o === s.a ? 'ok' : ''} ${care.signPick === o && o !== s.a ? 'ng' : ''}" data-sg="${esc(o)}" ${care.signOK !== null ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+    ${care.signOK === false ? `<p class="small">正しくは「${esc(s.a)}」。</p>` : care.signOK && s.id === 'estrus' ? '<p class="small">発情を見つけました。お世話のあとで種雄牛を選びます。</p>' : ''}
+  </div>
+  <div class="card"><h3 style="margin-top:0">② 給餌</h3>
+    ${f.fac.autofeeder ? '<p class="small">自動給餌機が最適な配合で給餌します。</p>' : `<p class="small">${esc(c.name)}は<b>${esc(phase0.label)}</b>。粗飼料と配合飼料の割合は？（群の牛はステージに合わせて同じ考え方で給餌）</p>
+    ${F.feed.options.map(o => `<button class="btn opt ${care.feed === o.id ? (o.id === phase0.best ? 'ok' : 'ng') : ''}" data-fd="${o.id}" ${care.feed ? 'disabled' : ''}>${esc(o.label)}</button>`).join('')}
+    ${care.feed ? `<p class="small">${care.feed === phase0.best ? '⭕ ' : '△ おすすめは「' + esc(F.feed.options.find(o => o.id === phase0.best).label) + '」。'}${esc(phase0.why)}</p>` : ''}`}
+    <p class="muted small">在庫：粗飼料 ${Math.floor(f.stock.rough)}（品質 ${Math.round((f.stock.roughQ || 0) * 100)}）・配合 ${Math.floor(f.stock.conc)}。足りない分は購入（乾草 ${F.feed.price.hay}LP・配合 ${F.feed.price.conc}LP/頭日）。</p>
+  </div>
+  ${anyLact ? `<div class="card"><h3 style="margin-top:0">③ 搾乳</h3>
+    ${f.fac.robot ? '<p class="small">搾乳ロボットが搾乳します。</p>' : `<p class="small">正しい順にタップ：</p>
+    <div class="seq">${care.milk.map((m, i) => `<span class="chip on">${i + 1} ${esc(m)}</span>`).join('') || '<span class="muted small">（まだ）</span>'}</div>
+    <div class="row">${care.mOrder.map(m => `<button class="btn" data-mk="${esc(m)}" ${care.milk.includes(m) || care.milkOK !== null ? 'disabled' : ''}>${esc(m)}</button>`).join('')}</div>
+    ${care.milkOK !== null ? `<p class="small">${care.milkOK ? '⭕ 正しい手順です。' : '△ 正しくは ' + F.milking.steps.join('→') + '。'}${esc(F.milking.why)}</p>` : care.milk.length ? '<button class="btn" id="mreset">やり直す</button>' : ''}`}
+  </div>` : ''}
+  <div class="card"><h3 style="margin-top:0">${anyLact ? '④' : '③'} 清掃・敷料</h3>
+    <div class="row"><button class="btn ${care.clean === 'full' ? 'pri' : ''}" data-cl="full">除ふん＋敷料交換</button><button class="btn ${care.clean === 'half' ? 'pri' : ''}" data-cl="half">除ふんだけ</button></div></div>
+  <div class="card"><h3 style="margin-top:0">手入れ（任意）</h3>
+    <div class="row"><button class="btn ${care.brush ? 'pri' : ''}" id="br">🪮 ブラッシング</button>${all().some(x => x.hoof < 70) ? `<button class="btn ${care.trim ? 'pri' : ''}" id="tr">🦶 削蹄</button>` : ''}</div></div>
+  <button class="btn pri block big-btn" id="fin" ${careReady(anyLact) ? '' : 'disabled'}>お世話を終える</button>`;
+  V().querySelectorAll('[data-sg]').forEach(b => b.onclick = () => { care.signPick = b.dataset.sg; care.signOK = b.dataset.sg === s.a; keep(viewCare); });
+  V().querySelectorAll('[data-fd]').forEach(b => b.onclick = () => { care.feed = b.dataset.fd; keep(viewCare); });
+  V().querySelectorAll('[data-mk]').forEach(b => b.onclick = () => {
+    care.milk.push(b.dataset.mk);
+    if (care.milk.length === F.milking.steps.length) care.milkOK = care.milk.every((m, i) => m === F.milking.steps[i]);
+    keep(viewCare);
+  });
+  const mr = $('mreset'); if (mr) mr.onclick = () => { care.milk = []; keep(viewCare); };
+  V().querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { care.clean = b.dataset.cl; keep(viewCare); });
+  $('br').onclick = () => { care.brush = !care.brush; keep(viewCare); };
+  const tr = $('tr'); if (tr) tr.onclick = () => { care.trim = !care.trim; keep(viewCare); };
+  $('fin').onclick = finishCare;
+}
+function careReady(anyLact) {
+  return care.signOK !== null && (f.fac.autofeeder || care.feed) && (!anyLact || f.fac.robot || care.milkOK !== null) && care.clean;
+}
+function keep(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
+function feedScoreFor(c) {
+  if (f.fac.autofeeder) return 1;
+  const ids = F.feed.options.map(o => o.id);
+  const d = Math.abs(ids.indexOf(care.feed) - ids.indexOf(F.feed.phase[phase(c)].best));
+  return Math.min(1, [1, 0.6, 0.2][d] + (f.fac.mixer ? 0.1 : 0));
+}
+function finishCare() {
+  const t = today(); const log = []; const sg = care.sign;
+  const opt = F.feed.options.find(o => o.id === (f.fac.autofeeder ? null : care.feed));
+  // 飼料の消費と購入
+  let roughNeed = 0, concNeed = 0;
+  all().forEach(c => {
+    const need = c.parity >= 1 || c.preg > 0 ? 1 : stageOf(c) >= 1 ? 0.6 : 0.3;
+    const r = f.fac.autofeeder ? F.feed.options.find(o => o.id === F.feed.phase[phase(c)].best).r : opt.r;
+    roughNeed += need * r; concNeed += need * (1 - r);
+  });
+  const ownUse = Math.min(f.stock.rough, roughNeed); const buyR = roughNeed - ownUse;
+  const ownC = Math.min(f.stock.conc, concNeed); const buyC = concNeed - ownC;
+  f.stock.rough -= ownUse; f.stock.conc -= ownC;
+  const cost = buyR * F.feed.price.hay + buyC * F.feed.price.conc;
+  if (buyR > 0) f.stock.roughQ = f.stock.rough > 0 ? (f.stock.roughQ * f.stock.rough + 0.6 * buyR) / (f.stock.rough + buyR) : 0.6;
+  spend(cost); f.month.feedLp += cost; f.month.own += ownUse; f.month.all += roughNeed;
+  const poor = f.debt > F.lp.debtCap;
+  if (cost > 0.5) log.push(`飼料を${lpStr(cost)}分購入しました${poor ? '（つけが多く、安い飼料しか買えません）' : ''}`);
+  // 1頭ずつ1お世話日を進める
+  const born = [];
+  let milkSum = 0;
+  all().forEach(c => {
+    const fs = feedScoreFor(c) * (poor ? 0.6 : 1);
+    stepCow(c, fs, born, log);
+    const kg = milkKg(c, fs, { milkOK: f.fac.robot ? true : care.milkOK, heatOK: sg.id === 'heat' && care.signOK });
+    c.milkToday = kg; milkSum += kg;
+    if (lactating(c)) f.month.scc.push(c.scc);
+  });
+  f.month.milk += milkSum * F.time.careDayRealDays;
+  // 見回りの効果
+  if (care.signOK) {
+    if (sg.id === 'udder') all().forEach(c => { if (c.scc >= 3) c.scc--; });
+    if (sg.id === 'lame') all().forEach(c => { if (c.hoof < 40) c.hoof = 60; });
+    if (sg.id === 'dirty') all().forEach(c => { c.coat += 5; });
+  }
+  // 子牛の誕生と出荷
+  born.forEach(b => handleBirth(b, log));
+  f.herd.filter(c => c.breed === 'f1' && c.age >= 8).forEach(c => { earn(F.sell.f1); log.push(`F1の${c.name}を出荷しました（+${F.sell.f1}LP）`); c.gone = true; });
+  f.herd.filter(c => c.parity > F.time.maxParity).forEach(c => { earn(F.sell.cow); log.push(`${c.name}が${F.time.maxParity}産を終えて引退しました（+${F.sell.cow}LP）`); c.gone = true; });
+  f.herd = f.herd.filter(c => !c.gone);
+  f.guests = f.guests.filter(g => g.until >= t);
+  if (f.guests.length) { f.cow.gp += 1; log.push('預かり牛と一緒に過ごし、発育が少し進みました'); }
+  // 状態からの不調（給与の誤りが続いたとき）
+  if (f.cow.bcs >= 4.0 && !f.ail) { setAil('overfat', 1); log.push(`${f.cow.name}が太りすぎています（過肥）。手当てが必要です`); }
+  else if ((f.stock.roughQ || 1) < 0.35 && rnd() < 0.3 && !f.ail) { setAil('spoiled', 1); log.push('品質の悪い粗飼料で食い止まりが起きました'); }
+  f.lastDay = t; f.careDays++; f.xp += 2; careMark();
+  f.today = Object.assign(f.today, { d: t, happy: t, sum: `乳量 合計${r1(milkSum)}kg/日` });
+  monthRoll(); missionCheck(log);
+  if (care.estrus && care.signOK && canBreed(f.cow)) { f.pendingBreed = t; }
+  A.save();
+  const r = care; care = null;
+  V().innerHTML = back() + `<h2>お世話完了</h2>
+  <div class="card"><div class="cow">${cowPic(f.cow, 'happy')}<div>${milkSum > 0 ? `<div class="big">${r1(milkSum)}kg</div><div class="muted small">今日の乳量（全頭・1日あたり）<br>` : `<div class="big">${STN[mainStage(f.cow)]}</div><div class="muted small">まだ搾乳する牛はいません<br>`}BCS ${f.cow.bcs.toFixed(2)}・乳質 ${F.sccLabel[f.cow.scc]}</div></div></div>
+  ${log.map(l => `<div class="say" style="margin-top:6px">${esc(l)}</div>`).join('')}</div>
+  ${f.pendingBreed === t ? '<a class="btn pri block big-btn" href="#farm/breed/main">💕 発情を見つけました。種雄牛を選ぶ</a>' : ''}
+  <div class="row"><a class="btn pri" href="#learn">クイズで学習ポイントを稼ぐ</a><a class="btn" href="#farm">農場へ</a></div>`;
+  void r;
+}
+function stepCow(c, fs, born, log) {
+  const T = F.time;
+  c.age += f.fac.hutch && stageOf(c) === 0 ? 1.2 : 1;
+  // BCS
+  const ids = F.feed.options.map(o => o.id);
+  const ch = f.fac.autofeeder ? F.feed.phase[phase(c)].best : care.feed;
+  const diff = ids.indexOf(ch) - ids.indexOf(F.feed.phase[phase(c)].best);
+  c.bcs = clamp(c.bcs + 0.04 * diff + (phase(c) === 'early' ? -0.02 : 0) + (fs < 0.5 ? -0.02 : 0), 2.0, 4.5);
+  c.coat = clamp(c.coat - 2 + (care.brush ? 15 : 0) + (care.clean === 'full' ? 3 : -4), 0, 100);
+  c.hoof = care.trim ? 100 : clamp(c.hoof - 1.5, 0, 100);
+  if (lactating(c)) {
+    if (!f.fac.robot && care.milkOK === false) c.scc = Math.min(4, c.scc + 1);
+    else if (care.milkOK || f.fac.robot) { if (rnd() < 0.5) c.scc = Math.max(0, c.scc - 1); }
+    if (care.clean === 'half' && rnd() < 0.4) c.scc = Math.min(4, c.scc + 1);
+  }
+  // 繁殖
+  if (canBreed(c)) {
+    c.cyc++;
+    if (!c.main && c.cyc % T.estrusCycle === 0) {   // 群の牛は授精師が既定の種雄牛で授精
+      const s = sireById(f.sire) || F.sires[0];
+      breed(c, s, f.sexed && !s.beef, true);
+    }
+  }
+  if (c.preg > 0) {
+    c.preg++;
+    if (c.bred && !c.bred.checked && c.preg >= 5) {
+      c.bred.checked = true;
+      if (!c.bred.ok) { c.preg = 0; c.cyc = 0; c.bred = null; if (c.main) log.push(`妊娠鑑定：${c.name}は受胎していませんでした。次の発情を見つけましょう`); }
+      else if (c.main) log.push(`妊娠鑑定：${c.name}は受胎していました（${sireById(c.bred.sire)?.name || ''}）`);
+    }
+    if (c.preg > 0 && c.preg >= T.gestation - T.dry && lactating(c)) { c.dry = true; if (c.main) log.push(`${c.name}を乾乳しました。分娩に備えます`); }
+    if (c.preg >= T.gestation) born.push(c);
+  }
+  if (lactating(c)) c.dim++;     // 受胎しないままでも泌乳は続く（乳量は下がる）。授精はいつでもできる
+}
+function sireById(id) { return F.sires.find(s => s.id === id) || f.sires.find(s => s.id === id); }
+function breed(c, s, sexed, auto) {
+  const okp = F.time.conception * (c.hoof < 40 ? 0.8 : 1) * (c.bcs < 2.5 || c.bcs > 4 ? 0.8 : 1) * (f.ail && c.main ? 0.7 : 1);
+  c.preg = 1; c.bred = { sire: s.id, sexed: !!sexed, ok: rnd() < okp, day: f.careDays, checked: false };
+  if (!f.seen.sires.includes(s.id)) f.seen.sires.push(s.id);
+  void auto;
+}
+function handleBirth(dam, log) {
+  const s = sireById(dam.bred && dam.bred.sire) || F.sires[0];
+  const calf = makeCalf(dam, s, dam.bred && dam.bred.sexed);
+  dam.parity++; dam.dim = 0; dam.dry = false; dam.preg = 0; dam.cyc = 0; dam.bred = null;
+  dam.calv.push(f.careDays); f.month.calv++;
+  log.push(`🎉 ${dam.name}が分娩しました（${dam.parity}産目）。${calf.sex === 'F' ? '雌' : '雄'}の${F.breeds[calf.breed].label}の子牛です`);
+  if (!f.seen.breeds.includes(calf.breed)) f.seen.breeds.push(calf.breed);
+  if (calf.sex === 'M' && calf.breed !== 'f1') { earn(F.sell.holM); log.push(`雄の子牛は子牛市場へ出荷しました（+${F.sell.holM}LP）`); }
+  else if (all().length >= cap()) {
+    earn(calf.breed === 'f1' ? F.sell.f1 : F.sell.heifer);
+    log.push(`牛舎がいっぱいなので、子牛は市場へ出荷しました。設備で牛舎を広げると群を増やせます`);
+  } else { f.herd.push(calf); f.names[calf.id] = calf.name; log.push(`子牛に「${calf.name}」と名付けました（牛台帳で変更できます）`); }
+  if (dam.main && dam.parity > F.time.maxParity) {
+    f.hall.push({ name: dam.name, parity: dam.parity - 1, prize: dam.prize, d: today() });
+    log.push(`${dam.name}は${F.time.maxParity}産を終えて殿堂入りしました。後継牛を選んでください`);
+    f.needSucc = true;
+  }
+}
+const CALF_NAMES = ['もも', 'さくら', 'すみれ', 'こはる', 'ゆき', 'みるく', 'つばき', 'ひなた', 'あおい', 'かえで', 'なずな', 'すず', 'わかば', 'ことり', 'まる', 'ふく', 'いちご', 'ぽぽ'];
+function makeCalf(dam, s, sexed) {
+  const beef = !!s.beef;
+  const sex = beef ? (rnd() < 0.5 ? 'F' : 'M') : (rnd() < (sexed ? F.time.sexedFemale : 0.5) ? 'F' : 'M');
+  const breed = beef ? 'f1' : s.breed === dam.breed ? dam.breed : (dam.breed === 'hol' ? s.breed : dam.breed);
+  const As = Object.assign({ [s.id]: 0 }, shiftAnc(s.anc || {}, 0));
+  const Ad = Object.assign({ [dam.id]: 0 }, shiftAnc(dam.anc || {}, 0));
+  let Fi = 0; Object.keys(As).forEach(a => { if (a in Ad) Fi += Math.pow(0.5, As[a] + Ad[a] + 1); });
+  const k = 1 + Math.floor(Math.min(f.friends.length, 8) / 2);       // 交流が多いほど良い組合せが出やすい（上限あり）
+  let best = null;
+  for (let i = 0; i < k; i++) {
+    const t = {}; F.traits.forEach(([key]) => { t[key] = r1(((s.t[key] || 0) + dam.t[key]) / 2 + gauss() * 0.5 * (1 - Fi)); });
+    const sc = F.traits.reduce((a, [key]) => a + t[key], 0);
+    if (!best || sc > best.sc) best = { t, sc };
+  }
+  const t = best.t;
+  const dep = Fi * 100 * F.inbreeding.milkPerPct; t.milk = r1(t.milk - dep); t.long = r1(t.long - Fi * 3);
+  const anc = {}; Object.entries(As).forEach(([a, g]) => { if (g < 3) anc[a] = Math.min(anc[a] ?? 9, g + 1); }); Object.entries(Ad).forEach(([a, g]) => { if (g < 3) anc[a] = Math.min(anc[a] ?? 9, g + 1); });
+  f.names[s.id] = s.name; f.names[dam.id] = dam.name;
+  const used = new Set(all().map(c => c.name));
+  const name = CALF_NAMES.find(n => !used.has(n)) || 'こうし' + (f.herd.length + 1);
+  return newCow({ name, sex, breed, t, anc, F: Fi, sire: s.id, dam: dam.id, age: 0 });
+}
+function shiftAnc(anc) { return Object.assign({}, anc); }
+function monthRoll() {
+  const m = ym(today());
+  if (f.month.m === m) return;
+  const mo = f.month;
+  const sccAvg = mo.scc.length ? Math.round(mo.scc.reduce((a, b) => a + b, 0) / mo.scc.length) : 1;
+  const bonus = mo.milk * F.milkLp * F.sccFactor[sccAvg] * (f.fac['dairy-plant'] ? 1.3 : 1);
+  earn(bonus);
+  f.reports.unshift({ m: mo.m, milk: Math.round(mo.milk), bonus: Math.round(bonus), feed: Math.round(mo.feedLp), self: mo.all ? Math.round(mo.own / mo.all * 100) : 0, scc: sccAvg, calv: mo.calv, inLp: Math.round(mo.inLp + bonus), outLp: Math.round(mo.outLp), herd: all().length });
+  f.reports = f.reports.slice(0, 24);
+  f.msg.push(`📈 ${mo.m}の乳代ボーナス ${Math.round(bonus)}LP（出荷乳量 ${Math.round(mo.milk)}kg・乳質「${F.sccLabel[sccAvg]}」）`);
+  f.month = { m, milk: 0, feedLp: 0, own: 0, all: 0, inLp: 0, outLp: 0, scc: [], calv: 0 };
+}
+
+/* ---------- 手当て ---------- */
+let tq = null;
+function ailPool(a) {
+  const own = C.items.filter(x => x.ail === a.id).map(x => Object.assign({ care: true }, x));
+  const qz = D.quiz.items.filter(q => a.cards.includes(q.qa));
+  return own.concat(qz);
+}
+function viewTreat() {
+  if (!f.ail) { location.hash = '#farm'; return; }
+  const a = C.ailments.find(x => x.id === f.ail.id) || C.ailments[0];
+  if (!tq || tq.ail !== a.id) tq = { ail: a.id, used: new Set(), cur: null, pick: null };
+  if (!tq.cur) {
+    const pool = A.shuffle(ailPool(a)).filter(q => !tq.used.has(q.id));
+    const q = pool[0] || A.shuffle(ailPool(a))[0];
+    tq.used.add(q.id);
+    tq.cur = { q, order: A.shuffle(q.c.map((_, i) => i)) }; tq.pick = null;
+  }
+  const { q, order } = tq.cur; const done = tq.pick !== null; const ok = done && order[tq.pick] === q.a;
+  const cost = F.lp.treat * f.ail.need;
+  V().innerHTML = back() + `<h2>🩺 手当て：${esc(a.name)}</h2>
+  <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center">${pic('vet', '🧑‍⚕️', 'spr md', '獣医')}${pic(a.img, '🤒', 'spr md', a.name)}</div>
+  <p>${esc(a.story)}</p><p class="small muted">${esc(a.learn)}　残り <b>${f.ail.left}問</b> 正解で回復します。診療・薬代 ${lpStr(cost)}（回復時）</p></div>
+  <div class="card"><p class="q">${esc(q.q)}</p>
+  ${order.map((oi, k) => `<button class="btn opt ${done && oi === q.a ? 'ok' : ''} ${done && k === tq.pick && oi !== q.a ? 'ng' : ''}" data-k="${k}" ${done ? 'disabled' : ''}>${esc(q.c[oi])}</button>`).join('')}
+  ${done ? `<div class="say">${ok ? '⭕ 正解' : '❌ 正解は「' + esc(q.c[q.a]) + '」'}</div><p>${esc(q.ex)}</p>${q.qa ? `<a class="small" href="#ask/c/${q.qa}">カードを開く</a>` : ''}${q.review === 'draft' ? ' <span class="badge b-draft">確認中</span>' : ''}` : ''}</div>
+  ${done ? `<button class="btn pri block" id="nx">${ok && f.ail.left <= 0 ? '回復！' : ok ? '次の問題' : '別の問題で再挑戦'}</button>` : ''}`;
+  V().querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    tq.pick = Number(b.dataset.k); const good = order[tq.pick] === q.a;
+    const st = f.ailStat[a.id] || [0, 0]; if (f.ail.tries === 0) { st[0]++; if (good) st[1]++; } f.ailStat[a.id] = st;
+    f.ail.tries++;
+    if (q.care) { /* care.json の問題 */ } else A.record(q, good);
+    if (good) f.ail.left--;
+    A.save(); viewTreat();
+  });
+  const nx = $('nx'); if (nx) nx.onclick = () => {
+    if (f.ail.left <= 0) {
+      spend(cost); f.cured++; if (!f.seen.ails.includes(a.id)) f.seen.ails.push(a.id);
+      f.ail = null; tq = null; careMark(); f.today.happy = today();
+      f.msg.push(`${f.cow.name}は元気になりました。診療・薬代 ${cost}LP。今日もクイズで学習を続けましょう`);
+      A.save(); location.hash = '#farm'; return;
+    }
+    tq.cur = null; viewTreat();
+  };
+}
+
+/* ---------- 相談（1日1件） ---------- */
+function viewConsult() {
+  const t = today();
+  const cards = D.qa.cards.filter(c => c.ask && c.ask.length);
+  if (f.consult.d !== t) { f.consult = { d: t, id: cards[Math.floor(hash(t + f.uid) * cards.length)].id, ok: null, order: null }; A.save(); }
+  const c = cards.find(x => x.id === f.consult.id) || cards[0];
+  if (!f.consult.order) {
+    const others = A.shuffle(D.qa.cards.filter(x => x.cat === c.cat && x.id !== c.id)).slice(0, 2).map(x => x.answer);
+    f.consult.order = A.shuffle([c.answer, ...others]); A.save();
+  }
+  const who = ['farmer-m', 'farmer-f', 'farmer-old'][Math.floor(hash(t) * 3)];
+  const done = f.consult.ok !== null;
+  V().innerHTML = back() + `<h2>📞 農家からの相談</h2>
+  <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center">${pic(who, '🧑‍🌾', 'spr md', '農家')}<p class="q" style="margin:0">「${esc(c.ask[0])}…？」</p></div>
+  <p class="small muted">${esc(A.catLabel(c.cat))}・どう答える？（信頼度 ${f.trust}）</p>
+  ${f.consult.order.map((o, i) => `<button class="btn opt ${done && o === c.answer ? 'ok' : ''} ${done && f.consult.pick === i && o !== c.answer ? 'ng' : ''}" data-i="${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+  ${done ? `<div class="say">${f.consult.ok ? `⭕ 「なるほど、助かったよ」信頼度が上がりました（+${F.lp.consult}LP）` : '△ 「うーん、ちょっと調べてまた教えて」'}</div><a class="btn block" href="#ask/c/${c.id}">カードで確認する</a>` : ''}</div>`;
+  V().querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+    const i = Number(b.dataset.i); const ok = f.consult.order[i] === c.answer;
+    f.consult.pick = i; f.consult.ok = ok;
+    if (ok) { earn(F.lp.consult); f.trust++; } else if (!S().take.some(x => x.id === c.id)) S().take.push({ id: c.id, q: c.q, d: today(), memo: '相談で答えられなかった', done: false });
+    missionCheck(); A.save(); viewConsult();
+  });
+}
+
+/* ---------- 牛台帳・個体 ---------- */
+function cowRow(c) {
+  const st = stageOf(c);
+  return `<a class="card tap herd-row" href="#farm/cow/${c.id}" style="display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit">${cowPic(c, 'ok', 'himg')}
+  <div style="flex:1"><b>${esc(c.name)}</b>${c.main ? ' <span class="badge b-ok">主役</span>' : ''} <span class="small muted">${esc(F.breeds[c.breed].label)}・${c.sex === 'F' ? '雌' : '雄'}・${STN[st]}</span>
+  <div class="small">${c.parity ? `${c.parity}産・` : ''}${esc(F.feed.phase[phase(c)].label)}${lactating(c) ? `・${r1(c.milkToday || 0)}kg` : ''}${c.preg ? `・妊娠${c.preg * 10}日` : ''}・BCS ${c.bcs.toFixed(2)}${c.F ? `・近交 ${(c.F * 100).toFixed(1)}%` : ''}${c.prize ? `・🏆${esc(c.prize)}` : ''}</div></div></a>`;
+}
+function viewHerd() {
+  V().innerHTML = back() + `<h2>📒 牛台帳（${all().length}/${cap()}頭）</h2>${all().map(cowRow).join('')}
+  ${f.hall.length ? `<h3>殿堂入り</h3><div class="card small">${f.hall.map(h => `${pic('hall-of-fame', '💐', 'tiny')} ${esc(h.name)}（${h.parity}産${h.prize ? '・' + esc(h.prize) : ''}）`).join('<br>')}</div>` : ''}
+  ${f.past.length ? `<h3>畜魂碑</h3><div class="card small">${f.past.map(p => `${esc(p.name)}（${esc(p.stage)}・${p.born}〜${p.died}）`).join('<br>')}</div>` : ''}`;
+}
+function viewCowDetail(id) {
+  const c = all().find(x => x.id === id) || f.cow;
+  const nm = x => esc(f.names[x] || (sireById(x) || {}).name || '不明');
+  const tr = F.traits.map(([k, l]) => { const v = c.t[k] || 0; return `<div class="meter"><span>${esc(l)}</span><div class="bar"><i style="width:${clamp(50 + v * 15, 2, 100)}%"></i></div><span class="small">${v > 0 ? '+' : ''}${v}</span></div>`; }).join('');
+  const anc = Object.entries(c.anc || {}).sort((a, b) => a[1] - b[1]);
+  V().innerHTML = back('#farm/herd', '牛台帳へ') + `<h2>${esc(c.name)}</h2>
+  <div class="card"><div class="cow">${cowPic(c, 'ok')}<div class="small">耳標 ${esc(c.id)}<br>${esc(F.breeds[c.breed].label)}・${c.sex === 'F' ? '雌' : '雄'}・${STN[stageOf(c)]}<br>
+  ${c.parity}産・${esc(F.feed.phase[phase(c)].label)}<br>BCS ${c.bcs.toFixed(2)}・毛づや ${Math.round(c.coat)}・蹄 ${Math.round(c.hoof)}<br>乳質 ${F.sccLabel[c.scc]}${c.F ? `<br>近交係数 ${(c.F * 100).toFixed(1)}%` : ''}${c.prize ? `<br>🏆 ${esc(c.prize)}` : ''}</div></div></div>
+  <h3>遺伝的な特徴</h3><div class="card">${tr}<p class="muted small">ゲーム上の育種価（平均0）。共進会の審査は体貌と骨格・肢蹄・乳用強健性・乳器で決まります。</p></div>
+  <h3>血統（3代）</h3><div class="card small">${c.sire ? `父：${nm(c.sire)}<br>` : ''}${c.dam ? `母：${nm(c.dam)}<br>` : ''}${anc.filter(([, g]) => g >= 2).map(([a, g]) => `${g === 2 ? '祖' : '曽祖'}：${nm(a)}`).join('<br>') || (c.sire ? '' : '記録なし')}</div>
+  <div class="row"><button class="btn" id="rn">名前を変える</button>${!c.main && c.sex === 'F' && c.breed !== 'f1' ? '<button class="btn" id="mk">主役にする</button>' : ''}${!c.main ? '<button class="btn" id="sl">出荷する</button>' : ''}</div>`;
+  $('rn').onclick = () => { const n = prompt('名前', c.name); if (n && n.trim()) { c.name = n.trim().slice(0, 12); f.names[c.id] = c.name; A.save(); viewCowDetail(c.id); } };
+  const mk = $('mk'); if (mk) mk.onclick = () => { if (!confirm(`${c.name}を主役にします。今の主役は群に入ります。`)) return; swapMain(c); A.save(); location.hash = '#farm'; };
+  const sl = $('sl'); if (sl) sl.onclick = () => {
+    const price = c.breed === 'f1' ? F.sell.f1 : c.parity ? F.sell.cow : stageOf(c) >= 1 ? F.sell.heifer : F.sell.holM;
+    if (!confirm(`${c.name}を${price}LPで出荷しますか？`)) return;
+    earn(price); f.herd = f.herd.filter(x => x !== c); A.save(); location.hash = '#farm/herd';
+  };
+}
+function swapMain(c) {
+  const old = f.cow; old.main = false; c.main = true;
+  c.gp = Math.max(c.gp, Math.round(old.gp * 0.5));
+  f.herd = f.herd.filter(x => x !== c); if (!f.needSucc) f.herd.push(old);
+  f.cow = c; f.needSucc = false;
+}
+function viewSucc() {
+  const cand = f.herd.filter(c => c.sex === 'F' && c.breed !== 'f1');
+  V().innerHTML = `<h2>後継牛を選ぶ</h2><p class="small">${esc(f.cow.name)}は殿堂入りしました。次の主役を選んでください。</p>${cand.map(c => `<button class="card tap btn block" data-c="${c.id}" style="text-align:left">${cowPic(c, 'ok', 'himg')} ${esc(c.name)}（${STN[herdStage(c)]}）</button>`).join('') || '<p>群に雌牛がいません。新しい子牛を導入します。</p><button class="btn pri block" id="nc">子牛を導入する</button>'}`;
+  V().querySelectorAll('[data-c]').forEach(b => b.onclick = () => { swapMain(f.herd.find(x => x.id === b.dataset.c)); A.save(); location.hash = '#farm'; });
+  const nc = $('nc'); if (nc) nc.onclick = () => { f.cow = newCow({ main: true, name: 'はな' }); f.needSucc = false; A.save(); location.hash = '#farm'; };
+}
+
+/* ---------- 種雄牛・交配 ---------- */
+function prospectF(dam, s) {
+  const As = Object.assign({ [s.id]: 0 }, s.anc || {}); const Ad = Object.assign({ [dam.id]: 0 }, dam.anc || {});
+  let Fi = 0; Object.keys(As).forEach(a => { if (a in Ad) Fi += Math.pow(0.5, As[a] + Ad[a] + 1); }); return Fi;
+}
+function viewBreed(mode) {
+  const main = mode === 'main' && f.pendingBreed === today() && canBreed(f.cow);
+  const lv = farmLv();
+  const list = F.sires.filter(s => s.lv <= lv).concat(f.sires);
+  const locked = F.sires.filter(s => s.lv > lv);
+  const dam = f.cow;
+  V().innerHTML = back() + `<h2>🧬 ${main ? `${esc(dam.name)}の交配` : '種雄牛と血統'}</h2>
+  ${main ? '<p class="small">発情を見つけました。授精する種雄牛を選んでください。</p>' : `<p class="small">群の牛は、授精師がここで選んだ種雄牛で授精します（主役の牛は見回りで発情を見つけたときに選びます）。</p>`}
+  <label class="btn"><input type="checkbox" id="sx" ${f.sexed ? 'checked' : ''}> 性選別精液を使う（+${F.semen.sexed}LP）</label>
+  <p class="muted small">${esc(F.semen.sexedNote)}。${esc(F.inbreeding.note)}</p>
+  ${list.map(s => {
+    const Fi = prospectF(dam, s);
+    const sel = !main && f.sire === s.id;
+    return `<div class="card ${sel ? 'sel' : ''}"><div class="row" style="flex-wrap:nowrap;align-items:center">${pic({ hol: 'sire-' + (s.type.includes('体型') ? 'type' : s.type.includes('長命') ? 'long' : 'milk'), wag: 'sire-wagyu', jer: 'sire-jersey' }[s.breed] || 'sire-milk', '🐂', 'spr md', s.name)}
+    <div style="flex:1"><b>${esc(s.name)}</b><div class="small muted">${esc(F.breeds[s.breed].label)}・${esc(s.type)}${s.from ? `・${esc(s.from)}` : ''}・${s.price}LP</div>
+    ${s.beef ? '<div class="small">子は交雑種（F1）。肉用子牛として出荷します。</div>' : `<div class="small">${F.traits.map(([k, l]) => `${l}${(s.t[k] || 0) > 0 ? '+' : ''}${s.t[k] || 0}`).join('・')}</div>`}
+    <div class="small" style="color:${Fi > F.inbreeding.warn ? 'var(--red)' : 'var(--sub)'}">${esc(dam.name)}との子の近交係数 ${(Fi * 100).toFixed(1)}%${Fi > F.inbreeding.warn ? '（高い）' : ''}</div></div></div>
+    <button class="btn ${main ? 'pri' : ''} block" data-s="${s.id}">${main ? 'この種雄牛で授精する' : sel ? '選択中' : '群の授精に使う'}</button></div>`;
+  }).join('')}
+  ${locked.length ? `<p class="muted small">牧場Lvが上がると選べる種雄牛：${locked.map(s => `${esc(s.name)}（Lv${s.lv}）`).join('、')}</p>` : ''}
+  <p class="muted small">交流（QR）で読み込んだ牛の血統は「◯◯牧場の息牛」として候補に加わります。外部の血統は近交を下げ、交流した牧場が多いほど優れた子が生まれやすくなります。</p>`;
+  $('sx').onchange = e => { f.sexed = e.target.checked; A.save(); };
+  V().querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+    const s = sireById(b.dataset.s);
+    if (main) {
+      const sexed = f.sexed && !s.beef;
+      spend(s.price + (sexed ? F.semen.sexed : 0)); breed(dam, s, sexed); f.pendingBreed = null; f.names[s.id] = s.name;
+      f.msg.push(`${dam.name}に${s.name}で授精しました。約40日後に妊娠鑑定です（お世話5日後）`);
+      A.save(); location.hash = '#farm';
+    } else { f.sire = s.id; f.names[s.id] = s.name; A.save(); keep(() => viewBreed(mode)); }
+  });
+}
+
+/* ---------- 設備 ---------- */
+function viewShop() {
+  const lv = farmLv();
+  V().innerHTML = back() + `<h2>🏗️ 設備・機械</h2><p class="small">💰 ${lpStr(f.lp)}${f.debt ? `（つけ ${lpStr(f.debt)}。返済が先です）` : ''}・牧場Lv${lv}</p>
+  ${F.shop.map(s => {
+    const owned = s.multi ? (f.fields.length - 1) >= s.multi : !!f.fac[s.id];
+    const can = !owned && lv >= s.lv && f.lp >= s.cost && !f.debt && (!s.req || f.fac[s.req]);
+    return `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}・${s.cost}LP・Lv${s.lv}〜${s.req ? `・要「${esc(F.shop.find(x => x.id === s.req).label)}」` : ''}</div></div>
+    <button class="btn ${can ? 'pri' : ''}" data-b="${s.id}" ${can ? '' : 'disabled'}>${owned ? '導入済み' : '導入'}</button></div>`;
+  }).join('')}`;
+  V().querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
+    const s = F.shop.find(x => x.id === b.dataset.b);
+    spend(s.cost);
+    if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else f.fac[s.id] = today();
+    f.msg.push(`${s.label}を導入しました`); A.save(); keep(viewShop);
+  });
+}
+
+/* ---------- 圃場 ---------- */
+function fieldTasksOpen() {
+  const m = mon(today()); const out = [];
+  f.fields.forEach((fl, i) => { const cr = F.crops[fl.crop]; if (!cr) return; cr.tasks.forEach(tk => { if (tk.m.includes(m) && !fl.done[`${today().slice(0, 4)}-${tk.id}`]) out.push({ i, tk }); }); });
+  return out;
+}
+let fq = null;
+function viewField(arg) {
+  if (fq) return viewFieldQuiz();
+  const m = mon(today());
+  V().innerHTML = back() + `<h2>🌱 圃場</h2><p class="small">作業は実際の月に合わせて出ます。その分野の問題に答えると、収量と品質が上がります。機械がない作業はコントラクター委託（${F.contractor}LP）。</p>
+  ${f.fields.map((fl, i) => {
+    const cr = F.crops[fl.crop];
+    const tasks = cr ? cr.tasks.map(tk => { const done = fl.done[`${today().slice(0, 4)}-${tk.id}`]; const open = tk.m.includes(m) && !done; return `<div class="small">${done ? '✅' : open ? '🔔' : '・'} ${tk.m.join('・')}月 ${esc(tk.label)}${open ? ` <button class="btn" data-t="${i}:${tk.id}">作業する</button>` : ''}</div>`; }).join('') : '';
+    return `<div class="card"><div class="row" style="align-items:center;flex-wrap:nowrap">${pic(cr ? { corn: 'corn-2', italian: 'italian', wcs: 'wcs-paddy', grass: 'grass-2' }[fl.crop] : 'tilled', cr ? cr.emoji : '🟫', 'spr md')}
+    <div style="flex:1"><b>圃場${i + 1}：${cr ? esc(cr.label) : '未作付け'}</b><div class="small muted">生育の出来 ${Math.round(fl.q * 100)}</div></div></div>
+    ${tasks}<select data-crop="${i}" style="margin-top:6px"><option value="">作物を選ぶ</option>${Object.entries(F.crops).map(([k, v]) => `<option value="${k}" ${fl.crop === k ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select></div>`;
+  }).join('')}
+  <p class="muted small">自給飼料は購入乾草より安く、飼料自給率が上がります。収穫した粗飼料は在庫に入り、毎日の給餌で使われます。</p>`;
+  V().querySelectorAll('[data-crop]').forEach(s => s.onchange = () => { const fl = f.fields[+s.dataset.crop]; if (fl.crop && !confirm('作物を変えると、今の生育はリセットされます。')) { s.value = fl.crop; return; } fl.crop = s.value; fl.q = 0.5; A.save(); keep(viewField); });
+  V().querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    const [i, id] = b.dataset.t.split(':'); const fl = f.fields[+i]; const tk = F.crops[fl.crop].tasks.find(x => x.id === id);
+    const pool = A.shuffle(D.quiz.items.filter(q => q.cat === tk.cat)).slice(0, 2);
+    fq = { i: +i, tk, qs: pool.map(q => ({ q, order: A.shuffle(q.c.map((_, k) => k)), pick: null })), n: 0, ok: 0 };
+    viewFieldQuiz();
+  });
+  void arg;
+}
+function viewFieldQuiz() {
+  const it = fq.qs[fq.n]; const q = it.q; const done = it.pick !== null;
+  V().innerHTML = `<h2>🌱 ${esc(fq.tk.label)}</h2><div class="progress">${fq.n + 1} / ${fq.qs.length}　${esc(A.catLabel(q.cat))}</div>
+  <div class="card"><p class="q">${esc(q.q)}</p>${it.order.map((oi, k) => `<button class="btn opt ${done && oi === q.a ? 'ok' : ''} ${done && k === it.pick && oi !== q.a ? 'ng' : ''}" data-k="${k}" ${done ? 'disabled' : ''}>${esc(q.c[oi])}</button>`).join('')}
+  ${done ? `<p>${esc(q.ex)}</p>` : ''}</div>${done ? '<button class="btn pri block" id="nx">次へ</button>' : ''}`;
+  V().querySelectorAll('[data-k]').forEach(b => b.onclick = () => { it.pick = +b.dataset.k; const ok = it.order[it.pick] === q.a; if (ok) fq.ok++; A.record(q, ok); A.save(); viewFieldQuiz(); });
+  const nx = $('nx'); if (nx) nx.onclick = () => { fq.n++; if (fq.n < fq.qs.length) return viewFieldQuiz(); finishField(); };
+}
+function finishField() {
+  const fl = f.fields[fq.i]; const tk = fq.tk; const cr = F.crops[fl.crop]; const msgs = [];
+  fl.q = clamp(fl.q + (fq.ok - 0.8) * 0.2, 0.2, 1);
+  const fee = tk.machine && !f.fac[tk.machine] ? F.contractor : 0;
+  const seed = tk.id === 'sow' ? 5 : 0;
+  spend(fee + seed);
+  if (fee) msgs.push(`コントラクターに委託（${fee}LP）`); if (seed) msgs.push(`種子・肥料代 ${seed}LP`);
+  if (tk.id.startsWith('harvest')) {
+    let units = cr.yield * (0.6 + 0.6 * fl.q) * (f.fac['compost-shed'] ? 1.1 : 1);
+    const t = today();
+    if (fl.crop === 'corn' && mon(t) === 9 && hash(t + 'ty') < 0.35) { units *= 0.7; msgs.push('台風で一部が倒伏し、収量が減りました'); }
+    const q = clamp(fl.q * (f.fac.bunker ? 1.1 : 1), 0.2, 1);
+    f.stock.roughQ = (f.stock.roughQ * f.stock.rough + q * units) / (f.stock.rough + units || 1);
+    f.stock.rough += units;
+    msgs.push(`${cr.label}を収穫：粗飼料 ${Math.round(units)}（品質 ${Math.round(q * 100)}）を在庫に`);
+    if (fl.crop !== 'grass') fl.q = 0.5;
+  } else msgs.push(`生育の出来が ${Math.round(fl.q * 100)} になりました`);
+  fl.done[`${today().slice(0, 4)}-${tk.id}`] = 1;
+  if (fq.ok === 0 && fl.crop !== 'corn' && tk.cat === 'sehi' && rnd() < 0.3 && !f.ail) { setAil(pickAil('sehi'), 1); msgs.push('施肥の判断を誤り、草のミネラルバランスが崩れたようです。牛の手当てが必要です'); }
+  f.msg.push(...msgs); missionCheck(); A.save(); fq = null; location.hash = '#farm/field'; viewField();
+}
+
+/* ---------- 共進会 ---------- */
+function showKey() { const t = today(); return `${t.slice(0, 4)}-${mon(t)}`; }
+function showWindow() { const t = today(); return F.show.months.includes(mon(t)) && Number(t.slice(8, 10)) <= F.show.lastDay && !f.shows.some(s => s.key === showKey()); }
+function nextShow() {
+  const m = mon(today()); const d = Number(today().slice(8, 10)); const entered = f.shows.some(s => s.key === showKey());
+  for (let k = 0; k <= 12; k++) { const m2 = ((m - 1 + k) % 12) + 1; if (F.show.months.includes(m2) && (k > 0 || (d <= F.show.lastDay && !entered))) return `${m2}月`; }
+  return '';
+}
+function genScore(c) { const w = F.show.weights; return clamp(70 + 8 * (w.frame * c.t.frame + w.feet * c.t.feet + w.ds * c.t.ds + w.udder * c.t.udder) / 100, 40, 100); }
+function mgmtScore(c) {
+  const tgt = c.parity >= 1 ? 3.375 : 3.125;
+  const parts = { bcs: clamp(100 - 60 * Math.abs(c.bcs - tgt), 0, 100), coat: c.coat, hoof: c.hoof, scc: c.parity ? 100 - c.scc * 15 : 100, health: f.ail && c.main ? 60 : 100 };
+  return { v: (parts.bcs * 0.35 + parts.coat * 0.2 + parts.hoof * 0.2 + parts.scc * 0.15 + parts.health * 0.1), parts };
+}
+let prep = null;
+function viewShow() {
+  const open = showWindow(); const L = F.show.levels[f.qual];
+  if (!prep || prep.key !== showKey()) prep = { key: showKey(), done: {}, cow: f.cow.id };
+  const cand = all().filter(c => c.sex === 'F' && c.breed !== 'f1' && stageOf(c) >= 1);
+  if (cand.length && !cand.some(c => c.id === prep.cow)) prep.cow = cand[0].id;
+  const hist = f.shows.slice(-8).reverse();
+  V().innerHTML = back() + `<h2>🏆 共進会</h2>
+  <p class="small">年4回（${F.show.months.join('・')}月の1〜${F.show.lastDay}日）。審査は体型（体貌と骨格・肢蹄・乳用強健性・乳器）と、管理（BCS・毛づや・蹄・乳質）、当日の仕上げで決まります。</p>
+  ${open ? `<div class="card"><b>${esc(L.label)} 開催中</b>（出品料 ${L.fee}LP）
+    <label class="small">出品する牛</label><select id="sc">${cand.map(c => `<option value="${c.id}" ${prep.cow === c.id ? 'selected' : ''}>${esc(c.name)}（${c.parity ? '経産' : '未経産'}・${STN[stageOf(c)]}）</option>`).join('')}</select>
+    <p class="small" style="margin-top:8px">出品前の仕上げ</p><div class="row">${F.show.prep.map(([k, l, d]) => `<button class="btn ${prep.done[k] ? 'pri' : ''}" data-p="${k}" title="${esc(d)}">${pic(k, '✨', 'tiny')} ${esc(l)}</button>`).join('')}</div>
+    <button class="btn pri block" id="go" style="margin-top:8px" ${cand.length ? '' : 'disabled'}>出品する</button>${cand.length ? '' : '<p class="small">育成牛以上の雌牛が必要です。</p>'}</div>`
+    : `<div class="card small">次回は${nextShow()}です。${f.shows.some(s => s.key === showKey()) ? '今回は出品済みです。' : ''}出品できるのは ${esc(L.label)} です。</div>`}
+  ${hist.length ? `<h3>これまでの成績</h3>${hist.map(h => `<div class="card small">${pic(F.show.prizeImg[h.p], '🎀', 'tiny')} ${h.key} ${esc(h.lv)} ${esc(h.cls)}：<b>${esc(h.cow)}</b> ${esc(F.show.prizes[h.p])}（${h.rank}位/${h.n}頭・${h.score}点）<br><span class="muted">${esc(h.cm)}</span></div>`).join('')}` : ''}`;
+  const sc = $('sc'); if (sc) sc.onchange = () => { prep.cow = sc.value; };
+  V().querySelectorAll('[data-p]').forEach(b => b.onclick = () => { prep.done[b.dataset.p] = 1; keep(viewShow); });
+  const go = $('go'); if (go) go.onclick = () => runShow(all().find(c => c.id === prep.cow) || f.cow, L);
+}
+function runShow(c, L) {
+  spend(L.fee);
+  const g = genScore(c); const mg = mgmtScore(c);
+  const recent = Math.min(7, f.careLog.filter(d => SH.daysBetween(d, today()) <= 7).length);
+  const day = clamp(55 + recent * 4 + Object.keys(prep.done).length * 5, 0, 100);
+  const score = Math.round((g * 0.5 + mg.v * 0.3 + day * 0.2) * 10) / 10;
+  const rivals = Array.from({ length: L.n }, () => L.mu + gauss() * L.sd);
+  const rank = 1 + rivals.filter(x => x > score).length; const n = L.n + 1;
+  let p = rank === 1 ? 0 : rank === 2 ? 1 : rank / n <= 0.3 ? 2 : rank / n <= 0.6 ? 3 : rank / n <= 0.85 ? 4 : 5;
+  const weak = [];
+  const tr = [['frame', '体貌と骨格'], ['feet', '肢蹄'], ['ds', '乳用強健性'], ['udder', '乳器']].sort((a, b) => c.t[a[0]] - c.t[b[0]])[0];
+  weak.push(`体型では${tr[1]}が課題。交配する種雄牛で改良を`);
+  const mp = Object.entries(mg.parts).sort((a, b) => a[1] - b[1])[0];
+  weak.push({ bcs: `BCS ${c.bcs.toFixed(2)}。${c.parity ? '経産は3.25〜3.5' : '未経産は3.0〜3.25'}を目安に給与を調整`, coat: '毛づやが不足。毎日のブラッシングと清潔な牛床を', hoof: '肢蹄の状態が不十分。定期的な削蹄を', scc: '乳質（体細胞）を下げる搾乳手順を', health: '体調を整えてから出品を' }[mp[0]]);
+  if (Object.keys(prep.done).length < 3) weak.push('当日の仕上げ（洗い・毛刈り・トップライン）で印象が変わります');
+  const cm = (p <= 1 ? '堂々とした出品でした。' : '') + weak.slice(0, 2).join('。') + '。';
+  f.shows.push({ key: showKey(), lv: L.label, cls: c.parity ? '経産の部' : '未経産の部', cow: c.name, p, rank, n, score, cm });
+  earn(F.show.prizeLp[p]);
+  if (!c.prize || F.show.prizes.indexOf(c.prize) > p) c.prize = F.show.prizes[p];
+  if (f.qual === 0 && p <= 2) { f.qual = 1; f.msg.push('次回から県共進会に出品できます'); }
+  else if (f.qual === 1 && p <= 1) { f.qual = 2; f.msg.push('次回から全国共進会に出品できます'); }
+  A.save(); prep = null;
+  V().innerHTML = back('#farm/show', '共進会へ') + `<h2>${esc(L.label)} 審査結果</h2>
+  <div class="card" style="text-align:center">${pic(F.show.prizeImg[p], '🎀', 'spr lg', F.show.prizes[p])}<div class="big">${esc(F.show.prizes[p])}</div><div>${esc(c.name)}・${rank}位 / ${n}頭・${score}点（+${F.show.prizeLp[p]}LP）</div></div>
+  <div class="card small"><b>内訳</b><br>体型 ${Math.round(g)}・管理 ${Math.round(mg.v)}・当日の仕上げ ${Math.round(day)}<br><b>審査講評</b><br>${esc(cm)}</div>
+  <a class="btn block" href="#farm/card">記念カードを作る</a>`;
+}
+
+/* ---------- 交流（QR） ---------- */
+async function encodeAs(prefix, obj) { return (await SH.encode(obj)).replace(/^SH1/, prefix); }
+async function decodeAny(code) {
+  const m = /(SH[CT]1)([zj]\.[A-Za-z0-9_-]+)/.exec(code || ''); if (!m) throw new Error('牛カードのコードではありません');
+  return { kind: m[1], obj: await SH.decode('SH1' + m[2]), raw: m[0] };
+}
+function cowCard(c) { return { t: 'cow', fm: { id: f.uid, n: (f.name || 'わたしの牧場').slice(0, 20), lv: farmLv() }, c: { id: c.id, n: c.name, b: c.breed, t: c.t, a: c.anc, st: stageOf(c), p: c.prize || '', pa: c.parity } }; }
+let swapIn = null;
+function viewSwap() {
+  const mine = all().filter(c => c.sex === 'F');
+  V().innerHTML = back() + `<h2>🤝 交流</h2>
+  <p class="small">牛カードをQRで見せ合います。読み込んだ牛は「預託放牧」で預かったり、血統を交配に使ったりできます。牧場名は任意（本名・所属は入れないでください）。学習成績は入りません。</p>
+  <div class="card"><b>自分の牛カード</b><select id="mc">${mine.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
+  <button class="btn pri block" id="mkc" style="margin-top:6px">QRを表示</button><div id="qr"></div></div>
+  <div class="card"><b>相手のカードを読む</b><div class="row" style="margin-top:6px"><button class="btn pri" id="cam">📷 カメラで読む</button></div>
+  <video id="vid" playsinline muted style="width:100%;display:none;border-radius:8px;margin-top:6px"></video><canvas id="cv" hidden></canvas>
+  <textarea id="pc" rows="2" placeholder="またはコードを貼り付け（SHC1… / SHT1…）" style="margin-top:6px"></textarea><button class="btn block" id="rd" style="margin-top:6px">読み込む</button>
+  <div id="res"></div></div>
+  <p class="muted small">交流した牧場 ${f.friends.length}軒。交流が多いほど、生まれる子牛の能力に良い組合せが出やすくなります（上限あり）。</p>`;
+  $('mkc').onclick = async () => {
+    const c = all().find(x => x.id === $('mc').value) || f.cow;
+    const code = await encodeAs('SHC1', cowCard(c));
+    let qr = ''; try { const q = qrcode(0, 'L'); q.addData(code); q.make(); qr = `<div style="background:#fff;padding:8px;border-radius:8px;margin-top:8px;text-align:center">${q.createSvgTag({ cellSize: 3, margin: 2, scalable: true })}</div>`; } catch (e) { qr = ''; }
+    $('qr').innerHTML = qr + `<div class="code" style="margin-top:6px">${esc(code)}</div><div class="row" style="margin-top:6px"><button class="btn" id="cp">コピー</button>${navigator.share ? '<button class="btn" id="sh">LINEなどで送る</button>' : ''}</div>`;
+    $('cp').onclick = () => A.copy(code);
+    const sh = $('sh'); if (sh) sh.onclick = () => navigator.share({ title: '牛カード', text: code }).catch(() => {});
+  };
+  $('rd').onclick = () => readCode($('pc').value);
+  $('cam').onclick = startCam;
+  if (swapIn) showIn();
+}
+async function loadJsQR() {
+  if (window.jsQR) return;
+  await new Promise((ok, ng) => { const s = document.createElement('script'); s.src = 'vendor/jsQR.js'; s.onload = ok; s.onerror = ng; document.head.appendChild(s); });
+}
+let camStream = null;
+async function startCam() {
+  try {
+    await loadJsQR();
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const v = $('vid'); v.srcObject = camStream; v.style.display = 'block'; await v.play();
+    const cv = $('cv'); const ctx = cv.getContext('2d', { willReadFrequently: true });
+    const loop = () => {
+      if (!camStream || !document.body.contains(v)) return stopCam();
+      if (v.readyState >= 2) {
+        cv.width = v.videoWidth; cv.height = v.videoHeight; ctx.drawImage(v, 0, 0);
+        const r = window.jsQR(ctx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height);
+        if (r && /SH[CT]1/.test(r.data)) { stopCam(); v.style.display = 'none'; readCode(r.data); return; }
+      }
+      requestAnimationFrame(loop);
+    };
+    loop();
+  } catch (e) { A.toast('カメラを使えません。コードの貼り付けで読み込んでください'); }
+}
+function stopCam() { if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+async function readCode(code) {
+  try { swapIn = await decodeAny(code); showIn(); } catch (e) { $('res').innerHTML = `<p class="small" style="color:var(--red)">${esc(e.message)}</p>`; }
+}
+function showIn() {
+  const { kind, obj, raw } = swapIn; const el = $('res'); if (!el) return;
+  const key = today() + ':' + hash(raw);
+  const used = !!f.codes[key];
+  if (kind === 'SHT1') {
+    el.innerHTML = `<div class="card">${pic('seminar', '🎓', 'spr md')}<b>${esc(obj.n || '研修会')}</b><p class="small">${obj.lp ? `支援 ${obj.lp}LP・` : ''}${obj.s ? `限定種雄牛「${esc(obj.s.name)}」・` : ''}${obj.cat ? `テーマ「${esc(A.catLabel(obj.cat))}」の出題` : ''}</p>
+    <button class="btn pri block" id="ap" ${used ? 'disabled' : ''}>${used ? '今日は受け取り済み' : '受け取る'}</button></div>`;
+    const ap = $('ap'); if (ap) ap.onclick = () => {
+      f.codes[key] = 1; if (obj.lp) earn(Math.min(100, obj.lp));
+      if (obj.s && !sireById(obj.s.id)) f.sires.push(Object.assign({ price: 5, lv: 1, breed: 'hol', from: obj.n || '研修会', t: {} }, obj.s));
+      A.save(); swapIn = null;
+      if (obj.cat) A.startCat(obj.cat); else { A.toast('受け取りました'); location.hash = '#farm'; }
+    };
+    return;
+  }
+  const c = obj.c; const fm = obj.fm;
+  if (fm.id === f.uid) { el.innerHTML = '<p class="small">自分の牧場のカードです。</p>'; return; }
+  const ghost = { id: c.id, name: c.n, breed: c.b, sex: 'F', t: c.t, anc: c.a || {}, parity: c.pa || 0, age: 60, preg: 0, dry: false, bcs: 3.25, coat: 70, hoof: 80, scc: 1, gp: 0 };
+  const gS = genScore(ghost); const mS = genScore(f.cow);
+  el.innerHTML = `<div class="card"><div class="cow">${cowPic(ghost, 'ok', 'himg')}<div class="small"><b>${esc(c.n)}</b>（${esc(fm.n)}・Lv${fm.lv}）<br>${esc((F.breeds[c.b] || F.breeds.hol).label)}・${STN[c.st] || ''}${c.p ? '・🏆' + esc(c.p) : ''}</div></div>
+  <div class="small">対抗審査（体型）：${esc(c.n)} ${Math.round(gS)}点 vs ${esc(f.cow.name)} ${Math.round(mS)}点 → ${gS > mS ? '相手の勝ち' : gS < mS ? 'あなたの勝ち' : '引き分け'}</div>
+  <div class="row" style="margin-top:6px"><button class="btn pri" id="gu" ${used || f.guests.length >= 2 ? 'disabled' : ''}>預託放牧で預かる（14日）</button><button class="btn" id="si" ${used ? 'disabled' : ''}>血統を交配に使う</button></div>
+  ${used ? '<p class="muted small">このカードは今日すでに使いました。</p>' : ''}</div>`;
+  const friend = () => { if (!f.friends.includes(fm.id)) f.friends.push(fm.id); f.codes[key] = 1; f.names[c.id] = c.n; };
+  const gu = $('gu'); if (gu) gu.onclick = () => { friend(); f.guests.push(Object.assign(ghost, { until: SH.addDays(today(), 14), from: fm.n })); A.save(); A.toast(`${c.n}を預かりました`); location.hash = '#farm'; swapIn = null; };
+  const si = $('si'); if (si) si.onclick = () => {
+    friend();
+    const t = {}; F.traits.forEach(([k]) => { t[k] = r1((c.t[k] || 0) + 0.3 + gauss() * 0.3); });
+    const anc = { [c.id]: 1 }; Object.entries(c.a || {}).forEach(([a, g]) => { if (g < 3) anc[a] = g + 1; });
+    const s = { id: 'P' + uid(), name: `${fm.n}の${c.n}の息牛`, breed: c.b === 'wag' ? 'hol' : c.b, type: '交流血統', price: 5, lv: 1, t, anc, from: fm.n };
+    f.sires.push(s); f.sires = f.sires.slice(-12); A.save(); A.toast('種雄牛の候補に加えました'); swapIn = null; location.hash = '#farm/breed/herd';
+  };
+}
+
+/* ---------- 経営レポート ---------- */
+function viewReport() {
+  const mo = f.month;
+  const cur = { m: mo.m + '（途中）', milk: Math.round(mo.milk), feed: Math.round(mo.feedLp), self: mo.all ? Math.round(mo.own / mo.all * 100) : 0, scc: mo.scc.length ? Math.round(mo.scc.reduce((a, b) => a + b, 0) / mo.scc.length) : 1, calv: mo.calv, inLp: Math.round(mo.inLp), outLp: Math.round(mo.outLp), herd: all().length };
+  const ints = all().flatMap(c => c.calv.slice(1).map((d, i) => (d - c.calv[i]) * F.time.careDayRealDays));
+  const ci = ints.length ? Math.round(ints.reduce((a, b) => a + b, 0) / ints.length) : null;
+  const rows = [cur, ...f.reports];
+  V().innerHTML = back() + `<h2>📈 経営レポート</h2>
+  <div class="card small">平均分娩間隔：${ci ? ci + '日' : 'データなし'}・飼料在庫：粗飼料 ${Math.floor(f.stock.rough)}／配合 ${Math.floor(f.stock.conc)}・圃場 ${f.fields.length}枚</div>
+  <div class="tw"><table><tr><th>月</th><th class="num">出荷乳量</th><th class="num">飼料費</th><th class="num">自給率</th><th>乳質</th><th class="num">分娩</th><th class="num">収入</th><th class="num">支出</th></tr>
+  ${rows.map(r => `<tr><td>${esc(r.m)}</td><td class="num">${r.milk}kg</td><td class="num">${r.feed}</td><td class="num">${r.self}%</td><td>${F.sccLabel[r.scc]}</td><td class="num">${r.calv}</td><td class="num">${r.inLp}</td><td class="num">${r.outLp}</td></tr>`).join('')}</table></div>
+  <p class="muted small">ゲーム設定：お世話1日＝牛の時間で約10日。乳量・金額は学習のための目安で、実際の経営指標ではありません。収入・支出の単位はLP。</p>`;
+}
+
+/* ---------- 図鑑 ---------- */
+function viewZukan() {
+  const cc = A.catCorrect();
+  const grid = (arr) => `<div class="zk">${arr.join('')}</div>`;
+  V().innerHTML = back() + `<h2>📖 図鑑</h2>
+  <h3>称号・メダル</h3><div class="card">称号：<b>${title()}</b>・牧場Lv${farmLv()}<br>${F.streakMedals.map(m => `<span class="zi ${f.medals.includes('s' + m) ? '' : 'off'}">${pic('streak-' + m, '🏅', 'tiny')}${m}日</span>`).join('')}</div>
+  <h3>分野の施設</h3>${grid(D.qa.categories.map(k => { const tier = F.catTiers.filter(x => (cc[k.id] || 0) >= x).length; return `<div class="zi ${tier ? '' : 'off'}">${pic(F.catDeco[k.id][Math.max(0, tier - 1)], F.catEmoji[k.id], 'tiny')}<span>${esc(k.label)} ${'★'.repeat(tier)}${'☆'.repeat(3 - tier)}</span></div>`; }))}
+  <h3>品種</h3>${grid(Object.entries(F.breeds).map(([k, b]) => `<div class="zi ${f.seen.breeds.includes(k) ? '' : 'off'}">${esc(b.label)}</div>`))}
+  <h3>使った種雄牛</h3>${grid(F.sires.concat(f.sires).map(s => `<div class="zi ${f.seen.sires.includes(s.id) ? '' : 'off'}">${esc(s.name)}</div>`))}
+  <h3>治した病気</h3>${grid(C.ailments.map(a => `<div class="zi ${f.seen.ails.includes(a.id) ? '' : 'off'}">${pic(a.img, '🩺', 'tiny')}${esc(a.name)}</div>`))}
+  <h3>共進会の賞</h3>${grid(F.show.prizes.map((p, i) => `<div class="zi ${f.shows.some(s => s.p === i) ? '' : 'off'}">${pic(F.show.prizeImg[i], '🎀', 'tiny')}${esc(p)}</div>`))}
+  <h3>交流</h3><div class="card small">交流した牧場 ${f.friends.length}軒・相談の信頼度 ${f.trust}・お世話 ${f.careDays}日・治療 ${f.cured}回</div>`;
+}
+
+/* ---------- 記念カード ---------- */
+function viewCard() {
+  const c = f.cow; const last = f.shows[f.shows.length - 1];
+  V().innerHTML = back() + `<h2>🖼️ 記念カード</h2><canvas id="cc" width="720" height="960" style="width:100%;border-radius:12px;border:1px solid var(--line)"></canvas>
+  <div class="row" style="margin-top:8px"><button class="btn pri" id="dl">画像を保存</button>${navigator.share ? '<button class="btn" id="sh">送る</button>' : ''}</div>`;
+  const cv = $('cc'); const x = cv.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 960); g.addColorStop(0, '#cfe8ff'); g.addColorStop(0.55, '#e9f7e1'); g.addColorStop(1, '#8cc56f'); x.fillStyle = g; x.fillRect(0, 0, 720, 960);
+  x.fillStyle = '#2f5d3a'; x.font = 'bold 44px system-ui,sans-serif'; x.textAlign = 'center'; x.fillText(f.name || 'わたしの牧場', 360, 90);
+  const img = new Image();
+  img.onload = () => {
+    x.drawImage(img, 160, 170, 400, 400 * img.height / img.width);
+    x.fillStyle = '#1d2420'; x.font = 'bold 56px system-ui,sans-serif'; x.fillText(c.name, 360, 680);
+    x.font = '32px system-ui,sans-serif';
+    x.fillText(`${STN[mainStage(c)]}・${c.parity}産・${F.breeds[c.breed].label}`, 360, 740);
+    if (last) x.fillText(`🏆 ${last.lv} ${F.show.prizes[last.p]}`, 360, 800);
+    x.fillText(`お世話 ${f.careDays}日・${title()}`, 360, 860);
+    x.font = '24px system-ui,sans-serif'; x.fillStyle = '#56605a'; x.fillText(today(), 360, 920);
+  };
+  const st = mainStage(c); img.src = asset(`cow-${STK[st]}-happy`) || `img/cow-${st + 1}.png`;
+  const blob = () => new Promise(r => cv.toBlob(r, 'image/png'));
+  $('dl').onclick = async () => { const a = document.createElement('a'); a.href = URL.createObjectURL(await blob()); a.download = `kinen-${today()}.png`; a.click(); };
+  const sh = $('sh'); if (sh) sh.onclick = async () => { const b = await blob(); const file = new File([b], 'kinen.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(() => {}); else A.toast('この端末は画像の共有に対応していません。保存してから送ってください'); };
+}
+
+/* ---------- 設定・おやすみ届 ---------- */
+function viewSet() {
+  const r = onRest(); const t = today();
+  V().innerHTML = back() + `<h2>⚙️ 設定</h2>
+  <div class="card"><label class="small">牧場名（任意・本名や所属は入れない）</label><input type="text" id="fn" value="${esc(f.name)}" maxlength="20" placeholder="例：なかよし牧場"></div>
+  <div class="card"><label class="row" style="align-items:center"><input type="checkbox" id="sd" ${f.show ? 'checked' : ''}> 死亡までの日数を表示する</label><p class="muted small">オフでも、牛の様子（元気がない・不調・病気）は表示されます。</p></div>
+  <div class="card"><b>おやすみ届</b>${pic('helper', '🧑‍🌾', 'tiny')}<p class="small">出張・休暇のあいだ、酪農ヘルパーが世話をします。期間中は体調が悪くなりません。回数の制限はありません（1回${F.health.restMax}日まで・延長できます）。</p>
+  ${r ? `<p class="small">おやすみ届中：${r.from}〜${r.to}</p><div class="row"><button class="btn" id="ext">${F.health.restMax}日延長</button><button class="btn" id="end">今日で終える</button></div>`
+    : `<label class="small">最終日</label><input type="date" id="rt" min="${t}" max="${SH.addDays(t, F.health.restMax - 1)}" value="${SH.addDays(t, 6)}"><button class="btn pri block" id="rs" style="margin-top:6px">おやすみ届を出す</button>`}</div>
+  <div class="card small">今の猶予：${thresholds().join(' / ')}日（元気がない／不調／病気／死亡）。知識の定着率 ${Math.round(mastery() * 100)}%（復習で長い間隔まで進んだ問題の割合）が上がると猶予が延びます。</div>
+  <a class="btn block" href="#farm/rec">学習記録・集計コード</a>`;
+  $('fn').onchange = e => { f.name = e.target.value.trim().slice(0, 20); A.save(); };
+  $('sd').onchange = e => { f.show = e.target.checked; A.save(); };
+  const rs = $('rs'); if (rs) rs.onclick = () => { const to = $('rt').value; if (!to || to < t) return; f.rests.push({ from: t, to }); A.save(); A.toast('おやすみ届を出しました'); keep(viewSet); };
+  const ext = $('ext'); if (ext) ext.onclick = () => { r.to = SH.addDays(r.to, F.health.restMax); A.save(); keep(viewSet); };
+  const end = $('end'); if (end) end.onclick = () => { r.to = t; careMark(); A.save(); keep(viewSet); };
+}
+
+/* ---------- 死亡と再開 ---------- */
+function viewDead() {
+  const d = f.dead;
+  V().innerHTML = `<div class="card" style="text-align:center">${pic('memorial', '🪦', 'spr lg', '畜魂碑')}
+  <h2>${esc(d.name)}が死んでしまいました</h2><p class="small">長いあいだお世話ができず、${esc(d.name)}は力尽きました。群の牛は近所の牧場に引き取られました。<br>学習記録・施設・機械・メダルはそのまま残っています。</p></div>
+  <div class="card"><b>新しい子牛を迎える</b><label class="small">名前</label><input type="text" id="nn" maxlength="12" value="はな">
+  <label class="small">父となる種雄牛</label><select id="ns">${F.sires.filter(s => !s.beef && s.lv <= 1).map(s => `<option value="${s.id}">${esc(s.name)}（${esc(s.type)}）</option>`).join('')}</select>
+  <button class="btn pri block" id="go" style="margin-top:8px">子牛から再開する</button></div>
+  <p class="muted small">不在が続くときは、設定の「おやすみ届」を使うと牛は弱りません。</p>`;
+  $('go').onclick = () => {
+    const s = sireById($('ns').value); const dam = newCow({ id: 'D' + uid(), name: '導入元の母牛' });
+    const calf = makeCalf(dam, s, true); calf.sex = 'F'; calf.breed = 'hol'; calf.main = true; calf.name = ($('nn').value.trim() || 'はな').slice(0, 12);
+    f.cow = calf; f.names[calf.id] = calf.name; f.dead = null; f.lastCare = today(); f.ail = null; f.msg.push(`${calf.name}を迎えました。毎日のお世話とクイズで、また一緒に育てましょう`);
+    A.save(); location.hash = '#farm'; route2();
+  };
+}
+function route2() { if (location.hash === '#farm') view(['farm']); }
+
+/* ---------- 集計用 ---------- */
+function summary() {
+  if (!f) return null;
+  const best = f.shows.length ? Math.min(...f.shows.map(s => s.p)) : -1;
+  const own = f.reports.slice(0, 3);
+  return { lv: farmLv(), h: all().length, cd: f.careDays, de: f.deaths, cu: f.cured, as: f.ailStat, bp: best, fr: f.friends.length, sf: own.length ? Math.round(own.reduce((a, r) => a + r.self, 0) / own.length) : null, m: mult() };
+}
+
+return { init, view, onAnswer, onSession, onGame, summary, level, tick };
+})();

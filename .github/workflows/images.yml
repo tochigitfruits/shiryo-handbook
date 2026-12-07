@@ -1,0 +1,31 @@
+name: 画像を作る（Gemini API）
+on:
+  workflow_dispatch:
+    inputs:
+      from: { description: '開始番号', default: '1', required: true }
+      to: { description: '終了番号', default: '20', required: true }
+      model: { description: 'モデル', default: 'gemini-2.5-flash-image', required: true }
+      force: { description: '作成済みも作り直す（true/false）', default: 'false', required: true }
+permissions:
+  contents: write
+concurrency: { group: images, cancel-in-progress: false }
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pillow numpy scipy
+      - name: 画像を作成
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 tools/gen_images.py --from "${{ inputs.from }}" --to "${{ inputs.to }}" --model "${{ inputs.model }}" ${{ inputs.force == 'true' && '--force' || '' }}
+      - name: 反映（コミット）
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img/a data/assets.json prompts.html
+          git diff --cached --quiet || (git commit -m "画像を追加（${{ inputs.from }}〜${{ inputs.to }}）" && git push)

@@ -15,7 +15,7 @@
 <body>
 <header class="top"><h1>学習記録の集計（専門員向け）</h1></header>
 <main>
-  <p class="muted small">各自の「きろく」タブで作った集計コードを貼り付けてください。複数のコードは改行で区切ってまとめて貼れます。データはこの端末の中だけで処理し、外部には送りません。</p>
+  <p class="muted small">各自の「農場 → 学習記録」で作った集計コードを貼り付けてください。複数のコードは改行で区切ってまとめて貼れます。データはこの端末の中だけで処理し、外部には送りません。</p>
   <textarea id="in" rows="7" placeholder="SH1z.xxxx..."></textarea>
   <div class="row no-print" style="margin-top:8px">
     <button class="btn pri" id="go">集計する</button>
@@ -24,9 +24,17 @@
     <button class="btn" onclick="window.print()">印刷</button>
   </div>
   <div id="out"></div>
+  <h2>研修会コードを作る</h2>
+  <div class="card no-print"><p class="small">研修会で受講者に読み取ってもらうQRです。受け取った人には、学習ポイントの支援と、指定したテーマの出題が届きます（各自のアプリの「農場 → 交流」で読み取り）。</p>
+  <label class="small">研修会の名前</label><input type="text" id="tn" maxlength="30" placeholder="例：自給飼料研修会（12月）">
+  <label class="small">テーマ（出題する分類）</label><select id="tc"></select>
+  <label class="small">支援する学習ポイント（0〜100）</label><input type="text" id="tl" inputmode="numeric" value="20">
+  <label class="small">限定の種雄牛の名前（任意）</label><input type="text" id="ts" maxlength="20" placeholder="例：研修会記念 トチギ号">
+  <button class="btn pri block" id="tg" style="margin-top:8px">コードを作る</button><div id="to"></div></div>
   <p class="muted small">このページは参考資料です。免責事項と情報の基準日は <a href="index.html#about">このアプリについて</a> を参照してください。</p>
   <p class="small"><a href="index.html">ハンドブックへ戻る</a></p>
 </main>
+<script src="vendor/qrcode.js"></script>
 <script src="common.js"></script>
 <script>
 'use strict';
@@ -36,6 +44,17 @@
   const cats = qa.categories; const items = quiz.items;
   const cl = id => (cats.find(c => c.id === id) || {}).label || id;
   let lastQ = [], lastU = [];
+  document.getElementById('tc').innerHTML = '<option value="">なし</option>' + cats.map(c => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
+  document.getElementById('tg').onclick = async () => {
+    const n = document.getElementById('tn').value.trim() || '研修会';
+    const lp = Math.max(0, Math.min(100, parseInt(document.getElementById('tl').value, 10) || 0));
+    const sn = document.getElementById('ts').value.trim();
+    const obj = { t: 'train', n, lp, cat: document.getElementById('tc').value || '' };
+    if (sn) obj.s = { id: 'T' + Math.random().toString(36).slice(2, 7).toUpperCase(), name: sn, type: '研修会限定', breed: 'hol', price: 3, t: { milk: 1.0, comp: 0.8, frame: 1.2, feet: 1.0, ds: 1.0, udder: 1.2, long: 1.0 } };
+    const code = (await SH.encode(obj)).replace(/^SH1/, 'SHT1');
+    let qr = ''; try { const q = qrcode(0, 'L'); q.addData(code); q.make(); qr = `<div style="background:#fff;padding:8px;border-radius:8px;margin-top:8px;text-align:center;max-width:320px">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div>`; } catch (e) {}
+    document.getElementById('to').innerHTML = qr + `<div class="code" style="margin-top:6px">${esc(code)}</div><p class="muted small">印刷してスライドや配布資料に貼れます。同じコードは1人1日1回まで受け取れます。</p>`;
+  };
   document.getElementById('go').onclick = async () => {
     const codes = [...new Set((document.getElementById('in').value.match(/SH1[zj]\.[A-Za-z0-9_-]+/g) || []))];
     const recs = []; const errs = [];
@@ -66,9 +85,22 @@
       <h2>経験年数別</h2><div class="card tw"><table><tr><th>経験年数</th><th class="num">人数</th><th class="num">正答率</th></tr>
       ${Object.entries(byY).map(([y, v]) => `<tr><td>${esc(yl(y))}</td><td class="num">${v.people}</td><td class="num">${pct(v.c, v.n) ?? '－'}%</td></tr>`).join('')}</table></div>
       <h2>ミニゲーム（自己ベストの平均）</h2><div class="card">${[['price', '単価あて', '点（500点満点）'], ['sort', '仕分け', '問（10問中）'], ['time', '適期あて60秒', '問']].map(([k, l, u]) => { const v = recs.map(r => (r.g || {})[k]).filter(Boolean); return `<div>${l}：${v.length ? `<b>${(v.reduce((a, x) => a + x.best, 0) / v.length).toFixed(1)}</b>${u}（${v.length}人）` : '<span class="muted">記録なし</span>'}</div>`; }).join('')}</div>
+      ${farmPart(recs)}
       <h2>カードがなかった質問（Q&A追加の候補）</h2><div class="card">${lastU.length ? lastU.map(([t, n]) => `<div>${esc(t)} <span class="muted small">×${n}</span></div>`).join('') : '<span class="muted">なし</span>'}</div>`;
     document.getElementById('csv').disabled = false; document.getElementById('csv2').disabled = false;
   };
+  function farmPart(recs) {
+    const fr = recs.map(r => r.f).filter(Boolean);
+    if (!fr.length) return '<h2>農場</h2><div class="card muted">農場の記録が入ったコードはまだありません。</div>';
+    const av = k => (fr.reduce((a, x) => a + (x[k] || 0), 0) / fr.length).toFixed(1);
+    const prizes = ['名誉賞', '準名誉賞', '優等賞', '1等賞', '2等賞', '3等賞'];
+    const AS = {}; fr.forEach(x => Object.entries(x.as || {}).forEach(([k, [n, c]]) => { AS[k] = AS[k] || [0, 0]; AS[k][0] += n; AS[k][1] += c; }));
+    const an = { nitrate: '硝酸塩中毒', tetany: 'グラステタニー', milkfever: '乳熱', spoiled: '変敗サイレージ', overfat: '過肥' };
+    return `<h2>農場（お世話の継続）</h2><div class="card small">農場の記録あり ${fr.length}人・平均 牧場Lv ${av('lv')}・平均お世話 ${av('cd')}日・平均頭数 ${av('h')}頭<br>
+      牛を死なせた人 ${fr.filter(x => x.de > 0).length}人・治療 計${fr.reduce((a, x) => a + (x.cu || 0), 0)}回・交流した牧場 平均${av('fr')}軒<br>
+      共進会の最高賞：${prizes.map((p, i) => `${p} ${fr.filter(x => x.bp === i).length}`).join('・')}</div>
+      <div class="card small"><b>手当て問題の初回正答率（症状別）</b><br>${Object.entries(AS).map(([k, [n, c]]) => `${esc(an[k] || k)}：${n ? Math.round(c / n * 100) : '－'}%（${n}回）`).join('<br>') || '<span class="muted">記録なし</span>'}</div>`;
+  }
   document.getElementById('csv').onclick = () => SH.download(`shiryo_quiz_${SH.today()}.csv`, SH.csv([['id', '分類', '問題', '正解', '回答数', '正解数', '正答率(%)', '回答者数'], ...lastQ.map(x => [x.q.id, cl(x.q.cat), x.q.q, x.q.c[x.q.a], x.n, x.c, x.n ? Math.round(x.c / x.n * 100) : '', x.people])]));
   document.getElementById('csv2').onclick = () => SH.download(`shiryo_unknown_${SH.today()}.csv`, SH.csv([['質問', '件数'], ...lastU]));
 })();
