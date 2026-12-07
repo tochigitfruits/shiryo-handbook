@@ -104,7 +104,7 @@
   "vet": {
    "no": "021",
    "ja": "獣医",
-   "ready": false
+   "ready": true
   },
   "advisor": {
    "no": "022",
@@ -114,527 +114,527 @@
   "ail-nitrate": {
    "no": "023",
    "ja": "症状：硝酸塩中毒",
-   "ready": false
+   "ready": true
   },
   "ail-tetany": {
    "no": "024",
    "ja": "症状：グラステタニー",
-   "ready": false
+   "ready": true
   },
   "ail-milkfever": {
    "no": "025",
    "ja": "症状：乳熱（起立不能）",
-   "ready": false
+   "ready": true
   },
   "ail-spoiled": {
    "no": "026",
    "ja": "症状：変敗サイレージで食い止まり",
-   "ready": false
+   "ready": true
   },
   "ail-overfat": {
    "no": "027",
    "ja": "症状：過肥",
-   "ready": false
+   "ready": true
   },
   "good-hay": {
    "no": "028",
    "ja": "良質な乾草の束",
-   "ready": false
+   "ready": true
   },
   "mineral": {
    "no": "029",
    "ja": "鉱塩",
-   "ready": false
+   "ready": true
   },
   "vetbag": {
    "no": "030",
    "ja": "往診かばんと聴診器",
-   "ready": false
+   "ready": true
   },
   "medicine": {
    "no": "031",
    "ja": "注射器と薬びん",
-   "ready": false
+   "ready": true
   },
   "memorial": {
    "no": "032",
    "ja": "畜魂碑（花を供えた石碑）",
-   "ready": false
+   "ready": true
   },
   "helper": {
    "no": "033",
    "ja": "酪農ヘルパー",
-   "ready": false
+   "ready": true
   },
   "farmer-m": {
    "no": "034",
    "ja": "酪農家（男性）",
-   "ready": false
+   "ready": true
   },
   "farmer-f": {
    "no": "035",
    "ja": "酪農家（女性）",
-   "ready": false
+   "ready": true
   },
   "farmer-old": {
    "no": "036",
    "ja": "高齢の農家",
-   "ready": false
+   "ready": true
   },
   "milking-cow": {
    "no": "037",
    "ja": "ミルカーを装着した牛",
-   "ready": false
+   "ready": true
   },
   "forestrip": {
    "no": "038",
    "ja": "前搾りカップ",
-   "ready": false
+   "ready": true
   },
   "towel": {
    "no": "039",
    "ja": "乳頭清拭のタオル",
-   "ready": false
+   "ready": true
   },
   "dipcup": {
    "no": "040",
    "ja": "ディッピングカップ",
-   "ready": false
+   "ready": true
   },
   "milker-unit": {
    "no": "041",
    "ja": "ミルカーユニット",
-   "ready": false
+   "ready": true
   },
   "bucket-milker": {
    "no": "042",
    "ja": "バケットミルカー",
-   "ready": false
+   "ready": true
   },
   "feeding": {
    "no": "043",
    "ja": "飼槽に餌を入れる人",
-   "ready": false
+   "ready": true
   },
   "push-feed": {
    "no": "044",
    "ja": "餌寄せ",
-   "ready": false
+   "ready": true
   },
   "hay-fork": {
    "no": "045",
    "ja": "乾草とフォーク",
-   "ready": false
+   "ready": true
   },
   "feed-bag": {
    "no": "046",
    "ja": "配合飼料の袋",
-   "ready": false
+   "ready": true
   },
   "shovel": {
    "no": "047",
    "ja": "スコップと除糞",
-   "ready": false
+   "ready": true
   },
   "wheelbarrow": {
    "no": "048",
    "ja": "一輪車",
-   "ready": false
+   "ready": true
   },
   "sawdust": {
    "no": "049",
    "ja": "敷料（おがくず）の山",
-   "ready": false
+   "ready": true
   },
   "brush": {
    "no": "050",
    "ja": "ブラシ",
-   "ready": false
+   "ready": true
   },
   "brushed-cow": {
    "no": "051",
    "ja": "ブラッシングされて喜ぶ牛",
-   "ready": false
+   "ready": true
   },
   "drinking": {
    "no": "052",
    "ja": "水槽で水を飲む牛",
-   "ready": false
+   "ready": true
   },
   "bottle": {
    "no": "053",
    "ja": "哺乳びん",
-   "ready": false
+   "ready": true
   },
   "bottle-calf": {
    "no": "054",
    "ja": "哺乳される子牛",
-   "ready": false
+   "ready": true
   },
   "thermometer": {
    "no": "055",
    "ja": "体温計",
-   "ready": false
+   "ready": true
   },
   "hoof-trim": {
    "no": "056",
    "ja": "削蹄",
-   "ready": false
+   "ready": true
   },
   "estrus": {
    "no": "057",
    "ja": "発情のサイン（乗駕）",
-   "ready": false
+   "ready": true
   },
   "ai-tech": {
    "no": "058",
    "ja": "人工授精師",
-   "ready": false
+   "ready": true
   },
   "ultrasound": {
    "no": "059",
    "ja": "妊娠鑑定（エコー）",
-   "ready": false
+   "ready": true
   },
   "patrol": {
    "no": "060",
    "ja": "見回りの懐中電灯とノート",
-   "ready": false
+   "ready": true
   },
   "bcs-thin": {
    "no": "061",
    "ja": "BCS やせすぎの成牛",
-   "ready": false
+   "ready": true
   },
   "bcs-ok": {
    "no": "062",
    "ja": "BCS 適正の成牛",
-   "ready": false
+   "ready": true
   },
   "bcs-fat": {
    "no": "063",
    "ja": "BCS 過肥の成牛",
-   "ready": false
+   "ready": true
   },
   "glossy": {
    "no": "064",
    "ja": "毛づやの良い牛",
-   "ready": false
+   "ready": true
   },
   "dirty": {
    "no": "065",
    "ja": "汚れた牛",
-   "ready": false
+   "ready": true
   },
   "heat-stress": {
    "no": "066",
    "ja": "暑さであえぐ牛",
-   "ready": false
+   "ready": true
   },
   "dry-cow": {
    "no": "067",
    "ja": "乾乳牛",
-   "ready": false
+   "ready": true
   },
   "pre-calving": {
    "no": "068",
    "ja": "分娩直前の牛",
-   "ready": false
+   "ready": true
   },
   "lame": {
    "no": "069",
    "ja": "跛行する牛",
-   "ready": false
+   "ready": true
   },
   "mastitis": {
    "no": "070",
    "ja": "乳房が腫れた牛（乳房炎）",
-   "ready": false
+   "ready": true
   },
   "scours": {
    "no": "071",
    "ja": "下痢の子牛",
-   "ready": false
+   "ready": true
   },
   "old-cow": {
    "no": "072",
    "ja": "老齢の牛",
-   "ready": false
+   "ready": true
   },
   "hall-of-fame": {
    "no": "073",
    "ja": "殿堂入りの牛（花輪）",
-   "ready": false
+   "ready": true
   },
   "walk": {
    "no": "074",
    "ja": "歩く牛",
-   "ready": false
+   "ready": true
   },
   "ruminate": {
    "no": "075",
    "ja": "座って反芻する牛",
-   "ready": false
+   "ready": true
   },
   "moo": {
    "no": "076",
    "ja": "鳴く牛",
-   "ready": false
+   "ready": true
   },
   "pair": {
    "no": "077",
    "ja": "寄り添う2頭",
-   "ready": false
+   "ready": true
   },
   "sleep": {
    "no": "078",
    "ja": "眠る牛",
-   "ready": false
+   "ready": true
   },
   "tongue": {
    "no": "079",
    "ja": "舌を出す牛",
-   "ready": false
+   "ready": true
   },
   "calf-jump": {
    "no": "080",
    "ja": "跳ねる子牛",
-   "ready": false
+   "ready": true
   },
   "nuzzle": {
    "no": "081",
    "ja": "人に甘える牛",
-   "ready": false
+   "ready": true
   },
   "tail": {
    "no": "082",
    "ja": "尻尾を振る牛",
-   "ready": false
+   "ready": true
   },
   "lookback": {
    "no": "083",
    "ja": "こちらを振り向く牛",
-   "ready": false
+   "ready": true
   },
   "calf-b": {
    "no": "084",
    "ja": "別の斑紋の子牛",
-   "ready": false
+   "ready": true
   },
   "heifer-b": {
    "no": "085",
    "ja": "別の斑紋の育成牛",
-   "ready": false
+   "ready": true
   },
   "cow-b": {
    "no": "086",
    "ja": "別の斑紋の成牛",
-   "ready": false
+   "ready": true
   },
   "cow-white": {
    "no": "087",
    "ja": "白の多い成牛",
-   "ready": false
+   "ready": true
   },
   "cow-black": {
    "no": "088",
    "ja": "黒の多い成牛",
-   "ready": false
+   "ready": true
   },
   "red-hol": {
    "no": "089",
    "ja": "赤白ホルスタイン",
-   "ready": false
+   "ready": true
   },
   "wagyu-calf": {
    "no": "090",
    "ja": "黒毛和種の子牛",
-   "ready": false
+   "ready": true
   },
   "wagyu-cow": {
    "no": "091",
    "ja": "黒毛和種の繁殖牛",
-   "ready": false
+   "ready": true
   },
   "wagyu-pair": {
    "no": "092",
    "ja": "黒毛和種の親子",
-   "ready": false
+   "ready": true
   },
   "jersey-calf": {
    "no": "093",
    "ja": "ジャージーの子牛",
-   "ready": false
+   "ready": true
   },
   "jersey": {
    "no": "094",
    "ja": "ジャージーの成牛",
-   "ready": false
+   "ready": true
   },
   "brownswiss": {
    "no": "095",
    "ja": "ブラウンスイス",
-   "ready": false
+   "ready": true
   },
   "f1-calf": {
    "no": "096",
    "ja": "交雑種（F1）の子牛",
-   "ready": false
+   "ready": true
   },
   "f1-steer": {
    "no": "097",
    "ja": "交雑種（F1）の肥育牛",
-   "ready": false
+   "ready": true
   },
   "sire-milk": {
    "no": "098",
    "ja": "種雄牛ホルスタイン（乳量型）",
-   "ready": false
+   "ready": true
   },
   "sire-type": {
    "no": "099",
    "ja": "種雄牛ホルスタイン（体型型）",
-   "ready": false
+   "ready": true
   },
   "sire-long": {
    "no": "100",
    "ja": "種雄牛ホルスタイン（乳器・長命型）",
-   "ready": false
+   "ready": true
   },
   "sire-wagyu": {
    "no": "101",
    "ja": "種雄牛 黒毛和種",
-   "ready": false
+   "ready": true
   },
   "sire-jersey": {
    "no": "102",
    "ja": "種雄牛ジャージー",
-   "ready": false
+   "ready": true
   },
   "straw": {
    "no": "103",
    "ja": "凍結精液ストローと液体窒素ボンベ",
-   "ready": false
+   "ready": true
   },
   "pedigree": {
    "no": "104",
    "ja": "血統登録証",
-   "ready": false
+   "ready": true
   },
   "eartag": {
    "no": "105",
    "ja": "耳標",
-   "ready": false
+   "ready": true
   },
   "birth": {
    "no": "106",
    "ja": "誕生の場面（母牛と生まれたての子牛）",
-   "ready": false
+   "ready": true
   },
   "twins": {
    "no": "107",
    "ja": "双子の子牛",
-   "ready": false
+   "ready": true
   },
   "show-ring": {
    "no": "108",
    "ja": "共進会のリング",
-   "ready": false
+   "ready": true
   },
   "showman": {
    "no": "109",
    "ja": "引き手と牛（リード姿）",
-   "ready": false
+   "ready": true
   },
   "judge": {
    "no": "110",
    "ja": "審査員",
-   "ready": false
+   "ready": true
   },
   "ros-gc": {
    "no": "111",
    "ja": "ロゼット 名誉賞",
-   "ready": false
+   "ready": true
   },
   "ros-rgc": {
    "no": "112",
    "ja": "ロゼット 準名誉賞",
-   "ready": false
+   "ready": true
   },
   "ros-hon": {
    "no": "113",
    "ja": "ロゼット 優等賞",
-   "ready": false
+   "ready": true
   },
   "ros-1": {
    "no": "114",
    "ja": "ロゼット 1等賞",
-   "ready": false
+   "ready": true
   },
   "ros-2": {
    "no": "115",
    "ja": "ロゼット 2等賞",
-   "ready": false
+   "ready": true
   },
   "ros-3": {
    "no": "116",
    "ja": "ロゼット 3等賞",
-   "ready": false
+   "ready": true
   },
   "trophy": {
    "no": "117",
    "ja": "優勝トロフィー",
-   "ready": false
+   "ready": true
   },
   "pennant": {
    "no": "118",
    "ja": "優勝旗",
-   "ready": false
+   "ready": true
   },
   "clipping": {
    "no": "119",
    "ja": "毛刈り（クリッピング）",
-   "ready": false
+   "ready": true
   },
   "washing": {
    "no": "120",
    "ja": "洗い場で洗われる牛",
-   "ready": false
+   "ready": true
   },
   "topline": {
    "no": "121",
    "ja": "トップラインを整える",
-   "ready": false
+   "ready": true
   },
   "champion": {
    "no": "122",
    "ja": "表彰される牛（肩掛け）",
-   "ready": false
+   "ready": true
   },
   "banner": {
    "no": "123",
    "ja": "横断幕（無地）",
-   "ready": false
+   "ready": true
   },
   "transporter": {
    "no": "124",
    "ja": "家畜運搬車",
-   "ready": false
+   "ready": true
   },
   "photo-frame": {
    "no": "125",
    "ja": "記念写真の枠",
-   "ready": false
+   "ready": true
   },
   "barn-s": {
    "no": "126",
    "ja": "牛舎（小）",
-   "ready": false
+   "ready": true
   },
   "barn-m": {
    "no": "127",
    "ja": "牛舎（中）",
-   "ready": false
+   "ready": true
   },
   "barn-l": {
    "no": "128",
