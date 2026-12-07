@@ -824,7 +824,8 @@ function sendIdText() {
 }
 function giftBox() {
   return `<div class="card"><b>🎁 プレゼントを受け取る</b><p class="small">牧場ID <b style="font-family:ui-monospace,monospace">${esc(f.uid)}</b> を、贈ってくれる人にLINEで送ります。送り先はLINEで選べます。届いたコードはこの牧場でしか受け取れません。</p>
-  <div class="row"><button class="btn pri" id="sendLine">LINEで牧場IDを送る</button>${navigator.share ? '<button class="btn" id="sendOther">ほかのアプリで送る</button>' : ''}<button class="btn" id="cpid">IDをコピー</button></div></div>`;
+  <div class="row"><button class="btn pri" id="sendLine">LINEで牧場IDを送る</button>${navigator.share ? '<button class="btn" id="sendOther">ほかのアプリで送る</button>' : ''}<button class="btn" id="cpid">IDをコピー</button></div>
+  <a class="btn block" href="admin.html#gift" style="margin-top:8px">🎁 プレゼントを贈る（コードを作る）</a></div>`;
 }
 function bindGiftBox() {
   const a = $('sendLine'); if (a) a.onclick = () => lineShare(sendIdText());

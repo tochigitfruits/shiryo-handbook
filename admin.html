@@ -53,6 +53,7 @@
   let lastQ = [], lastU = [];
   const farmCfg = await SH.load('farm');
   document.getElementById('gg').innerHTML = farmCfg.shop.filter(s => s.gift).map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join('');
+  if (/gift/.test(location.hash)) setTimeout(() => document.getElementById('gg').scrollIntoView({ block: 'start' }), 300);
   const gm = /gift=([A-Za-z0-9]{6})/.exec(location.hash);
   if (gm) { document.getElementById('gt').value = gm[1].toUpperCase(); const d = new Date(); d.setDate(d.getDate() + 30); document.getElementById('ge').value = d.toISOString().slice(0, 10); setTimeout(() => document.getElementById('gb').scrollIntoView({ block: 'center' }), 300); }
   document.getElementById('gb').onclick = async () => {
