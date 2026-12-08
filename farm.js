@@ -68,7 +68,12 @@ function fill() {
   f.ev.child = f.ev.child || { path: null, joined: false };
   f.honors = f.honors || {};
   f.items = f.items || {};
-  f.partners = f.partners || []; f.cardsUsed = f.cardsUsed || []; f.sent = f.sent || {}; f.away = f.away || []; f.sentLog = f.sentLog || [];
+  f.away = f.away || []; f.memos = f.memos || {}; f.outbox = f.outbox || [];
+  if (f.partners && f.partners.length) {      // カード時代の提携牧場 → 初回同期でオンラインの申し込みに（メモは引き継ぐ）
+    f.partners.forEach(p => { if (p.memo && !f.memos[p.id]) f.memos[p.id] = p.memo; });
+    f.linkMig = { ids: f.partners.map(p => p.id).filter(id => id && id !== f.uid), until: SH.addDays(today(), 60) };
+  }
+  ['partners', 'cardsUsed', 'sent', 'sentLog'].forEach(k => { delete f[k]; });
   if (f.corp && f.corp.morale == null) f.corp.morale = 50;
   if (f.corp === undefined) f.corp = null;
   return f;
@@ -270,7 +275,7 @@ function view(h) {
   ensure(); tick();
   const sub = h[1] || '';
   if (f.dead && sub !== 'rec' && sub !== 'set' && sub !== 'move') return viewDead();
-  const map = { care: viewCare, treat: viewTreat, herd: viewHerd, cow: () => viewCowDetail(h[2]), breed: () => viewBreed(h[2]), shop: viewShop, field: () => viewField(h[2]), show: viewShow, swap: () => viewSwap(h[2]),
+  const map = { care: viewCare, treat: viewTreat, herd: viewHerd, cow: () => viewCowDetail(h[2]), breed: () => viewBreed(h[2]), shop: viewShop, field: () => viewField(h[2]), show: viewShow, swap: () => viewSwap(h[2], h[3]), gift: () => viewGift(h[2]),
     report: viewReport, zukan: viewZukan, event: viewEvent, feed: viewFeed, corp: viewCorp, map: viewMap, move: viewMove, items: viewItems, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc };
   (map[sub] || viewHome)();
 }
@@ -341,10 +346,10 @@ function viewHome() {
     <a class="tile s" href="#farm/feed"><b>🛒 飼料</b><span>${f.feedMode === 'manual' ? '自分で選ぶ' : '自動で購入'}</span></a>
     <a class="tile s" href="#farm/shop"><b>🏗️ 設備</b><span>買い物・拡張</span></a>
     <a class="tile s" href="#farm/show"><b>🏆 共進会</b><span>${showOpen ? '<b style="color:var(--red)">開催中</b>' : '次回 ' + nextShow()}</span></a>
-    <a class="tile s" href="#farm/swap/p"><b>🤝 提携する</b><span>${f.partners.length ? `提携 ${f.partners.length}軒` : '牧場カードを交換'}</span></a>
-    <a class="tile s" href="#farm/swap/lend"><b>🚚 預託放牧</b><span>${f.away.length ? `${f.away.length}頭 預け中` : '牛を預ける'}</span></a>
-    <a class="tile s" href="#farm/swap/give"><b>🐄 牛をゆずる</b><span>提携牧場へ</span></a>
-    <a class="tile s" href="#farm/swap/in"><b>📥 受け入れる</b><span>届いたカードを読む</span></a>
+    ${(() => { const tt = tileText(); return `<a class="tile s" href="#farm/swap/p"><b>🤝 提携する</b><span id="tP">${tt.tP}</span></a>
+    <a class="tile s" href="#farm/swap/lend"><b>🚚 預託放牧</b><span id="tL">${tt.tL}</span></a>
+    <a class="tile s" href="#farm/swap/give"><b>🐄 牛をゆずる</b><span id="tG">${tt.tG}</span></a>
+    <a class="tile s" href="#farm/swap/in"><b>📥 受け入れる</b><span id="tI">${tt.tI}</span></a>`; })()}
     <a class="tile s" href="#farm/corp"><b>📈 経営</b><span>${f.corp ? '法人・従業員' : 'レポート・法人化'}</span></a>
     <a class="tile s" href="#farm/map"><b>🗺️ 全体図</b><span>牧場を見わたす</span></a>
     ${Object.values(f.items).some(n => n > 0) ? `<a class="tile s" href="#farm/items"><b>🎒 持ち物</b><span>${Object.values(f.items).reduce((a, n) => a + n, 0)}個</span></a>` : ''}
@@ -353,7 +358,7 @@ function viewHome() {
     <a class="tile s" href="#farm/set"><b>⚙️ 設定</b><span>おやすみ届など</span></a>
   </div>
   <a class="btn block" href="#farm/rec" style="margin-top:10px">📊 学習記録・集計コード・専門員の方へ</a>`;
-  bindNewYear();
+  bindNewYear(); homeSync();
   $('qf').onsubmit = e => { e.preventDefault(); const q = $('qq').value.trim(); A.setAsk(q); location.hash = '#ask'; };
 }
 
@@ -1210,13 +1215,13 @@ function bindGiftBox() {
   const c = $('cpid'); if (c) c.onclick = () => A.copy(f.uid);
 }
 
-/* ---------- 交流（QR） ---------- */
-async function encodeAs(prefix, obj) { return (await SH.encode(obj)).replace(/^SH1/, prefix); }
+/* ---------- プレゼント・研修会コードの読み込み（QR・画像・貼り付け） ---------- */
 async function decodeAny(code) {
-  const m = /(SHF1|SHC2|SHC1|SHT1)([zj]\.[A-Za-z0-9_-]+)/.exec(code || ''); if (!m) throw new Error('カードのコードではありません');
+  const m = /(SHF1|SHC2|SHC1|SHT1)([zj]\.[A-Za-z0-9_-]+)/.exec(code || ''); if (!m) throw new Error('読み込めるコードではありません');
+  if (m[1] !== 'SHT1') throw new Error('この形式は使えなくなりました。交流はオンラインで行えます（農場 →「🤝 提携する」）');
   return { kind: m[1], obj: await SH.decode('SH1' + m[2]), raw: m[0] };
 }
-/* 牧場ごとの鍵（牛カードに署名して、提携牧場だけが本物と確かめられるようにする） */
+/* 牧場ごとの鍵（オンライン交流のリクエストに署名する。秘密鍵は端末の中だけ） */
 const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const EC = { name: 'ECDSA', namedCurve: 'P-256' };
 async function ensureKey() {
@@ -1230,50 +1235,6 @@ async function signText(t) {
   const key = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: k.x, y: k.y, d: k.d, ext: true }, EC, false, ['sign']);
   return b64u(new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(t))));
 }
-async function verifyText(t, sig, pub) {
-  try {
-    const key = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: pub.x, y: pub.y, ext: true }, EC, false, ['verify']);
-    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, SH.unb64u(sig), new TextEncoder().encode(t));
-  } catch (e) { return false; }
-}
-async function farmCardCode() { const k = await ensureKey(); return encodeAs('SHF1', { t: 'farm', id: f.uid, n: (f.name || 'わたしの牧場').slice(0, 20), lv: farmLv(), ti: title(), x: k.x, y: k.y }); }
-async function cowCardCode(c, partner, mode) {
-  const sk = `${today()}:${partner.id}:${c.id}`;
-  if (f.sent[sk]) return f.sent[sk];                       // 同じ牛を同じ牧場へは1日1枚
-  const p = JSON.stringify({ to: partner.id, from: f.uid, fn: (f.name || 'わたしの牧場').slice(0, 20), nid: uid() + uid(), d: today(), m: mode,
-    c: { id: c.id, n: c.name, b: c.breed, t: c.t, a: c.anc, st: stageOf(c), p: c.prize || '', pa: c.parity, lk: c.look || 0, ag: Math.round(c.age), f: c.F || 0, bc: c.bcs, sr: c.sire || '', dm: c.dam || '' } });
-  const code = await encodeAs('SHC2', { p, s: await signText(p) });
-  Object.keys(f.sent).forEach(k => { if (!k.startsWith(today())) delete f.sent[k]; });
-  f.sent[sk] = code; A.save(); return code;
-}
-const srcOf = c => (/src="([^"]+)"/.exec(cowPic(c, 'ok')) || [])[1] || 'img/cow-1.png';
-/* 名刺のようなカード画像（QRつき） */
-function drawCard(cv, o) {
-  return new Promise(done => {
-    const W = 910, H = 550; cv.width = W; cv.height = H; const x = cv.getContext('2d');
-    x.fillStyle = '#fffdf6'; x.fillRect(0, 0, W, H);
-    x.fillStyle = o.kind === 'cow' ? '#8a5a2b' : '#2f5d3a'; x.fillRect(0, 0, W, 16); x.fillRect(0, H - 54, W, 54);
-    x.strokeStyle = '#d8d2c0'; x.lineWidth = 2; x.strokeRect(1, 1, W - 2, H - 2);
-    x.fillStyle = '#6b746d'; x.font = '24px system-ui,sans-serif'; x.textBaseline = 'top'; x.fillText(o.kind === 'cow' ? '牛カード（預託・交配用）' : '牧場カード', 44, 44);
-    x.fillStyle = '#1d2420'; let fs = 58; x.font = `bold ${fs}px system-ui,sans-serif`; while (x.measureText(o.name).width > 470 && fs > 30) { fs -= 4; x.font = `bold ${fs}px system-ui,sans-serif`; }
-    x.fillText(o.name, 44, 86);
-    x.font = '28px system-ui,sans-serif'; x.fillStyle = '#39423c'; (o.lines || []).forEach((l, i) => x.fillText(l, 44, 170 + i * 42));
-    x.fillStyle = '#fff'; x.font = 'bold 24px system-ui,sans-serif'; x.fillText(o.foot || '飼料作物 現場ハンドブック', 44, H - 40);
-    try {
-      const q = qrcode(0, 'L'); q.addData(o.qr); q.make(); const n = q.getModuleCount(); const size = 380; const cell = Math.floor(size / (n + 4)); const qs = cell * (n + 4); const ox = W - qs - 36, oy = 58;
-      x.fillStyle = '#fff'; x.fillRect(ox, oy, qs, qs); x.fillStyle = '#111';
-      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(ox + (c + 2) * cell, oy + (r + 2) * cell, cell, cell);
-    } catch (e) { /* QRに入らない長さのときは文字コードで送る */ }
-    const img = new Image();
-    img.onload = () => { const h = 200, w = h * img.width / img.height; x.drawImage(img, 44, H - 54 - h - 12, w, h); done(); };
-    img.onerror = () => done(); img.src = o.img;
-  });
-}
-async function shareCard(cv, name, text) {
-  const blob = await new Promise(r => cv.toBlob(r, 'image/png')); const file = new File([blob], name, { type: 'image/png' });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text }).catch(() => {}); return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); A.toast('画像を保存しました。LINEで送ってください');
-}
 async function readImage(file) {
   try {
     await loadJsQR(); const img = new Image(); img.src = URL.createObjectURL(file); await img.decode();
@@ -1285,72 +1246,22 @@ async function readImage(file) {
   } catch (e) { $('res').innerHTML = `<p class="small" style="color:var(--red)">${esc(e.message)}</p>`; }
 }
 let swapIn = null;
-function viewSwap(code) {
-  const sub = ['p', 'lend', 'give', 'in'].includes(code) ? code : ''; if (sub) code = undefined;
-  const on = k => !sub || { p: '123', lend: '4', give: '4', in: '2' }[sub].includes(k) ? '' : ' style="display:none"';
-  const sendMode = sub === 'give' ? 'give' : 'lend';
-  const sendable = f.herd.filter(c => c.sex === 'F' && c.breed !== 'f1');
-  V().innerHTML = back() + `<h2>${{ p: '🤝 他の牧場と提携する', lend: '🚚 預託放牧に出す', give: '🐄 牛をゆずる', in: '📥 カードを受け入れる' }[sub] || '🤝 交流（提携牧場）'}</h2>
-  ${sub ? `<p class="small"><a href="#farm/swap">交流のすべての項目を見る</a></p>` : ''}
-  <p class="small"${sub && sub !== 'p' ? ' style="display:none"' : ''}>牧場カードを交換して<b>提携牧場</b>になると、牛カードを送り合えます。提携していない牧場の牛カードは受け取れず、1枚の牛カードは1回だけ読み込めます。牧場名は任意（本名・所属は入れないでください）。学習成績は入りません。</p>
-  <div class="card"${on('1')}><b>① 自分の牧場カード</b><canvas id="fcv" style="width:100%;border-radius:8px;border:1px solid var(--line);margin-top:6px"></canvas>
-    <div class="row" style="margin-top:6px"><button class="btn pri" id="fimg">画像で送る</button><button class="btn" id="fline">LINEで文字を送る</button><button class="btn" id="fcp">コピー</button></div>
-    <p class="muted small">相手にも牧場カードを送ってもらい、お互いに読み込むと提携できます。</p></div>
-  <div class="card"${on('2')}><b>② カードを読み込む</b>（牧場カード・牛カード・プレゼント）
+function viewGift(code) {
+  V().innerHTML = back() + `<h2>🎁 プレゼント・研修会コード</h2>
+  ${giftBox()}
+  <div class="card"><b>届いたコードを読み込む</b>（プレゼント・研修会コード）
     <div class="row" style="margin-top:6px"><button class="btn pri" id="cam">📷 カメラ</button><label class="btn">🖼 画像から<input type="file" id="imgPick" accept="image/*" hidden></label></div>
     <video id="vid" playsinline muted style="width:100%;display:none;border-radius:8px;margin-top:6px"></video><canvas id="cv" hidden></canvas>
     <textarea id="pc" rows="2" placeholder="または、届いた文字をそのまま貼り付け" style="margin-top:6px"></textarea><button class="btn block" id="rd" style="margin-top:6px">読み込む</button>
     <div id="res"></div></div>
-  <div class="card"${on('3')}><b>③ 提携牧場（${f.partners.length}軒）</b>
-    ${f.partners.length ? f.partners.map(p => `<div class="row" style="align-items:center;border-top:1px solid var(--line);padding:6px 0"><div style="flex:1">${pic('handshake', '🤝', 'tiny')} <b>${esc(p.n)}</b> <span class="small muted">Lv${p.lv}・${esc(p.ti || '')}・ID ${esc(p.id)}</span>
-      <div class="small muted">登録 ${p.d || '-'}${p.u ? `・情報更新 ${p.u}` : ''}</div>
-      <div class="small">📝 ${p.memo ? esc(p.memo) : '<span class="muted">メモなし</span>'}</div></div>
-      <div><button class="btn" data-memo="${p.id}">メモ</button> <button class="btn" data-unp="${p.id}">解除</button></div></div>`).join('') + '<p class="muted small">メモはこの端末だけに保存され、相手には送られません（だれの牧場かの覚え書きに）。相手が牧場名を変えたときは、新しい牧場カードを読み込むと情報が更新されます（解除は不要・メモは残ります）。</p>' : '<p class="small muted">まだ提携牧場はありません。</p>'}</div>
-  <div class="card"${on('4')}><b>④ 牛を送る</b>（預ける・ゆずる）
-    ${f.partners.length ? `<label class="small">送り先</label><select id="sp">${f.partners.map(p => `<option value="${p.id}">${esc(p.n)}${p.memo ? `（${esc(p.memo)}）` : ''}</option>`).join('')}</select>
-    ${sendable.length ? `<label class="small">送る牛（主役の牛は送れません）</label><select id="mc">${sendable.map(c => `<option value="${c.id}">${esc(c.name)}（${STN[stageOf(c)]}）</option>`).join('')}</select>
-    <label class="small">送り方</label><select id="sm"><option value="lend"${sendMode === 'lend' ? ' selected' : ''}>預ける（預託放牧。14日後に帰ってくる）</option><option value="give"${sendMode === 'give' ? ' selected' : ''}>ゆずる（相手の牧場の牛になる。帰ってこない）</option></select>
-    <button class="btn pri block" id="mkc" style="margin-top:6px">牛カードを作って送り出す</button>` : '<p class="small muted">送れる牛がいません（群に雌牛が生まれると送れます）。</p>'}<div id="cowOut"></div>
-    <p class="muted small">カードを作った時点で、牛はあなたの牧場を離れます（取り消せません）。相手があなたの牧場カードを読み込んでいないと、受け取れません。</p>` : '<p class="small muted">提携牧場ができると、牛を送れます。<a href="#farm/swap/p">提携する</a></p>'}
-    ${f.away.length ? `<p class="small">預託に出している牛：${f.away.map(a => `${esc(a.cow.name)}（${esc(a.to)}・${a.until}まで）`).join('、')}</p>` : ''}
-    ${f.sentLog.length ? `<details class="small"><summary>送った牛カード（もう一度送るとき）</summary>${f.sentLog.map((x, i) => `<div style="margin-top:4px">${x.d} ${esc(x.cow)} → ${esc(x.to)}（${x.m === 'give' ? 'ゆずる' : '預ける'}）<button class="btn" data-re="${i}">文字をコピー</button></div>`).join('')}</details>` : ''}</div>
-  ${sub ? '' : giftBox()}
-  <p class="muted small">提携・交流した牧場が多いほど、生まれる子牛の能力に良い組合せが出やすくなります（上限あり）。</p>`;
-  const fcv = $('fcv'); let fcode = '';
-  (async () => {
-    try { fcode = await farmCardCode(); } catch (e) { fcode = ''; }
-    await drawCard(fcv, { kind: 'farm', name: f.name || 'わたしの牧場', lines: [`牧場Lv${farmLv()}・${title()}`, `飼養 ${all().length}頭`, `牧場ID ${f.uid}`], qr: baseUrl() + '#farm/swap/' + fcode, img: srcOf(f.cow), foot: '飼料作物 現場ハンドブック｜提携しましょう' });
-  })();
-  const ftext = () => `【牧場カード】${f.name || 'わたしの牧場'}（Lv${farmLv()}）\nこのメッセージをコピーして、アプリの「農場 → 交流」の②に貼り付けて読み込んでください。\n${baseUrl()}#farm/swap/${fcode}`;
-  $('fimg').onclick = () => shareCard(fcv, 'bokujo-card.png', ftext());
-  $('fline').onclick = () => lineShare(ftext());
-  $('fcp').onclick = () => A.copy(ftext());
-  V().querySelectorAll('[data-memo]').forEach(b => b.onclick = () => { const p = f.partners.find(x => x.id === b.dataset.memo); const v = prompt('メモ（この端末だけに保存。40文字まで）', p.memo || ''); if (v === null) return; p.memo = v.trim().slice(0, 40); A.save(); keep(() => viewSwap(sub)); });
-  V().querySelectorAll('[data-unp]').forEach(b => b.onclick = () => { if (!confirm('提携を解除しますか？（この牧場からの牛カードは受け取れなくなります）')) return; f.partners = f.partners.filter(p => p.id !== b.dataset.unp); A.save(); keep(() => viewSwap(sub)); });
-  const mk = $('mkc'); if (mk) mk.onclick = async () => {
-    const c = f.herd.find(x => x.id === $('mc').value); const p = f.partners.find(x => x.id === $('sp').value); const mode = $('sm').value;
-    if (!c || !p) return;
-    if (!confirm(mode === 'give' ? `${c.name}を ${p.n} にゆずります。牧場からいなくなり、取り消せません。よろしいですか？` : `${c.name}を ${p.n} に預けます。14日後に帰ってきます。カードを作ると取り消せません。よろしいですか？`)) return;
-    const cc = await cowCardCode(c, p, mode);
-    f.herd = f.herd.filter(x => x !== c);
-    if (mode === 'lend') f.away.push({ cow: c, until: SH.addDays(today(), 14), to: p.n });
-    $('mkc').disabled = true; [...$('mc').options].forEach(o => { if (o.value === c.id) o.remove(); });
-    $('cowOut').innerHTML = `<canvas id="ccv" style="width:100%;border-radius:8px;border:1px solid var(--line);margin-top:8px"></canvas><div class="row" style="margin-top:6px"><button class="btn pri" id="cimg">画像で送る</button><button class="btn" id="cline">LINEで文字を送る</button><button class="btn" id="ccp">コピー</button></div><p class="muted small">${esc(p.n)} あて。読み込めるのは1回だけ・30日以内です。</p>`;
-    const text = `【牛カード】${f.name || 'わたしの牧場'}の「${c.name}」を ${p.n} へ${mode === 'give' ? 'ゆずります' : '預けます（14日間）'}。\nこのメッセージをコピーして、アプリの「農場 → 交流」の②に貼り付けて読み込んでください。\n${baseUrl()}#farm/swap/${cc}`;
-    await drawCard($('ccv'), { kind: 'cow', name: c.name, lines: [`${F.breeds[c.breed].label}・${STN[stageOf(c)]}${c.parity ? `・${c.parity}産` : ''}`, `${f.name || 'わたしの牧場'} → ${p.n}（${mode === 'give' ? 'ゆずる' : '預ける'}）`, c.prize ? `🏆 ${c.prize}` : `牧場ID ${f.uid}`], qr: baseUrl() + '#farm/swap/' + cc, img: srcOf(c), foot: '提携牧場あて・1回だけ読み込めます' });
-    f.sentLog.unshift({ d: today(), cow: c.name, to: p.n, m: mode, text }); f.sentLog = f.sentLog.slice(0, 5); A.save();
-    $('cimg').onclick = () => shareCard($('ccv'), 'ushi-card.png', text);
-    $('cline').onclick = () => lineShare(text);
-    $('ccp').onclick = () => A.copy(text);
-  };
-  V().querySelectorAll('[data-re]').forEach(b => b.onclick = () => A.copy(f.sentLog[+b.dataset.re].text));
+  <p class="muted small">ほかの牧場との提携・牛の預け合いは、オンラインで行います（農場 →「🤝 提携する」）。</p>`;
   $('rd').onclick = () => readCode($('pc').value);
   $('cam').onclick = startCam;
   $('imgPick').onchange = e => { const fl = e.target.files[0]; if (fl) readImage(fl); };
   bindGiftBox();
   if (code) {
     const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
-    if (!standalone) $('res').insertAdjacentHTML('beforebegin', `<div class="say small" style="margin:8px 0">ホーム画面のアイコンからこのアプリを使っている場合、読み込みはアプリ側でしてください（ブラウザとアプリは記録が別です）。<br>下のボタンでコードをコピー → アプリの「農場 → 交流」の②に貼り付けて「読み込む」。</div><button class="btn block" id="cpcode">コードをコピー</button>`);
+    if (!standalone) $('res').insertAdjacentHTML('beforebegin', `<div class="say small" style="margin:8px 0">ホーム画面のアイコンからこのアプリを使っている場合、読み込みはアプリ側でしてください（ブラウザとアプリは記録が別です）。<br>下のボタンでコードをコピー → アプリの「農場 → 設定 → プレゼント・研修会コード」に貼り付けて「読み込む」。</div><button class="btn block" id="cpcode">コードをコピー</button>`);
     const cc = $('cpcode'); if (cc) cc.onclick = () => A.copy(decodeURIComponent(code));
     readCode(decodeURIComponent(code)); return;
   }
@@ -1381,128 +1292,330 @@ async function startCam() {
 }
 function stopCam() { if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; }
 async function readCode(code) {
-  try { swapIn = await decodeAny(code); showIn(); const r = $('res'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'center' }); } catch (e) { $('res').innerHTML = `<p class="small" style="color:var(--red)">${esc(e.message)}</p>`; }
+  try { swapIn = await decodeAny(code); showIn(); const r = $('res'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'center' }); } catch (e) { swapIn = null; $('res').innerHTML = `<p class="small" style="color:var(--red)">${esc(e.message)}</p>`; }
 }
 async function showIn() {
-  const { kind, obj, raw } = swapIn; const el = $('res'); if (!el) return;
+  const { obj, raw } = swapIn; const el = $('res'); if (!el) return;
   const key = today() + ':' + hash(raw);
   const used = !!f.codes[key];
-  if (kind === 'SHT1') {
-    const gift = obj.g && F.shop.find(s => s.id === obj.g && s.gift);
-    if (gift) {
-      const ok = await SH.giftVerify(obj, F.giftPub);
-      const bad = !ok ? 'このコードは正しくありません（発行用キーで作られたものではないか、書き換えられています）'
-        : (F.revokedGifts || []).includes(obj.id) ? 'このコードは使えなくなりました（贈った人に新しいコードを頼んでください）'
-        : obj.exp && today() > obj.exp ? `受け取り期限（${obj.exp}）を過ぎています`
-        : obj.to && obj.to !== f.uid ? 'このプレゼントは別の牧場あてです（牧場IDが違います）'
-        : (f.giftIds || []).includes(obj.id) ? 'このプレゼントは受け取り済みです' : '';
-      if (bad) { el.innerHTML = `<div class="card small" style="color:var(--red)">${esc(bad)}</div>`; return; }
-      const have = gift.kind === 'fac' && !!f.fac[gift.id];
-      const grantNote = gift.kind === 'grant' ? `<p class="small">届く設備：${(gift.facs || gift.fac || []).map(id => esc((F.shop.find(x => x.id === id) || {}).label || id) + (f.fac[id] ? '（持っているので学習ポイントに換算）' : '')).join('、')}</p>` : '';
-      el.innerHTML = `<div class="card" style="text-align:center">${pic(gift.img, gift.emoji, 'spr lg', gift.label)}<h3>🎁 ${esc(gift.label)}</h3>
-      <p class="small">${esc(obj.m || '')}</p><p class="small muted">${esc(gift.desc)}</p>${grantNote}${obj.exp ? `<p class="small muted">受け取り期限：${esc(obj.exp)}</p>` : ''}
-      <button class="btn pri block" id="ap" ${have ? 'disabled' : ''}>${have ? '受け取り済みです' : '受け取る'}</button></div>`;
-      const ap = $('ap'); if (ap) ap.onclick = () => {
-        f.giftIds = (f.giftIds || []).concat(obj.id || '');
-        if (gift.kind === 'stock') {
-          const g = gift.grant || {};
-          if (g.rough) { f.stock.roughQ = (f.stock.roughQ * f.stock.rough + (g.q || 0.8) * g.rough) / (f.stock.rough + g.rough); f.stock.rough += g.rough; }
-          if (g.conc) f.stock.conc += g.conc;
-          if (g.coat || g.hoof) all().forEach(c => { c.coat = clamp(c.coat + (g.coat || 0), 0, 100); c.hoof = clamp(c.hoof + (g.hoof || 0), 0, 100); });
-          if (g.lp) earn(g.lp);
-        } else if (gift.kind === 'item') {
-          Object.entries(gift.items || {}).forEach(([k, n]) => { f.items[k] = (f.items[k] || 0) + n; });
-          if (gift.grantLp) earn(gift.grantLp);
-        } else if (gift.kind === 'grant') {
-          let back = 0;
-          (gift.facs || gift.fac || []).forEach(id => { const it = F.shop.find(x => x.id === id); if (f.fac[id]) back += Math.round((it ? it.cost : 0) * 0.5); else f.fac[id] = today(); });
-          if (back) { earn(back); f.msg.push(`すでに持っている設備は、学習ポイント${back}LPに換算しました`); }
-        } else if (gift.kind === 'sire') {
-          if (!sireById(gift.sire.id)) f.sires.unshift(Object.assign({ from: '寄付記念' }, gift.sire));
-          f.names[gift.sire.id] = gift.sire.name;
-        } else f.fac[gift.id] = today();
-        f.gifts = (f.gifts || []).concat({ id: gift.id, d: today() });
-        f.msg.push(`🎁 ${gift.label}が牧場に届きました`); A.save(); swapIn = null; location.hash = '#farm';
-      };
-      return;
-    }
-    el.innerHTML = `<div class="card">${pic('seminar', '🎓', 'spr md')}<b>${esc(obj.n || '研修会')}</b><p class="small">${obj.lp ? `支援 ${obj.lp}LP・` : ''}${obj.s ? `限定種雄牛「${esc(obj.s.name)}」・` : ''}${obj.cat ? `テーマ「${esc(A.catLabel(obj.cat))}」の出題` : ''}</p>
-    <button class="btn pri block" id="ap" ${used ? 'disabled' : ''}>${used ? '今日は受け取り済み' : '受け取る'}</button></div>`;
+  const gift = obj.g && F.shop.find(s => s.id === obj.g && s.gift);
+  if (gift) {
+    const ok = await SH.giftVerify(obj, F.giftPub);
+    const bad = !ok ? 'このコードは正しくありません（発行用キーで作られたものではないか、書き換えられています）'
+      : (F.revokedGifts || []).includes(obj.id) ? 'このコードは使えなくなりました（贈った人に新しいコードを頼んでください）'
+      : obj.exp && today() > obj.exp ? `受け取り期限（${obj.exp}）を過ぎています`
+      : obj.to && obj.to !== f.uid ? 'このプレゼントは別の牧場あてです（牧場IDが違います）'
+      : (f.giftIds || []).includes(obj.id) ? 'このプレゼントは受け取り済みです' : '';
+    if (bad) { el.innerHTML = `<div class="card small" style="color:var(--red)">${esc(bad)}</div>`; return; }
+    const have = gift.kind === 'fac' && !!f.fac[gift.id];
+    const grantNote = gift.kind === 'grant' ? `<p class="small">届く設備：${(gift.facs || gift.fac || []).map(id => esc((F.shop.find(x => x.id === id) || {}).label || id) + (f.fac[id] ? '（持っているので学習ポイントに換算）' : '')).join('、')}</p>` : '';
+    el.innerHTML = `<div class="card" style="text-align:center">${pic(gift.img, gift.emoji, 'spr lg', gift.label)}<h3>🎁 ${esc(gift.label)}</h3>
+    <p class="small">${esc(obj.m || '')}</p><p class="small muted">${esc(gift.desc)}</p>${grantNote}${obj.exp ? `<p class="small muted">受け取り期限：${esc(obj.exp)}</p>` : ''}
+    <button class="btn pri block" id="ap" ${have ? 'disabled' : ''}>${have ? '受け取り済みです' : '受け取る'}</button></div>`;
     const ap = $('ap'); if (ap) ap.onclick = () => {
-      f.codes[key] = 1; if (obj.lp) earn(Math.min(100, obj.lp));
-      if (obj.s && !sireById(obj.s.id)) f.sires.push(Object.assign({ price: 5, lv: 1, breed: 'hol', from: obj.n || '研修会', t: {} }, obj.s));
-      A.save(); swapIn = null;
-      if (obj.cat) A.startCat(obj.cat); else { A.toast('受け取りました'); location.hash = '#farm'; }
+      f.giftIds = (f.giftIds || []).concat(obj.id || '');
+      if (gift.kind === 'stock') {
+        const g = gift.grant || {};
+        if (g.rough) { f.stock.roughQ = (f.stock.roughQ * f.stock.rough + (g.q || 0.8) * g.rough) / (f.stock.rough + g.rough); f.stock.rough += g.rough; }
+        if (g.conc) f.stock.conc += g.conc;
+        if (g.coat || g.hoof) all().forEach(c => { c.coat = clamp(c.coat + (g.coat || 0), 0, 100); c.hoof = clamp(c.hoof + (g.hoof || 0), 0, 100); });
+        if (g.lp) earn(g.lp);
+      } else if (gift.kind === 'item') {
+        Object.entries(gift.items || {}).forEach(([k, n]) => { f.items[k] = (f.items[k] || 0) + n; });
+        if (gift.grantLp) earn(gift.grantLp);
+      } else if (gift.kind === 'grant') {
+        let back = 0;
+        (gift.facs || gift.fac || []).forEach(id => { const it = F.shop.find(x => x.id === id); if (f.fac[id]) back += Math.round((it ? it.cost : 0) * 0.5); else f.fac[id] = today(); });
+        if (back) { earn(back); f.msg.push(`すでに持っている設備は、学習ポイント${back}LPに換算しました`); }
+      } else if (gift.kind === 'sire') {
+        if (!sireById(gift.sire.id)) f.sires.unshift(Object.assign({ from: '寄付記念' }, gift.sire));
+        f.names[gift.sire.id] = gift.sire.name;
+      } else f.fac[gift.id] = today();
+      f.gifts = (f.gifts || []).concat({ id: gift.id, d: today() });
+      f.msg.push(`🎁 ${gift.label}が牧場に届きました`); A.save(); swapIn = null; location.hash = '#farm';
     };
     return;
   }
-  if (kind === 'SHF1') {
-    if (obj.id === f.uid) { el.innerHTML = '<p class="small">自分の牧場カードです。</p>'; return; }
-    const ex = f.partners.find(p => p.id === obj.id);
-    const keyChg = ex && ex.pub && (ex.pub.x !== obj.x || ex.pub.y !== obj.y); const nameChg = ex && ex.n !== String(obj.n || '').slice(0, 20);
-    el.innerHTML = `<div class="card" style="margin-top:8px">${pic('handshake', '🤝', 'spr md')}<b>${esc(obj.n)}</b><div class="small muted">牧場Lv${obj.lv}・${esc(obj.ti || '')}・ID ${esc(obj.id)}</div>
-      <button class="btn pri block" id="pt" style="margin-top:6px">${ex ? '提携済み（最新の情報に更新する）' : '提携牧場に登録する'}</button>
-      ${ex ? `<p class="small">${nameChg ? `牧場名が「${esc(ex.n)}」から変わっています。` : ''}更新しても、提携とメモ${ex.memo ? `（${esc(ex.memo)}）` : ''}はそのまま残ります。</p>` : ''}
-      ${keyChg ? '<p class="small" style="color:var(--red)">この牧場の署名キーが前と変わっています（相手がデータを作り直した場合などに起きます）。心当たりがあるときだけ更新してください。</p>' : ''}
-      <p class="muted small">相手があなたの牧場カードを読み込むと、お互いに牛を送り合えます。</p></div>`;
-    $('pt').onclick = () => {
-      if (!ex && f.partners.length >= 30) { A.toast('提携牧場は30軒までです'); return; }
-      const rec = { id: obj.id, n: String(obj.n || '').slice(0, 20), lv: obj.lv, ti: obj.ti || '', pub: { x: obj.x, y: obj.y }, d: today() };
-      if (ex) { rec.u = today(); rec.d = ex.d || rec.d; Object.assign(ex, rec); } else { f.partners.push(rec); f.ev.gw = clamp(f.ev.gw + 2, 0, 100); }
-      if (!f.friends.includes(obj.id)) f.friends.push(obj.id);
-      A.save(); swapIn = null; A.toast(ex ? `${rec.n}の情報を更新しました` : `${rec.n}と提携しました`); keep(() => viewSwap());
-    };
-    return;
+  el.innerHTML = `<div class="card">${pic('seminar', '🎓', 'spr md')}<b>${esc(obj.n || '研修会')}</b><p class="small">${obj.lp ? `支援 ${obj.lp}LP・` : ''}${obj.s ? `限定種雄牛「${esc(obj.s.name)}」・` : ''}${obj.cat ? `テーマ「${esc(A.catLabel(obj.cat))}」の出題` : ''}</p>
+  <button class="btn pri block" id="ap" ${used ? 'disabled' : ''}>${used ? '今日は受け取り済み' : '受け取る'}</button></div>`;
+  const ap = $('ap'); if (ap) ap.onclick = () => {
+    f.codes[key] = 1; if (obj.lp) earn(Math.min(100, obj.lp));
+    if (obj.s && !sireById(obj.s.id)) f.sires.push(Object.assign({ price: 5, lv: 1, breed: 'hol', from: obj.n || '研修会', t: {} }, obj.s));
+    A.save(); swapIn = null;
+    if (obj.cat) A.startCat(obj.cat); else { A.toast('受け取りました'); location.hash = '#farm'; }
+  };
+}
+
+/* ---------- オンライン交流（worker/ の API。FARM_DESIGN.md 12.7） ---------- */
+const LOCALHOST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+function apiBase() {
+  let u = F.api || '';
+  if (LOCALHOST) {     // 開発用：localhost で開いたときだけ上書きできる（公開サイトでは無視）
+    try { const q = new URLSearchParams(location.search).get('api'); if (q) localStorage.setItem('shiryo.api', q); u = localStorage.getItem('shiryo.api') || u; } catch (e) { /* なし */ }
   }
-  if (kind === 'SHC1') { el.innerHTML = '<p class="small" style="color:var(--red)">古い形式の牛カードです。牧場カードを交換して提携してから、新しい牛カードを送ってもらってください。</p>'; return; }
-  let pl; try { pl = JSON.parse(obj.p); } catch (e) { el.innerHTML = '<p class="small" style="color:var(--red)">牛カードを読めませんでした。</p>'; return; }
-  const partner = f.partners.find(p => p.id === pl.from);
-  const bad = pl.from === f.uid ? '自分で作った牛カードです。'
-    : !partner ? `提携していない牧場（${esc(pl.fn || '')}）からの牛カードです。先に、お互いの牧場カードを読み込んで提携してください。`
-    : pl.to !== f.uid ? 'この牛カードは、別の牧場あてです。'
-    : !(await verifyText(obj.p, obj.s, partner.pub)) ? 'この牛カードは正しくありません（書き換えられているか、提携した牧場のものではありません）。'
-    : f.cardsUsed.includes(pl.nid) ? 'この牛カードは読み込み済みです（1枚につき1回だけ）。'
-    : SH.daysBetween(pl.d, today()) > 30 ? 'この牛カードは期限（30日）を過ぎています。' : '';
-  if (bad) { el.innerHTML = `<div class="card small" style="color:var(--red);margin-top:8px">${bad}</div>`; return; }
-  const c = pl.c; const fromName = partner.n;
+  return String(u).replace(/\/+$/, '');
+}
+const NET = { data: null, at: 0, off: 0, busy: null };
+const ymd = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function netDown() { const e = new Error('いまは通信できません。電波のよい所で、もう一度開いてください。'); e.code = 'net'; return e; }
+async function api(path, body) {
+  const base = apiBase(); if (!base) throw new Error('オンライン交流は準備中です');
+  if (navigator.onLine === false) throw netDown();
+  const txt = JSON.stringify(body || {});
+  for (let i = 0; i < 2; i++) {
+    const t = String(Date.now() + NET.off);
+    const sig = await signText(`POST\n${path}\n${t}\n${txt}`);
+    const ac = typeof AbortController === 'function' ? new AbortController() : null; const tm = ac && setTimeout(() => ac.abort(), 12000);
+    let r, j;
+    try { r = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Farm-Id': f.uid, 'X-Farm-Time': t, 'X-Farm-Sig': sig }, body: txt, signal: ac ? ac.signal : undefined, cache: 'no-store' }); j = await r.json(); }
+    catch (e) { throw netDown(); } finally { if (tm) clearTimeout(tm); }
+    if (j && typeof j.now === 'number') NET.off = j.now - Date.now();     // 端末の時計がずれていても通るように
+    if (j && j.error === 'time' && i === 0) continue;
+    if (!j || !j.ok) { const e = new Error((j && j.msg) || 'うまくいきませんでした'); e.code = (j && j.error) || 'err'; throw e; }
+    return j;
+  }
+  throw new Error('端末の時刻を確かめてください');
+}
+const profile = k => ({ n: (f.name || 'わたしの牧場').slice(0, 20), lv: farmLv(), ti: title().slice(0, 20), x: k.x, y: k.y });
+/* 牛のデータは必要な項目だけ送る */
+const cowCard = c => ({ id: c.id, n: String(c.name || '').slice(0, 20), b: c.breed, t: c.t, a: c.anc || {}, st: stageOf(c), p: String(c.prize || '').slice(0, 30), pa: c.parity || 0, lk: c.look || 0, ag: Math.round(c.age || 0), f: c.F || 0, bc: c.bcs, sr: typeof c.sire === 'string' ? c.sire : '', dm: typeof c.dam === 'string' ? c.dam : '' });
+function cowFromCard(c, fromName) {
+  const nc = newCow({ id: c.id, name: c.n, breed: c.b, sex: 'F', t: c.t, anc: c.a || {}, parity: c.pa || 0, age: c.ag || 60, F: c.f || 0, bcs: c.bc || 3.25, look: c.lk || 1, sire: c.sr || undefined, dam: c.dm || undefined, from: fromName });
+  if (nc.parity >= 1) { nc.dim = 12; nc.calv = [f.careDays - 12]; }
+  return nc;
+}
+/* 同期：農場トップ（1分に1回まで）と交流画面を開いたときだけ。ポーリングはしない */
+function sync(force) {
+  if (!apiBase()) return Promise.resolve(null);
+  if (!force && NET.data && Date.now() - NET.at < 60000) return Promise.resolve(NET.data);
+  if (NET.busy) return NET.busy;
+  NET.busy = (async () => {
+    try {
+      const k = await ensureKey(); let d;
+      try { d = await api('/v1/sync', { p: profile(k) }); }
+      catch (e) {
+        if (e.code !== 'taken' || f.reg) throw e;
+        f.uid = uid() + uid().slice(0, 2); A.save();      // まだ登録前で、IDがほかの牧場と重なったときだけ作り直す
+        d = await api('/v1/sync', { p: profile(k) });
+      }
+      f.reg = 1;
+      if (f.linkMig && f.linkMig.ids.length) d = await migrateLinks(d);
+      await afterSync(d);
+      NET.data = d; NET.at = Date.now();
+      return d;
+    } finally { NET.busy = null; }
+  })();
+  return NET.busy;
+}
+/* カード時代の提携牧場は、初回同期で相手への申し込みとして送る（相手も送れば成立） */
+async function migrateLinks(d) {
+  const known = new Set([...d.partners, ...d.reqOut].map(p => p.id));
+  const inIds = new Set(d.reqIn.map(p => p.id));
+  let ids = f.linkMig.ids.filter(id => !known.has(id)); let changed = false;
+  for (let i = 0; i < ids.length && i < 32; i += 8) {
+    const r = await api('/v1/link/request', { ids: ids.slice(i, i + 8) });
+    Object.entries(r.res || {}).forEach(([id, st]) => { if (st !== 'nf' && st !== 'retry') { ids = ids.map(x => x === id ? null : x); changed = true; } });
+  }
+  ids.forEach(id => { if (id && inIds.has(id)) changed = true; });
+  f.linkMig.ids = ids.filter(Boolean);
+  if (!f.linkMig.ids.length || today() > f.linkMig.until) delete f.linkMig;
+  A.save();
+  return changed ? api('/v1/sync', {}) : d;
+}
+async function afterSync(d) {
+  d.partners.forEach(p => { if (!f.friends.includes(p.id)) { f.friends.push(p.id); f.ev.gw = clamp(f.ev.gw + 2, 0, 100); } });
+  // 送信の途中で通信が切れた牛：サーバーに届いていたら群から離す
+  if (f.sending) { if (d.sent.some(s => s.id === f.sending.id)) finishSend(f.sending); else f.sending = null; }
+  d.ret = 0;
+  for (const s of d.sent) {
+    const o = f.outbox.find(x => x.id === s.id); if (o) o.st = s.st;
+    if (!s.back) continue;
+    try {
+      const r = await api('/v1/cow/back', { id: s.id });       // サーバー側で1回だけ成立
+      const c = (o && o.cow) || cowFromCard(r.cow, f.name || 'わたしの牧場');
+      if (!all().some(x => x.id === c.id)) f.herd.push(c);
+      f.msg.push(`🐄 ${c.name}は、${s.tn || '相手の牧場'}に${s.st === 'no' ? '断られた' : '14日間受け取られなかった'}ので、牧場に戻ってきました`);
+      if (o) { o.st = 'back'; delete o.cow; } s.st = 'back'; s.back = false; d.ret++;
+    } catch (e) { if (e.code === 'net') break; }
+  }
+  f.net = { p: d.partners.length, rq: d.reqIn.length, cw: d.inbox.length, d: today() };
+  A.save();
+}
+function finishSend(s) {
+  const c = f.herd.find(x => x.id === s.cid); f.sending = null;
+  if (!c) { A.save(); return; }
+  f.herd = f.herd.filter(x => x !== c);
+  if (s.m === 'lend') f.away.push({ cow: c, until: SH.addDays(today(), 14), to: s.tn, tid: s.id });
+  f.outbox.unshift({ id: s.id, m: s.m, to: s.to, tn: s.tn, cn: c.name, d: s.d, st: 'wait', cow: s.m === 'give' ? c : undefined });
+  f.outbox = f.outbox.filter((o, i) => i < 15 || o.cow);
+  A.save();
+}
+async function sendCow(c, p, mode) {
+  if (f.sending) await sync(true);
+  const tid = ('T' + uid() + uid() + uid()).replace(/[^A-Z0-9]/g, '');
+  f.sending = { id: tid, cid: c.id, m: mode, to: p.id, tn: p.n, d: today() }; A.save();
+  try { await api('/v1/cow/send', { id: tid, to: p.id, m: mode, cow: cowCard(c) }); }
+  catch (e) { if (e.code !== 'net') { f.sending = null; A.save(); } throw e; }
+  finishSend(f.sending);
+}
+/* 農場トップのタイル */
+function tileText() {
+  const n = f.net || {}; const on = !!apiBase();
+  return {
+    tP: !on ? '準備中' : n.rq ? `<b style="color:var(--red)">申し込み ${n.rq}件</b>` : n.p ? `提携 ${n.p}軒` : '牧場IDで申し込む',
+    tL: f.away.length ? `${f.away.length}頭 預け中` : '牛を預ける',
+    tG: '提携牧場へ',
+    tI: n.cw && on ? `<b style="color:var(--red)">${n.cw}頭 届いています</b>` : '届いた牛を見る'
+  };
+}
+function homeSync() {
+  if (!apiBase()) return;
+  sync(false).then(d => {
+    if (!d || (location.hash || '#farm') !== '#farm' || !$('tI')) return;
+    if (d.ret) { d.ret = 0; keep(viewHome); return; }
+    const t = tileText(); Object.keys(t).forEach(k => { const e = $(k); if (e) e.innerHTML = t[k]; });
+  }).catch(() => { /* 通信できなくても、ほかの機能には影響させない */ });
+}
+function syncProfile() {
+  if (!apiBase() || !f.reg) return;
+  NET.at = 0; ensureKey().then(k => api('/v1/farm', { p: profile(k) })).catch(() => {});
+}
+function inviteText() {
+  return `【飼料作物 現場ハンドブック】\n「${f.name || 'わたしの牧場'}」と提携しませんか？\n牧場ID：${f.uid}\nアプリの「農場 → 🤝 提携する」で、このIDを入れて申し込んでください。このリンクを開くとIDが入ります：\n${baseUrl()}#farm/swap/p/${f.uid}`;
+}
+const ST_LABEL = (s) => ({
+  wait: `受け取り待ち（${ymd(s.exp)}まで）`,
+  taken: s.how === 'sire' ? '血統として使われました' : s.m === 'lend' ? '預かってもらっています' : '受け取られました',
+  no: s.m === 'give' ? '断られました' : '断られました（14日後に帰ってきます）',
+  exp: s.m === 'give' ? '受け取られませんでした' : '受け取られませんでした（14日後に帰ってきます）',
+  back: '戻ってきました'
+}[s.st] || s.st);
+let swapTok = 0;
+function viewSwap(sub, arg) {
+  if (sub && /^SH|%/.test(sub)) return viewGift(sub);      // 以前のリンク（#farm/swap/<コード>）はプレゼントの読み込みへ
+  sub = ['p', 'lend', 'give', 'in'].includes(sub) ? sub : '';
+  V().innerHTML = back() + `<h2>${{ p: '🤝 他の牧場と提携する', lend: '🚚 預託放牧に出す', give: '🐄 牛をゆずる', in: '📥 届いた牛を受け入れる' }[sub] || '🤝 交流（提携牧場）'}</h2>
+  ${sub ? '<p class="small"><a href="#farm/swap">交流のすべての項目を見る</a></p>' : ''}
+  <div id="sw"><div class="card small muted">通信中…</div></div>
+  <a class="btn block" href="#farm/gift" style="margin-top:10px">🎁 プレゼント・研修会コードを読み込む</a>`;
+  if (!apiBase()) { $('sw').innerHTML = '<div class="card"><b>オンライン交流は準備中です</b><p class="small">準備ができると、牧場IDで提携して、牛を預けたり、ゆずったりできるようになります。</p></div>'; return; }
+  const tok = ++swapTok; const st = { arg: String(arg || '').slice(0, 16) };
+  const draw = () => sync(true).then(d => { if (tok === swapTok && $('sw')) { const y = window.scrollY; renderSwap(sub, d, st, draw); window.scrollTo(0, y); } })
+    .catch(e => { if (tok === swapTok && $('sw')) { $('sw').innerHTML = `<div class="card"><b>${e.code === 'net' ? 'いまは通信できません' : 'うまくいきませんでした'}</b><p class="small">${esc(e.message)}</p><button class="btn" id="retry">もう一度</button><p class="muted small">学習やお世話は、通信できなくてもそのまま使えます。</p></div>`; $('retry').onclick = () => { $('sw').innerHTML = '<div class="card small muted">通信中…</div>'; draw(); }; } });
+  draw();
+}
+function renderSwap(sub, d, st, redraw) {
+  const show = k => !sub || { p: 'id,req,rin,rout,ptn', lend: 'send', give: 'send', in: 'inbox' }[sub].split(',').includes(k);
+  const P = d.partners; const sendable = f.herd.filter(c => c.sex === 'F' && c.breed !== 'f1'); const mode = sub === 'give' ? 'give' : 'lend';
+  const who = p => `<b>${esc(p.n || '（名前なし）')}</b> <span class="small muted">Lv${p.lv}・${esc(p.ti || '')}・ID ${esc(p.id)}</span>`;
+  const h = [];
+  if (show('inbox')) h.push(`<div class="card"><b>📥 届いている牛（${d.inbox.length}頭）</b>
+    ${d.inbox.length ? d.inbox.map((it, i) => `<div class="row" style="align-items:center;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><div style="flex:1;min-width:0" class="small"><b>${esc(it.cow.n)}</b>（${esc(it.fn || '提携牧場')}から・${it.m === 'give' ? 'ゆずる' : '預ける'}）<br><span class="muted">${ymd(it.exp)}まで受け取れます</span></div><button class="btn pri" data-see="${i}" style="flex:0 0 auto">見る</button></div>`).join('') : '<p class="small muted">いま届いている牛はいません。</p>'}
+    <div id="cowres"></div></div>`);
+  if (show('rin') && (d.reqIn.length || sub === 'p')) h.push(`<div class="card"><b>📨 届いた申し込み（${d.reqIn.length}件）</b>
+    ${d.reqIn.length ? d.reqIn.map(p => `<div style="border-top:1px solid var(--line);padding:6px 0">${pic('handshake', '🤝', 'tiny')} ${who(p)}<div class="row" style="margin-top:4px"><button class="btn pri" data-acc="${esc(p.id)}">承認する</button><button class="btn" data-dec="${esc(p.id)}">断る</button></div></div>`).join('') : '<p class="small muted">届いている申し込みはありません。</p>'}</div>`);
+  if (show('id')) h.push(`<div class="card"><b>あなたの牧場ID</b><div style="font:700 26px ui-monospace,monospace;letter-spacing:2px;margin:4px 0">${esc(f.uid)}</div>
+    <p class="small">このIDをLINEなどで相手に送り、相手のアプリで申し込んでもらいます。相手のIDをもらったときは、下の欄から申し込みます。</p>
+    <div class="row"><button class="btn pri" id="idLine">LINEで送る</button>${navigator.share ? '<button class="btn" id="idShare">ほかのアプリで送る</button>' : ''}<button class="btn" id="idCopy">コピー</button></div></div>`);
+  if (show('req')) h.push(`<div class="card"><b>相手の牧場IDで申し込む</b>
+    <div class="row" style="flex-wrap:nowrap;margin-top:6px"><input type="text" id="pid" maxlength="16" autocapitalize="characters" autocomplete="off" placeholder="例：AB12CD" value="${esc(st.arg)}" style="flex:1;min-width:0"><button class="btn pri" id="preq">申し込む</button></div><div id="pmsg" class="small"></div>
+    <p class="muted small">相手が承認すると提携が成立します（お互いに申し込んだときも成立）。提携は30軒まで。牧場名は任意です（本名・所属は入れないでください）。</p></div>`);
+  if (show('rout') && d.reqOut.length) h.push(`<div class="card"><b>申し込み中（${d.reqOut.length}件）</b>${d.reqOut.map(p => `<div class="row" style="align-items:center;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><div style="flex:1;min-width:0">${who(p)}<div class="small muted">申し込み ${ymd(p.d)}・相手の承認待ち</div></div><button class="btn" data-can="${esc(p.id)}">取り消す</button></div>`).join('')}</div>`);
+  if (show('ptn')) h.push(`<div class="card"><b>提携牧場（${P.length}/30軒）</b>
+    ${P.length ? P.map(p => `<div class="row" style="align-items:center;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><div style="flex:1;min-width:0">${pic('handshake', '🤝', 'tiny')} ${who(p)}
+      <div class="small muted">提携 ${ymd(p.d)}</div><div class="small">📝 ${f.memos[p.id] ? esc(f.memos[p.id]) : '<span class="muted">メモなし</span>'}</div></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><button class="btn" data-memo="${esc(p.id)}">メモ</button><button class="btn" data-unp="${esc(p.id)}">解除</button></div></div>`).join('') + '<p class="muted small">牧場名・Lv・称号は、相手がアプリを開くたびに最新になります。メモはこの端末だけに保存され、相手には送られません。</p>' : '<p class="small muted">まだ提携牧場はありません。</p>'}</div>`);
+  if (show('send')) h.push(`<div class="card"><b>🚚 牛を送る</b>（預ける・ゆずる）
+    ${P.length ? `<br><label class="small">送り先</label><select id="sp">${P.map(p => `<option value="${esc(p.id)}">${esc(p.n)}${f.memos[p.id] ? `（${esc(f.memos[p.id])}）` : ''}</option>`).join('')}</select>
+    ${sendable.length ? `<label class="small">送る牛（主役の牛は送れません）</label><select id="mc">${sendable.map(c => `<option value="${c.id}">${esc(c.name)}（${STN[stageOf(c)]}）</option>`).join('')}</select>
+    <label class="small">送り方</label><select id="sm"><option value="lend"${mode === 'lend' ? ' selected' : ''}>預ける（預託放牧。14日後に帰ってくる）</option><option value="give"${mode === 'give' ? ' selected' : ''}>ゆずる（相手の牧場の牛になる）</option></select>
+    <button class="btn pri block" id="mkc" style="margin-top:6px">この牛を送る</button><div id="smsg" class="small"></div>` : '<p class="small muted">送れる牛がいません（群に雌牛が生まれると送れます）。</p>'}
+    <p class="muted small">送った時点で、牛はあなたの牧場を離れます（取り消せません）。預けた牛は、相手が受け取らなくても14日後に帰ってきます。ゆずった牛は、相手が断るか14日間受け取らないと戻ってきます。</p>` : '<p class="small muted">提携牧場ができると、牛を送れます。<a href="#farm/swap/p">提携する</a></p>'}
+    ${f.away.length ? `<p class="small">預託に出している牛：${f.away.map(a => `${esc(a.cow.name)}（${esc(a.to)}・${a.until}まで）`).join('、')}</p>` : ''}
+    ${d.sent.length ? `<details class="small"${sub ? ' open' : ''}><summary>送った牛（${d.sent.length}頭）</summary>${d.sent.map(s => `<div style="margin-top:4px">${ymd(s.d)} ${esc(s.cn)} → ${esc(s.tn || s.to)}（${s.m === 'give' ? 'ゆずる' : '預ける'}）：<b>${esc(ST_LABEL(s))}</b></div>`).join('')}</details>` : ''}</div>`);
+  if (!sub) h.push('<p class="muted small">提携・交流した牧場が多いほど、生まれる子牛の能力に良い組合せが出やすくなります（上限あり）。</p>');
+  $('sw').innerHTML = h.join('');
+  const act = async (btn, fn, okMsg) => { btn.disabled = true; try { await fn(); if (okMsg) A.toast(okMsg); redraw(); } catch (e) { btn.disabled = false; A.toast(e.message); } };
+  const il = $('idLine'); if (il) il.onclick = () => lineShare(inviteText());
+  const is = $('idShare'); if (is) is.onclick = () => navigator.share({ text: inviteText() }).catch(() => {});
+  const ic = $('idCopy'); if (ic) ic.onclick = () => A.copy(inviteText());
+  const pr = $('preq'); if (pr) pr.onclick = async () => {
+    const id = $('pid').value.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!id) { $('pmsg').textContent = '牧場IDを入れてください'; return; }
+    if (id === f.uid) { $('pmsg').textContent = '自分の牧場IDです'; return; }
+    pr.disabled = true; $('pmsg').textContent = '送信中…';
+    try { const r = await api('/v1/link/request', { to: id }); A.toast(r.st === 'ok' ? '提携が成立しました' : '申し込みました。相手が承認すると提携が成立します'); if (location.hash.startsWith('#farm/swap/p/')) history.replaceState(null, '', '#farm/swap/p'); st.arg = ''; redraw(); }
+    catch (e) { pr.disabled = false; $('pmsg').innerHTML = `<span style="color:var(--red)">${esc(e.message)}</span>`; }
+  };
+  V().querySelectorAll('[data-acc]').forEach(b => b.onclick = () => act(b, () => api('/v1/link/accept', { id: b.dataset.acc }), '提携が成立しました'));
+  V().querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { if (confirm('この申し込みを断りますか？')) act(b, () => api('/v1/link/decline', { id: b.dataset.dec }), '断りました'); });
+  V().querySelectorAll('[data-can]').forEach(b => b.onclick = () => { if (confirm('申し込みを取り消しますか？')) act(b, () => api('/v1/link/remove', { id: b.dataset.can }), '取り消しました'); });
+  V().querySelectorAll('[data-unp]').forEach(b => b.onclick = () => { if (confirm('提携を解除しますか？（この牧場とは牛を送り合えなくなります。メモは残ります）')) act(b, () => api('/v1/link/remove', { id: b.dataset.unp }), '提携を解除しました'); });
+  V().querySelectorAll('[data-memo]').forEach(b => b.onclick = () => { const id = b.dataset.memo; const v = prompt('メモ（この端末だけに保存。40文字まで）', f.memos[id] || ''); if (v === null) return; if (v.trim()) f.memos[id] = v.trim().slice(0, 40); else delete f.memos[id]; A.save(); const y = window.scrollY; renderSwap(sub, d, st, redraw); window.scrollTo(0, y); });
+  V().querySelectorAll('[data-see]').forEach(b => b.onclick = () => showCow(d.inbox[+b.dataset.see], redraw));
+  const mk = $('mkc'); if (mk) mk.onclick = async () => {
+    const c = f.herd.find(x => x.id === $('mc').value); const p = P.find(x => x.id === $('sp').value); const m = $('sm').value;
+    if (!c || !p) return;
+    if (!confirm(m === 'give' ? `${c.name}を ${p.n} にゆずります。送った時点で牧場からいなくなり、取り消せません。よろしいですか？` : `${c.name}を ${p.n} に預けます。14日後に帰ってきます。送ると取り消せません。よろしいですか？`)) return;
+    mk.disabled = true; $('smsg').textContent = '送信中…';
+    try { await sendCow(c, p, m); A.toast(m === 'give' ? `${c.name}を ${p.n} に送りました` : `${c.name}を ${p.n} に預けました`); redraw(); }
+    catch (e) { mk.disabled = false; $('smsg').innerHTML = `<span style="color:var(--red)">${esc(e.message)}${e.code === 'net' ? '（牛は牧場に残っています）' : ''}</span>`; }
+  };
+  if (sub === 'in' && d.inbox.length === 1) showCow(d.inbox[0], redraw);
+}
+/* 届いた牛の受け入れ（預かる／群に迎える／血統を使う／断る）。受け取りはサーバー側で1回だけ成立 */
+function showCow(it, redraw) {
+  const el = $('cowres'); if (!el || !it) return;
+  const c = it.cow; const fromName = it.fn || '提携牧場';
   const ghost = { id: c.id, name: c.n, breed: c.b, sex: 'F', t: c.t, anc: c.a || {}, parity: c.pa || 0, age: [5, 30, 50, 60, 60][c.st] || 60, preg: 0, dry: false, bcs: 3.25, coat: 70, hoof: 80, scc: 1, gp: 0, look: c.lk || undefined };
   const ch = hash(c.id + f.uid); const compat = ch < 0.25 ? 'hard' : ch < 0.75 ? 'mid' : 'good';
   const cl = { hard: '難しい（馴染むのに時間がかかる）', mid: 'ふつう', good: '良い（一緒にいると発育がよく進む）' }[compat];
-  const give = pl.m === 'give'; const full = give ? all().length >= cap() : f.guests.length >= 2;
+  const give = it.m === 'give'; const full = give ? all().length >= cap() : f.guests.length >= 2;
   const gS = genScore(ghost); const mS = genScore(f.cow);
   el.innerHTML = `<div class="card" style="margin-top:8px"><div class="cow">${cowPic(ghost, 'ok', 'himg')}<div class="small"><b>${esc(c.n)}</b>（${esc(fromName)}から）<br>${esc((F.breeds[c.b] || F.breeds.hol).label)}・${STN[c.st] || ''}${c.p ? '・🏆' + esc(c.p) : ''}<br>あなたの牧場との相性：<b>${cl}</b></div></div>
   <div class="small">対抗審査（体型）：${esc(c.n)} ${Math.round(gS)}点 vs ${esc(f.cow.name)} ${Math.round(mS)}点 → ${gS > mS ? '相手の勝ち' : gS < mS ? 'あなたの勝ち' : '引き分け'}</div>
   <p class="small">${give ? `<b>${esc(fromName)}から、ゆずってもらう牛です。</b>` : `<b>${esc(fromName)}から、14日間預かる牛です。</b>`}</p>
-  <p class="small muted">どちらか一方を選びます（このカードは1回だけ使えます）。</p>
-  <div class="row" style="margin-top:6px"><button class="btn pri" id="gu" ${full ? 'disabled' : ''}>${give ? '牧場に迎える（群に加える）' : '預託放牧で預かる（14日）'}</button><button class="btn" id="si">血統を交配に使う</button></div>
+  <p class="small muted">どれか1つを選びます（受け取れるのは1回だけです）。</p>
+  <button class="btn pri block" id="gu" style="margin-top:6px" ${full ? 'disabled' : ''}>${give ? '牧場に迎える（群に加える）' : '預託放牧で預かる（14日）'}</button><div class="row" style="margin-top:6px"><button class="btn" id="si">血統を交配に使う</button><button class="btn" id="dn">断る</button></div>
   ${full ? `<p class="muted small">${give ? '牛舎がいっぱいで迎えられません（設備で牛舎を広げてください）。' : '預かり牛は2頭までです。'}</p>` : ''}<div id="acc"></div></div>`;
-  const markUsed = () => { f.cardsUsed.push(pl.nid); f.cardsUsed = f.cardsUsed.slice(-300); f.names[c.id] = c.n; };
+  if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+  const lock = v => ['gu', 'si', 'dn'].forEach(k => { const b = $(k); if (b) b.disabled = v || (k === 'gu' && full); });
+  const take = async how => {
+    try { const r = await api('/v1/cow/take', { id: it.id, how }); if (!f.friends.includes(r.fr)) f.friends.push(r.fr); f.names[r.cow.id] = r.cow.n; NET.at = 0; return r.cow; }
+    catch (e) { $('acc').innerHTML = `<p class="small" style="color:var(--red)">${esc(e.message)}</p>`; lock(false); return null; }
+  };
   const gu = $('gu'); if (gu) gu.onclick = () => {
     const q = F.acclim[Math.floor(rnd() * F.acclim.length)]; const opts = A.shuffle([q.a, ...q.wrong]);
-    $('gu').disabled = true; $('si').disabled = true;
+    lock(true);
     $('acc').innerHTML = `<div class="card" style="margin-top:8px"><b>受け入れの判断</b><p class="q">${esc(q.q)}</p>${opts.map(o => `<button class="btn opt" data-ac="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
-    $('acc').querySelectorAll('[data-ac]').forEach(b => b.onclick = () => {
+    $('acc').querySelectorAll('[data-ac]').forEach(b => b.onclick = async () => {
+      $('acc').querySelectorAll('[data-ac]').forEach(x => { x.disabled = true; });
       const ok = b.dataset.ac === q.a; const need = ok ? (compat === 'hard' ? 1 : 0) : (compat === 'hard' ? 3 : 2);
-      markUsed();
+      const cc = await take(give ? 'herd' : 'guest'); if (!cc) return;
       if (give) {
-        const nc = newCow({ id: c.id, name: c.n, breed: c.b, sex: 'F', t: c.t, anc: c.a || {}, parity: c.pa || 0, age: c.ag || ghost.age, F: c.f || 0, bcs: c.bc || 3.25, look: c.lk || 1, sire: c.sr || undefined, dam: c.dm || undefined, from: fromName });
-        if (nc.parity >= 1) { nc.dim = 12; nc.calv = [f.careDays - 12]; }
+        const nc = cowFromCard(cc, fromName);
         if (need) { nc.bcs = clamp(nc.bcs - 0.25 * need, 2, 4.5); nc.coat = 25; nc.scc = Math.min(4, 1 + need); }
         f.herd.push(nc); f.ev.gw = clamp(f.ev.gw + 2, 0, 100);
-        f.msg.push(need ? `${c.n}を迎えましたが、環境の変化でやせて毛づやも落ちています。毎日の給餌と手入れで立て直しましょう${ok ? '（相性が難しい牛でした）' : `（正しくは「${q.a}」）`}` : `${c.n}を群に迎えました。落ち着いて馴染んでいます。${q.why}`);
-        A.save(); swapIn = null; location.hash = '#farm'; return;
+        f.msg.push(need ? `${cc.n}を迎えましたが、環境の変化でやせて毛づやも落ちています。毎日の給餌と手入れで立て直しましょう${ok ? '（相性が難しい牛でした）' : `（正しくは「${q.a}」）`}` : `${cc.n}を群に迎えました。落ち着いて馴染んでいます。${q.why}`);
+        A.save(); location.hash = '#farm'; return;
       }
       f.guests.push(Object.assign(ghost, { until: SH.addDays(today(), 14), from: fromName, compat, need, adapt: need ? 'stress' : 'ok' }));
-      f.msg.push(need ? `${c.n}は環境の変化で落ち着かず、体調を崩しぎみです。毎日のお世話でブラッシングを${need}回すると馴染みます${ok ? '（相性が難しい牛でした）' : `（正しくは「${q.a}」）`}` : `${c.n}は落ち着いて牧場に馴染みました。${q.why}`);
-      A.save(); swapIn = null; location.hash = '#farm';
+      f.msg.push(need ? `${cc.n}は環境の変化で落ち着かず、体調を崩しぎみです。毎日のお世話でブラッシングを${need}回すると馴染みます${ok ? '（相性が難しい牛でした）' : `（正しくは「${q.a}」）`}` : `${cc.n}は落ち着いて牧場に馴染みました。${q.why}`);
+      A.save(); location.hash = '#farm';
     });
   };
-  const si = $('si'); if (si) si.onclick = () => {
-    markUsed();
-    const t = {}; F.traits.forEach(([k]) => { t[k] = r1((c.t[k] || 0) + 0.3 + gauss() * 0.3); });
-    const anc = { [c.id]: 1 }; Object.entries(c.a || {}).forEach(([a2, g]) => { if (g < 3) anc[a2] = g + 1; });
-    const sr = { id: 'P' + uid(), name: `${fromName}の${c.n}の息牛`, breed: c.b === 'wag' ? 'hol' : c.b, type: '交流血統', price: 5, lv: 1, t, anc, from: fromName };
-    f.sires.push(sr); f.sires = f.sires.slice(-12); A.save(); A.toast('種雄牛の候補に加えました'); swapIn = null; location.hash = '#farm/breed/herd';
+  $('si').onclick = async () => {
+    lock(true); const cc = await take('sire'); if (!cc) return;
+    const t = {}; F.traits.forEach(([k]) => { t[k] = r1(((cc.t || {})[k] || 0) + 0.3 + gauss() * 0.3); });
+    const anc = { [cc.id]: 1 }; Object.entries(cc.a || {}).forEach(([a2, g]) => { if (g < 3) anc[a2] = g + 1; });
+    const sr = { id: 'P' + uid(), name: `${fromName}の${cc.n}の息牛`, breed: cc.b === 'wag' ? 'hol' : cc.b, type: '交流血統', price: 5, lv: 1, t, anc, from: fromName };
+    f.sires.push(sr); f.sires = f.sires.slice(-12); A.save(); A.toast('種雄牛の候補に加えました'); location.hash = '#farm/breed/herd';
+  };
+  $('dn').onclick = async () => {
+    if (!confirm(`${c.n}を断りますか？${give ? '（牛は送り主の牧場に戻ります）' : '（預ける期間が終わると送り主に帰ります）'}`)) return;
+    lock(true);
+    try { await api('/v1/cow/decline', { id: it.id }); A.toast('断りました'); redraw(); }
+    catch (e) { lock(false); $('acc').innerHTML = `<p class="small" style="color:var(--red)">${esc(e.message)}</p>`; }
   };
 }
 
@@ -1653,6 +1766,7 @@ function viewSet() {
   V().innerHTML = back() + `<h2>⚙️ 設定</h2>
   <div class="card"><label class="small">牧場名（任意・本名や所属は入れない）</label><input type="text" id="fn" value="${esc(f.name)}" maxlength="20" placeholder="例：なかよし牧場"></div>
   ${giftBox()}
+  <a class="btn block" href="#farm/gift" style="margin-bottom:10px">🎁 プレゼント・研修会コードを読み込む</a>
   <div class="card"><label class="row" style="align-items:center"><input type="checkbox" id="sd" ${f.show ? 'checked' : ''}> 死亡までの日数を表示する</label><p class="muted small">オフでも、牛の様子（元気がない・不調・病気）は表示されます。</p></div>
   <div class="card"><b>おやすみ届</b>${pic('helper', '🧑‍🌾', 'tiny')}<p class="small">出張・休暇のあいだ、酪農ヘルパーが世話をします。期間中は体調が悪くなりません。回数の制限はありません（1回${F.health.restMax}日まで・延長できます）。</p>
   ${r ? `<p class="small">おやすみ届中：${r.from}〜${r.to}</p><div class="row"><button class="btn" id="ext">${F.health.restMax}日延長</button><button class="btn" id="end">今日で終える</button></div>`
@@ -1661,7 +1775,7 @@ function viewSet() {
   <a class="btn block" href="#farm/move">📲 記録の引き継ぎ（PC⇔スマホ）</a>
   <a class="btn block" href="#farm/rec" style="margin-top:8px">学習記録・集計コード</a>`;
   bindGiftBox();
-  $('fn').onchange = e => { f.name = e.target.value.trim().slice(0, 20); A.save(); };
+  $('fn').onchange = e => { f.name = e.target.value.trim().slice(0, 20); A.save(); syncProfile(); };
   $('sd').onchange = e => { f.show = e.target.checked; A.save(); };
   const rs = $('rs'); if (rs) rs.onclick = () => { const to = $('rt').value; if (!to || to < t) return; f.rests.push({ from: t, to }); A.save(); A.toast('おやすみ届を出しました'); keep(viewSet); };
   const ext = $('ext'); if (ext) ext.onclick = () => { r.to = SH.addDays(r.to, F.health.restMax); A.save(); keep(viewSet); };
