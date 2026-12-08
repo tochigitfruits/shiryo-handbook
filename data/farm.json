@@ -560,45 +560,220 @@
       "id": "gift-hay",
       "img": "good-hay",
       "emoji": "🌾",
-      "label": "応援の良質乾草セット（寄付記念）",
+      "label": "応援の良質乾草セット",
       "gift": true,
       "kind": "stock",
-      "hint": "目安：小口の支援",
+      "tier": 1,
+      "hint": "お気持ち",
       "grant": {
         "rough": 30,
         "q": 0.9,
         "lp": 30
       },
-      "desc": "良質な乾草（粗飼料30・品質90）と学習ポイント30をお届け"
+      "desc": "良質な乾草（粗飼料30・品質90）と学習ポイント30"
+    },
+    {
+      "id": "gift-helper",
+      "img": "item-helper-ticket",
+      "emoji": "🎫",
+      "label": "酪農ヘルパー無料券（3枚）",
+      "gift": true,
+      "kind": "item",
+      "tier": 1,
+      "hint": "お気持ち",
+      "items": {
+        "helper-ticket": 3
+      },
+      "desc": "牛舎を離れるときのヘルパー代が3回無料"
+    },
+    {
+      "id": "gift-brush",
+      "img": "item-golden-brush",
+      "emoji": "🪮",
+      "label": "金のブラシ（2回）",
+      "gift": true,
+      "kind": "item",
+      "tier": 1,
+      "hint": "お気持ち",
+      "items": {
+        "golden-brush": 2
+      },
+      "desc": "全頭の毛づやを満点にする（2回）"
+    },
+    {
+      "id": "gift-feed",
+      "img": "feed-bag",
+      "emoji": "🥣",
+      "label": "配合飼料ひと月分",
+      "gift": true,
+      "kind": "stock",
+      "tier": 1,
+      "hint": "お気持ち",
+      "grant": {
+        "conc": 40
+      },
+      "desc": "配合飼料40日分"
+    },
+    {
+      "id": "gift-advice",
+      "img": "farmer-old",
+      "emoji": "🌾",
+      "label": "名人の栽培アドバイス（3回）",
+      "gift": true,
+      "kind": "item",
+      "tier": 1,
+      "hint": "お気持ち",
+      "items": {
+        "field-tip": 3
+      },
+      "desc": "圃場作業の出来+30%（3回）"
     },
     {
       "id": "cow-brush",
       "img": "cow-brush",
       "emoji": "🪮",
-      "label": "自動カウブラシ（寄付記念）",
+      "label": "自動カウブラシ",
       "gift": true,
       "kind": "fac",
-      "hint": "目安：小〜中口の支援",
-      "desc": "牛が自分で体をこすれる回転ブラシ。毎日の毛づやが上がり、共進会の審査に効く"
+      "tier": 2,
+      "hint": "小口",
+      "desc": "牛が自分で体をこする回転ブラシ。毎日の毛づやが上がり、共進会に効く"
+    },
+    {
+      "id": "gift-vet",
+      "img": "vetbag",
+      "emoji": "🩺",
+      "label": "獣医の往診券（3枚）",
+      "gift": true,
+      "kind": "item",
+      "tier": 2,
+      "hint": "小口",
+      "items": {
+        "vet-call": 3
+      },
+      "desc": "手当て問題を1問減らす（3回）"
+    },
+    {
+      "id": "gift-show",
+      "img": "clipping",
+      "emoji": "✂️",
+      "label": "共進会の仕上げ職人（2回）",
+      "gift": true,
+      "kind": "item",
+      "tier": 2,
+      "hint": "小口",
+      "items": {
+        "show-pro": 2
+      },
+      "desc": "共進会の当日の仕上げ点+15（2回）"
+    },
+    {
+      "id": "gift-beast",
+      "img": "efence",
+      "emoji": "🧯",
+      "label": "獣害撃退セット（3回）",
+      "gift": true,
+      "kind": "item",
+      "tier": 2,
+      "hint": "小口",
+      "items": {
+        "beast-guard": 3
+      },
+      "desc": "獣害を3回、被害なしで追い払う"
+    },
+    {
+      "id": "gift-family",
+      "img": "item-family-ticket",
+      "emoji": "🧳",
+      "label": "家族旅行の招待券（2枚）",
+      "gift": true,
+      "kind": "item",
+      "tier": 2,
+      "hint": "小口",
+      "items": {
+        "family-ticket": 2
+      },
+      "desc": "家族の用事の留守が無料＋家族のゆとり+10（2回）"
     },
     {
       "id": "robot-rake",
       "img": "robot-pusher",
       "emoji": "🤖",
-      "label": "ロボット集草機（寄付記念）",
+      "label": "ロボット集草機（餌寄せ）",
       "gift": true,
       "kind": "fac",
-      "hint": "目安：中口の支援",
+      "tier": 3,
+      "hint": "中口",
       "desc": "畜舎の中で散らばった餌を、牛が食べられる位置へ自動で寄せる。給餌の効果+10%、飼料の購入量−10%、食い残しが減る"
+    },
+    {
+      "id": "gift-repro",
+      "img": "ai-tech",
+      "emoji": "💉",
+      "label": "繁殖サポートセット",
+      "gift": true,
+      "kind": "item",
+      "tier": 3,
+      "hint": "中口",
+      "items": {
+        "ai-program": 3,
+        "sexed-free": 3
+      },
+      "desc": "受胎率+20%の定時授精3回＋性選別精液3回分"
+    },
+    {
+      "id": "gift-insure",
+      "img": "item-insurance",
+      "emoji": "🛡️",
+      "label": "農業共済の特別補償（2回）",
+      "gift": true,
+      "kind": "item",
+      "tier": 3,
+      "hint": "中口",
+      "items": {
+        "insurance": 2,
+        "feed-guard": 1
+      },
+      "desc": "悪いできごとの被害を2回全額補償＋飼料値上がりを1回回避"
+    },
+    {
+      "id": "gift-calf",
+      "img": "calf-feeder",
+      "emoji": "🍼",
+      "label": "哺乳ロボット（寄贈）",
+      "gift": true,
+      "kind": "grant",
+      "tier": 3,
+      "hint": "中口",
+      "facs": [
+        "hutch",
+        "calf-feeder"
+      ],
+      "desc": "カーフハッチと哺乳ロボットを設置（子牛の育ちが+50%）"
+    },
+    {
+      "id": "gift-camera",
+      "img": "sensor-collar",
+      "emoji": "📡",
+      "label": "牛群管理センサー（寄贈）",
+      "gift": true,
+      "kind": "grant",
+      "tier": 3,
+      "hint": "中口",
+      "facs": [
+        "sensor"
+      ],
+      "desc": "発情を見逃さず、病気の手当て問題が1問減る"
     },
     {
       "id": "gift-sire",
       "img": "sire-type",
       "emoji": "🐂",
-      "label": "寄付記念 種雄牛「トチギ サンクス」の精液",
+      "label": "記念種雄牛「トチギ サンクス」",
       "gift": true,
       "kind": "sire",
-      "hint": "目安：中〜大口の支援",
+      "tier": 4,
+      "hint": "大口",
       "sire": {
         "id": "G01",
         "name": "寄付記念 トチギ サンクス",
@@ -622,11 +797,138 @@
       "id": "robot-gift",
       "img": "robot",
       "emoji": "🦾",
-      "label": "搾乳ロボット（寄付記念）",
+      "label": "搾乳ロボット（寄贈）",
       "gift": true,
       "kind": "fac",
-      "hint": "目安：大口の支援",
+      "tier": 4,
+      "hint": "大口",
       "desc": "搾乳を自動で（お世話の搾乳を省略）。手順ミスがなくなり、乳質が安定する"
+    },
+    {
+      "id": "gift-heat",
+      "img": "tunnel-vent",
+      "emoji": "🌬️",
+      "label": "暑熱対策一式（寄贈）",
+      "gift": true,
+      "kind": "grant",
+      "tier": 4,
+      "hint": "大口",
+      "facs": [
+        "fan",
+        "mist",
+        "tunnel"
+      ],
+      "desc": "送風機・細霧装置・トンネル換気を設置（夏でも乳量が落ちない）"
+    },
+    {
+      "id": "gift-life",
+      "img": "item-life-saver",
+      "emoji": "🚑",
+      "label": "命の恩人（緊急往診）",
+      "gift": true,
+      "kind": "item",
+      "tier": 4,
+      "hint": "大口",
+      "items": {
+        "life-saver": 1,
+        "vet-call": 2
+      },
+      "desc": "牛が死んでしまうところを一度だけ救う＋往診券2枚"
+    },
+    {
+      "id": "gift-machine",
+      "img": "harvester",
+      "emoji": "🚜",
+      "label": "収穫機械フルセット（寄贈）",
+      "gift": true,
+      "kind": "grant",
+      "tier": 4,
+      "hint": "大口",
+      "facs": [
+        "tractor",
+        "harvest-set",
+        "harvester"
+      ],
+      "desc": "トラクタ・牧草の収穫機械一式・コーンハーベスタを導入"
+    },
+    {
+      "id": "gift-solar",
+      "img": "solar",
+      "emoji": "☀️",
+      "label": "太陽光発電と蓄電池（寄贈）",
+      "gift": true,
+      "kind": "grant",
+      "tier": 5,
+      "hint": "特別",
+      "facs": [
+        "solar"
+      ],
+      "desc": "太陽光発電を設置（売電収入・停電の影響なし）"
+    },
+    {
+      "id": "gift-compost",
+      "img": "compost-plant",
+      "emoji": "♻️",
+      "label": "堆肥化施設（寄贈）",
+      "gift": true,
+      "kind": "grant",
+      "tier": 5,
+      "hint": "特別",
+      "facs": [
+        "compost-shed",
+        "compost-plant"
+      ],
+      "desc": "堆肥舎と堆肥化施設を設置（臭気・行政指導の心配がなくなる）"
+    },
+    {
+      "id": "gift-staff",
+      "img": "staff",
+      "emoji": "🎁",
+      "label": "福利厚生パック＋ヘルパー券",
+      "gift": true,
+      "kind": "item",
+      "tier": 5,
+      "hint": "特別",
+      "items": {
+        "welfare-pack": 3,
+        "helper-ticket": 5
+      },
+      "desc": "従業員のやる気+30を3回＋ヘルパー無料券5枚"
+    },
+    {
+      "id": "gift-barn",
+      "img": "freestall",
+      "emoji": "🏟️",
+      "label": "フリーストール牛舎（寄贈）",
+      "gift": true,
+      "kind": "grant",
+      "tier": 5,
+      "hint": "特別",
+      "facs": [
+        "barn-m",
+        "barn-l",
+        "freestall"
+      ],
+      "desc": "フリーストール牛舎まで一気に整備（12頭まで飼える）"
+    },
+    {
+      "id": "gift-golden",
+      "img": "item-golden-set",
+      "emoji": "👑",
+      "label": "黄金の牧場セット",
+      "gift": true,
+      "kind": "item",
+      "tier": 5,
+      "hint": "特別",
+      "items": {
+        "life-saver": 2,
+        "insurance": 3,
+        "helper-ticket": 5,
+        "show-pro": 3,
+        "golden-brush": 3
+      },
+      "grantLp": 500,
+      "desc": "命の恩人2・共済補償3・ヘルパー券5・仕上げ職人3・金のブラシ3＋学習ポイント500"
     }
   ],
   "contractor": 6,
@@ -2608,5 +2910,118 @@
     "goodRate": 0.55,
     "days": 30,
     "note": "良い研修生：お世話30日間、従業員1人分の働き。悪い研修生：家族のゆとり−15、30%で事故（牛の体調不良）。"
-  }
+  },
+  "giftTiers": {
+    "1": "お気持ち",
+    "2": "小口",
+    "3": "中口",
+    "4": "大口",
+    "5": "特別"
+  },
+  "items": [
+    {
+      "id": "helper-ticket",
+      "label": "酪農ヘルパー無料券",
+      "emoji": "🎫",
+      "img": "item-helper-ticket",
+      "use": "auto",
+      "desc": "牛舎を離れるとき、ヘルパー代が無料になる（1回1枚）"
+    },
+    {
+      "id": "vet-call",
+      "label": "獣医の往診券",
+      "emoji": "🩺",
+      "img": "vetbag",
+      "use": "manual",
+      "desc": "手当て中に使うと、手当て問題が1問減る（最低1問は解く）"
+    },
+    {
+      "id": "life-saver",
+      "label": "命の恩人（緊急往診）",
+      "emoji": "🚑",
+      "img": "item-life-saver",
+      "use": "auto",
+      "desc": "牛が死んでしまうところを一度だけ救う（重い病気の状態で持ち直す）"
+    },
+    {
+      "id": "insurance",
+      "label": "農業共済の特別補償",
+      "emoji": "🛡️",
+      "img": "item-insurance",
+      "use": "auto",
+      "desc": "悪いできごとの被害を1回、全額補償する"
+    },
+    {
+      "id": "beast-guard",
+      "label": "獣害撃退セット",
+      "emoji": "🧯",
+      "img": "efence",
+      "use": "auto",
+      "desc": "獣害のできごとを1回、被害なしで追い払う"
+    },
+    {
+      "id": "feed-guard",
+      "label": "飼料の長期契約",
+      "emoji": "📑",
+      "img": "feed-bag",
+      "use": "auto",
+      "desc": "輸入飼料の値上がりを1回、受けずに済む"
+    },
+    {
+      "id": "show-pro",
+      "label": "共進会の仕上げ職人",
+      "emoji": "✂️",
+      "img": "clipping",
+      "use": "auto",
+      "desc": "共進会の当日の仕上げ点が+15（出品1回）"
+    },
+    {
+      "id": "field-tip",
+      "label": "名人の栽培アドバイス",
+      "emoji": "🌾",
+      "img": "farmer-old",
+      "use": "auto",
+      "desc": "次の圃場作業の出来が+30%"
+    },
+    {
+      "id": "ai-program",
+      "label": "定時授精プログラム",
+      "emoji": "💉",
+      "img": "ai-tech",
+      "use": "auto",
+      "desc": "主役の牛の授精1回、受胎率+20%"
+    },
+    {
+      "id": "sexed-free",
+      "label": "性選別精液（記念品）",
+      "emoji": "🧪",
+      "img": "straw",
+      "use": "auto",
+      "desc": "授精1回、性選別精液が無料（雌が約9割）"
+    },
+    {
+      "id": "family-ticket",
+      "label": "家族旅行の招待券",
+      "emoji": "🧳",
+      "img": "item-family-ticket",
+      "use": "auto",
+      "desc": "家族の用事で牛舎を離れるとき、ヘルパー代が無料＋家族のゆとり+10"
+    },
+    {
+      "id": "welfare-pack",
+      "label": "福利厚生パック",
+      "emoji": "🎁",
+      "img": "rest-room",
+      "use": "manual",
+      "desc": "使うと従業員のやる気+30（法人のとき）"
+    },
+    {
+      "id": "golden-brush",
+      "label": "金のブラシ",
+      "emoji": "🪮",
+      "img": "item-golden-brush",
+      "use": "manual",
+      "desc": "使うと全頭の毛づやが満点に"
+    }
+  ]
 }

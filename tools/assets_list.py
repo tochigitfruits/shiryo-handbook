@@ -428,6 +428,12 @@ Lx = [
  ("hv12-calf", "群の牛・個性12（子牛）", "a small young Holstein calf, big head and short legs, distinctive coat pattern: a black ring of color around the neck like a collar, white body with black ears, calm standing pose facing right"),
  ("hv12-heifer", "群の牛・個性12（育成牛）", "a growing Holstein heifer, slim body, distinctive coat pattern: a black ring of color around the neck like a collar, white body with black ears, calm standing pose facing right"),
  ("hv12-cow", "群の牛・個性12（成牛）", "an adult Holstein cow with an udder, distinctive coat pattern: a black ring of color around the neck like a collar, white body with black ears, calm standing pose facing right"),
+ ("item-helper-ticket", "ヘルパー無料券", "a cute paper ticket with a dairy helper silhouette and a cow stamp (no text)"),
+ ("item-life-saver", "命の恩人（緊急往診）", "a small white emergency veterinary van with a red cross and a cow icon"),
+ ("item-insurance", "農業共済の特別補償", "a golden shield emblem with a cow and a barn on it"),
+ ("item-family-ticket", "家族旅行の招待券", "a colorful travel invitation ticket with a small suitcase and a heart (no text)"),
+ ("item-golden-brush", "金のブラシ", "a shiny golden grooming brush with sparkles"),
+ ("item-golden-set", "黄金の牧場セット", "an open golden treasure chest filled with a golden brush, a shield, tickets and coins, sparkles"),
 ]
 for grp in (B, C, D, E, F, G, H, I, J, K, Lx):
     for k, ja, en in grp:

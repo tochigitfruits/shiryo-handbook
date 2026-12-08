@@ -36,7 +36,8 @@ const esc = SH.esc;
 (async () => {
   const farmCfg = await SH.load('farm');
   const gifts = farmCfg.shop.filter(s => s.gift);
-  document.getElementById('gg').innerHTML = gifts.map(s => `<option value="${s.id}">${esc(s.label)}（${esc(s.hint || '')}）</option>`).join('');
+  const tiers = farmCfg.giftTiers || {};
+  document.getElementById('gg').innerHTML = Object.keys(tiers).map(t => `<optgroup label="${esc(tiers[t])}">${gifts.filter(s => String(s.tier) === t).map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join('')}</optgroup>`).join('');
   const gdesc = () => { const g = gifts.find(x => x.id === document.getElementById('gg').value); document.getElementById('gd').textContent = g ? g.desc : ''; };
   document.getElementById('gg').onchange = gdesc; gdesc();
   const gm = /gift=([A-Za-z0-9]{6})/.exec(location.hash);

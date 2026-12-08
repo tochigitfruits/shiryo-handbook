@@ -65,6 +65,7 @@ function fill() {
   f.loans = f.loans || [];
   f.ev.child = f.ev.child || { path: null, joined: false };
   f.honors = f.honors || {};
+  f.items = f.items || {};
   if (f.corp && f.corp.morale == null) f.corp.morale = 50;
   if (f.corp === undefined) f.corp = null;
   return f;
@@ -115,7 +116,13 @@ function level() {
 function tick() {
   if (!f || f.dead) return;
   const lv = level();
-  if (lv >= 4) { die(); return; }
+  if (lv >= 4) {
+    if (useItem('life-saver')) {
+      f.lastCare = SH.addDays(today(), -thresholds()[2]); setAil(pickAil(), 3);
+      f.msg.push(`🚑 「命の恩人（緊急往診）」で、${f.cow.name}は危ないところを持ち直しました。手当てを急ぎましょう`); A.save(); return;
+    }
+    die(); return;
+  }
   if (lv >= 1) {
     const need = F.health.need[lv];
     if (!f.ail) setAil(pickAil(), need);
@@ -169,6 +176,10 @@ function staff() {
   const tr = f.ev && f.ev.trainee && f.ev.trainee.good && f.ev.trainee.until > f.careDays ? 1 : 0;
   return (f.corp ? f.corp.staff : 0) + (f.ev && f.ev.child.joined ? 1 : 0) + tr;
 }
+/* 持ち物（回数で消えるアイテム） */
+function hasItem(id) { return f.items && f.items[id] > 0; }
+function useItem(id) { if (!hasItem(id)) return false; f.items[id]--; return true; }
+function itemDef(id) { return (F.items || []).find(x => x.id === id) || { label: id, emoji: '🎁' }; }
 /* 規模に見合った設備 */
 function scaleIssues() {
   const n = all().length; const lact = all().filter(lactating).length;
@@ -252,7 +263,7 @@ function view(h) {
   const sub = h[1] || '';
   if (f.dead && sub !== 'rec' && sub !== 'set' && sub !== 'move') return viewDead();
   const map = { care: viewCare, treat: viewTreat, herd: viewHerd, cow: () => viewCowDetail(h[2]), breed: () => viewBreed(h[2]), shop: viewShop, field: () => viewField(h[2]), show: viewShow, swap: () => viewSwap(h[2]),
-    report: viewReport, zukan: viewZukan, event: viewEvent, feed: viewFeed, corp: viewCorp, map: viewMap, move: viewMove, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc };
+    report: viewReport, zukan: viewZukan, event: viewEvent, feed: viewFeed, corp: viewCorp, map: viewMap, move: viewMove, items: viewItems, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc };
   (map[sub] || viewHome)();
 }
 const back = (href = '#farm', label = '農場へ') => `<a class="back" href="${href}">← ${label}</a>`;
@@ -324,6 +335,7 @@ function viewHome() {
     <a class="tile s" href="#farm/swap"><b>🤝 交流</b><span>QRで牛を見せ合う</span></a>
     <a class="tile s" href="#farm/corp"><b>📈 経営</b><span>${f.corp ? '法人・従業員' : 'レポート・法人化'}</span></a>
     <a class="tile s" href="#farm/map"><b>🗺️ 全体図</b><span>牧場を見わたす</span></a>
+    ${Object.values(f.items).some(n => n > 0) ? `<a class="tile s" href="#farm/items"><b>🎒 持ち物</b><span>${Object.values(f.items).reduce((a, n) => a + n, 0)}個</span></a>` : ''}
     <a class="tile s" href="#farm/zukan"><b>📖 図鑑</b><span>集めた記録</span></a>
     <a class="tile s" href="#farm/card"><b>🖼️ 記念カード</b><span>画像で保存</span></a>
     <a class="tile s" href="#farm/set"><b>⚙️ 設定</b><span>おやすみ届など</span></a>
@@ -666,6 +678,20 @@ function applyEff(eff, k = 1) {
 function moraleLabel() { const g = f.corp ? f.corp.morale : 50; return g >= 70 ? '高い' : g >= 50 ? 'ふつう' : g >= 30 ? '下がっている' : 'とても低い'; }
 function famLabel() { const g = f.ev.fam; return g >= 75 ? 'たっぷり' : g >= 55 ? 'ある' : g >= 40 ? 'ふつう' : g >= 30 ? '少ない' : 'ない'; }
 function gwLabel() { const g = f.ev.gw; return g >= 75 ? 'とても厚い' : g >= 55 ? '厚い' : g >= 40 ? 'ふつう' : g >= 30 ? '薄い' : 'とても薄い'; }
+function finishFor(e, head) {
+  return (k, extra, effOverride) => {
+    const out = applyEff(effOverride || e.eff, k);
+    if (e.once) f.ev.done.push(e.id);
+    if (e.id === 'nogyoshi') f.honors.nogyoshi = today();
+    if (e.id === 'award-tochigi') f.honors.award = today();
+    if (e.id === 'emperor') f.honors.emperor = today();
+    if (e.id === 'child-join') f.ev.child.joined = true;
+    if (e.id === 'child-leave') f.ev.child.joined = false;
+    f.ev.log.unshift({ d: today(), id: e.id, t: e.title }); f.ev.log = f.ev.log.slice(0, 30);
+    f.ev.pending = null; evq = null; A.save();
+    V().innerHTML = back() + head + `<div class="card">${extra ? `<p>${esc(extra)}</p>` : ''}${out.length ? `<p class="small">${out.map(esc).join('・')}</p>` : ''}<p class="muted small">${e.type && e.type.startsWith('staff') ? `従業員のやる気：${moraleLabel()}` : e.type && e.type.startsWith('family') ? `家族のゆとり：${famLabel()}` : `地域の信頼：${gwLabel()}`}</p></div><a class="btn pri block" href="#farm">農場へ</a>`;
+  };
+}
 function applyChoice(e, c, finish, note) {
   if (c.cost) spend(c.cost);
   if (c.costStaff) spend(c.costStaff * Math.max(1, staff()));
@@ -693,6 +719,8 @@ function awayStep(e, c, head, finish) {
   const cost = helperCost(c.away); const st = e.type === 'staff' ? staff() - (f.corp ? f.corp.staff : 0) : staff();
   V().innerHTML = back() + head + `<div class="card"><b>牛舎を${c.away}日離れます。牛の世話はどうしますか？</b>
     ${st ? `<button class="btn opt" data-a="staff">従業員に任せる（追加費用なし）</button>` : ''}
+    ${e.type === 'family' && hasItem('family-ticket') ? `<button class="btn opt" data-a="fticket">🧳 家族旅行の招待券を使う（無料＋家族のゆとり+10・残り${f.items['family-ticket']}）</button>` : ''}
+    ${hasItem('helper-ticket') ? `<button class="btn opt" data-a="ticket">🎫 ヘルパー無料券を使う（残り${f.items['helper-ticket']}枚）</button>` : ''}
     <button class="btn opt" data-a="helper">酪農ヘルパーを頼む（${cost}LP）${f.lp < cost ? '<br><span class="small" style="color:var(--red)">学習ポイントが足りないので、つけになります</span>' : ''}</button>
     <button class="btn opt" data-a="self">自分でなんとかする（費用なし。管理が手薄になり、牛が体調を崩すおそれ）</button>
     <button class="btn" data-a="back">やめる</button></div>`;
@@ -701,6 +729,8 @@ function awayStep(e, c, head, finish) {
     if (a === 'back') { viewEvent(); return; }
     let note = '';
     if (a === 'staff') note = '従業員がしっかり牛を見てくれました。';
+    else if (a === 'ticket') { useItem('helper-ticket'); note = 'ヘルパー無料券で酪農ヘルパーに来てもらい、牛は元気です。'; }
+    else if (a === 'fticket') { useItem('family-ticket'); f.ev.fam = clamp(f.ev.fam + 10, 0, 100); note = '招待券のおかげで、家族と心おきなく出かけられました。'; }
     else if (a === 'helper') { spend(cost); note = `酪農ヘルパーに${cost}LPで来てもらい、牛は元気です。`; }
     else {
       const risk = 0.35 + 0.15 * (c.away - 1);
@@ -724,18 +754,7 @@ function viewEvent() {
   const mitId = e.mit && f.fac[e.mit] ? e.mit : (e.mitAny || []).find(k => f.fac[k]);
   const mit = !!mitId;
   const head = `<div class="card" style="text-align:center">${pic(e.img, e.emoji, 'spr lg', e.title)}<h2>${esc(e.title)}</h2><p>${esc(e.text)}</p></div>`;
-  const finish = (k, extra, effOverride) => {
-    const out = applyEff(effOverride || e.eff, k);
-    if (e.once) f.ev.done.push(e.id);
-    if (e.id === 'nogyoshi') f.honors.nogyoshi = today();
-    if (e.id === 'award-tochigi') f.honors.award = today();
-    if (e.id === 'emperor') f.honors.emperor = today();
-    if (e.id === 'child-join') f.ev.child.joined = true;
-    if (e.id === 'child-leave') f.ev.child.joined = false;
-    f.ev.log.unshift({ d: today(), id: e.id, t: e.title }); f.ev.log = f.ev.log.slice(0, 30);
-    f.ev.pending = null; evq = null; A.save();
-    V().innerHTML = back() + head + `<div class="card">${extra ? `<p>${esc(extra)}</p>` : ''}${out.length ? `<p class="small">${out.map(esc).join('・')}</p>` : ''}<p class="muted small">${e.type && e.type.startsWith('staff') ? `従業員のやる気：${moraleLabel()}` : e.type && e.type.startsWith('family') ? `家族のゆとり：${famLabel()}` : `地域の信頼：${gwLabel()}`}</p></div><a class="btn pri block" href="#farm">農場へ</a>`;
-  };
+  const finish = finishFor(e, head);
   if (e.choices) {
     const fam = e.type === 'family'; const stf = e.type === 'staff';
     V().innerHTML = back() + head + `<div class="card"><p class="small muted">${stf ? `従業員のやる気：${moraleLabel()}（低いと突然辞めたり、作業が雑になったりします）` : fam ? `家族のゆとり：${famLabel()}（低いと家族が疲れ、高いと手伝ってくれます）` : `地域の信頼：${gwLabel()}（高いほど良いできごとが起こりやすく、低いと獣害やいたずらが増えます）`}</p>${e.choices.map((c, i) => `<button class="btn opt" data-c="${i}">${esc(c.label)}${c.away ? `<br><span class="small muted">牛舎を離れる：ヘルパー${helperCost(c.away)}LP か、管理が手薄になるリスク</span>` : ''}</button>`).join('')}</div>`;
@@ -747,6 +766,21 @@ function viewEvent() {
     return;
   }
   if (mit) return finish(0.3, `${F.shop.find(s => s.id === mitId).label}のおかげで、被害は小さく済みました。`);
+  if (e.type === 'beast' && useItem('beast-guard')) return finish(0, '「獣害撃退セット」で追い払い、被害はありませんでした。');
+  if (e.id === 'feed-up' && useItem('feed-guard')) return finish(0, '「飼料の長期契約」のおかげで、値上がりの影響を受けずに済みました。');
+  if (['neg', 'beast', 'social', 'staff-neg'].includes(e.type) && !e.choices && hasItem('insurance')) {
+    V().innerHTML = back() + head + `<div class="card"><p>「農業共済の特別補償」が残り${f.items.insurance}回あります。今回の被害に使いますか？</p>
+      <button class="btn pri block" id="ins">使う（被害なし）</button><button class="btn block" id="noins" style="margin-top:6px">今回は使わない</button></div>`;
+    $('ins').onclick = () => { useItem('insurance'); finish(0, '共済の特別補償で、被害は全額補われました。'); };
+    $('noins').onclick = () => { f.ev._skipIns = true; viewEventCore(); };
+    return;
+  }
+  return viewEventCore();
+}
+function viewEventCore() {
+  const p = f.ev.pending; const e = F.events.find(x => x.id === p.id);
+  const head = `<div class="card" style="text-align:center">${pic(e.img, e.emoji, 'spr lg', e.title)}<h2>${esc(e.title)}</h2><p>${esc(e.text)}</p></div>`;
+  const finish = finishFor(e, head);
   if (e.prep && !evq) {
     const q = A.shuffle(D.quiz.items.filter(x => x.cat === e.prep))[0];
     evq = { q, order: A.shuffle(q.c.map((_, i) => i)), pick: null };
@@ -826,7 +860,8 @@ function viewTreat() {
   const cost = F.lp.treat * f.ail.need;
   V().innerHTML = back() + `<h2>🩺 手当て：${esc(a.name)}</h2>
   <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center">${pic('vet', '🧑‍⚕️', 'spr md', '獣医')}${pic(a.img, '🤒', 'spr md', a.name)}</div>
-  <p>${esc(a.story)}</p><p class="small muted">${esc(a.learn)}　残り <b>${f.ail.left}問</b> 正解で回復します。診療・薬代 ${lpStr(cost)}（回復時）</p></div>
+  <p>${esc(a.story)}</p><p class="small muted">${esc(a.learn)}　残り <b>${f.ail.left}問</b> 正解で回復します。診療・薬代 ${lpStr(cost)}（回復時）</p>
+  ${hasItem('vet-call') && f.ail.left >= 2 ? `<button class="btn" id="vetc">🩺 獣医の往診券を使う（1問減らす・残り${f.items['vet-call']}枚）</button>` : ''}</div>
   <div class="card"><p class="q">${esc(q.q)}</p>
   ${order.map((oi, k) => `<button class="btn opt ${done && oi === q.a ? 'ok' : ''} ${done && k === tq.pick && oi !== q.a ? 'ng' : ''}" data-k="${k}" ${done ? 'disabled' : ''}>${esc(q.c[oi])}</button>`).join('')}
   ${done ? `<div class="say">${ok ? '⭕ 正解' : '❌ 正解は「' + esc(q.c[q.a]) + '」'}</div><p>${esc(q.ex)}</p>${q.qa ? `<a class="small" href="#ask/c/${q.qa}">カードを開く</a>` : ''}${q.review === 'draft' ? ' <span class="badge b-draft">確認中</span>' : ''}` : ''}</div>
@@ -839,6 +874,7 @@ function viewTreat() {
     if (good) f.ail.left--;
     A.save(); viewTreat();
   });
+  const vc = $('vetc'); if (vc) vc.onclick = () => { if (useItem('vet-call')) { f.ail.left--; A.save(); viewTreat(); } };
   const nx = $('nx'); if (nx) nx.onclick = () => {
     if (f.ail.left <= 0) {
       spend(cost); f.cured++; if (!f.seen.ails.includes(a.id)) f.seen.ails.push(a.id);
@@ -949,8 +985,12 @@ function viewBreed(mode) {
   V().querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
     const s = sireById(b.dataset.s);
     if (main) {
-      const sexed = f.sexed && !s.beef;
-      spend(s.price + (sexed ? F.semen.sexed : 0)); breed(dam, s, sexed); f.pendingBreed = null; f.names[s.id] = s.name;
+      const freeSexed = !s.beef && useItem('sexed-free');
+      const sexed = (f.sexed || freeSexed) && !s.beef;
+      spend(s.price + (sexed && !freeSexed ? F.semen.sexed : 0));
+      const prog = useItem('ai-program');
+      breed(dam, s, sexed); if (prog && dam.bred && !dam.bred.ok && rnd() < 0.2 / (1 - F.time.conception)) dam.bred.ok = true;
+      if (freeSexed) f.msg.push('記念品の性選別精液を使いました'); if (prog) f.msg.push('定時授精プログラムで受胎率を上げました'); f.pendingBreed = null; f.names[s.id] = s.name;
       f.msg.push(`${dam.name}に${s.name}で授精しました。約40日後に妊娠鑑定です（お世話5日後）`);
       A.save(); location.hash = '#farm';
     } else { f.sire = s.id; f.names[s.id] = s.name; A.save(); keep(() => viewBreed(mode)); }
@@ -1032,6 +1072,7 @@ function viewFieldQuiz() {
 function finishField() {
   const fl = f.fields[fq.i]; const tk = fq.tk; const cr = F.crops[fl.crop]; const msgs = [];
   fl.q = clamp(fl.q + (fq.ok - 0.8) * 0.2, 0.2, 1);
+  if (useItem('field-tip')) { fl.q = clamp(fl.q + 0.3, 0.2, 1); msgs.push('名人のアドバイスで出来が大きく上がりました'); }
   const robo = f.fac['field-rake'] && ['grass', 'italian', 'wcs'].includes(fl.crop) && tk.id.startsWith('harvest');
   const fee = tk.machine && !f.fac[tk.machine] && !robo && !f.fac['auto-tractor'] ? F.contractor : 0;
   if (f.fac['auto-tractor']) fl.q = clamp(fl.q + 0.1, 0.2, 1);
@@ -1092,7 +1133,8 @@ function runShow(c, L) {
   spend(L.fee);
   const g = genScore(c); const mg = mgmtScore(c);
   const recent = Math.min(7, f.careLog.filter(d => SH.daysBetween(d, today()) <= 7).length);
-  const day = clamp(55 + recent * 4 + Object.keys(prep.done).length * 5, 0, 100);
+  const pro = useItem('show-pro');
+  const day = clamp(55 + recent * 4 + Object.keys(prep.done).length * 5 + (pro ? 15 : 0), 0, 100);
   const score = Math.round((g * 0.5 + mg.v * 0.3 + day * 0.2) * 10) / 10;
   const rivals = Array.from({ length: L.n }, () => L.mu + gauss() * L.sd);
   const rank = 1 + rivals.filter(x => x > score).length; const n = L.n + 1;
@@ -1216,15 +1258,25 @@ async function showIn() {
         : (f.giftIds || []).includes(obj.id) ? 'このプレゼントは受け取り済みです' : '';
       if (bad) { el.innerHTML = `<div class="card small" style="color:var(--red)">${esc(bad)}</div>`; return; }
       const have = gift.kind === 'fac' && !!f.fac[gift.id];
+      const grantNote = gift.kind === 'grant' ? `<p class="small">届く設備：${(gift.facs || gift.fac || []).map(id => esc((F.shop.find(x => x.id === id) || {}).label || id) + (f.fac[id] ? '（持っているので学習ポイントに換算）' : '')).join('、')}</p>` : '';
       el.innerHTML = `<div class="card" style="text-align:center">${pic(gift.img, gift.emoji, 'spr lg', gift.label)}<h3>🎁 ${esc(gift.label)}</h3>
-      <p class="small">${esc(obj.m || '')}</p><p class="small muted">${esc(gift.desc)}</p>${obj.exp ? `<p class="small muted">受け取り期限：${esc(obj.exp)}</p>` : ''}
+      <p class="small">${esc(obj.m || '')}</p><p class="small muted">${esc(gift.desc)}</p>${grantNote}${obj.exp ? `<p class="small muted">受け取り期限：${esc(obj.exp)}</p>` : ''}
       <button class="btn pri block" id="ap" ${have ? 'disabled' : ''}>${have ? '受け取り済みです' : '受け取る'}</button></div>`;
       const ap = $('ap'); if (ap) ap.onclick = () => {
         f.giftIds = (f.giftIds || []).concat(obj.id || '');
         if (gift.kind === 'stock') {
           const g = gift.grant || {};
           if (g.rough) { f.stock.roughQ = (f.stock.roughQ * f.stock.rough + (g.q || 0.8) * g.rough) / (f.stock.rough + g.rough); f.stock.rough += g.rough; }
+          if (g.conc) f.stock.conc += g.conc;
+          if (g.coat || g.hoof) all().forEach(c => { c.coat = clamp(c.coat + (g.coat || 0), 0, 100); c.hoof = clamp(c.hoof + (g.hoof || 0), 0, 100); });
           if (g.lp) earn(g.lp);
+        } else if (gift.kind === 'item') {
+          Object.entries(gift.items || {}).forEach(([k, n]) => { f.items[k] = (f.items[k] || 0) + n; });
+          if (gift.grantLp) earn(gift.grantLp);
+        } else if (gift.kind === 'grant') {
+          let back = 0;
+          (gift.facs || gift.fac || []).forEach(id => { const it = F.shop.find(x => x.id === id); if (f.fac[id]) back += Math.round((it ? it.cost : 0) * 0.5); else f.fac[id] = today(); });
+          if (back) { earn(back); f.msg.push(`すでに持っている設備は、学習ポイント${back}LPに換算しました`); }
         } else if (gift.kind === 'sire') {
           if (!sireById(gift.sire.id)) f.sires.unshift(Object.assign({ from: '寄付記念' }, gift.sire));
           f.names[gift.sire.id] = gift.sire.name;
@@ -1261,6 +1313,21 @@ async function showIn() {
     const s = { id: 'P' + uid(), name: `${fm.n}の${c.n}の息牛`, breed: c.b === 'wag' ? 'hol' : c.b, type: '交流血統', price: 5, lv: 1, t, anc, from: fm.n };
     f.sires.push(s); f.sires = f.sires.slice(-12); A.save(); A.toast('種雄牛の候補に加えました'); swapIn = null; location.hash = '#farm/breed/herd';
   };
+}
+
+/* ---------- 持ち物 ---------- */
+function viewItems() {
+  const own = (F.items || []).filter(x => hasItem(x.id));
+  V().innerHTML = back() + `<h2>🎒 持ち物</h2><p class="small">支援のお礼などでもらった、回数で使い切るアイテムです。「自動」は必要な場面で自動的に使われます。</p>
+  ${own.length ? own.map(x => `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(x.img, x.emoji, 'spr md', x.label)}<div style="flex:1"><b>${esc(x.label)}</b> ×${f.items[x.id]}<div class="small muted">${esc(x.desc)}</div><div class="small">${x.use === 'auto' ? '自動で使われます' : ''}</div></div>
+    ${x.use === 'manual' && x.id !== 'vet-call' ? `<button class="btn pri" data-use="${x.id}" ${x.id === 'welfare-pack' && !(f.corp && f.corp.staff) ? 'disabled' : ''}>使う</button>` : ''}</div>`).join('') : '<div class="card muted">まだ持ち物はありません。</div>'}
+  <p class="muted small">獣医の往診券は、手当ての画面で使えます。</p>`;
+  V().querySelectorAll('[data-use]').forEach(b => b.onclick = () => {
+    const id = b.dataset.use; if (!useItem(id)) return;
+    if (id === 'welfare-pack' && f.corp) { f.corp.morale = clamp(f.corp.morale + 30, 0, 100); A.toast('従業員のやる気が上がりました'); }
+    if (id === 'golden-brush') { all().forEach(c => { c.coat = 100; }); A.toast('全頭の毛づやが満点になりました'); }
+    A.save(); keep(viewItems);
+  });
 }
 
 /* ---------- 牧場の全体図 ---------- */
@@ -1360,7 +1427,7 @@ function viewZukan() {
   <h3>治した病気</h3>${grid(C.ailments.map(a => `<div class="zi ${f.seen.ails.includes(a.id) ? '' : 'off'}">${pic(a.img, '🩺', 'tiny')}${esc(a.name)}</div>`))}
   <h3>共進会の賞</h3>${grid(F.show.prizes.map((p, i) => `<div class="zi ${f.shows.some(s => s.p === i) ? '' : 'off'}">${pic(F.show.prizeImg[i], '🎀', 'tiny')}${esc(p)}</div>`))}
   <h3>最近のできごと</h3><div class="card small">${(f.ev.log || []).slice(0, 10).map(x => `${x.d} ${esc(x.t)}`).join('<br>') || '<span class="muted">まだありません</span>'}</div>
-  <h3>いただいた贈り物</h3>${grid(F.shop.filter(s => s.gift).map(s => `<div class="zi ${(f.gifts || []).some(g => g.id === s.id) || f.fac[s.id] ? '' : 'off'}">${pic(s.img, s.emoji, 'tiny')}${esc(s.label)}</div>`))}
+  <h3>いただいた贈り物</h3>${grid(F.shop.filter(s => s.gift).map(s => (f.gifts || []).some(g => g.id === s.id) || f.fac[s.id] ? `<div class="zi">${pic(s.img, s.emoji, 'tiny')}${esc(s.label)}</div>` : '<div class="zi off">🎁 ？？？（シークレット）</div>'))}
   <h3>交流</h3><div class="card small">交流した牧場 ${f.friends.length}軒・相談の信頼度 ${f.trust}・お世話 ${f.careDays}日・治療 ${f.cured}回</div>`;
 }
 
