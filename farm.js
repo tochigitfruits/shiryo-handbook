@@ -1439,6 +1439,19 @@ async function showIn() {
         let back = 0;
         (gift.facs || gift.fac || []).forEach(id => { const it = F.shop.find(x => x.id === id); if (f.fac[id]) back += Math.round((it ? it.cost : 0) * 0.5); else f.fac[id] = today(); });
         if (back) { earn(back); f.msg.push(`すでに持っている設備は、学習ポイント${back}LPに換算しました`); }
+      } else if (gift.kind === 'cows') {
+        let sold = 0;
+        (gift.cows || []).forEach(o => {
+          if (!gift.over && all().length >= cap()) { sold += F.sell.heifer; return; }
+          const t = o.good ? Object.fromEntries(F.traits.map(([k]) => [k, 1])) : undefined;
+          let c;
+          if (o.st === 'preg') { c = heiferPreg(o.name, 14); c.breed = o.breed; if (t) c.t = t; }
+          else if (o.st === 'cow') c = newCow(Object.assign({ name: o.name, breed: o.breed, age: F.time.breedAge + F.time.gestation + 20, parity: 1, dim: 20, calv: [f.careDays - 20] }, t ? { t } : {}));
+          else c = newCow(Object.assign({ name: o.name, breed: o.breed, age: 3, born: today() }, t ? { t } : {}));
+          if (all().some(x => x.name === c.name)) c.name += '2';
+          f.herd.push(c); f.names[c.id] = c.name; if (!f.seen.breeds.includes(o.breed)) f.seen.breeds.push(o.breed);
+        });
+        if (sold) { earn(sold); f.msg.push(`牛舎がいっぱいだったので、入りきらない牛は家畜市場で売り、${sold}LPにしました`); }
       } else if (gift.kind === 'sire') {
         if (!sireById(gift.sire.id)) f.sires.unshift(Object.assign({ from: '寄付記念' }, gift.sire));
         f.names[gift.sire.id] = gift.sire.name;
@@ -1845,7 +1858,7 @@ function viewZukan() {
   <h3>治した病気</h3>${grid(C.ailments.map(a => `<div class="zi ${f.seen.ails.includes(a.id) ? '' : 'off'}">${pic(a.img, '🩺', 'tiny')}${esc(a.name)}</div>`))}
   <h3>共進会の賞</h3>${grid(F.show.prizes.map((p, i) => `<div class="zi ${f.shows.some(s => s.p === i) ? '' : 'off'}">${pic(F.show.prizeImg[i], '🎀', 'tiny')}${esc(p)}</div>`))}
   <h3>最近のできごと</h3><div class="card small">${(f.ev.log || []).slice(0, 10).map(x => `${x.d} ${esc(x.t)}`).join('<br>') || '<span class="muted">まだありません</span>'}</div>
-  <h3>いただいた贈り物</h3>${grid(F.shop.filter(s => s.gift).map(s => (f.gifts || []).some(g => g.id === s.id) || f.fac[s.id] ? `<div class="zi">${pic(s.img, s.emoji, 'tiny')}${esc(s.label)}</div>` : '<div class="zi off">🎁 ？？？（シークレット）</div>'))}
+  <h3>いただいた贈り物</h3>${grid(F.shop.filter(s => s.gift && String(s.tier) !== '9').map(s => (f.gifts || []).some(g => g.id === s.id) || f.fac[s.id] ? `<div class="zi">${pic(s.img, s.emoji, 'tiny')}${esc(s.label)}</div>` : '<div class="zi off">🎁 ？？？（シークレット）</div>'))}
   <h3>交流</h3><div class="card small">交流した牧場 ${f.friends.length}軒・相談の信頼度 ${f.trust}・お世話 ${f.careDays}日・治療 ${f.cured}回</div>`;
 }
 

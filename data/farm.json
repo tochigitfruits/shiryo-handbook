@@ -938,6 +938,170 @@
    },
    "grantLp": 500,
    "desc": "命の恩人2・共済補償3・ヘルパー券5・仕上げ職人3・金のブラシ3＋学習ポイント500"
+  },
+  {
+   "id": "gift-calf-hol",
+   "img": "",
+   "emoji": "🐄",
+   "label": "優良血統のホルスタイン子牛",
+   "gift": true,
+   "tier": "2",
+   "hint": "小口",
+   "desc": "県内の育種家から譲られた、優良血統のホルスタインの雌子牛。",
+   "cost": 0,
+   "lv": 1,
+   "kind": "cows",
+   "cows": [
+    {
+     "breed": "hol",
+     "st": "calf",
+     "name": "ゆめ",
+     "good": 1
+    }
+   ]
+  },
+  {
+   "id": "gift-calf-red",
+   "img": "",
+   "emoji": "🐄",
+   "label": "赤白ホルスタインの子牛",
+   "gift": true,
+   "tier": "2",
+   "hint": "小口",
+   "desc": "毛色が赤白のホルスタインの雌子牛。めずらしい毛色で、見学者にも人気。",
+   "cost": 0,
+   "lv": 1,
+   "kind": "cows",
+   "cows": [
+    {
+     "breed": "red",
+     "st": "calf",
+     "name": "あかね"
+    }
+   ]
+  },
+  {
+   "id": "gift-calf-jer",
+   "img": "",
+   "emoji": "🐄",
+   "label": "ジャージーの子牛",
+   "gift": true,
+   "tier": "3",
+   "hint": "中口",
+   "desc": "乳脂肪・乳たんぱくが濃いジャージー種の雌子牛。体は小さめ。",
+   "cost": 0,
+   "lv": 1,
+   "kind": "cows",
+   "cows": [
+    {
+     "breed": "jer",
+     "st": "calf",
+     "name": "クリーム"
+    }
+   ]
+  },
+  {
+   "id": "gift-calf-bs",
+   "img": "",
+   "emoji": "🐄",
+   "label": "ブラウンスイスの子牛",
+   "gift": true,
+   "tier": "3",
+   "hint": "中口",
+   "desc": "丈夫で長命、チーズ向きの乳を出すブラウンスイス種の雌子牛。",
+   "cost": 0,
+   "lv": 1,
+   "kind": "cows",
+   "cows": [
+    {
+     "breed": "bs",
+     "st": "calf",
+     "name": "ハイジ"
+    }
+   ]
+  },
+  {
+   "id": "gift-heifer",
+   "img": "",
+   "emoji": "🤰",
+   "label": "初妊牛（妊娠中の育成牛）",
+   "gift": true,
+   "tier": "4",
+   "hint": "大口",
+   "desc": "妊娠中の育成牛。2週間ほどで分娩し、搾乳牛になる。",
+   "cost": 0,
+   "lv": 1,
+   "kind": "cows",
+   "cows": [
+    {
+     "breed": "hol",
+     "st": "preg",
+     "name": "のぞみ",
+     "good": 1
+    }
+   ]
+  },
+  {
+   "id": "dev-lp",
+   "img": "",
+   "emoji": "💰",
+   "label": "テスト用 学習ポイント10,000LP",
+   "gift": true,
+   "tier": "9",
+   "hint": "開発者",
+   "desc": "動作確認用。学習ポイントを10,000LP加える（農業所得には含めない）。",
+   "cost": 0,
+   "lv": 1,
+   "kind": "stock",
+   "grant": {
+    "lp": 10000
+   }
+  },
+  {
+   "id": "dev-cows",
+   "img": "",
+   "emoji": "🐮",
+   "label": "テスト用 牛セット（品種と段階ひと通り）",
+   "gift": true,
+   "tier": "9",
+   "hint": "開発者",
+   "desc": "動作確認用。各品種の子牛、初妊牛、搾乳牛を牛舎の上限に関係なく加える。",
+   "cost": 0,
+   "lv": 1,
+   "kind": "cows",
+   "over": true,
+   "cows": [
+    {
+     "breed": "hol",
+     "st": "calf",
+     "name": "テスト子牛"
+    },
+    {
+     "breed": "red",
+     "st": "calf",
+     "name": "テスト赤白"
+    },
+    {
+     "breed": "jer",
+     "st": "calf",
+     "name": "テストジャージー"
+    },
+    {
+     "breed": "bs",
+     "st": "calf",
+     "name": "テストBS"
+    },
+    {
+     "breed": "hol",
+     "st": "preg",
+     "name": "テスト初妊"
+    },
+    {
+     "breed": "hol",
+     "st": "cow",
+     "name": "テスト搾乳"
+    }
+   ]
   }
  ],
  "contractor": 6,
@@ -3786,7 +3950,8 @@
   "2": "小口",
   "3": "中口",
   "4": "大口",
-  "5": "特別"
+  "5": "特別",
+  "9": "開発者（テスト用）"
  },
  "items": [
   {
