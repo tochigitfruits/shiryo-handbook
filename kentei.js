@@ -13,7 +13,7 @@ const LVE = ['', '成績表が読めるようになる（まずはここから�
 /* 習得（別の日に2回合格）のごほうび：学習ポイント 30+10×Lv と、内容に合ったアイテム */
 const REWARD = { 3: { 'vet-call': 1 }, 5: { 'ai-program': 1 }, 6: { 'field-tip': 1 }, 8: { 'feed-guard': 1 }, 9: { 'sexed-free': 1 }, 10: { 'show-pro': 1, 'golden-brush': 1 } };
 const rewardLp = l => 30 + 10 * l;
-const NQ = 6, PASS = 5, DAILY_LP = 30;
+const NQ = 6, PASS = 5, DAILY_LP = 15;
 const RANK = [[0, '入門'], [3, '10級'], [6, '8級'], [10, '5級'], [15, '3級'], [20, '1級'], [26, '初段'], [33, '二段'], [41, '三段'], [50, '師範代'], [65, '牛群検定マスター']];
 const rankOf = n => RANK.filter(r => n >= r[0]).pop()[1];
 function st() {
