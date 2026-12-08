@@ -217,6 +217,16 @@ function milkKg(c, feedScore, extra = {}) {
 }
 
 /* ---------- 学習ポイント ---------- */
+/* 農業所得：牧場の売上（乳代・設備収入・家畜の販売・共進会の賞金）− 経営費（飼料・治療・授精・ヘルパー・人件費など）。
+   学習で得たLPと設備投資は含めない */
+function earnF(n) { if (n <= 0) return; earn(n); f.month.fin = (f.month.fin || 0) + n; }
+function spendF(n) { if (n <= 0) return; spend(n); f.month.fout = (f.month.fout || 0) + n; }
+const manOf = lp => Math.round(lp * F.honorsCfg.manPerLp);
+function incomeYear() {
+  const rs = f.reports.filter(r => r.fi != null).slice(0, 12);
+  const sum = rs.reduce((a, r) => a + r.fi, 0);
+  return { n: rs.length, man: rs.length ? manOf(sum * 12 / rs.length) : 0 };
+}
 function earn(n) { if (n <= 0) return; let x = n; if (f.debt > 0) { const p = Math.min(f.debt, x); f.debt -= p; x -= p; } f.lp += x; f.month.inLp += n; }
 function spend(n) { if (n <= 0) return; f.month.outLp += n; if (f.lp >= n) f.lp -= n; else { f.debt += n - f.lp; f.lp = 0; } }
 const lpStr = n => `${Math.round(n)}LP`;
@@ -275,7 +285,7 @@ function view(h) {
   ensure(); tick();
   const sub = h[1] || '';
   if (f.dead && sub !== 'rec' && sub !== 'set' && sub !== 'move') return viewDead();
-  const map = { care: viewCare, treat: viewTreat, herd: viewHerd, cow: () => viewCowDetail(h[2]), breed: () => viewBreed(h[2]), shop: viewShop, field: () => viewField(h[2]), show: viewShow, swap: () => viewSwap(h[2], h[3]), gift: () => viewGift(h[2]),
+  const map = { honors: viewHonors, care: viewCare, treat: viewTreat, herd: viewHerd, cow: () => viewCowDetail(h[2]), breed: () => viewBreed(h[2]), shop: viewShop, field: () => viewField(h[2]), show: viewShow, swap: () => viewSwap(h[2], h[3]), gift: () => viewGift(h[2]),
     report: viewReport, zukan: viewZukan, event: viewEvent, feed: viewFeed, corp: viewCorp, map: viewMap, move: viewMove, items: viewItems, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc };
   (map[sub] || viewHome)();
 }
@@ -321,7 +331,7 @@ function viewHome() {
     <div class="row" style="align-items:center;gap:6px"><b style="font-size:17px">${esc(c.name)}</b><span class="badge b-ok">${STN[st]}</span><span class="badge ${lv ? 'b-prop' : 'b-ok'}">${status}</span></div>
     <div class="small muted">${esc(f.name || 'わたしの牧場')}・Lv${farmLv()}・${title()}・${ph}${lactating(c) ? `・乳量 ${r1(c.milkToday || 0)}kg/日` : ''}</div>
     <div class="small">🤝 地域の信頼：${gwLabel()}　👪 家族のゆとり：${famLabel()}${f.corp ? `　🏛️ 法人（やる気：${moraleLabel()}）` : ''}</div>
-    ${f.honors.nogyoshi || f.honors.award || f.honors.emperor ? `<div class="small">${f.honors.nogyoshi ? '🎖️農業士 ' : ''}${f.honors.award ? '🏆とちぎ農業大賞 ' : ''}${f.honors.emperor ? '🏅天皇杯' : ''}</div>` : ''}
+    ${f.honors.nogyoshi || f.honors.award || f.honors.emperor ? `<div class="small">${f.honors.nogyoshi ? '🎖️農業士 ' : ''}${f.honors.award ? '🏆とちぎ元気大賞 ' : ''}${f.honors.emperor ? '🏅天皇杯' : ''}</div>` : ''}
     <div class="small">💰 ${lpStr(f.lp)}${f.debt ? `　<span style="color:var(--red)">つけ ${lpStr(f.debt)}</span>` : ''}　🌾 粗飼料 ${Math.floor(f.stock.rough)}　🥣 配合 ${Math.floor(f.stock.conc)}　🐄 ${all().length}/${cap()}頭</div>
     ${f.show && !rest ? `<div class="small" style="color:${death <= 7 ? 'var(--red)' : 'var(--sub)'}">あと${death}日お世話がないと、${esc(c.name)}は死んでしまいます</div>` : ''}
     ${mult() > 1 ? `<div class="small muted">ベテラン管理：知識の定着が進んでいるので、不調になるまで${th[0]}日の余裕があります</div>` : ''}
@@ -457,7 +467,7 @@ function finishCare() {
   f.stock.rough -= ownUse; f.stock.conc -= ownC;
   const cost = (buyR * F.feed.price.hay + buyC * F.feed.price.conc) * (f.fac['robot-rake'] ? 0.9 : 1) * feedPriceMult() * (kl(8) ? 0.95 : 1);
   if (buyR > 0) f.stock.roughQ = f.stock.rough > 0 ? (f.stock.roughQ * f.stock.rough + 0.6 * buyR) / (f.stock.rough + buyR) : 0.6;
-  spend(cost); f.month.feedLp += cost; f.month.own += ownUse; f.month.all += roughNeed;
+  spendF(cost); f.month.feedLp += cost; f.month.own += ownUse; f.month.all += roughNeed;
   const poor = f.debt > F.lp.debtCap;
   if (cost > 0.5) log.push(`飼料を${lpStr(cost)}分購入しました${poor ? '（つけが多く、安い飼料しか買えません）' : ''}`);
   // 1頭ずつ1お世話日を進める
@@ -480,8 +490,8 @@ function finishCare() {
   }
   // 子牛の誕生と出荷
   born.forEach(b => handleBirth(b, log));
-  f.herd.filter(c => c.breed === 'f1' && c.age >= 8).forEach(c => { const p = f1Price(c); earn(p); log.push(`F1の${c.name}を出荷しました（+${p}LP${c.cc ? `・父 ${sireById(c.sire)?.name || '黒毛和種'}` : ''}${c.weak ? '・難産の影響で発育がやや遅れ' : ''}）`); c.gone = true; });
-  f.herd.filter(c => c.parity > F.time.maxParity).forEach(c => { earn(F.sell.cow); log.push(`${c.name}が${F.time.maxParity}産を終えて引退しました（+${F.sell.cow}LP）`); c.gone = true; });
+  f.herd.filter(c => c.breed === 'f1' && c.age >= 8).forEach(c => { const p = f1Price(c); earnF(p); log.push(`F1の${c.name}を出荷しました（+${p}LP${c.cc ? `・父 ${sireById(c.sire)?.name || '黒毛和種'}` : ''}${c.weak ? '・難産の影響で発育がやや遅れ' : ''}）`); c.gone = true; });
+  f.herd.filter(c => c.parity > F.time.maxParity).forEach(c => { earnF(F.sell.cow); log.push(`${c.name}が${F.time.maxParity}産を終えて引退しました（+${F.sell.cow}LP）`); c.gone = true; });
   f.herd = f.herd.filter(c => !c.gone);
   f.guests.forEach(g => {
     if (g.adapt === 'stress' && care.brush) { g.calm = (g.calm || 0) + 1; if (g.calm >= (g.need || 2)) { g.adapt = 'ok'; log.push(`預かり牛の${g.name}が牧場に馴染みました`); } }
@@ -572,9 +582,9 @@ function handleBirth(dam, log) {
   dam.calv.push(f.careDays); f.month.calv++;
   log.push(`🎉 ${dam.name}が分娩しました（${dam.parity}産目）。${calf.sex === 'F' ? '雌' : '雄'}の${F.breeds[calf.breed].label}の子牛です`);
   if (!f.seen.breeds.includes(calf.breed)) f.seen.breeds.push(calf.breed);
-  if (calf.sex === 'M' && calf.breed !== 'f1') { earn(F.sell.holM); log.push(`雄の子牛は子牛市場へ出荷しました（+${F.sell.holM}LP）`); }
+  if (calf.sex === 'M' && calf.breed !== 'f1') { earnF(F.sell.holM); log.push(`雄の子牛は子牛市場へ出荷しました（+${F.sell.holM}LP）`); }
   else if (all().length >= cap()) {
-    earn(calf.breed === 'f1' ? f1Price(calf) : F.sell.heifer);
+    earnF(calf.breed === 'f1' ? f1Price(calf) : F.sell.heifer);
     log.push(`牛舎がいっぱいなので、子牛は市場へ出荷しました。設備で牛舎を広げると群を増やせます`);
   } else { f.herd.push(calf); f.names[calf.id] = calf.name; log.push(`子牛に「${calf.name}」と名付けました（牛台帳で変更できます）`); }
   if (dam.main && dam.parity > F.time.maxParity) {
@@ -614,25 +624,95 @@ function monthRoll() {
   const sccAvg = mo.scc.length ? Math.round(mo.scc.reduce((a, b) => a + b, 0) / mo.scc.length) : 1;
   const mp = (f.ev && f.ev.mods.milkPrice) || 1; if (f.ev) f.ev.mods.milkPrice = null;
   const bonus = Math.min(1, 0.5 + (mo.q || 0) / (2 * F.lp.incomeQ)) * mo.milk * F.milkLp * F.sccFactor[sccAvg] * (f.fac['dairy-plant'] ? 1.3 : 1) * (f.corp ? F.corp.milkBonus : 1) * mp * (kl(10) ? 1.1 : 1);
-  earn(bonus);
+  earnF(bonus);
   // 設備の収入は、その月の学習量に応じて入る（経営者が学ばないと事業は回らない）
   const incFull = F.shop.filter(x => x.inc && f.fac[x.id]).reduce((a, x) => a + x.inc, 0);
   const qRate = Math.min(1, (mo.q || 0) / F.lp.incomeQ);
   const inc = Math.round(incFull * qRate);
-  if (incFull) { earn(inc); f.msg.push(`🏭 設備からの収入 ${inc}LP / 満額${incFull}LP（今月の正解 ${mo.q || 0}問。${F.lp.incomeQ}問で満額）`); }
+  if (incFull) { earnF(inc); f.msg.push(`🏭 設備からの収入 ${inc}LP / 満額${incFull}LP（今月の正解 ${mo.q || 0}問。${F.lp.incomeQ}問で満額）`); }
   if (f.corp) {
     const C2 = F.corp; const fixed = C2.insOwner + f.corp.staff * C2.staffPay + (f.corp.acct === 'tax' ? C2.taxAcct : C2.software);
     if (f.corp.staff > 0) f.corp.morale = clamp((f.corp.morale ?? 50) - 4, 0, 100);
-    spend(fixed); f.msg.push(`🏛️ 法人の固定費 ${fixed}LP（社会保険・人件費・${f.corp.acct === 'tax' ? '税理士' : '会計ソフト'}）`);
+    spendF(fixed); f.msg.push(`🏛️ 法人の固定費 ${fixed}LP（社会保険・人件費・${f.corp.acct === 'tax' ? '税理士' : '会計ソフト'}）`);
     const fy = `${m.slice(0, 4)}-04`;   // 3月決算：3月をまたいだら4月以降に決算作業
     if (f.corp.acct === 'self' && mo.m < fy && m >= fy) f.corp.kessan = m;
   }
   (f.loans || []).forEach(l => { if (l.left > 0) { spend(l.monthly); l.left--; } });
   if ((f.loans || []).some(l => l.left === 0)) { f.msg.push('🏦 融資の返済が終わった設備があります'); f.loans = f.loans.filter(l => l.left > 0); }
-  f.reports.unshift({ m: mo.m, milk: Math.round(mo.milk), bonus: Math.round(bonus), feed: Math.round(mo.feedLp), self: mo.all ? Math.round(mo.own / mo.all * 100) : 0, scc: sccAvg, calv: mo.calv, inLp: Math.round(mo.inLp + bonus), outLp: Math.round(mo.outLp), herd: all().length });
+  f.reports.unshift({ fi: Math.round((mo.fin || 0) - (mo.fout || 0)), m: mo.m, milk: Math.round(mo.milk), bonus: Math.round(bonus), feed: Math.round(mo.feedLp), self: mo.all ? Math.round(mo.own / mo.all * 100) : 0, scc: sccAvg, calv: mo.calv, inLp: Math.round(mo.inLp + bonus), outLp: Math.round(mo.outLp), herd: all().length });
   f.reports = f.reports.slice(0, 24);
   f.msg.push(`📈 ${mo.m}の乳代ボーナス ${Math.round(bonus)}LP（出荷乳量 ${Math.round(mo.milk)}kg・乳質「${F.sccLabel[sccAvg]}」）`);
-  f.month = { m, milk: 0, feedLp: 0, own: 0, all: 0, inLp: 0, outLp: 0, scc: [], calv: 0 };
+  f.month = { m, milk: 0, feedLp: 0, own: 0, all: 0, inLp: 0, outLp: 0, scc: [], calv: 0, fin: 0, fout: 0 };
+  honorsMonth(m);
+}
+/* ---------- 認定・表彰（抽選ではなく、決まった時期に審査） ---------- */
+function nogyoshiCheck() {
+  const C = F.honorsCfg.nogyoshi; const y = incomeYear();
+  return [
+    { ok: y.n >= C.minMonths && y.man >= C.incomeMan, label: `年間の農業所得 ${C.incomeMan.toLocaleString()}万円以上`, now: y.n >= C.minMonths ? `年換算 約${y.man.toLocaleString()}万円（記録${y.n}か月）` : `記録${y.n}か月（${C.minMonths}か月分たまると判定）` },
+    { ok: (f.ev.contrib || 0) >= C.contrib, label: `地域の依頼・活動に${C.contrib}回以上協力`, now: `${f.ev.contrib || 0}回` },
+    { ok: f.ev.gw >= C.gw, label: `地域の信頼 ${C.gw}以上`, now: `${f.ev.gw}` },
+    { ok: f.trust >= C.trust, label: `相談の信頼度 ${C.trust}以上（若い農業者の指導）`, now: `${f.trust}` }];
+}
+function genkiScore() {
+  const G = F.honorsCfg.genki; const y = incomeYear(); const bp = bestPrize();
+  const incFac = F.shop.filter(x => x.inc && f.fac[x.id]).length;
+  const parts = [
+    ['経営（農業所得）', 25, Math.min(25, Math.round(25 * Math.max(0, y.man) / G.incomeFullMan))],
+    ['生産技術（共進会）', 20, [20, 17, 14, 10, 6, 3][bp] || 0],
+    ['六次化・環境', 20, Math.min(20, incFac * 4)],
+    ['地域貢献', 20, Math.min(20, Math.max(0, Math.round((f.ev.gw - 40) / 2)) + Math.min(5, f.ev.contrib || 0))],
+    ['労働と生活', 15, Math.round(15 * f.ev.fam / 100)]];
+  return { parts, total: Math.min(100, parts.reduce((a, p) => a + p[2], 0)) };
+}
+function emperorCheck() {
+  const C = F.honorsCfg.emperor; const h = f.honors; const y = Number(today().slice(0, 4));
+  return [
+    { ok: !!h.award && Number(String(h.award).slice(0, 4)) < y, label: 'とちぎ元気大賞（農林水産大臣賞）を前年までに受賞', now: h.award ? `${String(h.award).slice(0, 4)}年に受賞` : '未受賞' },
+    { ok: farmLv() >= C.lv, label: `牧場Lv${C.lv}`, now: `Lv${farmLv()}` },
+    { ok: !!f.fac[C.need], label: '観光牧場', now: f.fac[C.need] ? 'あり' : 'なし' },
+    { ok: bestPrize() <= C.prize, label: '共進会で準名誉賞以上', now: bestPrize() < 9 ? F.show.prizes[bestPrize()] : '出品なし' },
+    { ok: f.ev.gw >= C.gw, label: `地域の信頼 ${C.gw}以上`, now: `${f.ev.gw}` },
+    { ok: f.ev.fam >= C.fam, label: `家族のゆとり ${C.fam}以上`, now: `${f.ev.fam}` }];
+}
+const queueEv = id => { if (!f.ev.queue.some(q => q.id === id)) f.ev.queue.push({ id, at: f.careDays }); };
+function honorsMonth(m) {
+  const H = F.honorsCfg; const h = f.honors; const y = Number(m.slice(0, 4)); const mo = Number(m.slice(5, 7));
+  if (mo === H.nogyoshi.suisenMonth && !h.nogyoshi && h.suisen !== y) {
+    const ck = nogyoshiCheck();
+    if (ck.every(c => c.ok)) { h.suisen = y; queueEv('nogyoshi-suisen'); }
+    else f.msg.push(`🎖️ 今年の農業士の推薦は見送られました（足りない要件：${ck.filter(c => !c.ok).map(c => c.label).join('、')}）。「経営 → 認定・表彰」で確かめられます`);
+  }
+  if (mo === H.nogyoshi.ninteiMonth && h.suisen === y - 1 && !h.nogyoshi) queueEv('nogyoshi');
+  if (mo === H.genki.openMonth) f.msg.push('🏆 元気な農業コンクールの応募受付が始まりました（今月中）。「経営 → 認定・表彰」から応募できます');
+  if (mo === H.genki.resultMonth && h.genkiApp && h.genkiApp.y === y && !h.genkiApp.done) {
+    const t = H.genki.tiers.find(([min]) => h.genkiApp.score >= min);
+    const id = t ? (t[1] === 'award-tochigi' && h.award ? 'genki-sho' : t[1]) : 'genki-none';
+    h.genkiApp.done = true; h.genkiApp.res = t ? (id === 'genki-sho' ? 'とちぎ元気賞' : t[2]) : '入賞なし';
+    (h.genkiLog = h.genkiLog || []).unshift({ y, score: h.genkiApp.score, res: h.genkiApp.res }); queueEv(id);
+  }
+  if (mo === H.emperor.month && !h.emperor && emperorCheck().every(c => c.ok)) queueEv('emperor');
+}
+function viewHonors() {
+  const h = f.honors; const H = F.honorsCfg; const y = Number(today().slice(0, 4)); const mo = mon(today());
+  const row = c => `<tr><td>${c.ok ? '✅' : '⬜'} ${esc(c.label)}</td><td class="small">${esc(c.now)}</td></tr>`;
+  const g = genkiScore(); const open = mo === H.genki.openMonth; const applied = h.genkiApp && h.genkiApp.y === y;
+  const yi = incomeYear();
+  V().innerHTML = back('#farm/corp', '経営へ') + `<h2>🎖️ 認定・表彰</h2>
+  <div class="card small">年間の農業所得（年換算）：<b>${yi.n ? `約${yi.man.toLocaleString()}万円` : '記録なし'}</b>（記録${yi.n}か月）<br><span class="muted">牧場の売上（乳代・設備収入・家畜の販売・賞金）から経営費（飼料・治療・授精・ヘルパー・人件費など）を引いたもの。学習で得たLPと設備投資は含めません。1LP≒${(H.manPerLp * 10000).toFixed(0)}円で換算（ゲーム設定）。</span></div>
+  <div class="card"><b>🎖️ 農業士</b> ${h.nogyoshi ? `<span class="small">（${esc(h.nogyoshi)} 認定）</span>` : h.suisen ? '<span class="small">（推薦済み・1月の認定式待ち）</span>' : ''}
+    <p class="small">市町の推薦に基づいて県が認定します。毎年${H.nogyoshi.suisenMonth}月に推薦の審査、翌年${H.nogyoshi.ninteiMonth}月に認定式です。</p>
+    ${h.nogyoshi ? '' : `<div class="tw"><table>${nogyoshiCheck().map(row).join('')}</table></div>`}</div>
+  <div class="card"><b>🏆 元気な農業コンクール</b>（経営活性化部門・畜産の部）
+    <p class="small">毎年${H.genki.openMonth}月に応募、${H.genki.resultMonth}月に結果発表。何度でも挑戦できます。${H.genki.tiers.map(t => `${t[2]} ${t[0]}点以上`).join('・')}（ゲーム設定）。</p>
+    <div class="tw"><table>${g.parts.map(p => `<tr><td>${p[0]}</td><td class="num">${p[2]} / ${p[1]}</td></tr>`).join('')}<tr><td><b>いま応募した場合</b></td><td class="num"><b>${g.total}</b> / 100</td></tr></table></div>
+    ${applied ? `<p class="small">${y}年は応募済み（${h.genkiApp.score}点）。${h.genkiApp.done ? `結果：${esc(h.genkiApp.res)}` : `${H.genki.resultMonth}月に結果が届きます。`}</p>` : open ? '<button class="btn pri block" id="gApply">今年のコンクールに応募する</button>' : `<p class="small muted">次の応募受付は${mo < H.genki.openMonth ? y : y + 1}年${H.genki.openMonth}月です。</p>`}
+    ${(h.genkiLog || []).length ? `<p class="small">これまで：${h.genkiLog.map(x => `${x.y}年 ${esc(x.res)}（${x.score}点）`).join('、')}</p>` : ''}</div>
+  <div class="card"><b>🏅 天皇杯</b> ${h.emperor ? `<span class="small">（${esc(h.emperor)} 受賞）</span>` : ''}
+    <p class="small">農林水産大臣賞（とちぎ元気大賞）の受賞者から、翌年以降の${H.emperor.month}月の農林水産祭で選ばれます。</p>
+    ${h.emperor ? '' : `<div class="tw"><table>${emperorCheck().map(row).join('')}</table></div>`}</div>
+  <p class="muted small">${esc(H.note)}</p>`;
+  const ga = $('gApply'); if (ga) ga.onclick = () => { if (!confirm(`${g.total}点で応募します。応募したあとの改善は、今年の審査には反映されません。よろしいですか？`)) return; h.genkiApp = { y, score: g.total, done: false }; A.save(); viewHonors(); };
 }
 
 /* ---------- 突発イベント ---------- */
@@ -645,10 +725,7 @@ function condOk(c) {
     case 'childJoin': return ch.path && !ch.joined && f.ev.fam >= 60 && lv >= 5;
     case 'childLeave': return ch.joined && f.ev.fam < 40;
     case 'lowMorale': return f.corp && f.corp.staff > 0 && f.corp.morale < 30;
-    case 'nogyoshi': return !h.nogyoshi && lv >= 7 && f.trust >= 15 && f.ev.gw >= 60;
     case 'isNogyoshi': return !!h.nogyoshi;
-    case 'award': return h.nogyoshi && !h.award && lv >= 8 && f.ev.gw >= 70 && F.shop.some(x => x.inc && f.fac[x.id]) && bestPrize() <= 2;
-    case 'emperor': return h.award && !h.emperor && lv >= 10 && f.ev.gw >= 80 && f.ev.fam >= 70 && !!f.fac.tourist && bestPrize() <= 1;
   }
   return true;
 }
@@ -701,7 +778,7 @@ function applyEff(eff, k = 1) {
   if (eff.loseHerd && f.herd.length) { const i = Math.floor(rnd() * f.herd.length); out.push(`${f.herd[i].name}を失った`); f.herd.splice(i, 1); }
   if (eff.staffLose && f.corp && f.corp.staff > 0) { f.corp.staff--; f.corp.morale = 45; out.push('従業員が1人減った'); }
   if (eff.sloppy) { all().forEach(c => { if (lactating(c)) c.scc = Math.min(4, c.scc + 1); c.coat = clamp(c.coat - 15, 0, 100); }); if (!f.ail && rnd() < 0.4) setAil(pickAil(), 1); out.push('乳質と毛づやが落ちた'); }
-  if (eff.helperDays) { const c = helperCost(eff.helperDays); spend(c); out.push(`酪農ヘルパー費用 −${c}LP`); }
+  if (eff.helperDays) { const c = helperCost(eff.helperDays); spendF(c); out.push(`酪農ヘルパー費用 −${c}LP`); }
   if (eff.rough) { f.stock.rough = Math.max(0, f.stock.rough + eff.rough * k); out.push(`粗飼料 ${eff.rough > 0 ? '+' : '−'}${Math.round(Math.abs(eff.rough * k))}`); }
   if (eff.roughQ) { f.stock.roughQ = clamp(f.stock.roughQ + eff.roughQ * k, 0.2, 1); out.push('粗飼料の品質が下がった'); }
   if (eff.conc) { f.stock.conc = Math.max(0, f.stock.conc + eff.conc * k); out.push(`配合飼料 ${eff.conc > 0 ? '+' : '−'}${Math.round(Math.abs(eff.conc * k))}`); }
@@ -730,8 +807,8 @@ function finishFor(e, head) {
   };
 }
 function applyChoice(e, c, finish, note) {
-  if (c.cost) spend(c.cost);
-  if (c.costStaff) spend(c.costStaff * Math.max(1, staff()));
+  if (c.cost) spendF(c.cost);
+  if (c.costStaff) spendF(c.costStaff * Math.max(1, staff()));
   if (c.morale && f.corp) f.corp.morale = clamp(f.corp.morale + c.morale, 0, 100);
   if (c.path) f.ev.child.path = c.path;
   if (c.fx === 'license' && f.corp) { f.corp.ai = true; note = (note ? note + ' ' : '') + '資格を取った従業員のおかげで、受胎率が上がります。'; }
@@ -743,6 +820,7 @@ function applyChoice(e, c, finish, note) {
   }
   if (c.gain) earn(c.gain);
   if (c.gw) f.ev.gw = clamp(f.ev.gw + c.gw, 0, 100);
+  if ((c.gw || 0) > 0) f.ev.contrib = (f.ev.contrib || 0) + 1;
   if (c.fam) f.ev.fam = clamp(f.ev.fam + c.fam, 0, 100);
   if (c.effC) applyEff(c.effC);
   if (c.later) { const [a, z] = [3, 10]; f.ev.queue.push({ id: c.later, at: f.careDays + a + Math.floor(rnd() * (z - a)) }); }
@@ -768,7 +846,7 @@ function awayStep(e, c, head, finish) {
     if (a === 'staff') note = '従業員がしっかり牛を見てくれました。';
     else if (a === 'ticket') { useItem('helper-ticket'); note = 'ヘルパー無料券で酪農ヘルパーに来てもらい、牛は元気です。'; }
     else if (a === 'fticket') { useItem('family-ticket'); f.ev.fam = clamp(f.ev.fam + 10, 0, 100); note = '招待券のおかげで、家族と心おきなく出かけられました。'; }
-    else if (a === 'helper') { spend(cost); note = `酪農ヘルパーに${cost}LPで来てもらい、牛は元気です。`; }
+    else if (a === 'helper') { spendF(cost); note = `酪農ヘルパーに${cost}LPで来てもらい、牛は元気です。`; }
     else {
       const risk = 0.35 + 0.15 * (c.away - 1);
       all().forEach(x => { x.coat = clamp(x.coat - 10, 0, 100); });
@@ -870,7 +948,7 @@ function viewFeed() {
     const [id, q] = b.dataset.buy.split(':'); const it = F.feedShop.find(x => x.id === id); const qty = +q;
     const d = F.feedBulk.find(([k]) => k === qty)[1]; const cost = it.price * qty * d * feedPriceMult();
     if (f.lp < cost) { A.toast('学習ポイントが足りません。クイズで稼ぎましょう'); return; }
-    spend(cost); f.month.feedLp += cost;
+    spendF(cost); f.month.feedLp += cost;
     if (it.kind === 'rough') { f.stock.roughQ = (f.stock.roughQ * f.stock.rough + it.q * qty) / (f.stock.rough + qty); f.stock.rough += qty; } else f.stock.conc += qty;
     A.save(); A.toast(`${it.label}を${qty}買いました`); keep(viewFeed);
   });
@@ -914,7 +992,7 @@ function viewTreat() {
   const vc = $('vetc'); if (vc) vc.onclick = () => { if (useItem('vet-call')) { f.ail.left--; A.save(); viewTreat(); } };
   const nx = $('nx'); if (nx) nx.onclick = () => {
     if (f.ail.left <= 0) {
-      spend(cost); f.cured++; if (!f.seen.ails.includes(a.id)) f.seen.ails.push(a.id);
+      spendF(cost); f.cured++; if (!f.seen.ails.includes(a.id)) f.seen.ails.push(a.id);
       f.ail = null; tq = null; careMark(); f.today.happy = today();
       f.msg.push(`${f.cow.name}は元気になりました。診療・薬代 ${cost}LP。今日もクイズで学習を続けましょう`);
       A.save(); location.hash = '#farm'; return;
@@ -976,7 +1054,7 @@ function viewCowDetail(id) {
   const sl = $('sl'); if (sl) sl.onclick = () => {
     const price = c.breed === 'f1' ? f1Price(c) : c.parity ? F.sell.cow : stageOf(c) >= 1 ? F.sell.heifer : F.sell.holM;
     if (!confirm(`${c.name}を${price}LPで出荷しますか？`)) return;
-    earn(price); f.herd = f.herd.filter(x => x !== c); A.save(); location.hash = '#farm/herd';
+    earnF(price); f.herd = f.herd.filter(x => x !== c); A.save(); location.hash = '#farm/herd';
   };
 }
 function swapMain(c) {
@@ -1025,7 +1103,7 @@ function viewBreed(mode) {
     if (main) {
       const freeSexed = !s.beef && useItem('sexed-free');
       const sexed = (f.sexed || freeSexed) && !s.beef;
-      spend(s.price + (sexed && !freeSexed ? F.semen.sexed : 0));
+      spendF(s.price + (sexed && !freeSexed ? F.semen.sexed : 0));
       const prog = useItem('ai-program');
       breed(dam, s, sexed); if (prog && dam.bred && !dam.bred.ok && rnd() < 0.2 / (1 - F.time.conception)) dam.bred.ok = true;
       if (freeSexed) f.msg.push('記念品の性選別精液を使いました'); if (prog) f.msg.push('定時授精プログラムで受胎率を上げました'); f.pendingBreed = null; f.names[s.id] = s.name;
@@ -1116,7 +1194,7 @@ function finishField() {
   if (f.fac['auto-tractor']) fl.q = clamp(fl.q + 0.1, 0.2, 1);
   if (f.fac.drone && tk.cat === 'zasso') fl.q = clamp(fl.q + 0.1, 0.2, 1);
   const seed = tk.id === 'sow' ? 5 : 0;
-  spend(fee + seed);
+  spendF(fee + seed);
   if (fee) msgs.push(`コントラクターに委託（${fee}LP）`); if (seed) msgs.push(`種子・肥料代 ${seed}LP`);
   if (tk.id.startsWith('harvest')) {
     let units = cr.yield * (0.6 + 0.6 * fl.q) * (f.fac['compost-plant'] ? 1.2 : f.fac['compost-shed'] ? 1.1 : 1) * (robo ? 1.15 : 1);
@@ -1168,7 +1246,7 @@ function viewShow() {
   const go = $('go'); if (go) go.onclick = () => runShow(all().find(c => c.id === prep.cow) || f.cow, L);
 }
 function runShow(c, L) {
-  spend(L.fee);
+  spendF(L.fee);
   const g = genScore(c); const mg = mgmtScore(c);
   const recent = Math.min(7, f.careLog.filter(d => SH.daysBetween(d, today()) <= 7).length);
   const pro = useItem('show-pro');
@@ -1185,7 +1263,7 @@ function runShow(c, L) {
   if (Object.keys(prep.done).length < 3) weak.push('当日の仕上げ（洗い・毛刈り・トップライン）で印象が変わります');
   const cm = (p <= 1 ? '堂々とした出品でした。' : '') + weak.slice(0, 2).join('。') + '。';
   f.shows.push({ key: showKey(), lv: L.label, cls: c.parity ? '経産の部' : '未経産の部', cow: c.name, p, rank, n, score, cm });
-  earn(F.show.prizeLp[p]);
+  earnF(F.show.prizeLp[p]);
   if (!c.prize || F.show.prizes.indexOf(c.prize) > p) c.prize = F.show.prizes[p];
   if (f.qual === 0 && p <= 2) { f.qual = 1; f.msg.push('次回から県共進会に出品できます'); }
   else if (f.qual === 1 && p <= 1) { f.qual = 2; f.msg.push('次回から全国共進会に出品できます'); }
@@ -1694,7 +1772,8 @@ function viewCorp() {
     <div class="card"><b>決算</b><div class="row" style="margin-top:6px"><button class="btn ${f.corp.acct === 'tax' ? 'pri' : ''}" data-ac="tax">税理士</button><button class="btn ${f.corp.acct === 'self' ? 'pri' : ''}" data-ac="self">会計ソフト</button></div></div>
     <div class="card small"><b>融資</b>（設備の画面で 2,000LP 以上の設備を「融資で導入」できます）<br>${f.loans.length ? f.loans.map(l => `${esc(l.label)}：毎月${l.monthly}LP・残り${l.left}か月`).join('<br>') : '返済中の融資はありません'}</div>
     <p class="muted small">${esc(C2.note)}</p>`}
-  <a class="btn block" href="#farm/report">📈 経営レポート</a>`;
+  <a class="btn block" href="#farm/report">📈 経営レポート</a>
+  <a class="btn block" href="#farm/honors" style="margin-top:6px">🎖️ 認定・表彰（農業士・元気な農業コンクール・天皇杯）</a>`;
   const go = $('go'); if (go) go.onclick = () => {
     if (!confirm('法人化します。毎月の固定費がかかり、個人経営には戻せません。よろしいですか？')) return;
     spend(C2.setup); f.corp = { since: today(), staff: 0, acct: $('ac').value, kessan: null }; f.msg.push('🏛️ 法人化しました。社会保険の手続きと、毎月の固定費が始まります'); A.save(); location.hash = '#farm';
