@@ -203,9 +203,10 @@
       "img": "barn-m",
       "emoji": "🏠",
       "label": "牛舎（中）",
-      "cost": 120,
+      "cost": 300,
       "lv": 2,
       "cap": 5,
+      "grp": "牛舎",
       "desc": "飼える頭数が5頭に"
     },
     {
@@ -213,10 +214,11 @@
       "img": "barn-l",
       "emoji": "🏢",
       "label": "牛舎（大）",
-      "cost": 300,
-      "lv": 3,
+      "cost": 1200,
+      "lv": 4,
       "cap": 8,
       "req": "barn-m",
+      "grp": "牛舎",
       "desc": "飼える頭数が8頭に"
     },
     {
@@ -224,28 +226,54 @@
       "img": "freestall",
       "emoji": "🏟️",
       "label": "フリーストール牛舎",
-      "cost": 600,
-      "lv": 5,
+      "cost": 4000,
+      "lv": 6,
       "cap": 12,
       "req": "barn-l",
+      "grp": "牛舎",
       "desc": "飼える頭数が12頭に"
+    },
+    {
+      "id": "freestall-xl",
+      "img": "freestall-xl",
+      "emoji": "🏟️",
+      "label": "大型フリーストール牛舎",
+      "cost": 12000,
+      "lv": 8,
+      "cap": 20,
+      "req": "freestall",
+      "grp": "牛舎",
+      "desc": "飼える頭数が20頭に"
     },
     {
       "id": "hutch",
       "img": "hutch",
       "emoji": "🛖",
       "label": "カーフハッチ",
-      "cost": 40,
+      "cost": 80,
       "lv": 1,
-      "desc": "子牛の育ちが早くなる"
+      "grp": "子牛",
+      "desc": "子牛の育ちが早くなる（+20%）"
+    },
+    {
+      "id": "calf-feeder",
+      "img": "calf-feeder",
+      "emoji": "🍼",
+      "label": "哺乳ロボット",
+      "cost": 1500,
+      "lv": 5,
+      "req": "hutch",
+      "grp": "子牛",
+      "desc": "子牛の育ちがさらに早くなる（+50%）"
     },
     {
       "id": "fan",
       "img": "fan",
       "emoji": "🌀",
       "label": "送風機",
-      "cost": 60,
+      "cost": 150,
       "lv": 2,
+      "grp": "暑熱対策",
       "desc": "夏の乳量低下を小さく"
     },
     {
@@ -253,137 +281,278 @@
       "img": "mist",
       "emoji": "💨",
       "label": "細霧装置",
-      "cost": 80,
+      "cost": 400,
       "lv": 3,
       "req": "fan",
+      "grp": "暑熱対策",
       "desc": "夏の乳量低下をさらに小さく"
+    },
+    {
+      "id": "tunnel",
+      "img": "tunnel-vent",
+      "emoji": "🌬️",
+      "label": "トンネル換気",
+      "cost": 2500,
+      "lv": 6,
+      "req": "mist",
+      "grp": "暑熱対策",
+      "desc": "夏でも乳量が落ちず、むしろ+3%"
     },
     {
       "id": "compost-shed",
       "img": "compost-shed",
       "emoji": "🟫",
       "label": "堆肥舎",
-      "cost": 80,
+      "cost": 300,
       "lv": 2,
-      "desc": "圃場の収量 +10%"
+      "grp": "ふん尿・堆肥",
+      "desc": "圃場の収量+10%、臭いの苦情が減る"
+    },
+    {
+      "id": "compost-plant",
+      "img": "compost-plant",
+      "emoji": "♻️",
+      "label": "堆肥化施設",
+      "cost": 3000,
+      "lv": 6,
+      "req": "compost-shed",
+      "grp": "ふん尿・堆肥",
+      "inc": 30,
+      "desc": "圃場の収量+20%、堆肥の販売で毎月+30LP、臭い・ハエの被害なし"
+    },
+    {
+      "id": "biogas",
+      "img": "biogas",
+      "emoji": "⚗️",
+      "label": "バイオガスプラント",
+      "cost": 15000,
+      "lv": 9,
+      "req": "compost-plant",
+      "grp": "ふん尿・堆肥",
+      "inc": 150,
+      "desc": "ふん尿で発電。毎月+150LP、停電の影響なし"
     },
     {
       "id": "bunker",
       "img": "bunker",
       "emoji": "🧱",
       "label": "バンカーサイロ",
-      "cost": 150,
+      "cost": 600,
       "lv": 3,
-      "desc": "自給飼料の品質 +10%"
+      "grp": "飼料・給与",
+      "desc": "自給飼料の品質+10%"
     },
     {
       "id": "mixer",
       "img": "mixer",
       "emoji": "🌀",
       "label": "TMRミキサー",
-      "cost": 150,
-      "lv": 3,
-      "desc": "給餌の効果 +10%"
+      "cost": 800,
+      "lv": 4,
+      "grp": "飼料・給与",
+      "desc": "給餌の効果+10%"
     },
     {
       "id": "autofeeder",
       "img": "autofeeder",
       "emoji": "🤖",
       "label": "自動給餌機",
-      "cost": 250,
-      "lv": 4,
+      "cost": 3000,
+      "lv": 6,
+      "req": "mixer",
+      "grp": "飼料・給与",
       "desc": "給餌を自動で最適に（お世話の給餌を省略）"
+    },
+    {
+      "id": "parlor",
+      "img": "parlor",
+      "emoji": "🥛",
+      "label": "搾乳パーラー",
+      "cost": 2000,
+      "lv": 5,
+      "grp": "搾乳",
+      "desc": "乳量+5%、手順ミスでの乳質低下が半分に"
     },
     {
       "id": "robot",
       "img": "robot",
       "emoji": "🦾",
       "label": "搾乳ロボット",
-      "cost": 500,
-      "lv": 5,
+      "cost": 8000,
+      "lv": 7,
+      "req": "parlor",
+      "grp": "搾乳",
       "desc": "搾乳を自動で（お世話の搾乳を省略）"
     },
     {
-      "id": "field",
-      "img": "tilled",
-      "emoji": "🟩",
-      "label": "圃場を増やす",
-      "cost": 100,
-      "lv": 2,
-      "multi": 3,
-      "desc": "作付けできる圃場 +1（最大4）"
+      "id": "sensor",
+      "img": "sensor-collar",
+      "emoji": "📡",
+      "label": "牛群管理センサー（首輪）",
+      "cost": 1500,
+      "lv": 5,
+      "grp": "牛群管理",
+      "desc": "発情を見逃さない（見回りで外しても授精できる）。病気の手当て問題が1問減る"
     },
     {
       "id": "efence",
       "img": "efence",
       "emoji": "⚡",
       "label": "電気柵（圃場）",
-      "cost": 80,
+      "cost": 150,
       "lv": 1,
-      "desc": "イノシシ・シカの圃場への侵入を減らす（ゲーム設定）"
+      "grp": "獣害対策",
+      "desc": "イノシシ・シカの被害を3割に（ゲーム設定）"
     },
     {
       "id": "bird-net",
       "img": "bird-net",
       "emoji": "🕸️",
       "label": "防鳥ネット",
-      "cost": 40,
+      "cost": 80,
       "lv": 1,
-      "desc": "カラスによるラップの穴あけを減らす（ゲーム設定）"
+      "grp": "獣害対策",
+      "desc": "カラスの被害を3割に（ゲーム設定）"
     },
     {
       "id": "wire-mesh",
       "img": "wire-mesh",
       "emoji": "🔩",
-      "label": "侵入防止の金網（畜舎・飼料庫）",
-      "cost": 60,
+      "label": "侵入防止の金網",
+      "cost": 200,
       "lv": 2,
-      "desc": "アライグマ等の飼料庫への侵入を減らす（ゲーム設定）"
+      "grp": "獣害対策",
+      "desc": "アライグマ等の被害を3割に（ゲーム設定）"
+    },
+    {
+      "id": "field",
+      "img": "tilled",
+      "emoji": "🟩",
+      "label": "圃場を増やす",
+      "cost": 400,
+      "lv": 2,
+      "multi": 3,
+      "costStep": 2.5,
+      "grp": "圃場・機械",
+      "desc": "作付けできる圃場+1（最大4。2枚目以降は値上がり）"
     },
     {
       "id": "tractor",
       "img": "tractor",
       "emoji": "🚜",
       "label": "トラクタ",
-      "cost": 100,
+      "cost": 300,
       "lv": 1,
+      "grp": "圃場・機械",
       "desc": "播種・施肥の委託料が不要に"
+    },
+    {
+      "id": "drone",
+      "img": "drone",
+      "emoji": "🛸",
+      "label": "農業用ドローン",
+      "cost": 1000,
+      "lv": 4,
+      "grp": "圃場・機械",
+      "desc": "除草作業の出来+10%"
     },
     {
       "id": "harvest-set",
       "img": "baler",
       "emoji": "🧻",
       "label": "収穫機械一式（モーア・ロールベーラ・ラッピング）",
-      "cost": 250,
+      "cost": 1500,
       "lv": 3,
+      "grp": "圃場・機械",
       "desc": "牧草・WCSの収穫委託料が不要に"
-    },
-    {
-      "id": "harvester",
-      "img": "harvester",
-      "emoji": "🌽",
-      "label": "コーンハーベスタ",
-      "cost": 200,
-      "lv": 4,
-      "desc": "トウモロコシの収穫委託料が不要に"
     },
     {
       "id": "field-rake",
       "img": "robot-rake",
       "emoji": "🤖",
       "label": "自動集草ロボット（圃場）",
-      "cost": 200,
-      "lv": 3,
-      "desc": "刈った草を自動で集める。牧草・イタリアン・WCS用イネの収穫で委託料が不要、収量+15%"
+      "cost": 2000,
+      "lv": 5,
+      "grp": "圃場・機械",
+      "desc": "牧草・イタリアン・WCS用イネの収穫で収量+15%（委託料も不要）"
+    },
+    {
+      "id": "harvester",
+      "img": "harvester",
+      "emoji": "🌽",
+      "label": "コーンハーベスタ",
+      "cost": 2500,
+      "lv": 4,
+      "grp": "圃場・機械",
+      "desc": "トウモロコシの収穫委託料が不要に"
+    },
+    {
+      "id": "auto-tractor",
+      "img": "auto-tractor",
+      "emoji": "🛰️",
+      "label": "自動運転トラクタ",
+      "cost": 6000,
+      "lv": 8,
+      "req": "tractor",
+      "grp": "圃場・機械",
+      "desc": "すべての圃場作業の委託料が不要、作業の出来+10%"
+    },
+    {
+      "id": "solar",
+      "img": "solar",
+      "emoji": "☀️",
+      "label": "太陽光発電",
+      "cost": 5000,
+      "lv": 6,
+      "grp": "エネルギー",
+      "inc": 40,
+      "desc": "売電で毎月+40LP、停電の影響なし"
     },
     {
       "id": "dairy-plant",
       "img": "dairy-plant",
       "emoji": "🧀",
       "label": "加工所（六次化）",
-      "cost": 400,
+      "cost": 3000,
       "lv": 5,
-      "desc": "乳代ボーナス +30%"
+      "grp": "六次化・観光",
+      "desc": "乳代ボーナス+30%"
+    },
+    {
+      "id": "shop",
+      "img": "shop",
+      "emoji": "🏪",
+      "label": "直売所",
+      "cost": 6000,
+      "lv": 7,
+      "req": "dairy-plant",
+      "grp": "六次化・観光",
+      "inc": 60,
+      "desc": "毎月+60LP、地域の信頼が上がりやすい"
+    },
+    {
+      "id": "cafe",
+      "img": "cafe",
+      "emoji": "☕",
+      "label": "牧場カフェ",
+      "cost": 15000,
+      "lv": 9,
+      "req": "shop",
+      "grp": "六次化・観光",
+      "inc": 150,
+      "desc": "毎月+150LP、テレビ取材が増える"
+    },
+    {
+      "id": "tourist",
+      "img": "tourist-farm",
+      "emoji": "🎡",
+      "label": "観光牧場",
+      "cost": 30000,
+      "lv": 10,
+      "req": "cafe",
+      "grp": "六次化・観光",
+      "inc": 300,
+      "desc": "毎月+300LP。牧場づくりのゴール"
     },
     {
       "id": "gift-hay",
@@ -461,11 +630,15 @@
   "contractor": 6,
   "levels": [
     0,
-    40,
-    120,
-    250,
+    60,
+    200,
     450,
-    700
+    800,
+    1300,
+    2000,
+    3000,
+    4500,
+    6500
   ],
   "titles": [
     [
@@ -894,10 +1067,11 @@
       "text": "町のお祭りの実行委員から「牛乳を提供してもらえないか」と相談がありました。",
       "choices": [
         {
-          "label": "無償で提供する（15LP）",
+          "label": "引き受ける（牛乳15LP分を無償提供＋当日は牛舎を離れる）",
           "cost": 15,
           "gw": 10,
-          "later": "thanks-festival"
+          "later": "thanks-festival",
+          "away": 1
         },
         {
           "label": "今回は断る",
@@ -915,10 +1089,11 @@
       "text": "地域の小学校から「牛舎の見学をさせてほしい」と依頼がありました。準備に少し手間がかかります。",
       "choices": [
         {
-          "label": "受け入れる（準備に5LP）",
+          "label": "受け入れる（準備5LP＋案内で手が取られる）",
           "cost": 5,
           "gw": 12,
-          "later": "school-letter"
+          "later": "school-letter",
+          "away": 1
         },
         {
           "label": "忙しいので断る",
@@ -936,10 +1111,11 @@
       "text": "集落で、イノシシ・シカの一斉見回りと柵の点検をするので参加してほしいと声がかかりました。",
       "choices": [
         {
-          "label": "参加する（5LP）",
-          "cost": 5,
+          "label": "参加する（夜の見回りで翌日の管理が手薄に）",
+          "cost": 0,
           "gw": 8,
-          "beastDown": 30
+          "beastDown": 30,
+          "away": 1
         },
         {
           "label": "参加しない",
@@ -958,10 +1134,11 @@
       "text": "道の駅の即売会に、加工品を出してほしいと依頼がありました。",
       "choices": [
         {
-          "label": "チーズを提供する（25LP）",
+          "label": "出店する（チーズ25LP分＋丸1日不在）",
           "cost": 25,
           "gw": 15,
-          "later": "tv"
+          "later": "tv",
+          "away": 1
         },
         {
           "label": "断る",
@@ -991,6 +1168,512 @@
       "eff": {
         "lp": 15,
         "gw": 5
+      }
+    },
+    {
+      "id": "machine",
+      "type": "neg",
+      "w": 2,
+      "needAny": [
+        "tractor",
+        "harvest-set",
+        "harvester",
+        "mixer"
+      ],
+      "img": "machine-break",
+      "emoji": "🔧",
+      "title": "機械の故障",
+      "text": "作業中に機械が動かなくなりました。修理が必要です。",
+      "eff": {
+        "lpLv": -12
+      }
+    },
+    {
+      "id": "quake",
+      "type": "neg",
+      "w": 1,
+      "img": "earthquake",
+      "emoji": "🫨",
+      "title": "地震",
+      "text": "強い揺れがありました。牛は無事でしたが、牛舎の点検と補修が必要です。",
+      "eff": {
+        "lp": -20
+      }
+    },
+    {
+      "id": "feed-up",
+      "type": "neg",
+      "w": 2,
+      "img": "feed-price-up",
+      "emoji": "📈",
+      "title": "輸入飼料の値上がり",
+      "text": "海外の相場と円安で、購入飼料の価格が上がりました。しばらく高い状態が続きます。自給飼料があると影響を受けにくくなります。",
+      "eff": {
+        "feedPrice": [
+          1.3,
+          10
+        ]
+      }
+    },
+    {
+      "id": "milk-up",
+      "type": "pos",
+      "w": 2,
+      "img": "milk-price-up",
+      "emoji": "🥛",
+      "title": "乳価の引き上げ",
+      "text": "乳業メーカーとの交渉で、乳価が引き上げられました。来月の乳代ボーナスが増えます。",
+      "eff": {
+        "milkPrice": 1.2
+      }
+    },
+    {
+      "id": "subsidy",
+      "type": "pos",
+      "w": 2,
+      "img": "subsidy",
+      "emoji": "📄",
+      "title": "補助事業の募集",
+      "text": "国の交付金に申請できそうです。要件を正しく理解していれば採択されます。",
+      "prep": "seido",
+      "good": true,
+      "eff": {
+        "lp": 20
+      },
+      "prepEff": {
+        "lp": 80
+      },
+      "prepText": "要件を満たした申請で採択されました！"
+    },
+    {
+      "id": "vet-visit",
+      "type": "pos",
+      "w": 2,
+      "img": "vet",
+      "emoji": "🧑‍⚕️",
+      "title": "獣医師の巡回指導",
+      "text": "獣医師が巡回に来て、蹄と体型を見てくれました。",
+      "eff": {
+        "hoof": 20,
+        "coat": 5
+      }
+    },
+    {
+      "id": "flies",
+      "type": "neg",
+      "m": [
+        7,
+        8
+      ],
+      "w": 2,
+      "mitAny": [
+        "compost-plant",
+        "biogas"
+      ],
+      "img": "flies",
+      "emoji": "🪰",
+      "title": "ハエの大発生",
+      "text": "暑さでハエが大発生し、牛が落ち着きません。数日乳量が落ちます。",
+      "eff": {
+        "milk": [
+          0.9,
+          2
+        ]
+      }
+    },
+    {
+      "id": "smell",
+      "type": "neg",
+      "w": 2,
+      "mitAny": [
+        "compost-shed",
+        "compost-plant",
+        "biogas"
+      ],
+      "img": "smell-complaint",
+      "emoji": "👃",
+      "title": "臭いの苦情",
+      "text": "近所から、ふん尿の臭いについて苦情がありました。",
+      "eff": {
+        "gw": -8
+      }
+    },
+    {
+      "id": "compost-swap",
+      "type": "pos",
+      "w": 2,
+      "need": "compost-shed",
+      "img": "compost-exchange",
+      "emoji": "🔄",
+      "title": "耕畜連携の申し出",
+      "text": "近くの稲作農家から「堆肥と稲わらを交換しませんか」と声がかかりました。",
+      "eff": {
+        "rough": 15,
+        "gw": 3
+      }
+    },
+    {
+      "id": "thunder",
+      "type": "neg",
+      "m": [
+        6,
+        7,
+        8
+      ],
+      "w": 2,
+      "mitAny": [
+        "solar",
+        "biogas"
+      ],
+      "img": "thunderstorm",
+      "emoji": "⛈️",
+      "title": "雷雨で停電",
+      "text": "雷雨で停電し、搾乳と換気に支障が出ました。",
+      "eff": {
+        "milk": [
+          0.85,
+          1
+        ]
+      }
+    },
+    {
+      "id": "req-newfarmer",
+      "type": "req",
+      "w": 2,
+      "img": "newfarmer",
+      "emoji": "🧑‍🌾",
+      "title": "新規就農希望者の見学",
+      "text": "酪農を始めたい若い人が、話を聞きに来たいそうです。",
+      "choices": [
+        {
+          "label": "受け入れて丁寧に案内する（半日不在）",
+          "gw": 10,
+          "later": "newfarmer-thanks",
+          "away": 1
+        },
+        {
+          "label": "今は忙しいと断る",
+          "gw": -4
+        }
+      ]
+    },
+    {
+      "id": "req-student",
+      "type": "req",
+      "w": 2,
+      "img": "students",
+      "emoji": "🎓",
+      "title": "大学生の実習受け入れ",
+      "text": "農業大学校から、1週間の実習を受け入れてほしいと依頼がありました。指導に手が取られます。",
+      "choices": [
+        {
+          "label": "受け入れる（指導で数日手薄に）",
+          "gw": 10,
+          "later": "student-thanks",
+          "away": 2
+        },
+        {
+          "label": "断る",
+          "gw": -6
+        }
+      ]
+    },
+    {
+      "id": "req-lecture",
+      "type": "req",
+      "w": 2,
+      "needTrust": 8,
+      "img": "lecture",
+      "emoji": "🎤",
+      "title": "研修会の講師依頼",
+      "text": "あなたの牧場の取り組みを、研修会で話してほしいと依頼がありました。謝金も出ます。",
+      "choices": [
+        {
+          "label": "引き受ける（謝金20LP、丸1日不在）",
+          "gain": 20,
+          "gw": 8,
+          "away": 1
+        },
+        {
+          "label": "自信がないので断る",
+          "gw": -3
+        }
+      ]
+    },
+    {
+      "id": "req-furusato",
+      "type": "req",
+      "w": 2,
+      "need": "dairy-plant",
+      "img": "furusato",
+      "emoji": "🎁",
+      "title": "ふるさと納税の返礼品",
+      "text": "町から、ふるさと納税の返礼品に加工品を出してほしいと声がかかりました。",
+      "choices": [
+        {
+          "label": "出品する（試作30LP、仕込みで手薄に）",
+          "cost": 30,
+          "gw": 8,
+          "later": "furusato-thanks",
+          "away": 1
+        },
+        {
+          "label": "今回は見送る",
+          "gw": -3
+        }
+      ]
+    },
+    {
+      "id": "newfarmer-thanks",
+      "type": "later",
+      "img": "letter",
+      "emoji": "✉️",
+      "title": "就農の知らせ",
+      "text": "見学に来た人が、無事に就農したと報告に来ました。「あの日の話がきっかけでした」。",
+      "eff": {
+        "gw": 6,
+        "lp": 10
+      }
+    },
+    {
+      "id": "student-thanks",
+      "type": "later",
+      "img": "students",
+      "emoji": "🎓",
+      "title": "実習生からのお礼",
+      "text": "実習生の学校から感謝状と、地域の新聞で紹介されました。",
+      "eff": {
+        "lp": 25,
+        "gw": 5
+      }
+    },
+    {
+      "id": "furusato-thanks",
+      "type": "later",
+      "img": "furusato",
+      "emoji": "🎁",
+      "title": "返礼品が人気に",
+      "text": "返礼品が人気で、町から追加注文と売上が入りました。",
+      "eff": {
+        "lp": 80,
+        "gw": 4
+      }
+    },
+    {
+      "id": "fam-sports",
+      "type": "family",
+      "m": [
+        5,
+        6,
+        9,
+        10
+      ],
+      "w": 3,
+      "img": "sports-day",
+      "emoji": "🏃",
+      "title": "子どもの運動会",
+      "text": "子どもの運動会の日です。「見に来てね」と言われています。",
+      "choices": [
+        {
+          "label": "見に行く（半日不在）",
+          "fam": 12,
+          "away": 1
+        },
+        {
+          "label": "仕事を優先する",
+          "fam": -12
+        }
+      ]
+    },
+    {
+      "id": "fam-trip",
+      "type": "family",
+      "m": [
+        8,
+        12
+      ],
+      "w": 2,
+      "img": "family-trip",
+      "emoji": "🧳",
+      "title": "家族旅行",
+      "text": "家族から「たまには旅行に行きたい」と言われました。2泊3日です。",
+      "choices": [
+        {
+          "label": "行く（3日不在）",
+          "fam": 20,
+          "cost": 20,
+          "away": 3
+        },
+        {
+          "label": "今年も我慢してもらう",
+          "fam": -15
+        }
+      ]
+    },
+    {
+      "id": "fam-hospital",
+      "type": "family",
+      "w": 2,
+      "img": "grandparent-hospital",
+      "emoji": "🏥",
+      "title": "親の通院の付き添い",
+      "text": "高齢の親が通院することになり、付き添いが必要です。",
+      "choices": [
+        {
+          "label": "付き添う（半日不在）",
+          "fam": 10,
+          "away": 1
+        },
+        {
+          "label": "家族の誰かに頼む",
+          "fam": -8
+        }
+      ]
+    },
+    {
+      "id": "fam-wedding",
+      "type": "family",
+      "m": [
+        4,
+        5,
+        6,
+        9,
+        10,
+        11
+      ],
+      "w": 2,
+      "img": "wedding",
+      "emoji": "💒",
+      "title": "親戚の結婚式",
+      "text": "親戚の結婚式に招待されました。ご祝儀も必要です。",
+      "choices": [
+        {
+          "label": "出席する（ご祝儀30LP、丸1日不在）",
+          "cost": 30,
+          "fam": 6,
+          "gw": 3,
+          "away": 1
+        },
+        {
+          "label": "欠席してお祝いだけ送る（10LP）",
+          "cost": 10,
+          "fam": -3
+        }
+      ]
+    },
+    {
+      "id": "fam-ill",
+      "type": "family",
+      "w": 2,
+      "img": "family-sick",
+      "emoji": "🤒",
+      "title": "家族が体調を崩した",
+      "text": "家族が熱を出し、いつも手伝ってくれている作業ができなくなりました。",
+      "choices": [
+        {
+          "label": "看病しながら回す（数日手薄に）",
+          "fam": 8,
+          "away": 2
+        },
+        {
+          "label": "仕事を優先する",
+          "fam": -10,
+          "away": 1
+        }
+      ]
+    },
+    {
+      "id": "fam-anniv",
+      "type": "family",
+      "w": 2,
+      "img": "birthday-family",
+      "emoji": "🎂",
+      "title": "家族の誕生日",
+      "text": "今日は家族の誕生日です。",
+      "choices": [
+        {
+          "label": "早めに切り上げてお祝いする（10LP）",
+          "cost": 10,
+          "fam": 10
+        },
+        {
+          "label": "いつもどおり仕事",
+          "fam": -6
+        }
+      ]
+    },
+    {
+      "id": "fam-cleaning",
+      "type": "family",
+      "m": [
+        12
+      ],
+      "w": 2,
+      "img": "year-end-cleaning",
+      "emoji": "🧹",
+      "title": "年末の大掃除",
+      "text": "家族総出で、牛舎と家の大掃除をしようという話になりました。",
+      "choices": [
+        {
+          "label": "みんなでやる",
+          "fam": 8,
+          "effC": {
+            "coat": 10,
+            "hoof": 5
+          }
+        },
+        {
+          "label": "牛舎だけ自分でやる",
+          "fam": -4,
+          "effC": {
+            "coat": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "fam-help",
+      "type": "pos",
+      "famMin": 60,
+      "w": 3,
+      "img": "kid-helps",
+      "emoji": "👧",
+      "title": "子どもが手伝ってくれた",
+      "text": "子どもが自分から哺乳と餌寄せを手伝ってくれました。",
+      "eff": {
+        "coat": 8,
+        "fam": 5
+      }
+    },
+    {
+      "id": "fam-successor",
+      "type": "pos",
+      "famMin": 75,
+      "needLv": 5,
+      "w": 1,
+      "once": true,
+      "img": "successor",
+      "emoji": "🌱",
+      "title": "後継ぎの話",
+      "text": "子どもが「将来、牧場を継ぎたい」と言ってくれました。",
+      "eff": {
+        "fam": 10,
+        "gw": 5,
+        "lp": 30
+      }
+    },
+    {
+      "id": "fam-tired",
+      "type": "family-neg",
+      "famMax": 30,
+      "w": 3,
+      "img": "family-tired",
+      "emoji": "😮‍💨",
+      "title": "家族が疲れている",
+      "text": "休みのない日が続き、家族が疲れ切っています。しばらく手伝ってもらえず、ヘルパーを頼むことになりました。",
+      "eff": {
+        "helperDays": 2,
+        "fam": 5
       }
     }
   ],
@@ -1399,9 +2082,9 @@
   ],
   "eventCfg": {
     "minGap": 4,
-    "p": 0.12,
+    "p": 0.13,
     "startAfter": 3,
-    "note": "お世話1日ごとに抽選。前のイベントからお世話4日以上あけ、発生確率12%（平均で2週間に1回ほど）。地域の信頼が高いほど良いイベント、低いと獣害・いたずらが増える。正月のお賽銭で1年間、良いイベントが少し出やすくなる。"
+    "note": "お世話1日ごとに抽選。前のイベントからお世話4日以上あけ、発生確率13%（平均で2週間に1回ほど）。地域の信頼が高いほど良いできごと、低いと獣害・いたずら。家族のゆとりが低いと家族が疲れ、高いと手伝ってくれる。"
   },
   "newYear": {
     "days": 7,
@@ -1462,5 +2145,36 @@
       "emoji": "⛄",
       "text": "貯蔵飼料の残りを確認する季節。春の収穫まで足りるか計算しましょう。"
     }
-  ]
+  ],
+  "helper": {
+    "base": 10,
+    "perHead": 3,
+    "note": "牛から離れる依頼・家族の用事では、酪農ヘルパー（頭数に応じた費用）を頼むか、自分でなんとかする（管理が手薄になり、病気や乳量低下のリスク）を選ぶ。法人化して従業員がいればヘルパーは不要。"
+  },
+  "corp": {
+    "needLv": 6,
+    "needHead": 8,
+    "setup": 800,
+    "insOwner": 60,
+    "staffPay": 200,
+    "taxAcct": 120,
+    "software": 20,
+    "selfQs": 3,
+    "penalty": 150,
+    "loanRate": 0.02,
+    "loanMonths": 12,
+    "milkBonus": 1.1,
+    "staffCap": 2,
+    "pros": [
+      "従業員を雇える（1人ごとに飼える頭数+2、留守や依頼のときに牛を見てくれるのでヘルパー不要）",
+      "融資で大型設備を買える（1割を先に払い、残りを12か月で返済）",
+      "取引先の信用が上がり、乳代ボーナス+10%"
+    ],
+    "cons": [
+      "社会保険への加入が必要になり、毎月の固定費がかかる（ゲーム設定：代表者分 60LP/月、従業員1人 200LP/月 給与込み）",
+      "決算が複雑になる。税理士に頼む（120LP/月）か、会計ソフトで自分でやる（20LP/月。ただし年1回、決算の問題3問。間違えると追徴150LP）",
+      "一度法人にすると、個人経営には戻せない（ゲーム設定）"
+    ],
+    "note": "実際の法人化の判断は、所得の規模・社会保険・税務・後継者などで大きく変わる。ゲームでは考え方の練習として単純化している。実際の検討は税理士や農業経営の専門家（県の農業経営・就農支援センター等）に相談を。"
+  }
 }
