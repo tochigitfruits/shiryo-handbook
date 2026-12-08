@@ -189,3 +189,7 @@ table.sheet{border-collapse:collapse;width:100%;font-size:13px;font-variant-nume
 .evtop.major{border-width:3px;box-shadow:0 4px 14px rgba(201,149,44,.35)}
 .evtop.major.bad{box-shadow:0 4px 14px rgba(192,96,76,.35)}
 @keyframes evpop{0%{transform:scale(.96);opacity:.4}60%{transform:scale(1.02);opacity:1}100%{transform:scale(1)}}
+.evpage{animation:none;cursor:default}
+.ncard{padding:0;overflow:hidden}
+.ncard .nhead{font-weight:700;padding:8px 12px;background:#e6efe8;color:var(--green)}
+.ncard .nrow{padding:8px 12px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
