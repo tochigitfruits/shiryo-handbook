@@ -1761,6 +1761,7 @@ function viewItems() {
 }
 
 /* ---------- 牧場の全体図 ---------- */
+let mapTab = 'out';
 function viewMap() {
   const zones = [
     ['牛舎', ['barn-m', 'barn-l', 'freestall', 'freestall-xl', 'hutch', 'calf-feeder'], 'z-barn'],
@@ -1776,15 +1777,54 @@ function viewMap() {
   const gifts = F.shop.filter(s => s.gift && s.kind === 'fac' && f.fac[s.id]);
   const owned = F.shop.filter(s => !s.gift && !s.multi && f.fac[s.id]).length; const total = F.shop.filter(s => !s.gift && !s.multi).length;
   const herd = all().slice(0, 20).map(c => `<span class="mapcow">${cowPic(c, 'ok', 'mimg')}</span>`).join('');
+  const sp = (id, cls, t) => { const it = F.shop.find(x => x.id === id); return it ? `<span class="ms ${cls || ''}" title="${esc(it.label)}">${pic(it.img, it.emoji, 'msi', it.label)}${t ? `<i>${t}</i>` : ''}</span>` : ''; };
+  const raw = (key, emo, cls, label) => `<span class="ms ${cls || ''}" title="${esc(label || '')}">${pic(key, emo, 'msi', label || '')}</span>`;
+  const has = id => !!f.fac[id] || F.shop.some(x => x.gift && x.kind === 'fac' && f.fac[x.id] && x.img === (F.shop.find(y => y.id === id) || {}).img);
+  const cw = (c, cls, mark) => `<a class="mc ${cls || ''}" href="#farm/cow/${c.id}" title="${esc(c.name)}">${cowPic(c, 'ok', 'mimg')}${has('sensor') && stageOf(c) >= 3 ? '<u></u>' : ''}${mark || ''}</a>`;
+  const cows = all(); const inside = cows.filter(c => lactating(c)); const calves = cows.filter(c => herdStage(c) === 0 && !(c.main && mainStage(c) > 0) && c.parity === 0 && !(c.preg > 0) && c.age < F.time.heiferAge);
+  const outside = cows.filter(c => !inside.includes(c) && !calves.includes(c));
+  const sea = ['', 'winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'][mon(fToday())];
+  const barnId = ['freestall-xl', 'freestall', 'barn-l', 'barn-m'].find(id => has(id)) || 'barn-s';
+  const barnW = { 'barn-s': 30, 'barn-m': 36, 'barn-l': 42, freestall: 50, 'freestall-xl': 58 }[barnId];
+  const crop = fl => { const cr = F.crops[fl.crop]; return pic(cr ? { corn: 'corn-2', italian: 'italian', wcs: 'wcs-paddy', grass: 'grass-2' }[fl.crop] : 'tilled', cr ? cr.emoji : '🟫', 'msi'); };
+  const yard = ['bunker', 'compost-shed', 'compost-plant', 'biogas', 'solar'].filter(has);
+  const mach = ['tractor', 'harvest-set', 'harvester', 'auto-tractor', 'field-rake'].filter(has);
+  const six = ['dairy-plant', 'shop', 'cafe', 'tourist'].filter(has);
+  const nCap = cap(); const stalls = Math.max(nCap, cows.length); const cols = stalls <= 6 ? 3 : stalls <= 16 ? 4 : stalls <= 30 ? 5 : 6;
+  const stallCows = inside.concat(outside.filter(c => c.parity >= 1));   // 乾乳牛も牛舎の中
+  const outCows = outside.filter(c => c.parity === 0);
+  const half = Math.ceil(stalls / 2); const stall = n => { const c = stallCows[n]; return `<div class="stall ${c ? '' : 'empty'}">${c ? cw(c, '', c.dry ? '<em>乾</em>' : '') : ''}</div>`; };
+  const row = (a, b) => { let h = ''; for (let n = a; n < b; n++) h += stall(n); return h; };
+  const nFan = has('tunnel') ? 4 : has('fan') ? 2 : 0;
+  const outdoor = `<div class="fmap out s-${sea}">
+    <div class="fm-sky"><span class="fm-sun">${{ spring: '🌤️', summer: '☀️', autumn: '🌥️', winter: '❄️' }[sea]}</span>${has('drone') ? sp('drone', 'sm fly') : ''}${has('bird-net') ? sp('bird-net', 'sm') : ''}<span class="fm-cap">${esc(calLabel())}</span></div>
+    <div class="fm-fields ${has('efence') ? 'fenced' : ''}">${f.fields.map(fl => `<span class="ms fld">${crop(fl)}</span>`).join('')}${has('efence') ? '<span class="fm-tag">⚡電気柵</span>' : ''}${mach.map(id => sp(id, 'md')).join('')}</div>
+    <div class="fm-yard"><a class="ms barnspr" style="width:${barnW}%" href="#farm/map/in" data-in="1">${pic(barnId, '🛖', 'msi', '牛舎')}<i>牛舎 ${stallCows.length}頭 ▶中を見る</i></a>${raw('tree', '🌳', 'md')}${raw('tree', '🌳', 'sm')}<div class="fm-sub">${yard.map(id => sp(id, 'lg')).join('')}</div></div>
+    <div class="fm-pad ${has('wire-mesh') ? 'mesh' : ''}"><div class="fm-hutch">${has('hutch') ? sp('hutch', 'md') : ''}${calves.map(c => cw(c, 'sm')).join('')}${has('calf-feeder') ? sp('calf-feeder', 'sm') : ''}</div>
+      <div class="fm-graze">${outCows.map(c => cw(c)).join('')}${f.guests.map(g => `<span class="mc">${cowPic(g, 'ok', 'mimg')}<em>🚩</em></span>`).join('')}${(f.away || []).length ? `<span class="fm-tag">🚚 預託中 ${f.away.length}頭</span>` : ''}${outCows.length + f.guests.length ? '' : '<span class="fm-tag">放牧地（育成牛が育つとここに出ます）</span>'}</div></div>
+    <div class="fm-road">${raw('milk-truck', '🚛', 'md', '集乳車')}${six.map(id => sp(id, 'lg')).join('')}${six.length ? '' : '<span class="fm-tag">ここに加工所・直売所・カフェが建ちます</span>'}${f.corp ? raw('staff', '🧑‍🌾', 'sm', '従業員') : ''}</div>
+  </div>`;
+  const indoor = `<div class="fmap in">
+    <div class="fm-roof">${Array.from({ length: nFan }, () => sp('fan', 'sm spin')).join('')}${has('mist') ? sp('mist', 'sm') : ''}${has('tunnel') ? sp('tunnel', 'sm') : ''}${nFan || has('mist') ? '' : '<span class="fm-tag">送風機などを設置するとここに付きます</span>'}</div>
+    <div class="fm-stalls" style="grid-template-columns:repeat(${Math.min(6, Math.max(3, half))},1fr)">${row(0, half)}</div>
+    <div class="fm-alley">${raw('trough-full', '🌾', 'sm', '飼槽')}${has('mixer') ? sp('mixer', 'md') : ''}${has('autofeeder') ? sp('autofeeder', 'md') : ''}${f.fac['robot-rake'] ? raw('robot-pusher', '🤖', 'sm', 'ロボット集草機') : raw('push-feed', '🧹', 'sm', '餌寄せ')}${f.fac['cow-brush'] ? sp('cow-brush', 'sm') : ''}<span class="fm-tag">飼槽通路</span></div>
+    <div class="fm-stalls" style="grid-template-columns:repeat(${Math.min(6, Math.max(3, half))},1fr)">${row(half, stalls)}</div>
+    <div class="fm-rooms"><div class="room"><b>搾乳</b>${has('robot') ? sp('robot', 'lg') : has('parlor') ? sp('parlor', 'lg') : raw('bucket-milker', '🪣', 'md', 'バケットミルカー')}${raw('bulk-tank', '🥛', 'md', 'バルククーラー')}</div>
+      <div class="room"><b>哺育</b>${has('hutch') ? '' : calves.map(c => cw(c, 'sm')).join('')}${has('calf-feeder') ? sp('calf-feeder', 'md') : raw('bottle', '🍼', 'sm', '哺乳びん')}</div>
+      <div class="room"><b>管理</b>${has('sensor') ? sp('sensor', 'md') : raw('clipboard', '📋', 'sm', '記録')}${onRest() ? raw('helper', '🧑‍🌾', 'md', '酪農ヘルパー') : ''}</div></div>
+  </div>`;
+  const tab = mapTab;
   V().innerHTML = back() + `<h2>🗺️ ${esc(f.name || 'わたしの牧場')} 全体図</h2>
-  <p class="small">牧場Lv${farmLv()}・${title()}・設備 ${owned}/${total}・${all().length}頭${f.corp ? '・法人' : ''}${f.honors.nogyoshi ? '・🎖️農業士' : ''}${f.honors.award ? '・🏆' : ''}${f.honors.emperor ? '・🏅' : ''}</p>
-  <div class="map">
-    <div class="pasture"><b>放牧地・パドック</b><div class="herdrow">${herd}${f.guests.map(g => `<span class="mapcow">${cowPic(g, 'ok', 'mimg')}🚩</span>`).join('')}</div></div>
+  <p class="small">牧場Lv${farmLv()}・${title()}・設備 ${owned}/${total}・${cows.length}/${nCap}頭（牛舎 ${stallCows.length}・放牧地 ${outCows.length}・子牛 ${calves.length}）${f.corp ? '・法人' : ''}${f.honors.nogyoshi ? '・🎖️農業士' : ''}${f.honors.award ? '・🏆' : ''}${f.honors.emperor ? '・🏅' : ''}</p>
+  <div class="row" style="margin-bottom:6px"><button class="btn ${tab === 'out' ? 'pri' : ''}" data-mt="out">🌳 牧場（外）</button><button class="btn ${tab === 'in' ? 'pri' : ''}" data-mt="in">🏠 牛舎の中</button><button class="btn ${tab === 'list' ? 'pri' : ''}" data-mt="list">📋 設備の一覧</button></div>
+  ${tab === 'out' ? outdoor : tab === 'in' ? indoor : `<div class="map">
     ${zones.map(([name, ids, cls]) => `<div class="zone ${cls}"><b>${esc(name)}</b><div class="lots">${ids.map(lot).join('')}</div></div>`).join('')}
-    <div class="zone z-field"><b>圃場（${f.fields.length}枚）</b><div class="lots">${f.fields.map((fl, i) => { const cr = F.crops[fl.crop]; return `<div class="lot own">${pic(cr ? { corn: 'corn-2', italian: 'italian', wcs: 'wcs-paddy', grass: 'grass-2' }[fl.crop] : 'tilled', cr ? cr.emoji : '🟫', 'lotimg')}<span class="lotname">${cr ? esc(cr.label) : '未作付け'}</span></div>`; }).join('')}${Array.from({ length: Math.max(0, 4 - f.fields.length) }, () => '<div class="lot"><span class="lotlock">🔒</span><span class="lotname">圃場</span></div>').join('')}</div></div>
     ${gifts.length ? `<div class="zone z-gift"><b>いただいた贈り物</b><div class="lots">${gifts.map(s => `<div class="lot own">${pic(s.img, s.emoji, 'lotimg', s.label)}<span class="lotname">${esc(s.label.replace(/（.*?）/, ''))}</span></div>`).join('')}</div></div>` : ''}
-  </div>
+  </div>`}
+  <p class="muted small">${tab === 'in' ? `牛床は${nCap}頭分。空いている牛床は、子牛が育つか初妊牛を導入すると埋まります。牛をタップすると台帳が開きます。` : tab === 'out' ? '設備を建てると、この絵の中に増えていきます。牛舎をタップすると中が見られます。' : ''}</p>
   <a class="btn block" href="#farm/shop" style="margin-top:8px">🏗️ 設備を見る</a>`;
+  V().querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { mapTab = b.dataset.mt; viewMap(); });
+  const bi = V().querySelector('[data-in]'); if (bi) bi.onclick = ev => { ev.preventDefault(); mapTab = 'in'; viewMap(); };
 }
 
 /* ---------- 法人化 ---------- */

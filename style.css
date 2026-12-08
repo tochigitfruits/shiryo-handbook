@@ -193,3 +193,52 @@ table.sheet{border-collapse:collapse;width:100%;font-size:13px;font-variant-nume
 .ncard{padding:0;overflow:hidden}
 .ncard .nhead{font-weight:700;padding:8px 12px;background:#e6efe8;color:var(--green)}
 .ncard .nrow{padding:8px 12px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+
+/* 牧場全体図（絵で見る） */
+.fmap{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.fmap .ms{display:inline-flex;flex-direction:column;align-items:center;position:relative;width:20%}
+.fmap .ms.sm{width:12%}.fmap .ms.md{width:16%}.fmap .ms.lg{width:22%}
+.fmap .msi{width:100%;height:auto;display:block}
+.fmap .msi.emo{font-size:30px;line-height:1.2;width:auto}
+.fmap .ms i{font-style:normal;font-size:10.5px;font-weight:700;background:rgba(255,255,255,.9);color:#1d2420;border-radius:99px;padding:1px 7px;margin-top:-4px;white-space:nowrap}
+.fmap .mc{display:inline-block;width:15%;position:relative}
+.fmap .mc.sm{width:11%}
+.fmap .mc u{position:absolute;left:38%;top:46%;width:14%;height:9%;background:#2f7fd0;border-radius:3px;border:1px solid #fff}
+.fmap .mc em{position:absolute;right:0;top:-2px;font-style:normal;font-size:10px;background:#fff;border-radius:99px;padding:0 4px;border:1px solid var(--line)}
+.fm-tag{font-size:11px;color:#3d4a42;background:rgba(255,255,255,.7);border-radius:99px;padding:2px 8px;align-self:center}
+.fmap.out .fm-sky{background:linear-gradient(#9fd2ff,#d9efff);display:flex;align-items:flex-end;gap:6px;padding:6px 8px 0;min-height:64px;position:relative}
+.fmap.out.s-autumn .fm-sky{background:linear-gradient(#ffd7a1,#fff0d8)}.fmap.out.s-winter .fm-sky{background:linear-gradient(#cfdbe6,#eef3f6)}
+.fm-cap{position:absolute;right:8px;top:6px;font-size:11px;background:rgba(255,255,255,.8);border-radius:99px;padding:2px 8px}
+.fmap .fly{animation:mfly 4s ease-in-out infinite}
+@keyframes mfly{50%{transform:translate(18px,-6px)}}
+.fm-fields{background:#c9b27a;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 6px,transparent 6px 12px);display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px;padding:6px 8px;min-height:56px}
+.fm-fields.fenced{box-shadow:inset 0 0 0 3px #e8c94a}
+.fm-fields .fld{width:13%}
+.fm-yard{background:#a9d48a;display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px;padding:8px 8px 4px}
+.s-winter .fm-yard,.s-winter .fm-pad{background:#e6eef0}.s-autumn .fm-yard,.s-autumn .fm-pad{background:#c9cc7e}
+.fm-yard .barnspr{text-decoration:none}
+.fm-pad{background:#93cc72;padding:6px 8px;border-top:3px dashed #8a6a3c;border-bottom:3px dashed #8a6a3c}
+.fm-pad.mesh{border-top:4px double #777;border-bottom:4px double #777}
+.fm-hutch,.fm-graze{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px;min-height:34px}
+.fm-graze .mc:nth-child(odd){transform:translateY(6px)}
+.fm-road{background:#d9cfbd;display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px;padding:6px 8px;border-top:4px solid #b8ab94;min-height:60px}
+.fmap.in{background:#f3e6c8}
+.fm-roof{background:#8a5a34;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 20px,transparent 20px 40px);display:flex;justify-content:space-around;align-items:center;padding:4px 8px;min-height:46px}
+.fm-roof .fm-tag{background:rgba(255,255,255,.85)}
+.fmap .spin .msi{animation:mspin 3s linear infinite}
+@keyframes mspin{to{transform:rotate(360deg)}}
+.fm-stalls{display:grid;gap:3px;padding:6px 8px;background:#ead9b0}
+.stall{border:2px solid #b08a57;border-bottom-width:5px;border-radius:4px;background:#f6ecc9;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stall .mc{width:96%}
+.stall.empty{background:repeating-linear-gradient(45deg,#f1e6c4 0 6px,#eadcb4 6px 12px);border-style:dashed;opacity:.75}
+.fm-alley{background:#cfd3d0;display:flex;align-items:center;gap:6px;padding:4px 8px;border-top:3px solid #9aa19d;border-bottom:3px solid #9aa19d}
+.fm-rooms{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:4px;padding:6px 8px;background:#e3d2a6}
+.fm-rooms .room{background:#fff;border:2px solid #b08a57;border-radius:6px;padding:4px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px;min-height:70px}
+.fm-rooms .room b{width:100%;font-size:11px;color:#6b4a22}
+.fm-rooms .room .ms{width:46%}.fm-rooms .room .ms.sm{width:34%}.fm-rooms .room .mc{width:30%}
+@media (prefers-reduced-motion:reduce){.fmap .fly,.fmap .spin .msi{animation:none}}
+.fm-sun{font-size:30px;line-height:1}
+.fm-sub{width:100%;display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px}
+.fm-sub .ms.lg{width:19%}
+.fmap.out .fm-graze .mc{width:12%}
+.fmap.out .fm-sky{min-height:48px;align-items:center}
