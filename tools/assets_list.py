@@ -380,7 +380,7 @@ Lx = [
  ("child-joins", "子どもが就農", "a young adult in new work clothes standing proudly next to a parent in front of a barn, thumbs up"),
  ("child-leaves", "子どもが離農", "a young adult with a suitcase walking away from a farm house, a parent looking sad at the door"),
  ("pta", "PTA役員", "a parent holding a clipboard at a school meeting with a few other parents, busy"),
- ("staff-trip", "社員旅行", "a small group of farm staff on a sightseeing bus trip, cheerful"),
+ ("staff-trip", "社員旅行", "a small group of farm staff waving from the windows of a plain sightseeing bus with no writing on it, cheerful"),
  ("year-end-party", "忘年会", "farm staff raising glasses at a year-end party table with hot pot"),
  ("health-check", "健康診断", "a farm worker having a health check with a doctor and a blood pressure cuff"),
  ("license-support", "資格取得の支援", "a farm employee holding a certificate with a cow-insemination training badge, proud (no readable text)"),

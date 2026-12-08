@@ -1854,7 +1854,7 @@
   "emperor-cup": {
    "no": "371",
    "ja": "天皇杯（農林水産祭）",
-   "ready": false
+   "ready": true
   },
   "hv01-calf": {
    "no": "372",
