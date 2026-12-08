@@ -36,6 +36,7 @@
 </main>
 <script src="vendor/qrcode.js"></script>
 <script src="common.js"></script>
+<script src="kentei_q.js"></script>
 <script>
 'use strict';
 (async () => {
@@ -86,9 +87,20 @@
       ${Object.entries(byY).map(([y, v]) => `<tr><td>${esc(yl(y))}</td><td class="num">${v.people}</td><td class="num">${pct(v.c, v.n) ?? '－'}%</td></tr>`).join('')}</table></div>
       <h2>ミニゲーム（自己ベストの平均）</h2><div class="card">${[['price', '単価あて', '点（500点満点）'], ['sort', '仕分け', '問（10問中）'], ['time', '適期あて60秒', '問']].map(([k, l, u]) => { const v = recs.map(r => (r.g || {})[k]).filter(Boolean); return `<div>${l}：${v.length ? `<b>${(v.reduce((a, x) => a + x.best, 0) / v.length).toFixed(1)}</b>${u}（${v.length}人）` : '<span class="muted">記録なし</span>'}</div>`; }).join('')}</div>
       ${farmPart(recs)}
+      ${kenteiPart(recs)}
       <h2>カードがなかった質問（Q&A追加の候補）</h2><div class="card">${lastU.length ? lastU.map(([t, n]) => `<div>${esc(t)} <span class="muted small">×${n}</span></div>`).join('') : '<span class="muted">なし</span>'}</div>`;
     document.getElementById('csv').disabled = false; document.getElementById('csv2').disabled = false;
   };
+  function kenteiPart(recs) {
+    const kr = recs.map(r => r.k).filter(x => x && x.n > 0);
+    if (!kr.length) return '<h2>牛群検定マスター道場</h2><div class="card muted">牛群検定の記録が入ったコードはまだありません。</div>';
+    const KT = (window.KENTEI && window.KENTEI.KEYS) || {};
+    const W = {}; kr.forEach(x => (x.w || []).forEach(([k, n]) => { W[k] = (W[k] || 0) + n; }));
+    const top = Object.entries(W).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const n = kr.reduce((a, x) => a + x.n, 0), ok = kr.reduce((a, x) => a + x.ok, 0);
+    return `<h2>牛群検定マスター道場</h2><div class="card small">取り組んだ人 ${kr.length}人・回答 計${n}問・正答率 ${n ? Math.round(ok / n * 100) : '－'}%・合格レベル数 平均${(kr.reduce((a, x) => a + x.c, 0) / kr.length).toFixed(1)}/10・道場の最高 ${Math.max(...kr.map(x => x.b))}問</div>
+      <div class="card small"><b>まちがいの多い肝（ポイント）</b><br>${top.map(([k, c]) => `${esc(KT[k] ? KT[k].t : k)} <span class="muted">×${c}</span>`).join('<br>') || '<span class="muted">なし</span>'}</div>`;
+  }
   function farmPart(recs) {
     const fr = recs.map(r => r.f).filter(Boolean);
     if (!fr.length) return '<h2>農場</h2><div class="card muted">農場の記録が入ったコードはまだありません。</div>';

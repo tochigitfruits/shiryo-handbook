@@ -401,6 +401,8 @@ function viewLearn() {
     <button class="btn" data-m="seido">💴 交付金だけ</button>
     <button class="btn" data-m="new">🔰 新任コース</button>
   </div>
+  <h3>牛群検定</h3>
+  <a class="tile" href="#learn/k" style="display:block"><b>🐄 牛群検定マスター道場</b><span>成績表の読み方をLv.1〜10で。毎回ちがう数値で出題（正解で学習ポイント）</span></a>
   <h3>ミニゲーム</h3>
   <div class="grid2">
     <a class="tile" href="#learn/g/price" data-g><b>💴 単価あて</b><span>スライダーで交付単価を当てる</span></a>
@@ -577,7 +579,7 @@ function viewRec() {
 async function makeCode() {
   const q = {};
   Object.entries(S.quiz).forEach(([id, s]) => { q[id] = [s.n, s.c]; });
-  const payload = { v: 1, d: SH.today(), o: S.profile.org || '', y: S.profile.y || '', q, u: S.unk.map(u => u.t).slice(-50), t: S.take.length, s: S.sessions.length, st: S.stage || 0, g: S.games || {}, f: window.FARM ? FARM.summary() : null };
+  const payload = { v: 1, d: SH.today(), o: S.profile.org || '', y: S.profile.y || '', q, u: S.unk.map(u => u.t).slice(-50), t: S.take.length, s: S.sessions.length, st: S.stage || 0, g: S.games || {}, f: window.FARM ? FARM.summary() : null, k: window.KENTEI_UI ? KENTEI_UI.summary() : null };
   const code = await SH.encode(payload);
   const out = document.getElementById('codeOut');
   let qr = '';
@@ -838,7 +840,7 @@ function route() {
   if (tab === 'ask') h[1] === 'c' ? viewCard(h[2]) : viewAsk();
   else if (tab === 'sub') h[1] === 'sim' ? viewSim() : h[1] === 'p' ? viewProgram(h[2]) : h[1] === 'diag' ? viewDiag() : h[1] === 'next' ? viewNext() : viewSub();
   else if (tab === 'lib') h[1] === 'var' ? viewVar() : h[1] === 'sehi' ? viewSehi() : h[1] === 's' ? viewLibSrc(h[2]) : viewLib();
-  else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2]) : viewLearn();
+  else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2]) : h[1] === 'k' ? KENTEI_UI.view(h) : viewLearn();
   else if (tab === 'farm') FARM.view(h);
   else if (tab === 'about') viewAbout(false);
   else viewAsk();
@@ -862,7 +864,7 @@ async function init() {
     return;
   }
   buildIndex();
-  FARM.init(APP);
+  FARM.init(APP); KENTEI_UI.init(APP);
   window.addEventListener('hashchange', route);
   window.addEventListener('online', () => { netState(); route(); });
   window.addEventListener('offline', () => { netState(); route(); });

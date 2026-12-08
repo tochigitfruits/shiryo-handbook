@@ -219,10 +219,10 @@ function careMark() {
   if (!f.careLog.includes(t)) { f.careLog.push(t); f.careLog = f.careLog.slice(-400); }
   medalCheck();
 }
-function onSession(n, ok) {
+function onSession(n, ok, bonus = true) {
   if (!f || f.dead) return [];
   const msgs = [];
-  if (n >= 5) { careMark(); earn(F.lp.session); f.today.quiz = today(); }
+  if (n >= 5) { careMark(); if (bonus) earn(F.lp.session); f.today.quiz = today(); }
   if (f.ail) msgs.push(`牛は「${ailName(f.ail.id)}」で弱っています。農場で手当てすると、また育つようになります。`);
   missionCheck(msgs); A.save();
   return msgs;
