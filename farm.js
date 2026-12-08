@@ -250,9 +250,9 @@ function missions() {
 function view(h) {
   ensure(); tick();
   const sub = h[1] || '';
-  if (f.dead && sub !== 'rec' && sub !== 'set') return viewDead();
+  if (f.dead && sub !== 'rec' && sub !== 'set' && sub !== 'move') return viewDead();
   const map = { care: viewCare, treat: viewTreat, herd: viewHerd, cow: () => viewCowDetail(h[2]), breed: () => viewBreed(h[2]), shop: viewShop, field: () => viewField(h[2]), show: viewShow, swap: () => viewSwap(h[2]),
-    report: viewReport, zukan: viewZukan, event: viewEvent, feed: viewFeed, corp: viewCorp, map: viewMap, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc };
+    report: viewReport, zukan: viewZukan, event: viewEvent, feed: viewFeed, corp: viewCorp, map: viewMap, move: viewMove, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc };
   (map[sub] || viewHome)();
 }
 const back = (href = '#farm', label = '農場へ') => `<a class="back" href="${href}">← ${label}</a>`;
@@ -1399,13 +1399,80 @@ function viewSet() {
   ${r ? `<p class="small">おやすみ届中：${r.from}〜${r.to}</p><div class="row"><button class="btn" id="ext">${F.health.restMax}日延長</button><button class="btn" id="end">今日で終える</button></div>`
     : `<label class="small">最終日</label><input type="date" id="rt" min="${t}" max="${SH.addDays(t, F.health.restMax - 1)}" value="${SH.addDays(t, 6)}"><button class="btn pri block" id="rs" style="margin-top:6px">おやすみ届を出す</button>`}</div>
   <div class="card small">今の猶予：${thresholds().join(' / ')}日（元気がない／不調／病気／死亡）。知識の定着率 ${Math.round(mastery() * 100)}%（復習で長い間隔まで進んだ問題の割合）が上がると猶予が延びます。</div>
-  <a class="btn block" href="#farm/rec">学習記録・集計コード</a>`;
+  <a class="btn block" href="#farm/move">📲 記録の引き継ぎ（PC⇔スマホ）</a>
+  <a class="btn block" href="#farm/rec" style="margin-top:8px">学習記録・集計コード</a>`;
   bindGiftBox();
   $('fn').onchange = e => { f.name = e.target.value.trim().slice(0, 20); A.save(); };
   $('sd').onchange = e => { f.show = e.target.checked; A.save(); };
   const rs = $('rs'); if (rs) rs.onclick = () => { const to = $('rt').value; if (!to || to < t) return; f.rests.push({ from: t, to }); A.save(); A.toast('おやすみ届を出しました'); keep(viewSet); };
   const ext = $('ext'); if (ext) ext.onclick = () => { r.to = SH.addDays(r.to, F.health.restMax); A.save(); keep(viewSet); };
   const end = $('end'); if (end) end.onclick = () => { r.to = t; careMark(); A.save(); keep(viewSet); };
+}
+
+/* ---------- 記録の引き継ぎ（PC⇔スマホ） ---------- */
+function saveSummary(st) {
+  const q = Object.values(st.quiz || {}); const fm = st.farm || {};
+  return { 正解: q.reduce((a, x) => a + (x.c || 0), 0), 学習回数: (st.sessions || []).length, 学習ポイント: Math.round(fm.lp || 0), 主役の牛: fm.cow ? fm.cow.name : '－', 頭数: fm.cow ? 1 + (fm.herd || []).length : 0, お世話: fm.careDays || 0, 最後の学習: ((st.sessions || []).slice(-1)[0] || {}).date || '－' };
+}
+let moveIn = null;
+function viewMove() {
+  const mine = saveSummary(S());
+  V().innerHTML = back('#farm/set', '設定へ') + `<h2>📲 記録の引き継ぎ</h2>
+  <p class="small">スマホとPCなど、別の端末に学習記録と牧場をまるごと移します。サーバーを使わないので自動では同期されません。<b>最後に使った端末から、次に使う端末へ</b>その都度移してください。読み込むと、受け取った側の記録は上書きされます。</p>
+  <div class="card"><b>① この端末の記録を送る</b><div class="small muted">${Object.entries(mine).map(([k, v]) => `${k} ${esc(v)}`).join('・')}</div>
+    <div class="row" style="margin-top:6px"><button class="btn pri" id="mvFile">ファイルで送る</button><button class="btn" id="mvQr">QRで表示</button><button class="btn" id="mvCopy">文字でコピー</button></div><div id="mvOut"></div>
+    <p class="muted small">ファイルはLINE（自分だけのトーク・Keep）、AirDrop、メールで自分あてに送れます。QRは、もう一方の端末のこの画面の「カメラで読む」で読み取ります。</p></div>
+  <div class="card"><b>② 送られてきた記録を読み込む</b>
+    <div class="row" style="margin-top:6px"><label class="btn pri">ファイルを選ぶ<input type="file" id="mvPick" accept=".txt,text/plain" hidden></label><button class="btn" id="mvCam">📷 カメラで読む</button></div>
+    <video id="vid" playsinline muted style="width:100%;display:none;border-radius:8px;margin-top:6px"></video><canvas id="cv" hidden></canvas>
+    <textarea id="mvText" rows="2" placeholder="または、コピーした文字（SHS1…）を貼り付け" style="margin-top:6px"></textarea><button class="btn block" id="mvRead" style="margin-top:6px">読み込む</button>
+    <div id="mvRes"></div></div>`;
+  const make = async () => (await SH.encode({ at: new Date().toISOString(), s: S() })).replace(/^SH1/, 'SHS1');
+  const fname = () => `shiryo-kiroku-${today()}.txt`;
+  $('mvFile').onclick = async () => {
+    const code = await make(); const file = new File([code], fname(), { type: 'text/plain' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: '飼料作物ハンドブックの記録' }).catch(() => {}); return; }
+    SH.download(fname(), code, 'text/plain');
+  };
+  $('mvCopy').onclick = async () => A.copy(await make());
+  $('mvQr').onclick = async () => {
+    const code = await make();
+    if (code.length > 2800) { $('mvOut').innerHTML = '<p class="small" style="color:var(--red)">記録が大きくQRに入りません。「ファイルで送る」を使ってください。</p>'; return; }
+    try { const q = qrcode(0, 'L'); q.addData(code); q.make(); $('mvOut').innerHTML = `<div style="background:#fff;padding:10px;border-radius:8px;margin-top:8px">${q.createSvgTag({ cellSize: 3, margin: 2, scalable: true })}</div><p class="muted small">画面を明るくして、もう一方の端末で読み取ってください。</p>`; }
+    catch (e) { $('mvOut').innerHTML = '<p class="small" style="color:var(--red)">QRを作れませんでした。「ファイルで送る」を使ってください。</p>'; }
+  };
+  $('mvPick').onchange = async e => { const fl = e.target.files[0]; if (fl) readMove(await fl.text()); };
+  $('mvRead').onclick = () => readMove($('mvText').value);
+  $('mvCam').onclick = async () => {
+    try {
+      await loadJsQR(); camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      const v = $('vid'); v.srcObject = camStream; v.style.display = 'block'; await v.play();
+      const cv = $('cv'); const ctx = cv.getContext('2d', { willReadFrequently: true });
+      const loop = () => {
+        if (!camStream || !document.body.contains(v)) return stopCam();
+        if (v.readyState >= 2) { cv.width = v.videoWidth; cv.height = v.videoHeight; ctx.drawImage(v, 0, 0); const r = window.jsQR(ctx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height); if (r && /SHS1/.test(r.data)) { stopCam(); v.style.display = 'none'; readMove(r.data); return; } }
+        requestAnimationFrame(loop);
+      };
+      loop();
+    } catch (err) { A.toast('カメラを使えません。ファイルか文字で読み込んでください'); }
+  };
+}
+async function readMove(text) {
+  const el = $('mvRes');
+  try {
+    const m = /SHS1([zj]\.[A-Za-z0-9_-]+)/.exec(text || ''); if (!m) throw new Error('記録のデータではありません');
+    const obj = await SH.decode('SH1' + m[1]); if (!obj.s || !obj.s.quiz) throw new Error('記録の中身が読めません');
+    moveIn = obj;
+    const a = saveSummary(S()), b = saveSummary(obj.s);
+    el.innerHTML = `<div class="card" style="margin-top:8px"><b>どちらの記録を使いますか？</b><div class="tw"><table><tr><th></th><th>この端末</th><th>受け取った記録</th></tr>${Object.keys(a).map(k => `<tr><td>${k}</td><td>${esc(a[k])}</td><td>${esc(b[k])}</td></tr>`).join('')}</table></div>
+      <p class="small muted">受け取った記録は ${esc(obj.at ? new Date(obj.at).toLocaleString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '不明')} に書き出されたものです。</p>
+      <button class="btn pri block" id="mvApply">受け取った記録で上書きする</button><p class="small muted">上書きすると、この端末の今の記録は消えます。心配なら先に①で書き出しておいてください。</p></div>`;
+    $('mvApply').onclick = () => {
+      if (!confirm('この端末の記録を、受け取った記録で上書きします。よろしいですか？')) return;
+      try { localStorage.setItem('shiryo.v1', JSON.stringify(moveIn.s)); } catch (e) { A.toast('保存できませんでした'); return; }
+      location.hash = '#farm'; location.reload();
+    };
+  } catch (e) { el.innerHTML = `<p class="small" style="color:var(--red)">${esc(e.message)}</p>`; }
 }
 
 /* ---------- 死亡と再開 ---------- */

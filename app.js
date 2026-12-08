@@ -540,7 +540,7 @@ function viewRec() {
     hint = total < next.need ? `${next.name}まで あと正解${next.need - total}問` : '';
     if (lack.length && st >= 1) hint += `${hint ? '。' : ''}${lack.map(c => c.label).join('・')}の飼料が足りません（バランスよく）`;
   }
-  $view.innerHTML = `<a class="back" href="#farm">← 農場へ</a><h2>学習記録</h2>
+  $view.innerHTML = `<a class="back" href="#farm">← 農場へ</a><h2>学習記録</h2><p class="small"><a href="#farm/move">📲 記録をPC・スマホ間で引き継ぐ</a></p>
   <div class="card"><div class="cow">${cowSVG(st)}<div><div class="muted small">いまの段階</div><div class="big">${STAGES[st].name}</div>
   <div class="small">累計正解 ${total}・連続給与 ${sk}日・学習 ${S.sessions.length}回</div></div></div>
   ${hint ? `<p class="muted small">${esc(hint)}</p>` : ''}
