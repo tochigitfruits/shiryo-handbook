@@ -1374,387 +1374,387 @@
   "freestall-xl": {
    "no": "275",
    "ja": "大型フリーストール牛舎",
-   "ready": false
+   "ready": true
   },
   "calf-feeder": {
    "no": "276",
    "ja": "哺乳ロボット",
-   "ready": false
+   "ready": true
   },
   "tunnel-vent": {
    "no": "277",
    "ja": "トンネル換気",
-   "ready": false
+   "ready": true
   },
   "compost-plant": {
    "no": "278",
    "ja": "堆肥化施設",
-   "ready": false
+   "ready": true
   },
   "biogas": {
    "no": "279",
    "ja": "バイオガスプラント",
-   "ready": false
+   "ready": true
   },
   "sensor-collar": {
    "no": "280",
    "ja": "牛群管理センサー（首輪）",
-   "ready": false
+   "ready": true
   },
   "auto-tractor": {
    "no": "281",
    "ja": "自動運転トラクタ",
-   "ready": false
+   "ready": true
   },
   "solar": {
    "no": "282",
    "ja": "太陽光発電",
-   "ready": false
+   "ready": true
   },
   "cafe": {
    "no": "283",
    "ja": "牧場カフェ",
-   "ready": false
+   "ready": true
   },
   "tourist-farm": {
    "no": "284",
    "ja": "観光牧場",
-   "ready": false
+   "ready": true
   },
   "corp-sign": {
    "no": "285",
    "ja": "法人化（会社の看板）",
-   "ready": false
+   "ready": true
   },
   "staff": {
    "no": "286",
    "ja": "従業員",
-   "ready": false
+   "ready": true
   },
   "tax-accountant": {
    "no": "287",
    "ja": "税理士",
-   "ready": false
+   "ready": true
   },
   "bank-loan": {
    "no": "288",
    "ja": "融資（銀行）",
-   "ready": false
+   "ready": true
   },
   "machine-break": {
    "no": "289",
    "ja": "機械の故障",
-   "ready": false
+   "ready": true
   },
   "earthquake": {
    "no": "290",
    "ja": "地震",
-   "ready": false
+   "ready": true
   },
   "feed-price-up": {
    "no": "291",
    "ja": "輸入飼料の値上がり",
-   "ready": false
+   "ready": true
   },
   "milk-price-up": {
    "no": "292",
    "ja": "乳価の引き上げ",
-   "ready": false
+   "ready": true
   },
   "subsidy": {
    "no": "293",
    "ja": "補助事業の採択",
-   "ready": false
+   "ready": true
   },
   "flies": {
    "no": "294",
    "ja": "ハエの大発生",
-   "ready": false
+   "ready": true
   },
   "smell-complaint": {
    "no": "295",
    "ja": "臭いの苦情",
-   "ready": false
+   "ready": true
   },
   "compost-exchange": {
    "no": "296",
    "ja": "耕畜連携（堆肥と稲わらの交換）",
-   "ready": false
+   "ready": true
   },
   "thunderstorm": {
    "no": "297",
    "ja": "雷雨",
-   "ready": false
+   "ready": true
   },
   "newfarmer": {
    "no": "298",
    "ja": "新規就農希望者の見学",
-   "ready": false
+   "ready": true
   },
   "students": {
    "no": "299",
    "ja": "大学生の実習",
-   "ready": false
+   "ready": true
   },
   "lecture": {
    "no": "300",
    "ja": "研修会の講師",
-   "ready": false
+   "ready": true
   },
   "furusato": {
    "no": "301",
    "ja": "ふるさと納税の返礼品",
-   "ready": false
+   "ready": true
   },
   "sports-day": {
    "no": "302",
    "ja": "子どもの運動会",
-   "ready": false
+   "ready": true
   },
   "family-trip": {
    "no": "303",
    "ja": "家族旅行",
-   "ready": false
+   "ready": true
   },
   "grandparent-hospital": {
    "no": "304",
    "ja": "親の通院の付き添い",
-   "ready": false
+   "ready": true
   },
   "wedding": {
    "no": "305",
    "ja": "親戚の結婚式",
-   "ready": false
+   "ready": true
   },
   "family-sick": {
    "no": "306",
    "ja": "家族が体調を崩した",
-   "ready": false
+   "ready": true
   },
   "birthday-family": {
    "no": "307",
    "ja": "家族の誕生日",
-   "ready": false
+   "ready": true
   },
   "year-end-cleaning": {
    "no": "308",
    "ja": "年末の大掃除",
-   "ready": false
+   "ready": true
   },
   "kid-helps": {
    "no": "309",
    "ja": "子どもの手伝い",
-   "ready": false
+   "ready": true
   },
   "successor": {
    "no": "310",
    "ja": "後継ぎの話",
-   "ready": false
+   "ready": true
   },
   "family-tired": {
    "no": "311",
    "ja": "家族が疲れている",
-   "ready": false
+   "ready": true
   },
   "cow-calf-walk": {
    "no": "312",
    "ja": "主役・歩く（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-sleep": {
    "no": "313",
    "ja": "主役・眠る（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-drink": {
    "no": "314",
    "ja": "主役・水を飲む（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-graze": {
    "no": "315",
    "ja": "主役・草を食む（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-walk": {
    "no": "316",
    "ja": "主役・歩く（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-sleep": {
    "no": "317",
    "ja": "主役・眠る（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-drink": {
    "no": "318",
    "ja": "主役・水を飲む（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-graze": {
    "no": "319",
    "ja": "主役・草を食む（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-walk": {
    "no": "320",
    "ja": "主役・歩く（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-sleep": {
    "no": "321",
    "ja": "主役・眠る（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-drink": {
    "no": "322",
    "ja": "主役・水を飲む（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-graze": {
    "no": "323",
    "ja": "主役・草を食む（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-walk": {
    "no": "324",
    "ja": "主役・歩く（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-sleep": {
    "no": "325",
    "ja": "主役・眠る（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-drink": {
    "no": "326",
    "ja": "主役・水を飲む（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-graze": {
    "no": "327",
    "ja": "主役・草を食む（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-walk": {
    "no": "328",
    "ja": "主役・歩く（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-sleep": {
    "no": "329",
    "ja": "主役・眠る（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-drink": {
    "no": "330",
    "ja": "主役・水を飲む（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-graze": {
    "no": "331",
    "ja": "主役・草を食む（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-spring": {
    "no": "332",
    "ja": "主役・春（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-summer": {
    "no": "333",
    "ja": "主役・夏（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-autumn": {
    "no": "334",
    "ja": "主役・秋（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-winter": {
    "no": "335",
    "ja": "主役・冬（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-spring": {
    "no": "336",
    "ja": "主役・春（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-summer": {
    "no": "337",
    "ja": "主役・夏（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-autumn": {
    "no": "338",
    "ja": "主役・秋（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-winter": {
    "no": "339",
    "ja": "主役・冬（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-spring": {
    "no": "340",
    "ja": "主役・春（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-summer": {
    "no": "341",
    "ja": "主役・夏（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-autumn": {
    "no": "342",
    "ja": "主役・秋（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-winter": {
    "no": "343",
    "ja": "主役・冬（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-spring": {
    "no": "344",
    "ja": "主役・春（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-summer": {
    "no": "345",
    "ja": "主役・夏（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-autumn": {
    "no": "346",
    "ja": "主役・秋（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-winter": {
    "no": "347",
    "ja": "主役・冬（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-spring": {
    "no": "348",
    "ja": "主役・春（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-summer": {
    "no": "349",
    "ja": "主役・夏（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-autumn": {
    "no": "350",
    "ja": "主役・秋（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-winter": {
    "no": "351",
    "ja": "主役・冬（高能力牛）",
-   "ready": false
+   "ready": true
   }
  }
 }
