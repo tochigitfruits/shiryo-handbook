@@ -1854,6 +1854,186 @@
   "emperor-cup": {
    "no": "371",
    "ja": "天皇杯（農林水産祭）",
+   "ready": false
+  },
+  "hv01-calf": {
+   "no": "372",
+   "ja": "群の牛・個性01（子牛）",
+   "ready": true
+  },
+  "hv01-heifer": {
+   "no": "373",
+   "ja": "群の牛・個性01（育成牛）",
+   "ready": true
+  },
+  "hv01-cow": {
+   "no": "374",
+   "ja": "群の牛・個性01（成牛）",
+   "ready": true
+  },
+  "hv02-calf": {
+   "no": "375",
+   "ja": "群の牛・個性02（子牛）",
+   "ready": true
+  },
+  "hv02-heifer": {
+   "no": "376",
+   "ja": "群の牛・個性02（育成牛）",
+   "ready": true
+  },
+  "hv02-cow": {
+   "no": "377",
+   "ja": "群の牛・個性02（成牛）",
+   "ready": true
+  },
+  "hv03-calf": {
+   "no": "378",
+   "ja": "群の牛・個性03（子牛）",
+   "ready": true
+  },
+  "hv03-heifer": {
+   "no": "379",
+   "ja": "群の牛・個性03（育成牛）",
+   "ready": true
+  },
+  "hv03-cow": {
+   "no": "380",
+   "ja": "群の牛・個性03（成牛）",
+   "ready": true
+  },
+  "hv04-calf": {
+   "no": "381",
+   "ja": "群の牛・個性04（子牛）",
+   "ready": true
+  },
+  "hv04-heifer": {
+   "no": "382",
+   "ja": "群の牛・個性04（育成牛）",
+   "ready": true
+  },
+  "hv04-cow": {
+   "no": "383",
+   "ja": "群の牛・個性04（成牛）",
+   "ready": true
+  },
+  "hv05-calf": {
+   "no": "384",
+   "ja": "群の牛・個性05（子牛）",
+   "ready": true
+  },
+  "hv05-heifer": {
+   "no": "385",
+   "ja": "群の牛・個性05（育成牛）",
+   "ready": true
+  },
+  "hv05-cow": {
+   "no": "386",
+   "ja": "群の牛・個性05（成牛）",
+   "ready": true
+  },
+  "hv06-calf": {
+   "no": "387",
+   "ja": "群の牛・個性06（子牛）",
+   "ready": true
+  },
+  "hv06-heifer": {
+   "no": "388",
+   "ja": "群の牛・個性06（育成牛）",
+   "ready": true
+  },
+  "hv06-cow": {
+   "no": "389",
+   "ja": "群の牛・個性06（成牛）",
+   "ready": true
+  },
+  "hv07-calf": {
+   "no": "390",
+   "ja": "群の牛・個性07（子牛）",
+   "ready": true
+  },
+  "hv07-heifer": {
+   "no": "391",
+   "ja": "群の牛・個性07（育成牛）",
+   "ready": true
+  },
+  "hv07-cow": {
+   "no": "392",
+   "ja": "群の牛・個性07（成牛）",
+   "ready": true
+  },
+  "hv08-calf": {
+   "no": "393",
+   "ja": "群の牛・個性08（子牛）",
+   "ready": true
+  },
+  "hv08-heifer": {
+   "no": "394",
+   "ja": "群の牛・個性08（育成牛）",
+   "ready": true
+  },
+  "hv08-cow": {
+   "no": "395",
+   "ja": "群の牛・個性08（成牛）",
+   "ready": true
+  },
+  "hv09-calf": {
+   "no": "396",
+   "ja": "群の牛・個性09（子牛）",
+   "ready": true
+  },
+  "hv09-heifer": {
+   "no": "397",
+   "ja": "群の牛・個性09（育成牛）",
+   "ready": true
+  },
+  "hv09-cow": {
+   "no": "398",
+   "ja": "群の牛・個性09（成牛）",
+   "ready": true
+  },
+  "hv10-calf": {
+   "no": "399",
+   "ja": "群の牛・個性10（子牛）",
+   "ready": true
+  },
+  "hv10-heifer": {
+   "no": "400",
+   "ja": "群の牛・個性10（育成牛）",
+   "ready": true
+  },
+  "hv10-cow": {
+   "no": "401",
+   "ja": "群の牛・個性10（成牛）",
+   "ready": true
+  },
+  "hv11-calf": {
+   "no": "402",
+   "ja": "群の牛・個性11（子牛）",
+   "ready": true
+  },
+  "hv11-heifer": {
+   "no": "403",
+   "ja": "群の牛・個性11（育成牛）",
+   "ready": true
+  },
+  "hv11-cow": {
+   "no": "404",
+   "ja": "群の牛・個性11（成牛）",
+   "ready": true
+  },
+  "hv12-calf": {
+   "no": "405",
+   "ja": "群の牛・個性12（子牛）",
+   "ready": true
+  },
+  "hv12-heifer": {
+   "no": "406",
+   "ja": "群の牛・個性12（育成牛）",
+   "ready": true
+  },
+  "hv12-cow": {
+   "no": "407",
+   "ja": "群の牛・個性12（成牛）",
    "ready": true
   }
  }
