@@ -2069,227 +2069,227 @@
   "breed-red-calf": {
    "no": "414",
    "ja": "赤白ホルスタインの子牛",
-   "ready": false
+   "ready": true
   },
   "breed-bs-calf": {
    "no": "415",
    "ja": "ブラウンスイスの子牛",
-   "ready": false
+   "ready": true
   },
   "heifer-preg": {
    "no": "416",
    "ja": "初妊牛（群の牛）",
-   "ready": false
+   "ready": true
   },
   "ev-veg": {
    "no": "417",
    "ja": "近所からのおすそ分け",
-   "ready": false
+   "ready": true
   },
   "ev-calf-escape": {
    "no": "418",
    "ja": "脱走した子牛",
-   "ready": false
+   "ready": true
   },
   "ev-flat": {
    "no": "419",
    "ja": "パンクしたトラクター",
-   "ready": false
+   "ready": true
   },
   "ev-ai-talk": {
    "no": "420",
    "ja": "授精師さん",
-   "ready": false
+   "ready": true
   },
   "ev-vet-round": {
    "no": "421",
    "ja": "獣医さんの巡回",
-   "ready": false
+   "ready": true
   },
   "ev-milk-good": {
    "no": "422",
    "ja": "乳質検査の優良",
-   "ready": false
+   "ready": true
   },
   "ev-swallow": {
    "no": "423",
    "ja": "ツバメの巣",
-   "ready": false
+   "ready": true
   },
   "ev-hay-gift": {
    "no": "424",
    "ja": "乾草のおすそ分け",
-   "ready": false
+   "ready": true
   },
   "ev-sunny-hay": {
    "no": "425",
    "ja": "晴天の乾草づくり",
-   "ready": false
+   "ready": true
   },
   "ev-rain": {
    "no": "426",
    "ja": "長雨",
-   "ready": false
+   "ready": true
   },
   "ev-hot-night": {
    "no": "427",
    "ja": "熱帯夜",
-   "ready": false
+   "ready": true
   },
   "ev-brush-love": {
    "no": "428",
    "ja": "ブラシが大好きな牛",
-   "ready": false
+   "ready": true
   },
   "ev-flicker": {
    "no": "429",
    "ja": "瞬停",
-   "ready": false
+   "ready": true
   },
   "ev-snow-shovel": {
    "no": "430",
    "ja": "雪かき",
-   "ready": false
+   "ready": true
   },
   "ev-frozen-pipe": {
    "no": "431",
    "ja": "凍った水道管",
-   "ready": false
+   "ready": true
   },
   "ev-firefly": {
    "no": "432",
    "ja": "ホタル",
-   "ready": false
+   "ready": true
   },
   "ev-leaves": {
    "no": "433",
    "ja": "落ち葉と排水溝",
-   "ready": false
+   "ready": true
   },
   "ev-nenga": {
    "no": "434",
    "ja": "年賀状",
-   "ready": false
+   "ready": true
   },
   "ev-calf-name": {
    "no": "435",
    "ja": "子牛の名前を考える子ども",
-   "ready": false
+   "ready": true
   },
   "ev-good-silage": {
    "no": "436",
    "ja": "よく発酵したサイレージ",
-   "ready": false
+   "ready": true
   },
   "ev-mouse": {
    "no": "437",
    "ja": "飼料庫のネズミ",
-   "ready": false
+   "ready": true
   },
   "ev-flies": {
    "no": "438",
    "ja": "ハエ",
-   "ready": false
+   "ready": true
   },
   "ev-trimmer": {
    "no": "439",
    "ja": "削蹄師さん",
-   "ready": false
+   "ready": true
   },
   "ev-kentei-visit": {
    "no": "440",
    "ja": "牛群検定の検定員",
-   "ready": false
+   "ready": true
   },
   "ev-rainbow": {
    "no": "441",
    "ja": "牧場の虹",
-   "ready": false
+   "ready": true
   },
   "ev-kouhou": {
    "no": "442",
    "ja": "広報誌",
-   "ready": false
+   "ready": true
   },
   "ev-feed-notice": {
    "no": "443",
    "ja": "飼料価格の改定",
-   "ready": false
+   "ready": true
   },
   "ev-dinner": {
    "no": "444",
    "ja": "家族の外食",
-   "ready": false
+   "ready": true
   },
   "ev-kids-help": {
    "no": "445",
    "ja": "子どもの哺乳のお手伝い",
-   "ready": false
+   "ready": true
   },
   "ev-water-cup": {
    "no": "446",
    "ja": "ウォーターカップ",
-   "ready": false
+   "ready": true
   },
   "ev-sawdust": {
    "no": "447",
    "ja": "おがくずのトラック",
-   "ready": false
+   "ready": true
   },
   "ev-cosmos": {
    "no": "448",
    "ja": "コスモス",
-   "ready": false
+   "ready": true
   },
   "ev-straw": {
    "no": "449",
    "ja": "稲わらと堆肥の交換",
-   "ready": false
+   "ready": true
   },
   "ev-spring-grass": {
    "no": "450",
    "ja": "芽吹いた牧草",
-   "ready": false
+   "ready": true
   },
   "ev-bale": {
    "no": "451",
    "ja": "ラップ作業",
-   "ready": false
+   "ready": true
   },
   "ev-morning-mist": {
    "no": "452",
    "ja": "朝もやの牛舎",
-   "ready": false
+   "ready": true
   },
   "ev-feed-sample": {
    "no": "453",
    "ja": "飼料会社の試供品",
-   "ready": false
+   "ready": true
   },
   "ev-visitor": {
    "no": "454",
    "ja": "就農希望の若者",
-   "ready": false
+   "ready": true
   },
   "ev-bukai": {
    "no": "455",
    "ja": "酪農部会の会合",
-   "ready": false
+   "ready": true
   },
   "ev-typhoon-info": {
    "no": "456",
    "ja": "台風の進路予想",
-   "ready": false
+   "ready": true
   },
   "ev-gift-heifer": {
    "no": "457",
    "ja": "初妊牛の到着",
-   "ready": false
+   "ready": true
   },
   "dev-test": {
    "no": "458",
    "ja": "開発者用（テスト）",
-   "ready": false
+   "ready": true
   }
  }
 }
