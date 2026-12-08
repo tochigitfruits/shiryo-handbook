@@ -2039,32 +2039,32 @@
   "item-helper-ticket": {
    "no": "408",
    "ja": "ヘルパー無料券",
-   "ready": false
+   "ready": true
   },
   "item-life-saver": {
    "no": "409",
    "ja": "命の恩人（緊急往診）",
-   "ready": false
+   "ready": true
   },
   "item-insurance": {
    "no": "410",
    "ja": "農業共済の特別補償",
-   "ready": false
+   "ready": true
   },
   "item-family-ticket": {
    "no": "411",
    "ja": "家族旅行の招待券",
-   "ready": false
+   "ready": true
   },
   "item-golden-brush": {
    "no": "412",
    "ja": "金のブラシ",
-   "ready": false
+   "ready": true
   },
   "item-golden-set": {
    "no": "413",
    "ja": "黄金の牧場セット",
-   "ready": false
+   "ready": true
   }
  }
 }
