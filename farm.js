@@ -57,7 +57,7 @@ function newCow(o) {
   return Object.assign({ look: 1 + Math.floor(rnd() * 12), id: 'C' + uid(), name: '', breed: 'hol', sex: 'F', born: today(), age: 0, gp: 0, bcs: 3.25, coat: 60, hoof: 85, scc: 1, parity: 0, dim: 0, preg: 0, bred: null, dry: false, cyc: 0, t, anc: {}, F: 0, prize: null, calv: [] }, o || {});
 }
 /* 牛群検定の合格レベル（成績表を読める力が経営に効く） */
-const kl = l => { const k = S().kentei; return !!(k && k.clear && k.clear[l] >= 5); };
+const kl = l => { const k = S().kentei; return !!(k && k.pass && k.pass[l] && k.pass[l].n >= 2); };   // 習得＝別の日に2回合格
 const hasRobot = () => !!(f.fac.robot || f.fac['robot-gift']);
 function fill() {
   f.ev = f.ev || { last: 0, pending: null, queue: [], gw: 50, luck: null, beastUntil: 0, mods: {}, log: [], newYear: '' };
@@ -327,7 +327,7 @@ function viewHome() {
   <div class="card">${ms.map(m => `<a class="mis ${m.ok ? 'ok' : ''}" href="${m.href}">${m.ok ? '✅' : '⬜'} ${esc(m.label)}</a>`).join('')}</div>
   <div class="grid3">
     <a class="tile s" href="#learn"><b>✏️ クイズ</b><span>学習ポイントを稼ぐ</span></a>
-    <a class="tile s" href="#learn/k"><b>🐄 牛群検定</b><span>${(() => { const k = S().kentei; const c = k ? Object.values(k.clear || {}).filter(x => x >= 5).length : 0; return c ? `合格 ${c}/10` : '成績表を読む道場'; })()}</span></a>
+    <a class="tile s" href="#learn/k"><b>🐄 牛群検定</b><span>${(() => { const k = S().kentei; const c = k ? Object.values(k.pass || {}).filter(x => x.n >= 2).length : 0; return c ? `習得 ${c}/10` : '成績表を読む道場'; })()}</span></a>
     <a class="tile s" href="#farm/consult"><b>📞 相談</b><span>${f.consult.d === t ? '回答済み' : '1件届いています'}</span></a>
     <a class="tile s" href="#farm/field"><b>🌱 圃場</b><span>${fieldTodo ? `作業${fieldTodo}件` : '今月の作業なし'}</span></a>
     <a class="tile s" href="#farm/herd"><b>📒 牛台帳</b><span>${all().length}頭</span></a>
@@ -1574,5 +1574,7 @@ function summary() {
   return { lv: farmLv(), h: all().length, cd: f.careDays, de: f.deaths, cu: f.cured, as: f.ailStat, bp: best, fr: f.friends.length, sf: own.length ? Math.round(own.reduce((a, r) => a + r.self, 0) / own.length) : null, m: mult(), gw: f.ev ? f.ev.gw : null, fm: f.ev ? f.ev.fam : null, ev: f.ev ? f.ev.log.length : 0, cp: f.corp ? 1 : 0 };
 }
 
-return { init, view, onAnswer, onSession, onGame, summary, level, tick };
+function grant(lp, items) { if (!f || f.dead) return; if (lp) earn(lp); Object.entries(items || {}).forEach(([k, n]) => { f.items[k] = (f.items[k] || 0) + n; }); A.save(); }
+function itemLabel(id) { return itemDef(id).label; }
+return { init, view, onAnswer, onSession, onGame, summary, level, tick, grant, itemLabel };
 })();

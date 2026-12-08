@@ -98,7 +98,7 @@
     const W = {}; kr.forEach(x => (x.w || []).forEach(([k, n]) => { W[k] = (W[k] || 0) + n; }));
     const top = Object.entries(W).sort((a, b) => b[1] - a[1]).slice(0, 8);
     const n = kr.reduce((a, x) => a + x.n, 0), ok = kr.reduce((a, x) => a + x.ok, 0);
-    return `<h2>牛群検定マスター道場</h2><div class="card small">取り組んだ人 ${kr.length}人・回答 計${n}問・正答率 ${n ? Math.round(ok / n * 100) : '－'}%・合格レベル数 平均${(kr.reduce((a, x) => a + x.c, 0) / kr.length).toFixed(1)}/10・道場の最高 ${Math.max(...kr.map(x => x.b))}問</div>
+    return `<h2>牛群検定マスター道場</h2><div class="card small">取り組んだ人 ${kr.length}人・回答 計${n}問・正答率 ${n ? Math.round(ok / n * 100) : '－'}%・習得レベル数 平均${(kr.reduce((a, x) => a + x.c, 0) / kr.length).toFixed(1)}/10・道場の最高 ${Math.max(...kr.map(x => x.b))}問</div>
       <div class="card small"><b>まちがいの多い肝（ポイント）</b><br>${top.map(([k, c]) => `${esc(KT[k] ? KT[k].t : k)} <span class="muted">×${c}</span>`).join('<br>') || '<span class="muted">なし</span>'}</div>`;
   }
   function farmPart(recs) {
