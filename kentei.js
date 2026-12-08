@@ -33,7 +33,7 @@ function view(h) {
 function lpLeft() { const k = st(); return k.lpDay === SH.today() ? Math.max(0, DAILY_LP - k.lpN) : DAILY_LP; }
 function home() {
   const k = st(); const w = weak().length; const cleared = Object.values(k.clear).filter(c => c >= PASS).length;
-  V().innerHTML = back('#learn', 'まなぶへ') + `<h2>🐄 牛群検定マスター道場</h2>
+  V().innerHTML = `<div class="row" style="gap:16px"><a class="back" href="#farm">← 農場へ</a><a class="back" href="#learn">← まなぶへ</a></div><h2>🐄 牛群検定マスター道場</h2>
   <div class="card"><p>毎月届く<b>牛群検定成績表</b>の読み方を、問題を解きながら身につけます。成績表は毎回ちがう数値で出るので、暗記ではなく「読み方」が試されます。</p>
   <p class="small muted">正解すると学習ポイントが入ります（今日あと ${lpLeft()}LP まで。上限のあとも練習はできます）。合格 ${cleared}/10・道場の最高 ${k.best}問（${rankOf(k.best)}）</p></div>
   <h3>レベル別けいこ（各${NQ}問・${PASS}問正解で合格）</h3>
