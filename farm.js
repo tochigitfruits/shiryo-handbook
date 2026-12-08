@@ -11,6 +11,7 @@ const today = () => SH.today();
 const fToday = () => (f && f.cal ? SH.addDays(f.cal.base, f.cal.d) : today());
 function calLabel() { const t = fToday(); return `牧場の暦 ${Number(t.slice(0, 4)) - Number(f.cal.base.slice(0, 4)) + 1}年目 ${mon(t)}月`; }
 const rnd = Math.random;
+const gwUp = v => v > 0 ? Math.max(1, Math.round(v / 2)) : v;   // 地域の信頼は上がり幅を半分に（できごとが増えたため）
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const r1 = x => Math.round(x * 10) / 10;
 const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -88,7 +89,7 @@ function fill() {
     const k = 10 / F.time.farmDays;
     all().filter(Boolean).forEach(c => { c.age = Math.round(c.age * k); c.dim = Math.round((c.dim || 0) * k); if (c.preg > 0) c.preg = Math.min(F.time.gestation - 1, Math.round(c.preg * k)); c.cyc = 0; });
     f.cal = { base: today(), d: 0, v: 2 };
-    if (!f.herd.some(c => c.preg > 0 || c.parity >= 1)) { const hp = heiferPreg(null, 14); f.herd.push(hp); f.names[hp.id] = hp.name; f.msg.push(`🐄 家畜市場から初妊牛の${hp.name}がやってきました。2週間ほどで分娩の予定です（牧場の暦の始まりのお祝い）`); }
+    if (!f.herd.some(c => c.preg > 0 || c.parity >= 1)) { const hp = heiferPreg(null, 14); f.herd.push(hp); f.names[hp.id] = hp.name; f.ev.queue.push({ id: 'gift-heifer', at: 0 }); f.ev.giftHeifer = hp.name; }
     if (S().farm === f) A.save();
   }
   return f;
@@ -785,7 +786,7 @@ function applyEff(eff, k = 1) {
   if (eff.milk) { f.ev.mods.milk = { mult: 1 - (1 - eff.milk[0]) * k, until: f.careDays + eff.milk[1] }; out.push(eff.milk[0] >= 1 ? `乳量が${eff.milk[1]}日ほど上がる` : `乳量が${eff.milk[1]}日ほど下がる`); }
   if (eff.coat) all().forEach(c => { c.coat = clamp(c.coat + eff.coat, 0, 100); });
   if (eff.hoof) all().forEach(c => { c.hoof = clamp(c.hoof + eff.hoof, 0, 100); });
-  if (eff.gw) { f.ev.gw = clamp(f.ev.gw + eff.gw, 0, 100); out.push(`地域の信頼 ${eff.gw > 0 ? '+' : ''}${eff.gw}`); }
+  if (eff.gw) { const g = gwUp(eff.gw); f.ev.gw = clamp(f.ev.gw + g, 0, 100); out.push(`地域の信頼 ${g > 0 ? '+' : ''}${g}`); }
   return out;
 }
 function moraleLabel() { const g = f.corp ? f.corp.morale : 50; return g >= 70 ? '高い' : g >= 50 ? 'ふつう' : g >= 30 ? '下がっている' : 'とても低い'; }
@@ -820,7 +821,7 @@ function applyChoice(e, c, finish, note) {
   }
   if (c.fx === 'genki') { f.honors.genkiApp = { y: Number(fToday().slice(0, 4)), score: genkiScore().total, done: false }; note = (note ? note + ' ' : '') + '応募書類を出しました。結果は11月に届きます。'; }
   if (c.gain) earn(c.gain);
-  if (c.gw) f.ev.gw = clamp(f.ev.gw + c.gw, 0, 100);
+  if (c.gw) f.ev.gw = clamp(f.ev.gw + gwUp(c.gw), 0, 100);
   if ((c.gw || 0) > 0) f.ev.contrib = (f.ev.contrib || 0) + 1;
   if (c.fam) f.ev.fam = clamp(f.ev.fam + c.fam, 0, 100);
   if (c.effC) applyEff(c.effC);
