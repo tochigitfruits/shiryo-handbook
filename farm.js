@@ -549,7 +549,8 @@ function monthRoll() {
   if (f.corp) {
     const C2 = F.corp; const fixed = C2.insOwner + f.corp.staff * C2.staffPay + (f.corp.acct === 'tax' ? C2.taxAcct : C2.software);
     spend(fixed); f.msg.push(`🏛️ 法人の固定費 ${fixed}LP（社会保険・人件費・${f.corp.acct === 'tax' ? '税理士' : '会計ソフト'}）`);
-    if (m.slice(5) === '04' && f.corp.acct === 'self') f.corp.kessan = m;   // 3月決算 → 4月に決算作業
+    const fy = `${m.slice(0, 4)}-04`;   // 3月決算：3月をまたいだら4月以降に決算作業
+    if (f.corp.acct === 'self' && mo.m < fy && m >= fy) f.corp.kessan = m;
   }
   (f.loans || []).forEach(l => { if (l.left > 0) { spend(l.monthly); l.left--; } });
   if ((f.loans || []).some(l => l.left === 0)) { f.msg.push('🏦 融資の返済が終わった設備があります'); f.loans = f.loans.filter(l => l.left > 0); }
@@ -669,7 +670,7 @@ function viewEvent() {
     if (e.once) f.ev.done.push(e.id);
     f.ev.log.unshift({ d: today(), id: e.id, t: e.title }); f.ev.log = f.ev.log.slice(0, 30);
     f.ev.pending = null; evq = null; A.save();
-    V().innerHTML = back() + head + `<div class="card">${extra ? `<p>${esc(extra)}</p>` : ''}${out.length ? `<p class="small">${out.map(esc).join('・')}</p>` : ''}<p class="muted small">地域の信頼：${gwLabel()}</p></div><a class="btn pri block" href="#farm">農場へ</a>`;
+    V().innerHTML = back() + head + `<div class="card">${extra ? `<p>${esc(extra)}</p>` : ''}${out.length ? `<p class="small">${out.map(esc).join('・')}</p>` : ''}<p class="muted small">${e.type && e.type.startsWith('family') ? `家族のゆとり：${famLabel()}` : `地域の信頼：${gwLabel()}`}</p></div><a class="btn pri block" href="#farm">農場へ</a>`;
   };
   if (e.choices) {
     const fam = e.type === 'family';
