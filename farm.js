@@ -36,6 +36,11 @@ function cowPic(c, mood, cls = 'cowimg') {
     const cand = ['walk', 'sleep', 'drink', 'graze', sea, sea].map(v => `cow-${STK[st]}-${v}`).filter(x => asset(x));
     if (cand.length) { const x = cand[Math.floor(hash(today() + c.id) * cand.length)]; return `<img class="${cls} real" src="${asset(x)}" alt="${STN[st]}">`; }
   }
+  if (!c.main && c.breed === 'hol') {     // 群の牛は個体ごとの柄（個性）で描く
+    const look = c.look || (1 + Math.floor(hash(c.id) * 12)); const age = st === 0 ? 'calf' : st <= 2 ? 'heifer' : 'cow';
+    const k2 = `hv${String(look).padStart(2, '0')}-${age}`;
+    if (asset(k2)) return `<img class="${cls}" src="${asset(k2)}" alt="${STN[st]}">`;
+  }
   const special = { wag: st === 0 ? 'wagyu-calf' : 'wagyu-cow', jer: st === 0 ? 'jersey-calf' : 'jersey', f1: st === 0 ? 'f1-calf' : 'f1-steer', bs: 'brownswiss', red: 'red-hol' }[c.breed];
   if (special && asset(special)) return `<img class="${cls} m-${mood}" src="${asset(special)}" alt="${esc(br.label)}">`;
   return `<img class="${cls} m-${mood}" src="img/cow-${st + 1}.png" style="${br.filter ? 'filter:' + br.filter : ''}" alt="${esc(br.label)}${STN[st]}">`;
@@ -49,7 +54,7 @@ function init(app) {
 function totalCorrect() { return Object.values(A.catCorrect()).reduce((a, b) => a + b, 0); }
 function newCow(o) {
   const t = {}; F.traits.forEach(([k]) => { t[k] = r1(gauss() * 0.5); });
-  return Object.assign({ id: 'C' + uid(), name: '', breed: 'hol', sex: 'F', born: today(), age: 0, gp: 0, bcs: 3.25, coat: 60, hoof: 85, scc: 1, parity: 0, dim: 0, preg: 0, bred: null, dry: false, cyc: 0, t, anc: {}, F: 0, prize: null, calv: [] }, o || {});
+  return Object.assign({ look: 1 + Math.floor(rnd() * 12), id: 'C' + uid(), name: '', breed: 'hol', sex: 'F', born: today(), age: 0, gp: 0, bcs: 3.25, coat: 60, hoof: 85, scc: 1, parity: 0, dim: 0, preg: 0, bred: null, dry: false, cyc: 0, t, anc: {}, F: 0, prize: null, calv: [] }, o || {});
 }
 const hasRobot = () => !!(f.fac.robot || f.fac['robot-gift']);
 function fill() {
@@ -195,7 +200,7 @@ const lpStr = n => `${Math.round(n)}LP`;
 /* ---------- app.js からの通知 ---------- */
 function onAnswer(ok, first) {
   if (!f || f.dead) return;
-  if (ok) { earn(F.lp.correct + (first ? F.lp.firstCorrect : 0)); if (!f.ail) { f.cow.gp++; f.xp++; } }
+  if (ok) { earn(F.lp.correct + (first ? F.lp.firstCorrect : 0)); f.month.q = (f.month.q || 0) + 1; if (!f.ail) { f.cow.gp++; f.xp++; } }
 }
 function careMark() {
   const t = today();
@@ -559,10 +564,13 @@ function monthRoll() {
   const mo = f.month;
   const sccAvg = mo.scc.length ? Math.round(mo.scc.reduce((a, b) => a + b, 0) / mo.scc.length) : 1;
   const mp = (f.ev && f.ev.mods.milkPrice) || 1; if (f.ev) f.ev.mods.milkPrice = null;
-  const bonus = mo.milk * F.milkLp * F.sccFactor[sccAvg] * (f.fac['dairy-plant'] ? 1.3 : 1) * (f.corp ? F.corp.milkBonus : 1) * mp;
+  const bonus = Math.min(1, 0.5 + (mo.q || 0) / (2 * F.lp.incomeQ)) * mo.milk * F.milkLp * F.sccFactor[sccAvg] * (f.fac['dairy-plant'] ? 1.3 : 1) * (f.corp ? F.corp.milkBonus : 1) * mp;
   earn(bonus);
-  const inc = F.shop.filter(x => x.inc && f.fac[x.id]).reduce((a, x) => a + x.inc, 0);
-  if (inc) { earn(inc); f.msg.push(`🏭 設備からの収入 ${inc}LP（売電・直売・カフェなど）`); }
+  // 設備の収入は、その月の学習量に応じて入る（経営者が学ばないと事業は回らない）
+  const incFull = F.shop.filter(x => x.inc && f.fac[x.id]).reduce((a, x) => a + x.inc, 0);
+  const qRate = Math.min(1, (mo.q || 0) / F.lp.incomeQ);
+  const inc = Math.round(incFull * qRate);
+  if (incFull) { earn(inc); f.msg.push(`🏭 設備からの収入 ${inc}LP / 満額${incFull}LP（今月の正解 ${mo.q || 0}問。${F.lp.incomeQ}問で満額）`); }
   if (f.corp) {
     const C2 = F.corp; const fixed = C2.insOwner + f.corp.staff * C2.staffPay + (f.corp.acct === 'tax' ? C2.taxAcct : C2.software);
     if (f.corp.staff > 0) f.corp.morale = clamp((f.corp.morale ?? 50) - 4, 0, 100);
@@ -1333,6 +1341,7 @@ function viewReport() {
   const ci = ints.length ? Math.round(ints.reduce((a, b) => a + b, 0) / ints.length) : null;
   const rows = [cur, ...f.reports];
   V().innerHTML = back() + `<h2>📈 経営レポート</h2>
+  <div class="card small">今月の正解 <b>${mo.q || 0}</b>問。設備の収入は ${F.lp.incomeQ}問で満額、乳代ボーナスも正解が少ないと減ります（学ぶほど経営が回ります）。</div>
   <div class="card small">平均分娩間隔：${ci ? ci + '日' : 'データなし'}・飼料在庫：粗飼料 ${Math.floor(f.stock.rough)}／配合 ${Math.floor(f.stock.conc)}・圃場 ${f.fields.length}枚</div>
   <div class="tw"><table><tr><th>月</th><th class="num">出荷乳量</th><th class="num">飼料費</th><th class="num">自給率</th><th>乳質</th><th class="num">分娩</th><th class="num">収入</th><th class="num">支出</th></tr>
   ${rows.map(r => `<tr><td>${esc(r.m)}</td><td class="num">${r.milk}kg</td><td class="num">${r.feed}</td><td class="num">${r.self}%</td><td>${F.sccLabel[r.scc]}</td><td class="num">${r.calv}</td><td class="num">${r.inLp}</td><td class="num">${r.outLp}</td></tr>`).join('')}</table></div>
