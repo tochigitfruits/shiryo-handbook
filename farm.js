@@ -475,7 +475,7 @@ function finishCare() {
   }
   // 子牛の誕生と出荷
   born.forEach(b => handleBirth(b, log));
-  f.herd.filter(c => c.breed === 'f1' && c.age >= 8).forEach(c => { earn(F.sell.f1); log.push(`F1の${c.name}を出荷しました（+${F.sell.f1}LP）`); c.gone = true; });
+  f.herd.filter(c => c.breed === 'f1' && c.age >= 8).forEach(c => { const p = f1Price(c); earn(p); log.push(`F1の${c.name}を出荷しました（+${p}LP${c.cc ? `・父 ${sireById(c.sire)?.name || '黒毛和種'}` : ''}${c.weak ? '・難産の影響で発育がやや遅れ' : ''}）`); c.gone = true; });
   f.herd.filter(c => c.parity > F.time.maxParity).forEach(c => { earn(F.sell.cow); log.push(`${c.name}が${F.time.maxParity}産を終えて引退しました（+${F.sell.cow}LP）`); c.gone = true; });
   f.herd = f.herd.filter(c => !c.gone);
   f.guests.forEach(g => {
@@ -544,6 +544,10 @@ function stepCow(c, fs, born, log) {
   }
   if (lactating(c)) c.dim++;     // 受胎しないままでも泌乳は続く（乳量は下がる）。授精はいつでもできる
 }
+/* 交雑種（F1）の出荷価格：父（黒毛和種）の枝肉形質で変わる */
+function beefIdx(c) { const w = F.beefCfg.w; return Object.keys(w).reduce((a, k) => a + w[k] * ((c || {})[k] || 0), 0); }
+function f1Price(c) { const B = F.beefCfg; return Math.max(1, Math.round(F.sell.f1 * clamp(B.base + B.k * beefIdx(c.cc), B.min, B.max) * (c.weak ? B.dyst.calf : 1))); }
+function pedText(s) { return s.ped ? `父 ${F.beefLines[s.ped[0]].label} × 母の父 ${F.beefLines[s.ped[1]].label} × 祖母の父 ${F.beefLines[s.ped[2]].label}` : ''; }
 function sireById(id) { return F.sires.find(s => s.id === id) || f.sires.find(s => s.id === id); }
 function breed(c, s, sexed, auto) {
   const okp = (kl(5) ? 1.05 : 1) * (kl(9) ? 1.05 : 1) * (f.corp && f.corp.ai ? 1.1 : 1) * F.time.conception * (c.hoof < 40 ? 0.8 : 1) * (c.bcs < 2.5 || c.bcs > 4 ? 0.8 : 1) * (f.ail && c.main ? 0.7 : 1);
@@ -554,13 +558,18 @@ function breed(c, s, sexed, auto) {
 function handleBirth(dam, log) {
   const s = sireById(dam.bred && dam.bred.sire) || F.sires[0];
   const calf = makeCalf(dam, s, dam.bred && dam.bred.sexed);
+  if (s.beef && s.c) {
+    calf.cc = {}; F.carcass.forEach(([k]) => { calf.cc[k] = r1((s.c[k] || 0) + gauss() * 0.3); });
+    const D = F.beefCfg.dyst; const pd = clamp(D.base + D.perBw * (s.bw || 0) + (dam.parity === 0 ? D.heifer : 0), 0, D.max);
+    if (rnd() < pd) { calf.weak = true; dam.bcs = clamp(dam.bcs - 0.25, 2, 4.5); log.push(`⚠️ ${dam.name}は難産でした（子牛が大きめ）。母牛は消耗しています。${dam.parity === 0 ? '初産の牛には、生時体重が小さい種雄牛が向いています。' : ''}`); }
+  }
   dam.parity++; dam.dim = 0; dam.dry = false; dam.preg = 0; dam.cyc = 0; dam.bred = null;
   dam.calv.push(f.careDays); f.month.calv++;
   log.push(`🎉 ${dam.name}が分娩しました（${dam.parity}産目）。${calf.sex === 'F' ? '雌' : '雄'}の${F.breeds[calf.breed].label}の子牛です`);
   if (!f.seen.breeds.includes(calf.breed)) f.seen.breeds.push(calf.breed);
   if (calf.sex === 'M' && calf.breed !== 'f1') { earn(F.sell.holM); log.push(`雄の子牛は子牛市場へ出荷しました（+${F.sell.holM}LP）`); }
   else if (all().length >= cap()) {
-    earn(calf.breed === 'f1' ? F.sell.f1 : F.sell.heifer);
+    earn(calf.breed === 'f1' ? f1Price(calf) : F.sell.heifer);
     log.push(`牛舎がいっぱいなので、子牛は市場へ出荷しました。設備で牛舎を広げると群を増やせます`);
   } else { f.herd.push(calf); f.names[calf.id] = calf.name; log.push(`子牛に「${calf.name}」と名付けました（牛台帳で変更できます）`); }
   if (dam.main && dam.parity > F.time.maxParity) {
@@ -960,7 +969,7 @@ function viewCowDetail(id) {
   $('rn').onclick = () => { const n = prompt('名前', c.name); if (n && n.trim()) { c.name = n.trim().slice(0, 12); f.names[c.id] = c.name; A.save(); viewCowDetail(c.id); } };
   const mk = $('mk'); if (mk) mk.onclick = () => { if (!confirm(`${c.name}を主役にします。今の主役は群に入ります。`)) return; swapMain(c); A.save(); location.hash = '#farm'; };
   const sl = $('sl'); if (sl) sl.onclick = () => {
-    const price = c.breed === 'f1' ? F.sell.f1 : c.parity ? F.sell.cow : stageOf(c) >= 1 ? F.sell.heifer : F.sell.holM;
+    const price = c.breed === 'f1' ? f1Price(c) : c.parity ? F.sell.cow : stageOf(c) >= 1 ? F.sell.heifer : F.sell.holM;
     if (!confirm(`${c.name}を${price}LPで出荷しますか？`)) return;
     earn(price); f.herd = f.herd.filter(x => x !== c); A.save(); location.hash = '#farm/herd';
   };
@@ -998,10 +1007,11 @@ function viewBreed(mode) {
     const sel = !main && f.sire === s.id;
     return `<div class="card ${sel ? 'sel' : ''}"><div class="row" style="flex-wrap:nowrap;align-items:center">${pic({ hol: 'sire-' + (s.type.includes('体型') ? 'type' : s.type.includes('長命') ? 'long' : 'milk'), wag: 'sire-wagyu', jer: 'sire-jersey' }[s.breed] || 'sire-milk', '🐂', 'spr md', s.name)}
     <div style="flex:1"><b>${esc(s.name)}</b><div class="small muted">${esc(F.breeds[s.breed].label)}・${esc(s.type)}${s.from ? `・${esc(s.from)}` : ''}・${s.price}LP</div>
-    ${s.beef ? '<div class="small">子は交雑種（F1）。肉用子牛として出荷します。</div>' : `<div class="small">${F.traits.map(([k, l]) => `${l}${(s.t[k] || 0) > 0 ? '+' : ''}${s.t[k] || 0}`).join('・')}</div>`}
+    ${s.beef ? `<div class="small">子は交雑種（F1）。肉用子牛として出荷します${s.c ? `（出荷の目安 ${f1Price({ cc: s.c })}LP）` : ''}。</div>${s.ped ? `<div class="small">血統：${pedText(s)}</div><div class="small">${F.carcass.map(([k, l]) => `${l}${s.c[k] > 0 ? '+' : ''}${s.c[k]}`).join('・')}</div><div class="small" style="color:${s.bw >= 1 ? 'var(--red)' : 'var(--sub)'}">生時体重 ${s.bw > 0 ? '+' : ''}${s.bw}（${s.bw >= 1 ? '大きめ。初産の牛は難産に注意' : s.bw <= -0.5 ? '小さめ。初産の牛に向く' : '標準'}）</div>` : ''}` : `<div class="small">${F.traits.map(([k, l]) => `${l}${(s.t[k] || 0) > 0 ? '+' : ''}${s.t[k] || 0}`).join('・')}</div>`}
     <div class="small" style="color:${Fi > F.inbreeding.warn ? 'var(--red)' : 'var(--sub)'}">${esc(dam.name)}との子の近交係数 ${(Fi * 100).toFixed(1)}%${Fi > F.inbreeding.warn ? '（高い）' : ''}</div></div></div>
     <button class="btn ${main ? 'pri' : ''} block" data-s="${s.id}">${main ? 'この種雄牛で授精する' : sel ? '選択中' : '群の授精に使う'}</button></div>`;
   }).join('')}
+  ${list.some(s => s.ped) ? `<details class="card small"><summary><b>黒毛和種の系統と枝肉形質の見方</b></summary>${Object.values(F.beefLines).map(l => `<p><b>${l.label}</b>（${l.from}）：${l.note}</p>`).join('')}<p>枝肉形質は平均を0とした目安です。F1の出荷価格には、枝肉重量と脂肪交雑が大きく効きます。${esc(F.beefCfg.sfNote)}</p><p class="muted">${esc(F.beefCfg.note)}</p></details>` : ''}
   ${locked.length ? `<p class="muted small">牧場Lvが上がると選べる種雄牛：${locked.map(s => `${esc(s.name)}（Lv${s.lv}）`).join('、')}</p>` : ''}
   <p class="muted small">交流（QR）で読み込んだ牛の血統は「◯◯牧場の息牛」として候補に加わります。外部の血統は近交を下げ、交流した牧場が多いほど優れた子が生まれやすくなります。</p>`;
   $('sx').onchange = e => { f.sexed = e.target.checked; A.save(); };
