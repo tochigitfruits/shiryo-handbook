@@ -9,6 +9,7 @@ const $ = id => document.getElementById(id);
 let A, ctx = null;
 const LVN = ['', '成績表の基本', '体細胞数の記号', '体細胞数の推移', '乳量の変化', '繁殖ステージ', '乳脂率', '乳蛋白質率', 'P/F比とMUN', '牛群の繁殖成績', '総合診断'];
 const LVD = ['', '並び順・太線・見る順番', '△▲と283千個', '新規・慢性・改善', '▽▼と「病」マーク', '授精月日と分娩予定日', '粗飼料の食い込み', 'エネルギーの過不足', '飼料バランスを読む', '分娩間隔・空胎日数・搾乳日数', '見る順番どおりに診断'];
+const LVE = ['', '成績表が読めるようになる（まずはここから）', '乳質が良くなりやすい', '高い体細胞が下がりやすい', '病気のときの乳量低下が小さい', '受胎率+5%', '給餌の効果+5%', '過肥になりにくい', '購入飼料費−5%', '受胎率さらに+5%', '乳代ボーナス+10%'];
 const NQ = 6, PASS = 5, DAILY_LP = 30;
 const RANK = [[0, '入門'], [3, '10級'], [6, '8級'], [10, '5級'], [15, '3級'], [20, '1級'], [26, '初段'], [33, '二段'], [41, '三段'], [50, '師範代'], [65, '牛群検定マスター']];
 const rankOf = n => RANK.filter(r => n >= r[0]).pop()[1];
@@ -35,10 +36,11 @@ function home() {
   const k = st(); const w = weak().length; const cleared = Object.values(k.clear).filter(c => c >= PASS).length;
   V().innerHTML = `<div class="row" style="gap:16px"><a class="back" href="#farm">← 農場へ</a><a class="back" href="#learn">← まなぶへ</a></div><h2>🐄 牛群検定マスター道場</h2>
   <div class="card"><p>毎月届く<b>牛群検定成績表</b>の読み方を、問題を解きながら身につけます。成績表は毎回ちがう数値で出るので、暗記ではなく「読み方」が試されます。</p>
-  <p class="small muted">正解すると学習ポイントが入ります（今日あと ${lpLeft()}LP まで。上限のあとも練習はできます）。合格 ${cleared}/10・道場の最高 ${k.best}問（${rankOf(k.best)}）</p></div>
+  <p class="small muted">正解すると学習ポイントが入ります（今日あと ${lpLeft()}LP まで。上限のあとも練習はできます）。合格 ${cleared}/10・道場の最高 ${k.best}問（${rankOf(k.best)}）</p>
+  <p class="small">レベルに合格すると、成績表を読める力として<b>牧場の経営にも効果</b>が出ます（各レベルに表示）。</p></div>
   <h3>レベル別けいこ（各${NQ}問・${PASS}問正解で合格）</h3>
   <div class="grid2">${LVN.slice(1).map((n, i) => { const l = i + 1; const c = k.clear[l];
-    return `<button class="tile ${c >= PASS ? 'kclear' : ''}" data-lv="${l}" style="text-align:left"><b style="display:block">Lv.${l}　${esc(n)}</b><span style="display:block">${esc(LVD[l])}</span><span style="display:block;color:var(--green);font-weight:700">${c == null ? '未挑戦' : c >= PASS ? `合格 ✔（最高 ${c}/${NQ}）` : `最高 ${c}/${NQ}`}</span></button>`; }).join('')}</div>
+    return `<button class="tile ${c >= PASS ? 'kclear' : ''}" data-lv="${l}" style="text-align:left"><b style="display:block">Lv.${l}　${esc(n)}</b><span style="display:block">${esc(LVD[l])}</span><span style="display:block">🐄 経営：${esc(LVE[l])}</span><span style="display:block;color:var(--green);font-weight:700">${c == null ? '未挑戦' : c >= PASS ? `合格 ✔（最高 ${c}/${NQ}）` : `最高 ${c}/${NQ}`}</span></button>`; }).join('')}</div>
   <h3>道場モード</h3>
   <div class="card"><p class="small">全レベルから一問一答で連続出題。<b>3回まちがえたら終了</b>。正解数で段位が決まります。</p><button class="btn pri block" id="dojo">⛩ 道場に入る</button></div>
   <h3>復習と資料</h3>
@@ -111,9 +113,9 @@ function answer(ok) {
   $('knx').scrollIntoView({ block: 'nearest' });
 }
 function result() {
-  const k = st(); const c = ctx; let head, body;
+  const k = st(); const c = ctx; let head, body, extra = '';
   if (c.mode === 'lv') { const pass = c.ok >= PASS; if (k.clear[c.lv] == null || c.ok > k.clear[c.lv]) k.clear[c.lv] = c.ok;
-    head = pass ? `Lv.${c.lv} 合格！` : `Lv.${c.lv} もう一歩`; body = `${c.ok} / ${NQ}問 正解（${PASS}問で合格）`; }
+    head = pass ? `Lv.${c.lv} 合格！` : `Lv.${c.lv} もう一歩`; body = `${c.ok} / ${NQ}問 正解（${PASS}問で合格）`; if (pass && c.lv > 1) extra = `🐄 牧場への効果：${LVE[c.lv]}`; }
   else if (c.mode === 'dojo') { const rec = c.ok > k.best; if (rec) k.best = c.ok; head = `道場の結果：${rankOf(c.ok)}`; body = `${c.ok}問 正解${rec ? '（最高記録を更新！）' : `（最高 ${k.best}問）`}`; }
   else { head = c.title; body = `${c.ok} / ${c.qs.length}問 正解`; }
   // ハンドブックの学習1回として数える（5問以上で今日のお世話・ミッションにもなる）
@@ -122,7 +124,7 @@ function result() {
   const bonus = k.sesN < 3; k.sesN++;                       // 完了ボーナスは1日3回まで（くり返しで稼げないように）
   const msgs = window.FARM ? FARM.onSession(c.n, c.ok, bonus) : [];
   A.save(); const w = weak().length; ctx = null;
-  V().innerHTML = back() + `<div class="card" style="text-align:center"><h2>${esc(head)}</h2><div class="big">${esc(body)}</div></div>
+  V().innerHTML = back() + `<div class="card" style="text-align:center"><h2>${esc(head)}</h2><div class="big">${esc(body)}</div>${extra ? `<p>${esc(extra)}</p>` : ''}</div>
   ${msgs.map(m => `<div class="say" style="margin-top:8px">${esc(m)}</div>`).join('')}
   <div class="row" style="margin-top:10px"><a class="btn pri" href="#learn/k">道場へ</a>${w ? '<a class="btn" href="#learn/k/note">復習ノート</a>' : ''}<a class="btn" href="#farm">農場へ</a></div>`;
   if (location.hash !== '#learn/k/done') history.replaceState(null, '', '#learn/k/done');
@@ -143,5 +145,5 @@ function sources() {
   <p class="muted small">判定の目安は上の公開資料によります。成績表は学習用の架空データです。</p>`;
 }
 function summary() { const k = A && A.S().kentei; if (!k) return null; return { c: Object.values(k.clear).filter(x => x >= PASS).length, b: k.best, n: k.n, ok: k.ok, w: Object.entries(k.miss).filter(([, m]) => m.n > 0).map(([x, m]) => [x, m.n]) }; }
-return { init, view, summary, KEYS: K.KEYS, cur: () => (ctx ? curQ() : null) };
+return { effects: LVE, init, view, summary, KEYS: K.KEYS, cur: () => (ctx ? curQ() : null) };
 })();

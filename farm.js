@@ -56,6 +56,8 @@ function newCow(o) {
   const t = {}; F.traits.forEach(([k]) => { t[k] = r1(gauss() * 0.5); });
   return Object.assign({ look: 1 + Math.floor(rnd() * 12), id: 'C' + uid(), name: '', breed: 'hol', sex: 'F', born: today(), age: 0, gp: 0, bcs: 3.25, coat: 60, hoof: 85, scc: 1, parity: 0, dim: 0, preg: 0, bred: null, dry: false, cyc: 0, t, anc: {}, F: 0, prize: null, calv: [] }, o || {});
 }
+/* 牛群検定の合格レベル（成績表を読める力が経営に効く） */
+const kl = l => { const k = S().kentei; return !!(k && k.clear && k.clear[l] >= 5); };
 const hasRobot = () => !!(f.fac.robot || f.fac['robot-gift']);
 function fill() {
   f.ev = f.ev || { last: 0, pending: null, queue: [], gw: 50, luck: null, beastUntil: 0, mods: {}, log: [], newYear: '' };
@@ -200,7 +202,7 @@ function milkKg(c, feedScore, extra = {}) {
   const hoofF = c.hoof < 40 ? 0.95 : 1;
   const q = 0.85 + 0.15 * (f.stock.roughQ || 0.5);
   const scaleF = (scaleHas('milking') ? 0.95 : 1) * ((m === 7 || m === 8) && scaleHas('heat') ? 0.95 : 1);
-  return Math.max(0, scaleF * (f.fac.parlor ? 1.05 : 1) * peak * curve * (0.75 + 0.25 * feedScore) * q * bcsF * hoofF * heat * (f.ail ? 0.7 : 1) * (extra.milkOK === false ? 0.92 : 1));
+  return Math.max(0, scaleF * (f.fac.parlor ? 1.05 : 1) * peak * curve * (0.75 + 0.25 * feedScore) * q * bcsF * hoofF * heat * (f.ail ? (kl(4) ? 0.8 : 0.7) : 1) * (extra.milkOK === false ? 0.92 : 1));
 }
 
 /* ---------- 学習ポイント ---------- */
@@ -421,7 +423,7 @@ function feedScoreFor(c) {
   if (f.fac.autofeeder) return 1;
   const ids = F.feed.options.map(o => o.id);
   const d = Math.abs(ids.indexOf(care.feed) - ids.indexOf(F.feed.phase[phase(c)].best));
-  return Math.max(0, Math.min(1, [1, 0.6, 0.2][d] + (f.fac.mixer ? 0.1 : 0) + (f.fac['robot-rake'] ? 0.1 : 0) - (scaleHas('feeding') ? 0.1 : 0)));
+  return Math.max(0, Math.min(1, [1, 0.6, 0.2][d] + (f.fac.mixer ? 0.1 : 0) + (f.fac['robot-rake'] ? 0.1 : 0) - (scaleHas('feeding') ? 0.1 : 0) + (kl(6) ? 0.05 : 0)));
 }
 function finishCare() {
   const t = today(); const log = []; const sg = care.sign;
@@ -439,7 +441,7 @@ function finishCare() {
   const fedFrac = manual ? (ownUse + ownC) / Math.max(0.01, roughNeed + concNeed) : 1;
   if (manual && fedFrac < 0.999) log.push(`⚠️ 飼料の在庫が足りず、必要量の${Math.round(fedFrac * 100)}%しか給与できませんでした。「🛒 飼料」で買い足してください`);
   f.stock.rough -= ownUse; f.stock.conc -= ownC;
-  const cost = (buyR * F.feed.price.hay + buyC * F.feed.price.conc) * (f.fac['robot-rake'] ? 0.9 : 1) * feedPriceMult();
+  const cost = (buyR * F.feed.price.hay + buyC * F.feed.price.conc) * (f.fac['robot-rake'] ? 0.9 : 1) * feedPriceMult() * (kl(8) ? 0.95 : 1);
   if (buyR > 0) f.stock.roughQ = f.stock.rough > 0 ? (f.stock.roughQ * f.stock.rough + 0.6 * buyR) / (f.stock.rough + buyR) : 0.6;
   spend(cost); f.month.feedLp += cost; f.month.own += ownUse; f.month.all += roughNeed;
   const poor = f.debt > F.lp.debtCap;
@@ -493,12 +495,14 @@ function stepCow(c, fs, born, log) {
   const ids = F.feed.options.map(o => o.id);
   const ch = f.fac.autofeeder ? F.feed.phase[phase(c)].best : care.feed;
   const diff = ids.indexOf(ch) - ids.indexOf(F.feed.phase[phase(c)].best);
-  c.bcs = clamp(c.bcs + 0.04 * diff + (phase(c) === 'early' ? -0.02 : 0) + (fs < 0.5 ? -0.02 : 0), 2.0, 4.5);
+  c.bcs = clamp(c.bcs + 0.04 * diff * (kl(7) && diff > 0 ? 0.5 : 1) + (phase(c) === 'early' ? -0.02 : 0) + (fs < 0.5 ? -0.02 : 0), 2.0, 4.5);
   c.coat = clamp(c.coat - 2 + (f.fac['cow-brush'] ? 5 : 0) + (care.brush ? 15 : 0) + (care.clean === 'full' ? 3 : -4), 0, 100);
   c.hoof = care.trim ? 100 : clamp(c.hoof - 1.5, 0, 100);
   if (lactating(c)) {
     if (!hasRobot() && care.milkOK === false && (!f.fac.parlor || rnd() < 0.5)) c.scc = Math.min(4, c.scc + 1);
     if (scaleHas('milking') && rnd() < 0.15) c.scc = Math.min(4, c.scc + 1);
+    if (kl(2) && c.scc >= 2 && rnd() < 0.2) c.scc--;          // 記号を読めて早く気づく
+    if (kl(3) && c.scc >= 3 && rnd() < 0.3) c.scc--;          // 新規・慢性を見分けて対処
     else if (care.milkOK || hasRobot()) { if (rnd() < 0.5) c.scc = Math.max(0, c.scc - 1); }
     if (care.clean === 'half' && rnd() < 0.4) c.scc = Math.min(4, c.scc + 1);
   }
@@ -524,7 +528,7 @@ function stepCow(c, fs, born, log) {
 }
 function sireById(id) { return F.sires.find(s => s.id === id) || f.sires.find(s => s.id === id); }
 function breed(c, s, sexed, auto) {
-  const okp = (f.corp && f.corp.ai ? 1.1 : 1) * F.time.conception * (c.hoof < 40 ? 0.8 : 1) * (c.bcs < 2.5 || c.bcs > 4 ? 0.8 : 1) * (f.ail && c.main ? 0.7 : 1);
+  const okp = (kl(5) ? 1.05 : 1) * (kl(9) ? 1.05 : 1) * (f.corp && f.corp.ai ? 1.1 : 1) * F.time.conception * (c.hoof < 40 ? 0.8 : 1) * (c.bcs < 2.5 || c.bcs > 4 ? 0.8 : 1) * (f.ail && c.main ? 0.7 : 1);
   c.preg = 1; c.bred = { sire: s.id, sexed: !!sexed, ok: rnd() < okp, day: f.careDays, checked: false };
   if (!f.seen.sires.includes(s.id)) f.seen.sires.push(s.id);
   void auto;
@@ -577,7 +581,7 @@ function monthRoll() {
   const mo = f.month;
   const sccAvg = mo.scc.length ? Math.round(mo.scc.reduce((a, b) => a + b, 0) / mo.scc.length) : 1;
   const mp = (f.ev && f.ev.mods.milkPrice) || 1; if (f.ev) f.ev.mods.milkPrice = null;
-  const bonus = Math.min(1, 0.5 + (mo.q || 0) / (2 * F.lp.incomeQ)) * mo.milk * F.milkLp * F.sccFactor[sccAvg] * (f.fac['dairy-plant'] ? 1.3 : 1) * (f.corp ? F.corp.milkBonus : 1) * mp;
+  const bonus = Math.min(1, 0.5 + (mo.q || 0) / (2 * F.lp.incomeQ)) * mo.milk * F.milkLp * F.sccFactor[sccAvg] * (f.fac['dairy-plant'] ? 1.3 : 1) * (f.corp ? F.corp.milkBonus : 1) * mp * (kl(10) ? 1.1 : 1);
   earn(bonus);
   // 設備の収入は、その月の学習量に応じて入る（経営者が学ばないと事業は回らない）
   const incFull = F.shop.filter(x => x.inc && f.fac[x.id]).reduce((a, x) => a + x.inc, 0);
@@ -1410,6 +1414,7 @@ function viewReport() {
   const rows = [cur, ...f.reports];
   V().innerHTML = back() + `<h2>📈 経営レポート</h2>
   <div class="card small">今月の正解 <b>${mo.q || 0}</b>問。設備の収入は ${F.lp.incomeQ}問で満額、乳代ボーナスも正解が少ないと減ります（学ぶほど経営が回ります）。</div>
+  <div class="card small"><b>🐄 牛群検定の力</b>（合格したレベルの効果）<br>${window.KENTEI_UI ? KENTEI_UI.effects.map((e, i) => i ? `<span style="${kl(i) ? '' : 'opacity:.45'}">${kl(i) ? '✅' : '⬜'} Lv.${i} ${esc(e)}</span>` : '').filter(Boolean).join('<br>') : ''}<br><a href="#learn/k">道場へ →</a></div>
   <div class="card small">平均分娩間隔：${ci ? ci + '日' : 'データなし'}・飼料在庫：粗飼料 ${Math.floor(f.stock.rough)}／配合 ${Math.floor(f.stock.conc)}・圃場 ${f.fields.length}枚</div>
   <div class="tw"><table><tr><th>月</th><th class="num">出荷乳量</th><th class="num">飼料費</th><th class="num">自給率</th><th>乳質</th><th class="num">分娩</th><th class="num">収入</th><th class="num">支出</th></tr>
   ${rows.map(r => `<tr><td>${esc(r.m)}</td><td class="num">${r.milk}kg</td><td class="num">${r.feed}</td><td class="num">${r.self}%</td><td>${F.sccLabel[r.scc]}</td><td class="num">${r.calv}</td><td class="num">${r.inLp}</td><td class="num">${r.outLp}</td></tr>`).join('')}</table></div>
