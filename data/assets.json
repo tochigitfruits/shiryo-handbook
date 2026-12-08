@@ -1755,6 +1755,106 @@
    "no": "351",
    "ja": "主役・冬（高能力牛）",
    "ready": true
+  },
+  "flood": {
+   "no": "352",
+   "ja": "記録的な豪雨・洪水",
+   "ready": false
+  },
+  "admin-guidance": {
+   "no": "353",
+   "ja": "行政からの指導",
+   "ready": false
+  },
+  "anonymous-report": {
+   "no": "354",
+   "ja": "近所から通報",
+   "ready": false
+  },
+  "open-class": {
+   "no": "355",
+   "ja": "授業参観",
+   "ready": false
+  },
+  "career-talk": {
+   "no": "356",
+   "ja": "子どもの進学相談",
+   "ready": false
+  },
+  "child-joins": {
+   "no": "357",
+   "ja": "子どもが就農",
+   "ready": false
+  },
+  "child-leaves": {
+   "no": "358",
+   "ja": "子どもが離農",
+   "ready": false
+  },
+  "pta": {
+   "no": "359",
+   "ja": "PTA役員",
+   "ready": false
+  },
+  "staff-trip": {
+   "no": "360",
+   "ja": "社員旅行",
+   "ready": false
+  },
+  "year-end-party": {
+   "no": "361",
+   "ja": "忘年会",
+   "ready": false
+  },
+  "health-check": {
+   "no": "362",
+   "ja": "健康診断",
+   "ready": false
+  },
+  "license-support": {
+   "no": "363",
+   "ja": "資格取得の支援",
+   "ready": false
+  },
+  "rest-room": {
+   "no": "364",
+   "ja": "休憩室の改修",
+   "ready": false
+  },
+  "staff-quit": {
+   "no": "365",
+   "ja": "従業員が突然辞めた",
+   "ready": false
+  },
+  "sloppy-staff": {
+   "no": "366",
+   "ja": "作業が雑になる",
+   "ready": false
+  },
+  "nogyoshi": {
+   "no": "367",
+   "ja": "農業士に認定",
+   "ready": false
+  },
+  "demo-field": {
+   "no": "368",
+   "ja": "展示ほ",
+   "ready": false
+  },
+  "trainee": {
+   "no": "369",
+   "ja": "研修生",
+   "ready": false
+  },
+  "award-tochigi": {
+   "no": "370",
+   "ja": "県の農業経営の表彰",
+   "ready": false
+  },
+  "emperor-cup": {
+   "no": "371",
+   "ja": "天皇杯（農林水産祭）",
+   "ready": false
   }
  }
 }

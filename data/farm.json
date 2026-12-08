@@ -876,11 +876,11 @@
       "img": "typhoon",
       "emoji": "🌀",
       "title": "台風が接近",
-      "text": "大型の台風が近づいています。収穫前の作物と牛舎が心配です。",
+      "text": "大型の台風が近づいています。収穫前の作物の倒伏と、牛舎の屋根が心配です。",
       "prep": "shukaku",
       "eff": {
         "fieldQ": -0.2,
-        "lp": -15
+        "lpLv": -10
       },
       "prepText": "適期の判断が正しく、早めの収穫と備えで被害を半分に抑えました。"
     },
@@ -1191,7 +1191,7 @@
     {
       "id": "quake",
       "type": "neg",
-      "w": 1,
+      "w": 0.3,
       "img": "earthquake",
       "emoji": "🫨",
       "title": "地震",
@@ -1674,6 +1674,372 @@
       "eff": {
         "helperDays": 2,
         "fam": 5
+      }
+    },
+    {
+      "id": "flood",
+      "type": "neg",
+      "m": [
+        8,
+        9
+      ],
+      "w": 0.15,
+      "img": "flood",
+      "emoji": "🌊",
+      "title": "記録的な豪雨・洪水",
+      "text": "記録的な豪雨で川があふれ、牛舎が浸水しました。群の牛が1頭流されてしまいました。",
+      "eff": {
+        "lpLv": -30,
+        "loseHerd": 1
+      }
+    },
+    {
+      "id": "gov-guidance",
+      "type": "neg",
+      "scale": "compost",
+      "w": 4,
+      "img": "admin-guidance",
+      "emoji": "📋",
+      "title": "行政からの指導",
+      "text": "ふん尿の保管が規模に見合っていないとして、県から改善の指導が入りました。施設を整えるまで指導が続きます。",
+      "eff": {
+        "lpLv": -15,
+        "gw": -8
+      }
+    },
+    {
+      "id": "report",
+      "type": "neg",
+      "scale": "compost",
+      "w": 3,
+      "img": "anonymous-report",
+      "emoji": "📞",
+      "title": "近所から通報",
+      "text": "臭いと汚水について、近所から役場に通報がありました。",
+      "eff": {
+        "gw": -12
+      }
+    },
+    {
+      "id": "fam-class",
+      "type": "family",
+      "w": 2,
+      "img": "open-class",
+      "emoji": "🏫",
+      "title": "授業参観",
+      "text": "子どもの授業参観の日です。",
+      "choices": [
+        {
+          "label": "参観に行く（半日不在）",
+          "fam": 10,
+          "away": 1
+        },
+        {
+          "label": "今回は行けない",
+          "fam": -10
+        }
+      ]
+    },
+    {
+      "id": "fam-career",
+      "type": "family",
+      "w": 3,
+      "once": true,
+      "needLv": 3,
+      "img": "career-talk",
+      "emoji": "🎒",
+      "title": "子どもの進学相談",
+      "text": "子どもから進路の相談を受けました。どう話しますか？",
+      "choices": [
+        {
+          "label": "農業高校・農業大学校を勧める（就農しやすい）",
+          "fam": 3,
+          "path": "agri"
+        },
+        {
+          "label": "4年制大学で広く学んでほしい（法人経営に強くなる）",
+          "fam": 3,
+          "path": "univ",
+          "cost": 20
+        },
+        {
+          "label": "好きな道に進んでいいと伝える",
+          "fam": 10,
+          "path": "free"
+        }
+      ]
+    },
+    {
+      "id": "child-join",
+      "type": "pos",
+      "w": 3,
+      "once": true,
+      "cond": "childJoin",
+      "img": "child-joins",
+      "emoji": "🌱",
+      "title": "子どもが就農した",
+      "text": "学校を出た子どもが、牧場で一緒に働くことになりました！　留守のときも牛を見てくれます。",
+      "eff": {
+        "fam": 5,
+        "gw": 5
+      }
+    },
+    {
+      "id": "child-leave",
+      "type": "family-neg",
+      "w": 4,
+      "cond": "childLeave",
+      "img": "child-leaves",
+      "emoji": "🚪",
+      "title": "子どもが離農を決めた",
+      "text": "一緒に働いていた子どもが「やっぱり別の仕事をしたい」と家を出ていきました。忙しさを理由に、話をする時間が少なかったのかもしれません。",
+      "eff": {
+        "fam": -10
+      }
+    },
+    {
+      "id": "fam-pta",
+      "type": "family",
+      "w": 2,
+      "img": "pta",
+      "emoji": "📣",
+      "title": "PTA役員の打診",
+      "text": "「農家さんは地元に顔が広いから」と、PTAの役員を頼まれました。会合や行事で時間を取られます。",
+      "choices": [
+        {
+          "label": "引き受ける（行事のたびに不在）",
+          "fam": 5,
+          "gw": 10,
+          "away": 2
+        },
+        {
+          "label": "仕事を理由に断る",
+          "gw": -6
+        }
+      ]
+    },
+    {
+      "id": "staff-trip",
+      "type": "staff",
+      "w": 2,
+      "img": "staff-trip",
+      "emoji": "🚌",
+      "title": "社員旅行の希望",
+      "text": "従業員から「社員旅行に行きたい」という声が上がっています。",
+      "choices": [
+        {
+          "label": "会社負担で行く（1人80LP）",
+          "costStaff": 80,
+          "morale": 20,
+          "away": 1
+        },
+        {
+          "label": "今年は見送る",
+          "morale": -12
+        }
+      ]
+    },
+    {
+      "id": "staff-party",
+      "type": "staff",
+      "m": [
+        12
+      ],
+      "w": 3,
+      "img": "year-end-party",
+      "emoji": "🍻",
+      "title": "忘年会",
+      "text": "年末です。従業員をねぎらう忘年会をしますか？",
+      "choices": [
+        {
+          "label": "開く（1人30LP）",
+          "costStaff": 30,
+          "morale": 12
+        },
+        {
+          "label": "開かない",
+          "morale": -8
+        }
+      ]
+    },
+    {
+      "id": "staff-health",
+      "type": "staff",
+      "w": 2,
+      "img": "health-check",
+      "emoji": "🩺",
+      "title": "健康診断の時期",
+      "text": "従業員の健康診断の時期です（事業者の義務）。",
+      "choices": [
+        {
+          "label": "きちんと受けさせる（1人20LP）",
+          "costStaff": 20,
+          "morale": 8
+        },
+        {
+          "label": "忙しいので後回し",
+          "morale": -15,
+          "gw": -3
+        }
+      ]
+    },
+    {
+      "id": "staff-license",
+      "type": "staff",
+      "w": 2,
+      "img": "license-support",
+      "emoji": "📜",
+      "title": "資格取得の支援",
+      "text": "従業員が人工授精師の資格を取りたいと言っています。講習には費用と日数がかかります。",
+      "choices": [
+        {
+          "label": "会社で費用を出す（120LP）",
+          "cost": 120,
+          "morale": 20,
+          "fx": "license"
+        },
+        {
+          "label": "自費でやってもらう",
+          "morale": -10
+        }
+      ]
+    },
+    {
+      "id": "staff-room",
+      "type": "staff",
+      "w": 1,
+      "img": "rest-room",
+      "emoji": "🛋️",
+      "title": "休憩室の改修",
+      "text": "休憩室が古く、夏は暑く冬は寒いと不満が出ています。",
+      "choices": [
+        {
+          "label": "エアコンと冷蔵庫を入れる（250LP）",
+          "cost": 250,
+          "morale": 25
+        },
+        {
+          "label": "我慢してもらう",
+          "morale": -12
+        }
+      ]
+    },
+    {
+      "id": "staff-quit",
+      "type": "staff-neg",
+      "w": 4,
+      "cond": "lowMorale",
+      "img": "staff-quit",
+      "emoji": "🏃",
+      "title": "従業員が突然辞めた",
+      "text": "待遇への不満から、従業員が連絡もなく来なくなってしまいました（夜逃げ）。",
+      "eff": {
+        "staffLose": 1
+      }
+    },
+    {
+      "id": "staff-sloppy",
+      "type": "staff-neg",
+      "w": 4,
+      "cond": "lowMorale",
+      "img": "sloppy-staff",
+      "emoji": "😑",
+      "title": "管理が雑になっている",
+      "text": "やる気をなくした従業員の作業が雑になり、乳房炎の牛や汚れた牛が増えています。",
+      "eff": {
+        "sloppy": 1
+      }
+    },
+    {
+      "id": "nogyoshi",
+      "type": "pos",
+      "once": true,
+      "w": 3,
+      "cond": "nogyoshi",
+      "img": "nogyoshi",
+      "emoji": "🎖️",
+      "title": "農業士に認定",
+      "text": "優れた経営と地域への貢献が認められ、県から農業士に認定されました。これからは展示ほや研修生の受け入れも頼まれるようになります。",
+      "eff": {
+        "gw": 10,
+        "lp": 100
+      }
+    },
+    {
+      "id": "demo-field",
+      "type": "req",
+      "w": 3,
+      "cond": "isNogyoshi",
+      "img": "demo-field",
+      "emoji": "🧪",
+      "title": "展示ほの依頼",
+      "text": "県から、最新の機械や品種を試す展示ほの設置を頼まれました。準備と見学対応で手が取られます。",
+      "choices": [
+        {
+          "label": "引き受ける（圃場の出来が上がる）",
+          "gw": 8,
+          "away": 1,
+          "effC": {
+            "fieldQ": 0.2
+          }
+        },
+        {
+          "label": "今回は断る",
+          "gw": -4
+        }
+      ]
+    },
+    {
+      "id": "trainee",
+      "type": "req",
+      "w": 3,
+      "cond": "isNogyoshi",
+      "img": "trainee",
+      "emoji": "🧑‍🎓",
+      "title": "研修生の受け入れ",
+      "text": "新規就農を目指す研修生を、半年間受け入れてほしいと依頼がありました。良い研修生なら戦力ですが、そうでないと家族の負担が大きくなります。",
+      "choices": [
+        {
+          "label": "受け入れる",
+          "gw": 10,
+          "fx": "trainee"
+        },
+        {
+          "label": "今回は断る",
+          "gw": -5
+        }
+      ]
+    },
+    {
+      "id": "award-tochigi",
+      "type": "pos",
+      "once": true,
+      "w": 3,
+      "cond": "award",
+      "img": "award-tochigi",
+      "emoji": "🏆",
+      "title": "県の農業経営の表彰",
+      "text": "これまでの経営が評価され、県の農業経営の表彰（とちぎ農業大賞）に選ばれました！",
+      "eff": {
+        "lp": 500,
+        "gw": 15,
+        "fam": 10
+      }
+    },
+    {
+      "id": "emperor",
+      "type": "pos",
+      "once": true,
+      "w": 5,
+      "cond": "emperor",
+      "img": "emperor-cup",
+      "emoji": "🏅",
+      "title": "天皇杯",
+      "text": "全国の農林水産祭で、最高の栄誉である天皇杯を受賞しました。牧場づくりの頂点です。",
+      "eff": {
+        "lp": 2000,
+        "gw": 20,
+        "fam": 15
       }
     }
   ],
@@ -2176,5 +2542,69 @@
       "一度法人にすると、個人経営には戻せない（ゲーム設定）"
     ],
     "note": "実際の法人化の判断は、所得の規模・社会保険・税務・後継者などで大きく変わる。ゲームでは考え方の練習として単純化している。実際の検討は税理士や農業経営の専門家（県の農業経営・就農支援センター等）に相談を。"
+  },
+  "scale": [
+    {
+      "id": "compost10",
+      "minHead": 10,
+      "needAny": [
+        "compost-shed",
+        "compost-plant",
+        "biogas"
+      ],
+      "label": "堆肥舎（ふん尿の保管施設）",
+      "why": "牛10頭以上は家畜排せつ物法の管理基準の対象。床が不浸透性で屋根のある保管施設が必要です。",
+      "kind": "compost"
+    },
+    {
+      "id": "compost20",
+      "minHead": 20,
+      "needAny": [
+        "compost-plant",
+        "biogas"
+      ],
+      "label": "堆肥化施設かバイオガスプラント",
+      "why": "20頭規模では堆肥舎だけでは処理が追いつかず、臭気の苦情が増えやすくなります（ゲーム設定）。",
+      "kind": "compost"
+    },
+    {
+      "id": "milk6",
+      "minLact": 6,
+      "needAny": [
+        "parlor",
+        "robot"
+      ],
+      "label": "搾乳パーラー",
+      "why": "搾乳牛が6頭を超えると、つなぎ牛舎のバケット搾乳では時間がかかりすぎます。乳量−5%、乳質が落ちやすい（ゲーム設定）。",
+      "kind": "milking"
+    },
+    {
+      "id": "feed10",
+      "minHead": 10,
+      "needAny": [
+        "mixer",
+        "autofeeder"
+      ],
+      "label": "TMRミキサー",
+      "why": "10頭を超えると、手作業の給餌では配合がばらつきます。給餌の効果−10%（ゲーム設定）。",
+      "kind": "feeding"
+    },
+    {
+      "id": "heat8",
+      "minHead": 8,
+      "needAny": [
+        "fan",
+        "mist",
+        "tunnel"
+      ],
+      "label": "送風機",
+      "why": "8頭以上の牛舎は夏に熱がこもります。夏の乳量がさらに−5%（ゲーム設定）。",
+      "kind": "heat"
+    }
+  ],
+  "trainee": {
+    "goodRate": 0.55,
+    "days": 30,
+    "note": "良い研修生：お世話30日間、従業員1人分の働き。悪い研修生：家族のゆとり−15、30%で事故（牛の体調不良）。"
   }
 }
