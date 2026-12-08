@@ -341,7 +341,10 @@ function viewHome() {
     <a class="tile s" href="#farm/feed"><b>🛒 飼料</b><span>${f.feedMode === 'manual' ? '自分で選ぶ' : '自動で購入'}</span></a>
     <a class="tile s" href="#farm/shop"><b>🏗️ 設備</b><span>買い物・拡張</span></a>
     <a class="tile s" href="#farm/show"><b>🏆 共進会</b><span>${showOpen ? '<b style="color:var(--red)">開催中</b>' : '次回 ' + nextShow()}</span></a>
-    <a class="tile s" href="#farm/swap"><b>🤝 交流</b><span>QRで牛を見せ合う</span></a>
+    <a class="tile s" href="#farm/swap/p"><b>🤝 提携する</b><span>${f.partners.length ? `提携 ${f.partners.length}軒` : '牧場カードを交換'}</span></a>
+    <a class="tile s" href="#farm/swap/lend"><b>🚚 預託放牧</b><span>${f.away.length ? `${f.away.length}頭 預け中` : '牛を預ける'}</span></a>
+    <a class="tile s" href="#farm/swap/give"><b>🐄 牛をゆずる</b><span>提携牧場へ</span></a>
+    <a class="tile s" href="#farm/swap/in"><b>📥 受け入れる</b><span>届いたカードを読む</span></a>
     <a class="tile s" href="#farm/corp"><b>📈 経営</b><span>${f.corp ? '法人・従業員' : 'レポート・法人化'}</span></a>
     <a class="tile s" href="#farm/map"><b>🗺️ 全体図</b><span>牧場を見わたす</span></a>
     ${Object.values(f.items).some(n => n > 0) ? `<a class="tile s" href="#farm/items"><b>🎒 持ち物</b><span>${Object.values(f.items).reduce((a, n) => a + n, 0)}個</span></a>` : ''}
@@ -1273,28 +1276,35 @@ async function readImage(file) {
 }
 let swapIn = null;
 function viewSwap(code) {
+  const sub = ['p', 'lend', 'give', 'in'].includes(code) ? code : ''; if (sub) code = undefined;
+  const on = k => !sub || { p: '123', lend: '4', give: '4', in: '2' }[sub].includes(k) ? '' : ' style="display:none"';
+  const sendMode = sub === 'give' ? 'give' : 'lend';
   const sendable = f.herd.filter(c => c.sex === 'F' && c.breed !== 'f1');
-  V().innerHTML = back() + `<h2>🤝 交流（提携牧場）</h2>
-  <p class="small">牧場カードを交換して<b>提携牧場</b>になると、牛カードを送り合えます。提携していない牧場の牛カードは受け取れず、1枚の牛カードは1回だけ読み込めます。牧場名は任意（本名・所属は入れないでください）。学習成績は入りません。</p>
-  <div class="card"><b>① 自分の牧場カード</b><canvas id="fcv" style="width:100%;border-radius:8px;border:1px solid var(--line);margin-top:6px"></canvas>
+  V().innerHTML = back() + `<h2>${{ p: '🤝 他の牧場と提携する', lend: '🚚 預託放牧に出す', give: '🐄 牛をゆずる', in: '📥 カードを受け入れる' }[sub] || '🤝 交流（提携牧場）'}</h2>
+  ${sub ? `<p class="small"><a href="#farm/swap">交流のすべての項目を見る</a></p>` : ''}
+  <p class="small"${sub && sub !== 'p' ? ' style="display:none"' : ''}>牧場カードを交換して<b>提携牧場</b>になると、牛カードを送り合えます。提携していない牧場の牛カードは受け取れず、1枚の牛カードは1回だけ読み込めます。牧場名は任意（本名・所属は入れないでください）。学習成績は入りません。</p>
+  <div class="card"${on('1')}><b>① 自分の牧場カード</b><canvas id="fcv" style="width:100%;border-radius:8px;border:1px solid var(--line);margin-top:6px"></canvas>
     <div class="row" style="margin-top:6px"><button class="btn pri" id="fimg">画像で送る</button><button class="btn" id="fline">LINEで文字を送る</button><button class="btn" id="fcp">コピー</button></div>
     <p class="muted small">相手にも牧場カードを送ってもらい、お互いに読み込むと提携できます。</p></div>
-  <div class="card"><b>② カードを読み込む</b>（牧場カード・牛カード・プレゼント）
+  <div class="card"${on('2')}><b>② カードを読み込む</b>（牧場カード・牛カード・プレゼント）
     <div class="row" style="margin-top:6px"><button class="btn pri" id="cam">📷 カメラ</button><label class="btn">🖼 画像から<input type="file" id="imgPick" accept="image/*" hidden></label></div>
     <video id="vid" playsinline muted style="width:100%;display:none;border-radius:8px;margin-top:6px"></video><canvas id="cv" hidden></canvas>
     <textarea id="pc" rows="2" placeholder="または、届いた文字をそのまま貼り付け" style="margin-top:6px"></textarea><button class="btn block" id="rd" style="margin-top:6px">読み込む</button>
     <div id="res"></div></div>
-  <div class="card"><b>③ 提携牧場（${f.partners.length}軒）</b>
-    ${f.partners.length ? f.partners.map(p => `<div class="row" style="align-items:center;border-top:1px solid var(--line);padding:6px 0"><div style="flex:1">${pic('handshake', '🤝', 'tiny')} <b>${esc(p.n)}</b> <span class="small muted">Lv${p.lv}・${esc(p.ti || '')}・ID ${esc(p.id)}</span></div><button class="btn" data-unp="${p.id}">解除</button></div>`).join('') : '<p class="small muted">まだ提携牧場はありません。</p>'}</div>
-  <div class="card"><b>④ 牛を送る</b>（預託放牧・交配用）
-    ${f.partners.length ? `<label class="small">送り先</label><select id="sp">${f.partners.map(p => `<option value="${p.id}">${esc(p.n)}</option>`).join('')}</select>
+  <div class="card"${on('3')}><b>③ 提携牧場（${f.partners.length}軒）</b>
+    ${f.partners.length ? f.partners.map(p => `<div class="row" style="align-items:center;border-top:1px solid var(--line);padding:6px 0"><div style="flex:1">${pic('handshake', '🤝', 'tiny')} <b>${esc(p.n)}</b> <span class="small muted">Lv${p.lv}・${esc(p.ti || '')}・ID ${esc(p.id)}</span>
+      <div class="small muted">登録 ${p.d || '-'}${p.u ? `・情報更新 ${p.u}` : ''}</div>
+      <div class="small">📝 ${p.memo ? esc(p.memo) : '<span class="muted">メモなし</span>'}</div></div>
+      <div><button class="btn" data-memo="${p.id}">メモ</button> <button class="btn" data-unp="${p.id}">解除</button></div></div>`).join('') + '<p class="muted small">メモはこの端末だけに保存され、相手には送られません（だれの牧場かの覚え書きに）。相手が牧場名を変えたときは、新しい牧場カードを読み込むと情報が更新されます（解除は不要・メモは残ります）。</p>' : '<p class="small muted">まだ提携牧場はありません。</p>'}</div>
+  <div class="card"${on('4')}><b>④ 牛を送る</b>（預ける・ゆずる）
+    ${f.partners.length ? `<label class="small">送り先</label><select id="sp">${f.partners.map(p => `<option value="${p.id}">${esc(p.n)}${p.memo ? `（${esc(p.memo)}）` : ''}</option>`).join('')}</select>
     ${sendable.length ? `<label class="small">送る牛（主役の牛は送れません）</label><select id="mc">${sendable.map(c => `<option value="${c.id}">${esc(c.name)}（${STN[stageOf(c)]}）</option>`).join('')}</select>
-    <label class="small">送り方</label><select id="sm"><option value="lend">預ける（預託放牧。14日後に帰ってくる）</option><option value="give">ゆずる（相手の牧場の牛になる。帰ってこない）</option></select>
+    <label class="small">送り方</label><select id="sm"><option value="lend"${sendMode === 'lend' ? ' selected' : ''}>預ける（預託放牧。14日後に帰ってくる）</option><option value="give"${sendMode === 'give' ? ' selected' : ''}>ゆずる（相手の牧場の牛になる。帰ってこない）</option></select>
     <button class="btn pri block" id="mkc" style="margin-top:6px">牛カードを作って送り出す</button>` : '<p class="small muted">送れる牛がいません（群に雌牛が生まれると送れます）。</p>'}<div id="cowOut"></div>
-    <p class="muted small">カードを作った時点で、牛はあなたの牧場を離れます（取り消せません）。相手があなたの牧場カードを読み込んでいないと、受け取れません。</p>` : '<p class="small muted">提携牧場ができると、牛を送れます。</p>'}
+    <p class="muted small">カードを作った時点で、牛はあなたの牧場を離れます（取り消せません）。相手があなたの牧場カードを読み込んでいないと、受け取れません。</p>` : '<p class="small muted">提携牧場ができると、牛を送れます。<a href="#farm/swap/p">提携する</a></p>'}
     ${f.away.length ? `<p class="small">預託に出している牛：${f.away.map(a => `${esc(a.cow.name)}（${esc(a.to)}・${a.until}まで）`).join('、')}</p>` : ''}
     ${f.sentLog.length ? `<details class="small"><summary>送った牛カード（もう一度送るとき）</summary>${f.sentLog.map((x, i) => `<div style="margin-top:4px">${x.d} ${esc(x.cow)} → ${esc(x.to)}（${x.m === 'give' ? 'ゆずる' : '預ける'}）<button class="btn" data-re="${i}">文字をコピー</button></div>`).join('')}</details>` : ''}</div>
-  ${giftBox()}
+  ${sub ? '' : giftBox()}
   <p class="muted small">提携・交流した牧場が多いほど、生まれる子牛の能力に良い組合せが出やすくなります（上限あり）。</p>`;
   const fcv = $('fcv'); let fcode = '';
   (async () => {
@@ -1305,7 +1315,8 @@ function viewSwap(code) {
   $('fimg').onclick = () => shareCard(fcv, 'bokujo-card.png', ftext());
   $('fline').onclick = () => lineShare(ftext());
   $('fcp').onclick = () => A.copy(ftext());
-  V().querySelectorAll('[data-unp]').forEach(b => b.onclick = () => { if (!confirm('提携を解除しますか？（この牧場からの牛カードは受け取れなくなります）')) return; f.partners = f.partners.filter(p => p.id !== b.dataset.unp); A.save(); keep(() => viewSwap()); });
+  V().querySelectorAll('[data-memo]').forEach(b => b.onclick = () => { const p = f.partners.find(x => x.id === b.dataset.memo); const v = prompt('メモ（この端末だけに保存。40文字まで）', p.memo || ''); if (v === null) return; p.memo = v.trim().slice(0, 40); A.save(); keep(() => viewSwap(sub)); });
+  V().querySelectorAll('[data-unp]').forEach(b => b.onclick = () => { if (!confirm('提携を解除しますか？（この牧場からの牛カードは受け取れなくなります）')) return; f.partners = f.partners.filter(p => p.id !== b.dataset.unp); A.save(); keep(() => viewSwap(sub)); });
   const mk = $('mkc'); if (mk) mk.onclick = async () => {
     const c = f.herd.find(x => x.id === $('mc').value); const p = f.partners.find(x => x.id === $('sp').value); const mode = $('sm').value;
     if (!c || !p) return;
@@ -1418,15 +1429,18 @@ async function showIn() {
   if (kind === 'SHF1') {
     if (obj.id === f.uid) { el.innerHTML = '<p class="small">自分の牧場カードです。</p>'; return; }
     const ex = f.partners.find(p => p.id === obj.id);
+    const keyChg = ex && ex.pub && (ex.pub.x !== obj.x || ex.pub.y !== obj.y); const nameChg = ex && ex.n !== String(obj.n || '').slice(0, 20);
     el.innerHTML = `<div class="card" style="margin-top:8px">${pic('handshake', '🤝', 'spr md')}<b>${esc(obj.n)}</b><div class="small muted">牧場Lv${obj.lv}・${esc(obj.ti || '')}・ID ${esc(obj.id)}</div>
-      <button class="btn pri block" id="pt" style="margin-top:6px">${ex ? '提携済み（情報を更新する）' : '提携牧場に登録する'}</button>
+      <button class="btn pri block" id="pt" style="margin-top:6px">${ex ? '提携済み（最新の情報に更新する）' : '提携牧場に登録する'}</button>
+      ${ex ? `<p class="small">${nameChg ? `牧場名が「${esc(ex.n)}」から変わっています。` : ''}更新しても、提携とメモ${ex.memo ? `（${esc(ex.memo)}）` : ''}はそのまま残ります。</p>` : ''}
+      ${keyChg ? '<p class="small" style="color:var(--red)">この牧場の署名キーが前と変わっています（相手がデータを作り直した場合などに起きます）。心当たりがあるときだけ更新してください。</p>' : ''}
       <p class="muted small">相手があなたの牧場カードを読み込むと、お互いに牛を送り合えます。</p></div>`;
     $('pt').onclick = () => {
       if (!ex && f.partners.length >= 30) { A.toast('提携牧場は30軒までです'); return; }
       const rec = { id: obj.id, n: String(obj.n || '').slice(0, 20), lv: obj.lv, ti: obj.ti || '', pub: { x: obj.x, y: obj.y }, d: today() };
-      if (ex) Object.assign(ex, rec); else { f.partners.push(rec); f.ev.gw = clamp(f.ev.gw + 2, 0, 100); }
+      if (ex) { rec.u = today(); rec.d = ex.d || rec.d; Object.assign(ex, rec); } else { f.partners.push(rec); f.ev.gw = clamp(f.ev.gw + 2, 0, 100); }
       if (!f.friends.includes(obj.id)) f.friends.push(obj.id);
-      A.save(); swapIn = null; A.toast(`${rec.n}と提携しました`); keep(() => viewSwap());
+      A.save(); swapIn = null; A.toast(ex ? `${rec.n}の情報を更新しました` : `${rec.n}と提携しました`); keep(() => viewSwap());
     };
     return;
   }
