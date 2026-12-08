@@ -1300,6 +1300,76 @@
    "no": "260",
    "ja": "自動カウブラシ（寄付記念）",
    "ready": true
+  },
+  "boar": {
+   "no": "261",
+   "ja": "イノシシ（獣害）",
+   "ready": false
+  },
+  "deer": {
+   "no": "262",
+   "ja": "シカ（獣害）",
+   "ready": false
+  },
+  "crow": {
+   "no": "263",
+   "ja": "カラス（ラップに穴）",
+   "ready": false
+  },
+  "raccoon": {
+   "no": "264",
+   "ja": "アライグマ（飼料庫荒らし）",
+   "ready": false
+  },
+  "bird-net": {
+   "no": "265",
+   "ja": "防鳥ネット",
+   "ready": false
+  },
+  "wire-mesh": {
+   "no": "266",
+   "ja": "侵入防止の金網",
+   "ready": false
+  },
+  "tv-crew": {
+   "no": "267",
+   "ja": "テレビ取材",
+   "ready": false
+  },
+  "school-kids": {
+   "no": "268",
+   "ja": "小学校の見学",
+   "ready": false
+  },
+  "shrine": {
+   "no": "269",
+   "ja": "初詣（賽銭箱）",
+   "ready": false
+  },
+  "festival": {
+   "no": "270",
+   "ja": "地域のお祭り（牛乳の提供）",
+   "ready": false
+  },
+  "blackout": {
+   "no": "271",
+   "ja": "停電",
+   "ready": false
+  },
+  "broken-fence": {
+   "no": "272",
+   "ja": "壊された柵と逃げた牛",
+   "ready": false
+  },
+  "snow-roof": {
+   "no": "273",
+   "ja": "大雪で傷んだ牛舎",
+   "ready": false
+  },
+  "omikuji": {
+   "no": "274",
+   "ja": "おみくじ",
+   "ready": false
   }
  }
 }

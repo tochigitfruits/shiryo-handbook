@@ -281,6 +281,20 @@ Lx = [
  ("robot-rake", "自動集草ロボット（圃場）", "a cute small autonomous farm robot that gathers cut grass into a neat windrow, boxy green body with round wheels, a rotating rake in front, a friendly face-like sensor panel"),
  ("robot-pusher", "ロボット集草機（畜舎の餌寄せ・寄付記念）", "a cute round drum-shaped autonomous feed-pushing robot that drives along the feed alley of a cow barn, gently pushing a small pile of scattered green feed toward the feed fence, friendly face-like sensor panel, small red gift ribbon tied on top"),
  ("cow-brush", "自動カウブラシ（寄付記念）", "an automatic rotating cow brush mounted on a post, a large cylindrical bristle brush, with a happy Holstein cow rubbing her neck against it, small sparkles, small red gift ribbon on the post"),
+ ("boar", "イノシシ（獣害）", "a wild boar sniffing around a corn field edge, mischievous look"),
+ ("deer", "シカ（獣害）", "a sika deer nibbling pasture grass"),
+ ("crow", "カラス（ラップに穴）", "a crow pecking a hole in a white wrapped round silage bale"),
+ ("raccoon", "アライグマ（飼料庫荒らし）", "a raccoon sneaking out of a feed sack with spilled feed, mischievous"),
+ ("bird-net", "防鳥ネット", "a row of wrapped round bales covered with a green bird protection net"),
+ ("wire-mesh", "侵入防止の金網", "a section of sturdy wire mesh barrier on a barn opening"),
+ ("tv-crew", "テレビ取材", "a friendly TV news crew: a camera operator with a big video camera and a reporter holding a microphone, smiling"),
+ ("school-kids", "小学校の見学", "three happy elementary school children in yellow hats waving at a Holstein calf"),
+ ("shrine", "初詣（賽銭箱）", "a small Japanese shrine offering box (saisen-bako) with a shimenawa rope and a bell, New Year decoration"),
+ ("festival", "地域のお祭り（牛乳の提供）", "a small Japanese town festival stall with lanterns, serving bottled milk to people"),
+ ("blackout", "停電", "a barn fan stopped with a dark light bulb and a small lightning bolt icon"),
+ ("broken-fence", "壊された柵と逃げた牛", "a broken wooden fence section with a Holstein cow walking away looking surprised"),
+ ("snow-roof", "大雪で傷んだ牛舎", "a small barn with a heavy snow load and a slightly sagging roof"),
+ ("omikuji", "おみくじ", "a folded Japanese fortune paper (omikuji) tied to a string, no readable text"),
 ]
 for grp in (B, C, D, E, F, G, H, I, J, K, Lx):
     for k, ja, en in grp:
