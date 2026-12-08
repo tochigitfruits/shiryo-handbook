@@ -136,3 +136,6 @@ span.zi{display:inline-block;margin:2px}
 .scene .robo{position:absolute;left:34%;bottom:4%;width:16%}
 .scene .robo .dspr{width:100%;height:auto}
 .scene .robo .dspr.emo{font-size:30px}
+.evcard{border-width:2px}
+.evcard.good{border-color:#e0b84a}
+.evcard.bad{border-color:#d98a7a}

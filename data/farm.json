@@ -104,7 +104,8 @@
     "price": {
       "hay": 1.5,
       "conc": 2
-    }
+    },
+    "note": "自動モード：給餌のときに足りない分を自動購入（乾草・配合の標準品）。自分で選ぶモード：飼料画面で買った在庫だけを使い、足りないと給与量が減る。"
   },
   "milking": {
     "steps": [
@@ -311,6 +312,33 @@
       "lv": 2,
       "multi": 3,
       "desc": "作付けできる圃場 +1（最大4）"
+    },
+    {
+      "id": "efence",
+      "img": "efence",
+      "emoji": "⚡",
+      "label": "電気柵（圃場）",
+      "cost": 80,
+      "lv": 1,
+      "desc": "イノシシ・シカの圃場への侵入を減らす（ゲーム設定）"
+    },
+    {
+      "id": "bird-net",
+      "img": "bird-net",
+      "emoji": "🕸️",
+      "label": "防鳥ネット",
+      "cost": 40,
+      "lv": 1,
+      "desc": "カラスによるラップの穴あけを減らす（ゲーム設定）"
+    },
+    {
+      "id": "wire-mesh",
+      "img": "wire-mesh",
+      "emoji": "🔩",
+      "label": "侵入防止の金網（畜舎・飼料庫）",
+      "cost": 60,
+      "lv": 2,
+      "desc": "アライグマ等の飼料庫への侵入を減らす（ゲーム設定）"
     },
     {
       "id": "tractor",
@@ -666,47 +694,304 @@
   },
   "events": [
     {
-      "id": "heat",
+      "id": "typhoon",
+      "type": "neg",
+      "m": [
+        9
+      ],
+      "w": 3,
+      "img": "typhoon",
+      "emoji": "🌀",
+      "title": "台風が接近",
+      "text": "大型の台風が近づいています。収穫前の作物と牛舎が心配です。",
+      "prep": "shukaku",
+      "eff": {
+        "fieldQ": -0.2,
+        "lp": -15
+      },
+      "prepText": "適期の判断が正しく、早めの収穫と備えで被害を半分に抑えました。"
+    },
+    {
+      "id": "snow",
+      "type": "neg",
+      "m": [
+        1,
+        2
+      ],
+      "w": 3,
+      "img": "snow-roof",
+      "emoji": "❄️",
+      "title": "大雪",
+      "text": "大雪で牛舎の屋根が傷みました。修理が必要です。",
+      "eff": {
+        "lp": -20
+      }
+    },
+    {
+      "id": "blackout",
+      "type": "neg",
       "m": [
         7,
         8
       ],
-      "label": "猛暑",
-      "img": "hot-sun",
-      "emoji": "☀️",
-      "text": "暑さで乳量が落ちています。送風機・細霧装置があれば低下を抑えられます。"
+      "w": 2,
+      "img": "blackout",
+      "emoji": "⚡",
+      "title": "夏の停電",
+      "text": "落雷で停電し、送風機が止まりました。数日乳量が落ちます。",
+      "eff": {
+        "milk": [
+          0.85,
+          2
+        ]
+      }
     },
     {
-      "id": "rain",
+      "id": "boar",
+      "type": "beast",
       "m": [
-        6
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
       ],
-      "label": "梅雨",
-      "img": "rain",
-      "emoji": "☔",
-      "text": "長雨の時期。収穫は晴れ間を選び、予乾して水分を下げます。"
+      "w": 3,
+      "img": "boar",
+      "emoji": "🐗",
+      "title": "イノシシの食害",
+      "text": "夜のうちにイノシシが圃場に入り、作物が荒らされました。",
+      "mit": "efence",
+      "eff": {
+        "fieldQ": -0.2
+      }
     },
     {
-      "id": "typhoon",
-      "m": [
-        9
-      ],
-      "label": "台風シーズン",
-      "img": "typhoon",
-      "emoji": "🌀",
-      "text": "収穫前のトウモロコシは倒伏に注意。適期を逃さず収穫を。"
+      "id": "deer",
+      "type": "beast",
+      "w": 2,
+      "img": "deer",
+      "emoji": "🦌",
+      "title": "シカの食害",
+      "text": "シカが牧草を食べてしまいました。",
+      "mit": "efence",
+      "eff": {
+        "fieldQ": -0.15
+      }
     },
     {
-      "id": "winter",
+      "id": "crow",
+      "type": "beast",
+      "w": 3,
+      "img": "crow",
+      "emoji": "🐦‍⬛",
+      "title": "カラスがラップに穴",
+      "text": "カラスがラップサイレージに穴を開け、一部が傷んでしまいました。",
+      "mit": "bird-net",
+      "prep": "shukaku",
+      "eff": {
+        "rough": -5,
+        "roughQ": -0.08
+      },
+      "prepText": "穴をすぐテープで補修し、傷みを最小限に抑えました。"
+    },
+    {
+      "id": "raccoon",
+      "type": "beast",
+      "w": 2,
+      "img": "raccoon",
+      "emoji": "🦝",
+      "title": "アライグマが飼料庫に",
+      "text": "アライグマが飼料庫に入り、配合飼料が荒らされました。",
+      "mit": "wire-mesh",
+      "eff": {
+        "conc": -5
+      }
+    },
+    {
+      "id": "prank",
+      "type": "social",
+      "w": 2,
+      "img": "broken-fence",
+      "emoji": "😠",
+      "title": "いたずら",
+      "text": "誰かに看板と道具をいたずらされました。地域とのつながりが薄いのかもしれません。",
+      "eff": {
+        "lp": -10
+      }
+    },
+    {
+      "id": "escape",
+      "type": "social",
+      "w": 2,
+      "img": "broken-fence",
+      "emoji": "🐄💨",
+      "title": "柵が壊されて牛が脱走",
+      "text": "夜のうちに柵が壊され、牛が外に出てしまいました。近所の人に探すのを手伝ってもらえず、連れ戻すのに時間がかかりました。",
+      "eff": {
+        "lp": -15,
+        "milk": [
+          0.8,
+          1
+        ]
+      }
+    },
+    {
+      "id": "tv",
+      "type": "pos",
+      "w": 2,
+      "img": "tv-crew",
+      "emoji": "📺",
+      "title": "テレビ取材",
+      "text": "地元テレビが「自給飼料にこだわる牧場」として取材に来ました！",
+      "eff": {
+        "lp": 30,
+        "gw": 5
+      }
+    },
+    {
+      "id": "gift-straw",
+      "type": "pos",
+      "w": 3,
+      "img": "rice-straw",
+      "emoji": "🌾",
+      "title": "稲わらのおすそ分け",
+      "text": "近所の耕種農家さんが、稲わらを分けてくれました。",
+      "eff": {
+        "rough": 10
+      }
+    },
+    {
+      "id": "helper-day",
+      "type": "pos",
+      "w": 2,
+      "img": "helper",
+      "emoji": "🧑‍🌾",
+      "title": "ベテランの助言",
+      "text": "近所のベテラン酪農家が牛を見てくれて、毛づやと蹄の手入れを手伝ってくれました。",
+      "eff": {
+        "coat": 15,
+        "hoof": 15
+      }
+    },
+    {
+      "id": "req-festival",
+      "type": "req",
       "m": [
-        12,
-        1,
-        2
+        4,
+        5,
+        7,
+        8,
+        10,
+        11
       ],
-      "label": "冬",
-      "img": "snowman",
-      "emoji": "⛄",
-      "text": "貯蔵飼料の残りを確認する季節。春の収穫まで足りるか計算しましょう。"
+      "w": 3,
+      "img": "festival",
+      "emoji": "🏮",
+      "title": "お祭りに牛乳を",
+      "text": "町のお祭りの実行委員から「牛乳を提供してもらえないか」と相談がありました。",
+      "choices": [
+        {
+          "label": "無償で提供する（15LP）",
+          "cost": 15,
+          "gw": 10,
+          "later": "thanks-festival"
+        },
+        {
+          "label": "今回は断る",
+          "gw": -8
+        }
+      ]
+    },
+    {
+      "id": "req-school",
+      "type": "req",
+      "w": 3,
+      "img": "school-kids",
+      "emoji": "🏫",
+      "title": "小学校の見学",
+      "text": "地域の小学校から「牛舎の見学をさせてほしい」と依頼がありました。準備に少し手間がかかります。",
+      "choices": [
+        {
+          "label": "受け入れる（準備に5LP）",
+          "cost": 5,
+          "gw": 12,
+          "later": "school-letter"
+        },
+        {
+          "label": "忙しいので断る",
+          "gw": -6
+        }
+      ]
+    },
+    {
+      "id": "req-patrol",
+      "type": "req",
+      "w": 2,
+      "img": "efence",
+      "emoji": "🔦",
+      "title": "獣害の一斉見回り",
+      "text": "集落で、イノシシ・シカの一斉見回りと柵の点検をするので参加してほしいと声がかかりました。",
+      "choices": [
+        {
+          "label": "参加する（5LP）",
+          "cost": 5,
+          "gw": 8,
+          "beastDown": 30
+        },
+        {
+          "label": "参加しない",
+          "gw": -5
+        }
+      ]
+    },
+    {
+      "id": "req-cheese",
+      "type": "req",
+      "w": 2,
+      "need": "dairy-plant",
+      "img": "cheese",
+      "emoji": "🧀",
+      "title": "即売会にチーズを",
+      "text": "道の駅の即売会に、加工品を出してほしいと依頼がありました。",
+      "choices": [
+        {
+          "label": "チーズを提供する（25LP）",
+          "cost": 25,
+          "gw": 15,
+          "later": "tv"
+        },
+        {
+          "label": "断る",
+          "gw": -6
+        }
+      ]
+    },
+    {
+      "id": "thanks-festival",
+      "type": "later",
+      "img": "handshake",
+      "emoji": "🤝",
+      "title": "お祭りのお礼",
+      "text": "お祭りの実行委員会から、牛乳提供のお礼と、地域の皆さんからの差し入れが届きました。",
+      "eff": {
+        "lp": 30,
+        "gw": 3
+      }
+    },
+    {
+      "id": "school-letter",
+      "type": "later",
+      "img": "letter",
+      "emoji": "✉️",
+      "title": "子どもたちからの手紙",
+      "text": "見学した小学生から、お礼の手紙と牛の絵が届きました。町の広報誌でも紹介されました。",
+      "eff": {
+        "lp": 15,
+        "gw": 5
+      }
     }
   ],
   "breeds": {
@@ -1046,5 +1331,136 @@
     "x": "gEiiodlfa-PMgerykAnjboc8mS-hjzBgYpctb_XSNRY",
     "y": "6Dd0LIIjes4azSJ3i9zutVojiny08NUU32CCma6JtSs"
   },
-  "giftNote": "プレゼントコードは発行用キー（ECDSA P-256 の秘密鍵、リポジトリには置かない）で署名したものだけ受け付ける。giftPub はその公開鍵。"
+  "giftNote": "プレゼントコードは発行用キー（ECDSA P-256 の秘密鍵、リポジトリには置かない）で署名したものだけ受け付ける。giftPub はその公開鍵。",
+  "feedShop": [
+    {
+      "id": "hay",
+      "label": "輸入乾草",
+      "kind": "rough",
+      "price": 1.5,
+      "q": 0.6,
+      "emoji": "🌾",
+      "img": "hay",
+      "desc": "標準的な乾草"
+    },
+    {
+      "id": "goodhay",
+      "label": "良質乾草（国産・早刈り）",
+      "kind": "rough",
+      "price": 2.2,
+      "q": 0.85,
+      "emoji": "🌿",
+      "img": "good-hay",
+      "desc": "高いが品質が良く、乳量と体調に良い"
+    },
+    {
+      "id": "wcs",
+      "label": "稲WCS（地域の耕種農家から）",
+      "kind": "rough",
+      "price": 1.2,
+      "q": 0.7,
+      "emoji": "🍙",
+      "img": "wcs-roll",
+      "desc": "安い。カリが少なく乾乳期向き"
+    },
+    {
+      "id": "straw",
+      "label": "稲わら",
+      "kind": "rough",
+      "price": 0.8,
+      "q": 0.4,
+      "emoji": "🌾",
+      "img": "rice-straw",
+      "desc": "とても安いが栄養が少ない（品質が下がる）"
+    },
+    {
+      "id": "conc",
+      "label": "配合飼料",
+      "kind": "conc",
+      "price": 2,
+      "emoji": "🥣",
+      "img": "feed-bag",
+      "desc": "濃厚飼料"
+    }
+  ],
+  "feedBulk": [
+    [
+      1,
+      1.0
+    ],
+    [
+      10,
+      0.95
+    ],
+    [
+      30,
+      0.9
+    ]
+  ],
+  "eventCfg": {
+    "minGap": 4,
+    "p": 0.12,
+    "startAfter": 3,
+    "note": "お世話1日ごとに抽選。前のイベントからお世話4日以上あけ、発生確率12%（平均で2週間に1回ほど）。地域の信頼が高いほど良いイベント、低いと獣害・いたずらが増える。正月のお賽銭で1年間、良いイベントが少し出やすくなる。"
+  },
+  "newYear": {
+    "days": 7,
+    "offers": [
+      5,
+      15,
+      50
+    ],
+    "omikuji": [
+      "大吉：良い出来事がたくさん起こりそう",
+      "中吉：地域の人が助けてくれる年",
+      "小吉：コツコツが実を結ぶ",
+      "吉：牛とともに穏やかな一年",
+      "末吉：後半に良いことがありそう"
+    ]
+  },
+  "seasons": [
+    {
+      "id": "heat",
+      "m": [
+        7,
+        8
+      ],
+      "label": "猛暑",
+      "img": "hot-sun",
+      "emoji": "☀️",
+      "text": "暑さで乳量が落ちています。送風機・細霧装置があれば低下を抑えられます。"
+    },
+    {
+      "id": "rain",
+      "m": [
+        6
+      ],
+      "label": "梅雨",
+      "img": "rain",
+      "emoji": "☔",
+      "text": "長雨の時期。収穫は晴れ間を選び、予乾して水分を下げます。"
+    },
+    {
+      "id": "typhoon",
+      "m": [
+        9
+      ],
+      "label": "台風シーズン",
+      "img": "typhoon",
+      "emoji": "🌀",
+      "text": "収穫前のトウモロコシは倒伏に注意。適期を逃さず収穫を。"
+    },
+    {
+      "id": "winter",
+      "m": [
+        12,
+        1,
+        2
+      ],
+      "label": "冬",
+      "img": "snowman",
+      "emoji": "⛄",
+      "text": "貯蔵飼料の残りを確認する季節。春の収穫まで足りるか計算しましょう。"
+    }
+  ]
 }
