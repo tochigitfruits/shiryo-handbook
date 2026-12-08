@@ -941,7 +941,7 @@
   },
   {
    "id": "gift-calf-hol",
-   "img": "",
+   "img": "hv03-calf",
    "emoji": "🐄",
    "label": "優良血統のホルスタイン子牛",
    "gift": true,
@@ -962,7 +962,7 @@
   },
   {
    "id": "gift-calf-red",
-   "img": "",
+   "img": "breed-red-calf",
    "emoji": "🐄",
    "label": "赤白ホルスタインの子牛",
    "gift": true,
@@ -982,7 +982,7 @@
   },
   {
    "id": "gift-calf-jer",
-   "img": "",
+   "img": "jersey-calf",
    "emoji": "🐄",
    "label": "ジャージーの子牛",
    "gift": true,
@@ -1002,7 +1002,7 @@
   },
   {
    "id": "gift-calf-bs",
-   "img": "",
+   "img": "breed-bs-calf",
    "emoji": "🐄",
    "label": "ブラウンスイスの子牛",
    "gift": true,
@@ -1022,7 +1022,7 @@
   },
   {
    "id": "gift-heifer",
-   "img": "",
+   "img": "heifer-preg",
    "emoji": "🤰",
    "label": "初妊牛（妊娠中の育成牛）",
    "gift": true,
@@ -1043,7 +1043,7 @@
   },
   {
    "id": "dev-lp",
-   "img": "",
+   "img": "dev-test",
    "emoji": "💰",
    "label": "テスト用 学習ポイント10,000LP",
    "gift": true,
@@ -1059,7 +1059,7 @@
   },
   {
    "id": "dev-cows",
-   "img": "",
+   "img": "dev-test",
    "emoji": "🐮",
    "label": "テスト用 牛セット（品種と段階ひと通り）",
    "gift": true,
@@ -2567,7 +2567,7 @@
    "id": "mini-veg",
    "type": "mini",
    "emoji": "🥬",
-   "img": "",
+   "img": "ev-veg",
    "title": "近所からおすそ分け",
    "text": "隣の農家さんから、とれたての野菜をたくさんいただきました。",
    "eff": {
@@ -2578,7 +2578,7 @@
    "id": "mini-calf-escape",
    "type": "mini",
    "emoji": "🐮",
-   "img": "",
+   "img": "ev-calf-escape",
    "title": "子牛が脱走",
    "text": "ハッチの柵のすき間から子牛が抜け出しました。家族総出で無事に連れ戻しました。",
    "eff": {
@@ -2589,7 +2589,7 @@
    "id": "mini-flat",
    "type": "mini",
    "emoji": "🛞",
-   "img": "",
+   "img": "ev-flat",
    "title": "トラクターがパンク",
    "text": "トラクターの後輪がパンク。農機屋さんに来てもらいました。",
    "eff": {
@@ -2600,7 +2600,7 @@
    "id": "mini-ai-talk",
    "type": "mini",
    "emoji": "💉",
-   "img": "",
+   "img": "ev-ai-talk",
    "title": "授精師さんと立ち話",
    "text": "授精師さんから「発情の見逃しが一番もったいない。朝夕の観察を大事に」と教わりました。",
    "eff": {
@@ -2611,7 +2611,7 @@
    "id": "mini-vet-round",
    "type": "mini",
    "emoji": "🩺",
-   "img": "",
+   "img": "ev-vet-round",
    "title": "獣医さんの定期巡回",
    "text": "獣医さんが群を見て回り、蹄の状態をほめてくれました。",
    "eff": {
@@ -2622,7 +2622,7 @@
    "id": "mini-milk-good",
    "type": "mini",
    "emoji": "🥛",
-   "img": "",
+   "img": "ev-milk-good",
    "title": "乳質の検査で優良",
    "text": "乳業の検査で、体細胞数・細菌数ともに優良の評価をもらいました。",
    "eff": {
@@ -2633,7 +2633,7 @@
    "id": "mini-swallow",
    "type": "mini",
    "emoji": "🐦",
-   "img": "",
+   "img": "ev-swallow",
    "title": "ツバメの巣",
    "text": "牛舎の梁にツバメが巣を作りました。ハエを食べてくれる頼もしい同居人です。",
    "eff": {
@@ -2649,7 +2649,7 @@
    "id": "mini-hay-gift",
    "type": "mini",
    "emoji": "🌾",
-   "img": "",
+   "img": "ev-hay-gift",
    "title": "乾草を分けてもらう",
    "text": "先輩農家さんから「余ったから」と乾草をいただきました。",
    "eff": {
@@ -2660,7 +2660,7 @@
    "id": "mini-sunny-hay",
    "type": "mini",
    "emoji": "☀️",
-   "img": "",
+   "img": "ev-sunny-hay",
    "title": "晴れ続きで乾草日和",
    "text": "晴天が続き、乾草がよく乾きました。",
    "eff": {
@@ -2675,7 +2675,7 @@
    "id": "mini-rain",
    "type": "mini",
    "emoji": "🌧️",
-   "img": "",
+   "img": "ev-rain",
    "title": "梅雨の長雨",
    "text": "雨続きで圃場に入れません。作業は晴れ間を待ちます。",
    "eff": {},
@@ -2688,7 +2688,7 @@
    "id": "mini-hot-night",
    "type": "mini",
    "emoji": "🌙",
-   "img": "",
+   "img": "ev-hot-night",
    "title": "寝苦しい夜",
    "text": "熱帯夜で牛が寝苦しそう。少し食い込みが落ちています。",
    "eff": {
@@ -2706,7 +2706,7 @@
    "id": "mini-brush-love",
    "type": "mini",
    "emoji": "🪮",
-   "img": "",
+   "img": "ev-brush-love",
    "title": "ブラシが大人気",
    "text": "牛たちが体をこすりつけてリラックス。食欲も上々です。",
    "eff": {
@@ -2721,7 +2721,7 @@
    "id": "mini-flicker",
    "type": "mini",
    "emoji": "⚡",
-   "img": "",
+   "img": "ev-flicker",
    "title": "瞬停",
    "text": "一瞬の停電でバルククーラーが止まりましたが、すぐ復旧しました。",
    "eff": {
@@ -2735,7 +2735,7 @@
    "id": "mini-snow-shovel",
    "type": "mini",
    "emoji": "❄️",
-   "img": "",
+   "img": "ev-snow-shovel",
    "title": "朝から雪かき",
    "text": "夜のうちに雪が積もり、朝は雪かきからのスタートです。",
    "eff": {
@@ -2750,7 +2750,7 @@
    "id": "mini-frozen-pipe",
    "type": "mini",
    "emoji": "🧊",
-   "img": "",
+   "img": "ev-frozen-pipe",
    "title": "水道管の凍結",
    "text": "冷え込みで水道管が凍りました。保温材を巻き直しました。",
    "eff": {
@@ -2765,7 +2765,7 @@
    "id": "mini-firefly",
    "type": "mini",
    "emoji": "✨",
-   "img": "",
+   "img": "ev-firefly",
    "title": "ホタルが飛んだ",
    "text": "夜の見回りで、牧場の水路にホタルが飛んでいました。",
    "eff": {
@@ -2779,7 +2779,7 @@
    "id": "mini-leaves",
    "type": "mini",
    "emoji": "🍂",
-   "img": "",
+   "img": "ev-leaves",
    "title": "落ち葉で排水溝が詰まる",
    "text": "落ち葉で排水溝が詰まり、掃除しました。",
    "eff": {},
@@ -2791,7 +2791,7 @@
    "id": "mini-nenga",
    "type": "mini",
    "emoji": "📮",
-   "img": "",
+   "img": "ev-nenga",
    "title": "年賀状",
    "text": "取引先や地域の方から年賀状が届きました。",
    "eff": {
@@ -2805,7 +2805,7 @@
    "id": "mini-calf-name",
    "type": "mini",
    "emoji": "✏️",
-   "img": "",
+   "img": "ev-calf-name",
    "title": "子牛の名前",
    "text": "子どもが新しい子牛の名前を一生懸命考えてくれました。",
    "eff": {
@@ -2816,7 +2816,7 @@
    "id": "mini-good-silage",
    "type": "mini",
    "emoji": "🫙",
-   "img": "",
+   "img": "ev-good-silage",
    "title": "サイレージの発酵が良好",
    "text": "開封したサイレージの発酵がよく、牛の食いつきも上々です。",
    "eff": {
@@ -2832,7 +2832,7 @@
    "id": "mini-mouse",
    "type": "mini",
    "emoji": "🐭",
-   "img": "",
+   "img": "ev-mouse",
    "title": "ネズミが飼料庫に",
    "text": "配合飼料の袋がネズミにかじられていました。",
    "eff": {
@@ -2843,7 +2843,7 @@
    "id": "mini-flies",
    "type": "mini",
    "emoji": "🪰",
-   "img": "",
+   "img": "ev-flies",
    "title": "ハエが増えてきた",
    "text": "暑くなってハエが増えてきました。牛も落ち着きません。",
    "eff": {
@@ -2863,7 +2863,7 @@
    "id": "mini-trimmer",
    "type": "mini",
    "emoji": "🦶",
-   "img": "",
+   "img": "ev-trimmer",
    "title": "削蹄師さんが来場",
    "text": "定期削蹄の日。蹄の形が整い、牛の歩き方が軽くなりました。",
    "eff": {
@@ -2874,7 +2874,7 @@
    "id": "mini-kentei-visit",
    "type": "mini",
    "emoji": "📋",
-   "img": "",
+   "img": "ev-kentei-visit",
    "title": "牛群検定の日",
    "text": "検定員さんが来て、乳量・乳成分を測っていきました。成績表が楽しみです。",
    "eff": {}
@@ -2883,7 +2883,7 @@
    "id": "mini-rainbow",
    "type": "mini",
    "emoji": "🌈",
-   "img": "",
+   "img": "ev-rainbow",
    "title": "牧場に虹",
    "text": "夕立のあと、牧場の上に大きな虹がかかりました。",
    "eff": {
@@ -2894,7 +2894,7 @@
    "id": "mini-kouhou",
    "type": "mini",
    "emoji": "📰",
-   "img": "",
+   "img": "ev-kouhou",
    "title": "広報誌に載った",
    "text": "町の広報誌に、牧場の取り組みが紹介されました。",
    "eff": {
@@ -2905,7 +2905,7 @@
    "id": "mini-feed-notice",
    "type": "mini",
    "emoji": "📄",
-   "img": "",
+   "img": "ev-feed-notice",
    "title": "配合飼料の価格改定",
    "text": "配合飼料の価格改定のお知らせが届きました。しばらく少し高くなります。",
    "eff": {
@@ -2925,7 +2925,7 @@
    "id": "mini-dinner",
    "type": "mini",
    "emoji": "🍱",
-   "img": "",
+   "img": "ev-dinner",
    "title": "家族で外食",
    "text": "たまには家族で外食。みんなの顔がほころびました。",
    "eff": {
@@ -2937,7 +2937,7 @@
    "id": "mini-kids-help",
    "type": "mini",
    "emoji": "🧒",
-   "img": "",
+   "img": "ev-kids-help",
    "title": "子どもがお手伝い",
    "text": "学校が休みの子どもが、子牛の哺乳を手伝ってくれました。",
    "eff": {
@@ -2948,7 +2948,7 @@
    "id": "mini-water-cup",
    "type": "mini",
    "emoji": "💧",
-   "img": "",
+   "img": "ev-water-cup",
    "title": "ウォーターカップの詰まり",
    "text": "ウォーターカップが詰まっていました。水は乳の材料。すぐに掃除しました。",
    "eff": {
@@ -2962,7 +2962,7 @@
    "id": "mini-sawdust",
    "type": "mini",
    "emoji": "🪵",
-   "img": "",
+   "img": "ev-sawdust",
    "title": "おがくずが安く手に入った",
    "text": "製材所から、敷料用のおがくずを安く分けてもらえました。",
    "eff": {
@@ -2973,7 +2973,7 @@
    "id": "mini-cosmos",
    "type": "mini",
    "emoji": "🌸",
-   "img": "",
+   "img": "ev-cosmos",
    "title": "コスモスが満開",
    "text": "牧場の周りのコスモスが満開です。",
    "eff": {
@@ -2988,7 +2988,7 @@
    "id": "mini-straw",
    "type": "mini",
    "emoji": "🌾",
-   "img": "",
+   "img": "ev-straw",
    "title": "稲わらと堆肥の交換",
    "text": "近所の米農家さんと、稲わらと堆肥を交換しました（耕畜連携）。",
    "eff": {
@@ -3004,7 +3004,7 @@
    "id": "mini-spring-grass",
    "type": "mini",
    "emoji": "🌱",
-   "img": "",
+   "img": "ev-spring-grass",
    "title": "牧草が芽吹いた",
    "text": "圃場の牧草が一斉に芽吹き、春の訪れを感じます。",
    "eff": {
@@ -3019,7 +3019,7 @@
    "id": "mini-bale",
    "type": "mini",
    "emoji": "📦",
-   "img": "",
+   "img": "ev-bale",
    "title": "ラップ作業",
    "text": "ロールベールのラップ作業がはかどりました。",
    "eff": {
@@ -3035,7 +3035,7 @@
    "id": "mini-morning-mist",
    "type": "mini",
    "emoji": "🌫️",
-   "img": "",
+   "img": "ev-morning-mist",
    "title": "朝もや",
    "text": "朝もやの中の搾乳。冷え込みが始まりました。",
    "eff": {},
@@ -3065,7 +3065,7 @@
      "label": "今回は遠慮する"
     }
    ],
-   "img": ""
+   "img": "ev-feed-sample"
   },
   {
    "id": "mini-visitor",
@@ -3083,7 +3083,7 @@
      "label": "忙しいので断る"
     }
    ],
-   "img": ""
+   "img": "ev-visitor"
   },
   {
    "id": "mini-bukai",
@@ -3102,7 +3102,7 @@
      "gw": -1
     }
    ],
-   "img": ""
+   "img": "ev-bukai"
   },
   {
    "id": "mini-typhoon-info",
@@ -3130,12 +3130,12 @@
      }
     }
    ],
-   "img": ""
+   "img": "ev-typhoon-info"
   },
   {
    "id": "gift-heifer",
    "type": "later",
-   "img": "",
+   "img": "ev-gift-heifer",
    "emoji": "🐄",
    "title": "初妊牛がやってきた",
    "text": "牧場の暦が始まったお祝いに、家畜市場から初妊牛（妊娠中の育成牛）が1頭やってきました。2週間ほどで分娩の予定です。分娩が近づいたら乾乳牛と同じように見てあげましょう。",

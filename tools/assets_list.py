@@ -435,10 +435,59 @@ Lx = [
  ("item-golden-brush", "金のブラシ", "a shiny golden grooming brush with sparkles"),
  ("item-golden-set", "黄金の牧場セット", "an open golden treasure chest filled with a golden brush, a shield, tickets and coins, sparkles"),
 ]
-for grp in (B, C, D, E, F, G, H, I, J, K, Lx):
+
+# M 小さなできごと・子牛のプレゼント（414–）
+M = [
+ ("breed-red-calf", "赤白ホルスタインの子牛", "a small young Red-and-White Holstein calf with reddish-brown and white patches, big head and short legs"),
+ ("breed-bs-calf", "ブラウンスイスの子牛", "a small young Brown Swiss calf, solid soft grey-brown coat, light muzzle with a pale ring around it, big fluffy ears"),
+ ("heifer-preg", "初妊牛（群の牛）", "a young pregnant Holstein heifer with a gently rounded belly, black-and-white patches, calm and healthy"),
+ ("ev-veg", "近所からのおすそ分け", "a woven basket full of fresh vegetables: cabbage, carrots, daikon radish and green onions"),
+ ("ev-calf-escape", "脱走した子牛", "a playful Holstein calf running and jumping happily, tail up, with small motion lines"),
+ ("ev-flat", "パンクしたトラクター", "a small green farm tractor with a flat rear tire, a little puff of air and a sweat drop"),
+ ("ev-ai-talk", "授精師さん", "a friendly Japanese artificial insemination technician in navy coveralls holding a long thin insemination gun and a small liquid nitrogen tank"),
+ ("ev-vet-round", "獣医さんの巡回", "a friendly Japanese veterinarian in blue coveralls checking the hoof of a Holstein cow, giving a thumbs up"),
+ ("ev-milk-good", "乳質検査の優良", "a stainless steel milk can with a golden medal ribbon hanging on it and small sparkles"),
+ ("ev-swallow", "ツバメの巣", "a swallow's mud nest on a wooden barn beam with a parent swallow and three baby birds with open beaks"),
+ ("ev-hay-gift", "乾草のおすそ分け", "a stack of three small square hay bales tied with twine, with a small red ribbon on top"),
+ ("ev-sunny-hay", "晴天の乾草づくり", "a field of cut drying hay in neat windrows under a big smiling sun"),
+ ("ev-rain", "長雨", "a grey rain cloud with many raindrops over a muddy puddle and a pair of rubber boots"),
+ ("ev-hot-night", "熱帯夜", "a Holstein cow lying down at night looking uncomfortable, a crescent moon and heat wavy lines and a sweat drop"),
+ ("ev-brush-love", "ブラシが大好きな牛", "a Holstein cow happily rubbing her neck against a big rotating barn brush, eyes closed, small hearts"),
+ ("ev-flicker", "瞬停", "a stainless steel bulk milk cooler tank with a small lightning bolt symbol and a light bulb flickering"),
+ ("ev-snow-shovel", "雪かき", "a red snow shovel stuck in a pile of white snow, with snowflakes falling"),
+ ("ev-frozen-pipe", "凍った水道管", "a frozen water pipe and faucet covered with icicles and frost, a small thermometer showing cold blue"),
+ ("ev-firefly", "ホタル", "several glowing fireflies with soft yellow-green light over a small stream with reeds at dusk"),
+ ("ev-leaves", "落ち葉と排水溝", "a drainage grate clogged with colorful autumn leaves and a bamboo rake beside it"),
+ ("ev-nenga", "年賀状", "a small stack of Japanese New Year greeting postcards decorated with pine branches and a red sun circle, no text"),
+ ("ev-calf-name", "子牛の名前を考える子ども", "a cheerful Japanese child holding a crayon and a sheet of paper next to a smiling Holstein calf, a small heart between them, no writing on the paper"),
+ ("ev-good-silage", "よく発酵したサイレージ", "an opened wrapped round silage bale showing fresh golden-green fermented forage with small sparkles"),
+ ("ev-mouse", "飼料庫のネズミ", "a small grey mouse nibbling a hole in a paper feed sack with a few feed pellets spilling out"),
+ ("ev-flies", "ハエ", "a cartoon swarm of three houseflies buzzing around with motion lines, simple and not gross"),
+ ("ev-trimmer", "削蹄師さん", "a Japanese hoof trimmer craftsman in a work apron holding a hoof knife and a cow hoof, confident smile"),
+ ("ev-kentei-visit", "牛群検定の検定員", "a Japanese dairy herd recorder in a cap holding milk sample bottles in a rack and a clipboard, smiling"),
+ ("ev-rainbow", "牧場の虹", "a big colorful rainbow arching over a small red dairy barn and green pasture"),
+ ("ev-kouhou", "広報誌", "a folded local community newsletter magazine with a cow photo on the cover, no readable text"),
+ ("ev-feed-notice", "飼料価格の改定", "a paper notice envelope with an upward red arrow and a small feed sack icon, no text"),
+ ("ev-dinner", "家族の外食", "a happy Japanese family of four sitting together at a restaurant table with bowls of food, smiling"),
+ ("ev-kids-help", "子どもの哺乳のお手伝い", "a Japanese child happily feeding a Holstein calf with a big milk bottle"),
+ ("ev-water-cup", "ウォーターカップ", "a metal cattle water cup bowl with a little leaf clogging it and a water drop with a worried face"),
+ ("ev-sawdust", "おがくずのトラック", "a small light truck loaded with a pile of light brown sawdust bedding"),
+ ("ev-cosmos", "コスモス", "a cluster of pink, white and magenta cosmos flowers swaying"),
+ ("ev-straw", "稲わらと堆肥の交換", "a bundle of golden rice straw and a small heap of brown compost side by side with a handshake icon between them"),
+ ("ev-spring-grass", "芽吹いた牧草", "fresh bright green young grass sprouting from soil with small leaves and a butterfly"),
+ ("ev-bale", "ラップ作業", "a round hay bale being wrapped with white stretch film by a small bale wrapper machine"),
+ ("ev-morning-mist", "朝もやの牛舎", "a small dairy barn softly hidden in pale morning mist with a rising sun behind it"),
+ ("ev-feed-sample", "飼料会社の試供品", "a salesman's small sample bag of dairy feed supplement with a gift tag and a star sticker, no text"),
+ ("ev-visitor", "就農希望の若者", "an eager young Japanese man in a clean work jacket holding a notebook, visiting a farm, bowing politely"),
+ ("ev-bukai", "酪農部会の会合", "a group of four Japanese dairy farmers in caps sitting around a meeting table with papers and tea cups"),
+ ("ev-typhoon-info", "台風の進路予想", "a weather map icon with a spiral typhoon symbol and a dotted forecast cone, no text"),
+ ("ev-gift-heifer", "初妊牛の到着", "a young pregnant Holstein heifer stepping down from a small livestock truck with a ribbon on her neck"),
+ ("dev-test", "開発者用（テスト）", "a small wooden toolbox with a wrench, a magnifying glass and a cow-shaped token"),
+]
+for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M):
     for k, ja, en in grp:
         add(k, ja, en)
 
 GROUPS = [("A 主役の牛の状態", 20), ("B 手当て・死亡・人物", len(B)), ("C 毎日のお世話", len(C)), ("D 体型・状態の違い", len(D)),
           ("E しぐさ", len(E)), ("F 群・品種・繁殖", len(F)), ("G 共進会", len(G)), ("H 施設", len(H)), ("I 圃場・飼料", len(I)),
-          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx))]
+          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M))]

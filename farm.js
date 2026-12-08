@@ -42,10 +42,11 @@ function cowPic(c, mood, cls = 'cowimg') {
   }
   if (!c.main && c.breed === 'hol') {     // 群の牛は個体ごとの柄（個性）で描く
     const look = c.look || (1 + Math.floor(hash(c.id) * 12)); const age = st === 0 ? 'calf' : st <= 2 ? 'heifer' : 'cow';
+    if (c.preg > 0 && c.parity === 0 && asset('heifer-preg')) return `<img class="${cls}" src="${asset('heifer-preg')}" alt="初妊牛">`;
     const k2 = `hv${String(look).padStart(2, '0')}-${age}`;
     if (asset(k2)) return `<img class="${cls}" src="${asset(k2)}" alt="${STN[st]}">`;
   }
-  const special = { wag: st === 0 ? 'wagyu-calf' : 'wagyu-cow', jer: st === 0 ? 'jersey-calf' : 'jersey', f1: st === 0 ? 'f1-calf' : 'f1-steer', bs: 'brownswiss', red: 'red-hol' }[c.breed];
+  const special = { wag: st === 0 ? 'wagyu-calf' : 'wagyu-cow', jer: st === 0 ? 'jersey-calf' : 'jersey', f1: st === 0 ? 'f1-calf' : 'f1-steer', bs: st === 0 && asset('breed-bs-calf') ? 'breed-bs-calf' : 'brownswiss', red: st === 0 && asset('breed-red-calf') ? 'breed-red-calf' : 'red-hol' }[c.breed];
   if (special && asset(special)) return `<img class="${cls} m-${mood}" src="${asset(special)}" alt="${esc(br.label)}">`;
   return `<img class="${cls} m-${mood}" src="img/cow-${st + 1}.png" style="${br.filter ? 'filter:' + br.filter : ''}" alt="${esc(br.label)}${STN[st]}">`;
 }
