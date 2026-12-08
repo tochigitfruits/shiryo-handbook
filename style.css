@@ -176,3 +176,16 @@ table.sheet{border-collapse:collapse;width:100%;font-size:13px;font-variant-nume
 .tile.kclear{background:var(--green2)}
 .sheet tr.row{display:table-row;gap:0}
 .sheet tr.row>td{display:table-cell}
+
+/* 農場トップのできごと（一番上に大きく） */
+.evtop{display:block;text-decoration:none;color:inherit;margin:0 0 10px;padding:0;overflow:hidden;animation:evpop .5s ease-out}
+.evtop .evhead{font-weight:700;font-size:14px;padding:6px 12px;color:#fff;background:#c9952c;letter-spacing:.05em}
+.evtop.bad .evhead{background:#c0604c}
+.evtop.mini .evhead{background:#e8d9a8;color:#5a4a1a;font-size:13px}
+.evtop .evbody{display:flex;gap:12px;align-items:center;padding:10px 12px 4px}
+.evtop .evtitle{font-size:20px;font-weight:700;margin-bottom:2px}
+.evtop.mini .evtitle{font-size:17px}
+.evtop .evgo{font-weight:700;color:var(--green);text-align:right;padding:4px 12px 10px}
+.evtop.major{border-width:3px;box-shadow:0 4px 14px rgba(201,149,44,.35)}
+.evtop.major.bad{box-shadow:0 4px 14px rgba(192,96,76,.35)}
+@keyframes evpop{0%{transform:scale(.96);opacity:.4}60%{transform:scale(1.02);opacity:1}100%{transform:scale(1)}}

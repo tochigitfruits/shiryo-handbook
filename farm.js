@@ -344,6 +344,7 @@ function viewHome() {
   const death = th[3] - g;
   V().innerHTML = `
   <div class="search" style="position:static"><form id="qf"><input type="search" id="qq" placeholder="きかれたことを検索（例：WCS 水分）" enterkeyhint="search"></form></div>
+  ${eventCard()}
   ${scene()}
   <div class="card stat">
     <div class="row" style="align-items:center;gap:6px"><b style="font-size:17px">${esc(c.name)}</b><span class="badge b-ok">${STN[st]}</span><span class="badge ${lv ? 'b-prop' : 'b-ok'}">${status}</span></div>
@@ -356,7 +357,7 @@ function viewHome() {
     ${mult() > 1 ? `<div class="small muted">ベテラン管理：知識の定着が進んでいるので、不調になるまで${th[0]}日の余裕があります</div>` : ''}
   </div>
   ${msgs.map(m => `<div class="say" style="margin:8px 0">${esc(m)}</div>`).join('')}
-  ${newYearCard()}${eventCard()}
+  ${newYearCard()}
   ${(() => { const iss = scaleIssues(); return iss.length ? `<a class="card tap evcard bad" href="#farm/shop" style="display:block;text-decoration:none;color:inherit">⚠️ 規模に対して足りない設備：${iss.map(r => esc(r.label)).join('、')}<div class="small muted">${esc(iss[0].why)}</div></a>` : ''; })()}
   ${f.corp && f.corp.kessan ? '<a class="card tap evcard bad" href="#farm/corp" style="display:block;text-decoration:none;color:inherit">📒 決算の時期です。会計ソフトで決算をしましょう（3問）→</a>' : ''}
   ${f.feedMode === 'manual' && (() => { const n = dailyNeed(); return f.stock.rough < n.r * 3 || f.stock.conc < n.c * 3; })() ? '<a class="say" href="#farm/feed" style="display:block;margin:8px 0;text-decoration:none">⚠️ 飼料の在庫が3日分を切っています。「🛒 飼料」で買い足しましょう</a>' : ''}
@@ -862,7 +863,11 @@ function awayStep(e, c, head, finish) {
 function eventCard() {
   const p = f.ev.pending; if (!p) return '';
   const e = F.events.find(x => x.id === p.id); if (!e) { f.ev.pending = null; return ''; }
-  return `<a class="card tap evcard ${['neg', 'beast', 'social', 'family-neg', 'staff-neg'].includes(e.type) ? 'bad' : 'good'}" href="#farm/event" style="display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit">${pic(e.img, e.emoji, 'spr md', e.title)}<div><b>📣 ${esc(e.title)}</b><div class="small">${esc(e.text)}</div><div class="small" style="color:var(--green)">タップして対応する →</div></div></a>`;
+  const bad = ['neg', 'beast', 'social', 'family-neg', 'staff-neg'].includes(e.type); const mini = e.type === 'mini';
+  return `<a class="card tap evcard evtop ${bad ? 'bad' : 'good'} ${mini ? 'mini' : 'major'}" href="#farm/event">
+    <div class="evhead">${mini ? '📣 小さなできごと' : bad ? '⚠️ できごと発生！' : '🎉 できごと発生！'}</div>
+    <div class="evbody">${pic(e.img, e.emoji, mini ? 'spr md' : 'spr lg', e.title)}<div><div class="evtitle">${esc(e.title)}</div><div class="small">${esc(e.text)}</div></div></div>
+    <div class="evgo">タップして開く →</div></a>`;
 }
 let evq = null;
 function viewEvent() {
