@@ -1796,13 +1796,49 @@ function viewMap() {
   const half = Math.ceil(stalls / 2); const stall = n => { const c = stallCows[n]; return `<div class="stall ${c ? '' : 'empty'}">${c ? cw(c, '', c.dry ? '<em>乾</em>' : '') : ''}</div>`; };
   const row = (a, b) => { let h = ''; for (let n = a; n < b; n++) h += stall(n); return h; };
   const nFan = has('tunnel') ? 4 : has('fan') ? 2 : 0;
-  const outdoor = `<div class="fmap out s-${sea}">
-    <div class="fm-sky"><span class="fm-sun">${{ spring: '🌤️', summer: '☀️', autumn: '🌥️', winter: '❄️' }[sea]}</span>${has('drone') ? sp('drone', 'sm fly') : ''}${has('bird-net') ? sp('bird-net', 'sm') : ''}<span class="fm-cap">${esc(calLabel())}</span></div>
-    <div class="fm-fields ${has('efence') ? 'fenced' : ''}">${f.fields.map(fl => `<span class="ms fld">${crop(fl)}</span>`).join('')}${has('efence') ? '<span class="fm-tag">⚡電気柵</span>' : ''}${mach.map(id => sp(id, 'md')).join('')}</div>
-    <div class="fm-yard"><a class="ms barnspr" style="width:${barnW}%" href="#farm/map/in" data-in="1">${pic(barnId, '🛖', 'msi', '牛舎')}<i>牛舎 ${stallCows.length}頭 ▶中を見る</i></a>${raw('tree', '🌳', 'md')}${raw('tree', '🌳', 'sm')}<div class="fm-sub">${yard.map(id => sp(id, 'lg')).join('')}</div></div>
-    <div class="fm-pad ${has('wire-mesh') ? 'mesh' : ''}"><div class="fm-hutch">${has('hutch') ? sp('hutch', 'md') : ''}${calves.map(c => cw(c, 'sm')).join('')}${has('calf-feeder') ? sp('calf-feeder', 'sm') : ''}</div>
-      <div class="fm-graze">${outCows.map(c => cw(c)).join('')}${f.guests.map(g => `<span class="mc">${cowPic(g, 'ok', 'mimg')}<em>🚩</em></span>`).join('')}${(f.away || []).length ? `<span class="fm-tag">🚚 預託中 ${f.away.length}頭</span>` : ''}${outCows.length + f.guests.length ? '' : '<span class="fm-tag">放牧地（育成牛が育つとここに出ます）</span>'}</div></div>
-    <div class="fm-road">${raw('milk-truck', '🚛', 'md', '集乳車')}${six.map(id => sp(id, 'lg')).join('')}${six.length ? '' : '<span class="fm-tag">ここに加工所・直売所・カフェが建ちます</span>'}${f.corp ? raw('staff', '🧑‍🌾', 'sm', '従業員') : ''}</div>
+  /* 牧場（外）：1枚の風景として、設備を決まった場所に置く。座標は％（幅:高さ＝3:4） */
+  const K = 0.75; const m = mon(fToday());
+  const at = (key, emo, x, yb, w, cls, extra) => `<span class="fo ${cls || ''}" style="left:${x}%;top:${(yb - w * K).toFixed(1)}%;width:${w}%;z-index:${Math.round(yb)}" ${extra || ''}>${pic(key, emo, 'msi', '')}</span>`;
+  const fa = (id, x, yb, w, cls) => { const it = F.shop.find(q => q.id === id); return at(it.img, it.emoji, x, yb, w, cls, `title="${esc(it.label)}"`); };
+  const cropKey = fl => { const c = fl.crop;
+    if (c === 'corn') return m === 5 ? 'corn-1' : m === 6 || m === 7 ? 'corn-2' : m === 8 || m === 9 ? 'corn-3' : '';
+    if (c === 'grass') return m <= 2 || m === 12 ? 'grass-1' : m === 5 || m === 6 || m === 9 ? 'grass-3' : 'grass-2';
+    if (c === 'italian') return m >= 10 || m <= 5 ? 'italian' : '';
+    if (c === 'wcs') return m >= 6 && m <= 9 ? 'wcs-paddy' : '';
+    return ''; };
+  const plots = f.fields.slice(0, 6).map((fl, n) => { const k = cropKey(fl); const u = k && asset(k);
+    return `<div class="plot ${fl.crop ? '' : 'bare'} ${has('bird-net') && fl.crop === 'corn' ? 'net' : ''}" style="left:${5 + (n % 3) * 30.5}%;top:${14 + Math.floor(n / 3) * 11.5}%;${u ? `background-image:url(${u})` : ''}" title="${esc(fl.crop ? F.crops[fl.crop].label : '作付けなし')}"></div>`; }).join('');
+  const nF = Math.min(6, f.fields.length); const rows = Math.ceil(nF / 3);
+  const work = sea === 'winter' || !nF ? '' : sea === 'spring' ? '耕うん・播種' : sea === 'summer' ? '牧草の収穫' : 'とうもろこしの収穫';
+  const rig = has('harvester') && sea === 'autumn' ? pic('harvester', '🚜', 'msi', '') : pic('tractor', '🚜', 'msi', '') + (sea === 'summer' && has('harvest-set') ? pic('baler', '', 'msi', '') : sea === 'spring' ? pic('broadcaster', '', 'msi', '') : '');
+  const tractor = !has('tractor') ? '' : work
+    ? `<span class="fo rig" style="top:${14 + 2.2}%;z-index:30" title="${work}">${rig}</span>${has('auto-tractor') && rows > 1 ? `<span class="fo rig r2" style="top:${25.5 + 2.2}%;z-index:40">${pic('auto-tractor', '🚜', 'msi', '')}</span>` : ''}`
+    : at('tractor', '🚜', 80, 55, 11, '', 'title="トラクタ（機械庫で待機中）"') + (has('auto-tractor') ? at('auto-tractor', '🚜', 70, 55.5, 11) : '');
+  const anyMach = ['tractor', 'harvest-set', 'harvester', 'auto-tractor'].some(has);
+  const barnW2 = { 'barn-s': 26, 'barn-m': 30, 'barn-l': 34, freestall: 40, 'freestall-xl': 44 }[barnId];
+  const pad = outCows.slice(0, 14).map((c, n) => { const h1 = hash(c.id + 'x'), h2 = hash(c.id + 'y'); const yb = 77 + (n % 2) * 6 + h2 * 4; return `<a class="fo pc" href="#farm/cow/${c.id}" title="${esc(c.name)}" style="left:${(37 + Math.floor(n / 2) * 7.4 + ((n % 2) * 3.5) + h1 * 2).toFixed(1)}%;top:${(yb - 9 * K).toFixed(1)}%;width:9%;z-index:${Math.round(yb)};animation-delay:-${(h1 * 6).toFixed(1)}s">${cowPic(c, 'ok', 'mimg')}</a>`; }).join('');
+  const gst = f.guests.map((g, n) => `<span class="fo pc" style="left:${84 - n * 9}%;top:${74 - 9 * K}%;width:9%;z-index:74">${cowPic(g, 'ok', 'mimg')}<em>🚩</em></span>`).join('');
+  const hut = has('hutch') ? [0, 1].slice(0, Math.max(1, Math.min(2, Math.ceil(calves.length / 2)))).map(n => fa('hutch', 22, 78 + n * 9, 10)).join('') : '';
+  const cv = calves.slice(0, 4).map((c, n) => `<a class="fo" href="#farm/cow/${c.id}" style="left:${has('hutch') ? 27 + (n % 2) * 4 : 23 + (n % 2) * 5}%;top:${(79 + Math.floor(n / 2) * 9 - 7 * K).toFixed(1)}%;width:7%;z-index:${80 + Math.floor(n / 2) * 9}">${cowPic(c, 'ok', 'mimg')}</a>`).join('');
+  const outdoor = `<div class="fscene s-${sea} ${has('wire-mesh') ? 'mesh' : ''}">
+    <div class="fs-sky"></div><div class="fs-hill"></div>
+    <span class="fs-sun">${{ spring: '🌤️', summer: '☀️', autumn: '🌥️', winter: '❄️' }[sea]}</span><span class="fm-cap">${esc(calLabel())}${work ? '・' + work : ''}</span>
+    ${nF ? `<div class="fs-fields ${has('efence') ? 'fenced' : ''}" style="left:3.5%;top:12.8%;width:93%;height:${rows * 11.5 + 1.4}%"></div>` : ''}${plots}
+    ${tractor}${has('drone') && nF ? `<span class="fo fly" style="left:60%;top:8%;width:9%;z-index:60">${pic('drone', '🛸', 'msi', '')}</span>` : ''}
+    ${has('field-rake') && nF && sea !== 'winter' ? at('robot-rake', '🤖', 12, 24.5 + (rows > 1 ? 11.5 : 0), 7) : ''}
+    ${at('tree', '🌳', 0, 46, 9)}${at('tree', '🌳', 91, 72, 9)}
+    <div class="fs-drive"></div><div class="fs-road"></div>
+    <a class="fo barnspr" href="#farm/map" data-in="1" style="left:5%;top:${(67 - barnW2 * K).toFixed(1)}%;width:${barnW2}%;z-index:67" title="牛舎（タップで中を見る）">${pic(barnId, '🛖', 'msi', '牛舎')}<i>牛舎 ${stallCows.length}頭 ▶</i></a>
+    ${has('solar') ? fa('solar', 49, 50, 11) : ''}
+    ${has('bunker') ? fa('bunker', 60, 51, 15) : ''}
+    ${anyMach ? at('machine-shed', '🏚️', 78, 51, 17, '', 'title="機械庫"') : ''}
+    ${has('biogas') ? fa('biogas', 59, 61, 14) : ''}
+    ${has('compost-plant') ? fa('compost-plant', 75, 68, 22) + (has('compost-shed') ? fa('compost-shed', 62, 69.5, 12) : '') : has('compost-shed') ? fa('compost-shed', 77, 68, 18) : ''}
+    <div class="fs-pad"></div>${pad}${gst}${hut}${cv}
+    ${outCows.length > 14 ? `<span class="fm-tag fs-more">ほか${outCows.length - 14}頭</span>` : ''}${(f.away || []).length ? `<span class="fm-tag fs-away">🚚 預託中 ${f.away.length}頭</span>` : ''}
+    ${at('gate', '🚪', 10, 91.5, 11)}${f.corp ? at('corp-sign', '🏢', 2, 91, 8) : ''}
+    ${has('dairy-plant') ? fa('dairy-plant', 26, 100, 15) : ''}${has('shop') ? fa('shop', 42, 100, 14) : ''}${has('cafe') ? fa('cafe', 57, 100, 14) : ''}${has('tourist') ? fa('tourist', 72, 100, 16) : ''}
+    <span class="fo truck" style="top:${92 - 9 * K}%;width:9%;z-index:92">${pic('milk-truck', '🚛', 'msi', '集乳車')}</span>
   </div>`;
   const indoor = `<div class="fmap in">
     <div class="fm-roof">${Array.from({ length: nFan }, () => sp('fan', 'sm spin')).join('')}${has('mist') ? sp('mist', 'sm') : ''}${has('tunnel') ? sp('tunnel', 'sm') : ''}${nFan || has('mist') ? '' : '<span class="fm-tag">送風機などを設置するとここに付きます</span>'}</div>
