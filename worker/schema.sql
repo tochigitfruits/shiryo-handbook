@@ -1,6 +1,6 @@
 -- 飼料作物 現場ハンドブック「農場ゲーム」オンライン交流 API（Cloudflare D1）
 -- サーバーに置くのは、牧場ID・牧場名・Lv・称号・公開鍵・提携関係・移動中の牛データだけ。
--- 学習成績や個人名は置かない。時刻はすべて UNIX ミリ秒。
+-- 学習成績や個人名は読める形では置かない（引き継ぎ用の暗号文を10分だけ預かる moves を除く）。時刻はすべて UNIX ミリ秒。
 
 -- 牧場（初回登録で 牧場ID と 公開鍵 を結び付ける。以後は同じ鍵でしか更新できない）
 CREATE TABLE IF NOT EXISTS farms (
@@ -44,3 +44,11 @@ CREATE TABLE IF NOT EXISTS transfers (
 CREATE INDEX IF NOT EXISTS transfers_to ON transfers (to_id, st);
 CREATE INDEX IF NOT EXISTS transfers_fr ON transfers (fr, st);
 CREATE INDEX IF NOT EXISTS transfers_upd ON transfers (st, updated);
+
+-- 記録の引き継ぎ（合言葉方式）：端末側で暗号化したセーブを10分だけ預かる。受け取られたら消す。
+-- 合言葉そのものは届かず、サーバー側では中身を読めない。
+CREATE TABLE IF NOT EXISTS moves (
+  id   TEXT PRIMARY KEY,           -- 合言葉から計算した置き場所の番号
+  data TEXT NOT NULL,              -- 暗号文（AES-GCM）
+  exp  INTEGER NOT NULL            -- 期限（預けた10分後）
+);

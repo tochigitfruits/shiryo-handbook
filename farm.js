@@ -1788,10 +1788,50 @@ function saveSummary(st) {
   return { 正解: q.reduce((a, x) => a + (x.c || 0), 0), 学習回数: (st.sessions || []).length, 学習ポイント: Math.round(fm.lp || 0), 主役の牛: fm.cow ? fm.cow.name : '－', 頭数: fm.cow ? 1 + (fm.herd || []).length : 0, お世話: fm.careDays || 0, 最後の学習: ((st.sessions || []).slice(-1)[0] || {}).date || '－' };
 }
 let moveIn = null;
+/* 合言葉での引き継ぎ：端末で暗号化してサーバーに10分だけ預ける。合言葉はサーバーに送らない */
+const PASS_CH = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const bytesToB64u = b => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const b64uToBytes = s => { const t = atob(s.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i); return b; };
+const passNorm = s => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+async function passKeys(pass) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode('shiryo-move-v1'), iterations: 150000, hash: 'SHA-256' }, base, 384));
+  const id = [...bits.subarray(0, 16)].map(x => x.toString(16).padStart(2, '0')).join('');
+  const key = await crypto.subtle.importKey('raw', bits.subarray(16, 48), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  return { id, key };
+}
+async function moveApi(path, body) {
+  const base = apiBase(); if (!base) throw new Error('合言葉での引き継ぎは準備中です。ファイルで送ってください');
+  if (navigator.onLine === false) throw netDown();
+  let j; try { const r = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' }); j = await r.json(); } catch (e) { throw netDown(); }
+  if (!j || !j.ok) throw new Error((j && j.msg) || 'うまくいきませんでした');
+  return j;
+}
+async function movePut(code) {
+  const rnd8 = crypto.getRandomValues(new Uint8Array(8)); const pass = [...rnd8].map(x => PASS_CH[x & 31]).join('');
+  const { id, key } = await passKeys(pass); const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(code)));
+  const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
+  await moveApi('/v1/move/put', { id, data: bytesToB64u(all) });
+  return pass;
+}
+async function moveGet(input) {
+  const pass = passNorm(input); if (pass.length !== 8) throw new Error('合言葉は8文字です');
+  const { id, key } = await passKeys(pass);
+  const j = await moveApi('/v1/move/get', { id }); const all = b64uToBytes(j.data);
+  try { return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.subarray(0, 12) }, key, all.subarray(12))); }
+  catch (e) { throw new Error('記録を開けませんでした。もう一度、合言葉を作り直してください'); }
+}
 function viewMove() {
   const mine = saveSummary(S());
   V().innerHTML = back('#farm/set', '設定へ') + `<h2>📲 記録の引き継ぎ</h2>
-  <p class="small">スマホとPCなど、別の端末に学習記録と牧場をまるごと移します。サーバーを使わないので自動では同期されません。<b>最後に使った端末から、次に使う端末へ</b>その都度移してください。読み込むと、受け取った側の記録は上書きされます。</p>
+  <p class="small">スマホとPCなど、別の端末に学習記録と牧場をまるごと移します。自動では同期されません。<b>最後に使った端末から、次に使う端末へ</b>その都度移してください。読み込むと、受け取った側の記録は上書きされます。</p>
+  <div class="card"><b>かんたん：合言葉で移す</b>
+    <p class="small">送る側で合言葉を作り、受け取る側でその合言葉を入れるだけです（通信が必要・合言葉は10分間、1回だけ有効）。</p>
+    <button class="btn pri block" id="pwMake">この端末の記録を送る（合言葉を作る）</button><div id="pwOut"></div>
+    <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="pwIn" placeholder="合言葉（8文字）" autocapitalize="characters" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="pwGet">受け取る</button></div>
+    <p class="muted small">記録はこの端末の中で暗号化してから預けます。合言葉はサーバーに送られないので、預け先では中身を読めません。受け取られるか10分たつと消えます。</p></div>
+  <p class="small muted">通信できないときや、うまくいかないときは、下の方法でも移せます。</p>
   <div class="card"><b>① この端末の記録を送る</b><div class="small muted">${Object.entries(mine).map(([k, v]) => `${k} ${esc(v)}`).join('・')}</div>
     <div class="row" style="margin-top:6px"><button class="btn pri" id="mvFile">ファイルで送る</button><button class="btn" id="mvQr">QRで表示</button><button class="btn" id="mvCopy">文字でコピー</button></div><div id="mvOut"></div>
     <p class="muted small">ファイルはLINE（自分だけのトーク・Keep）、AirDrop、メールで自分あてに送れます。QRは、もう一方の端末のこの画面の「カメラで読む」で読み取ります。</p></div>
@@ -1802,6 +1842,18 @@ function viewMove() {
     <div id="mvRes"></div></div>`;
   const make = async () => (await SH.encode({ at: new Date().toISOString(), s: S() })).replace(/^SH1/, 'SHS1');
   const fname = () => `shiryo-kiroku-${today()}.txt`;
+  $('pwMake').onclick = async () => {
+    const b = $('pwMake'); b.disabled = true; $('pwOut').innerHTML = '<p class="small muted">合言葉を作っています…</p>';
+    try { const p = await movePut(await make()); $('pwOut').innerHTML = `<div class="say" style="margin-top:8px;text-align:center"><div class="small">合言葉（10分間・1回だけ有効）</div><div style="font-size:28px;font-weight:700;letter-spacing:.12em">${p.slice(0, 4)}-${p.slice(4)}</div><div class="small">もう一方の端末で、この画面の「受け取る」に入れてください。</div></div>`; }
+    catch (e) { $('pwOut').innerHTML = `<p class="small" style="color:var(--red)">${esc(e.message)}</p>`; }
+    b.disabled = false;
+  };
+  $('pwGet').onclick = async () => {
+    const b = $('pwGet'); b.disabled = true; $('mvRes').innerHTML = '<p class="small muted">受け取っています…</p>';
+    try { await readMove(await moveGet($('pwIn').value)); const r = $('mvRes'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'center' }); }
+    catch (e) { $('mvRes').innerHTML = `<p class="small" style="color:var(--red)">${esc(e.message)}</p>`; const r = $('mvRes'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'center' }); }
+    b.disabled = false;
+  };
   $('mvFile').onclick = async () => {
     const code = await make(); const file = new File([code], fname(), { type: 'text/plain' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: '飼料作物ハンドブックの記録' }).catch(() => {}); return; }

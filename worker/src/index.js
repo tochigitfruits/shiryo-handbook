@@ -30,7 +30,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS transfers (id TEXT PRIMARY KEY, fr TEXT NOT NULL, to_id TEXT NOT NULL, m TEXT NOT NULL, cid TEXT NOT NULL, cow TEXT NOT NULL, st TEXT NOT NULL, how TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL, exp INTEGER NOT NULL, updated INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS transfers_to ON transfers (to_id, st)`,
   `CREATE INDEX IF NOT EXISTS transfers_fr ON transfers (fr, st)`,
-  `CREATE INDEX IF NOT EXISTS transfers_upd ON transfers (st, updated)`
+  `CREATE INDEX IF NOT EXISTS transfers_upd ON transfers (st, updated)`,
+  `CREATE TABLE IF NOT EXISTS moves (id TEXT PRIMARY KEY, data TEXT NOT NULL, exp INTEGER NOT NULL)`
 ];
 let schemaReady = false;    // 同じ実行環境では1回だけ（テーブルが無ければ作る）
 
@@ -206,6 +207,7 @@ async function handle(req, env, ctx, path) {
   if (!schemaReady) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); schemaReady = true; }
   if (req.method === 'GET' && path === '/v1/health') return { ok: true };
   if (req.method !== 'POST') throw new Err(405, 'method', 'このメソッドは使えません');
+  if (path === '/v1/move/put' || path === '/v1/move/get') return moveHandle(req, env, path);
   const len = Number(req.headers.get('Content-Length') || 0);
   if (len > MAX_BODY) throw new Err(413, 'size', '送るデータが大きすぎます');
   const text = await req.text();
@@ -302,6 +304,34 @@ async function handle(req, env, ctx, path) {
     }
   }
   throw new Err(404, 'path', 'ありません');
+}
+
+/* 記録の引き継ぎ（合言葉方式）
+   端末側で暗号化したセーブを10分だけ預かり、受け取られたら消す。合言葉はサーバーに届かない
+   （届くのは合言葉から計算した置き場所の番号と、暗号文だけ）ので、サーバー側では中身を読めない。 */
+const MOVE_TTL = 10 * 60 * 1000;
+const MOVE_MAX = 600000;            // 暗号文の上限（文字数）
+const MOVE_LIVE = 300;              // 同時に預かれる件数
+const MOVE_ID = /^[a-f0-9]{32}$/;
+const MOVE_DATA = /^[A-Za-z0-9_-]+$/;
+async function moveHandle(req, env, path) {
+  const text = await req.text();
+  if (text.length > MOVE_MAX + 200) throw new Err(413, 'size', '記録が大きすぎて、合言葉では送れません。ファイルで送ってください');
+  let body; try { body = JSON.parse(text); } catch (e) { throw bad('JSONが正しくありません'); }
+  if (!body || typeof body.id !== 'string' || !MOVE_ID.test(body.id)) throw bad('合言葉が正しくありません');
+  const db = env.DB; const now = Date.now();
+  await db.prepare('DELETE FROM moves WHERE exp < ?').bind(now).run();
+  if (path === '/v1/move/put') {
+    if (typeof body.data !== 'string' || !body.data || body.data.length > MOVE_MAX || !MOVE_DATA.test(body.data)) throw bad('記録のデータが正しくありません');
+    const c = await db.prepare('SELECT COUNT(*) AS n FROM moves').first();
+    if (c && c.n >= MOVE_LIVE) throw new Err(503, 'busy', 'いま混み合っています。少し待つか、ファイルで送ってください');
+    await db.prepare('INSERT OR REPLACE INTO moves (id, data, exp) VALUES (?, ?, ?)').bind(body.id, body.data, now + MOVE_TTL).run();
+    return { ok: true, exp: now + MOVE_TTL };
+  }
+  const row = await db.prepare('SELECT data FROM moves WHERE id = ? AND exp >= ?').bind(body.id, now).first();
+  if (!row) throw new Err(404, 'none', '合言葉が違うか、期限（10分）が切れています');
+  await db.prepare('DELETE FROM moves WHERE id = ?').bind(body.id).run();     // 受け取りは1回だけ
+  return { ok: true, data: row.data };
 }
 
 /* 古い完了済みレコードの掃除（アクセス時にときどき） */
