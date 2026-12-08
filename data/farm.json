@@ -1,5 +1,5 @@
 {
- "api": "",
+ "api": "https://shiryo-farm-api.haruaki54.workers.dev",
  "apiNote": "オンライン交流API（worker/）のURL。空のあいだは交流画面に「準備中」と出る。例 https://shiryo-farm-api.xxxx.workers.dev（末尾の/なし）",
  "note": "農場ギミックの設定値（ゲーム設定）。時間・金額はゲーム用に圧縮した値で、実際の経営指標ではない。お世話の判定文・見回りのサインは一般的な飼養管理の内容で、専門員の校閲待ち（draft）。",
  "review": "draft",
