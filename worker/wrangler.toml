@@ -1,0 +1,10 @@
+# 飼料作物 現場ハンドブック「農場ゲーム」オンライン交流 API
+name = "shiryo-farm-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "shiryo-farm"
+database_id = "ef5c48d1-dc49-4299-a2fc-0d8122725c5b"

@@ -1,0 +1,14 @@
+{
+  "name": "shiryo-farm-api",
+  "version": "1.0.0",
+  "description": "飼料作物 現場ハンドブック 農場ゲームのオンライン交流API（Cloudflare Workers + D1）",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 execute shiryo-farm --local --file=schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.1"
+  },
+  "private": true
+}

@@ -1,0 +1,335 @@
+/* 飼料作物 現場ハンドブック「農場ゲーム」オンライン交流 API（Cloudflare Workers + D1）
+   - すべての書き込み・自分のデータの読み取りは署名つき（ECDSA P-256 / SHA-256）。
+     ヘッダー X-Farm-Id（牧場ID）・X-Farm-Time（UNIXミリ秒）・X-Farm-Sig（base64url の署名 r||s）。
+     署名する文字列は `${メソッド}\n${パス}\n${時刻}\n${本文}`。時刻のずれは ±5分まで。
+   - 牧場IDと公開鍵は初回登録で結び付け、以後は登録済みの公開鍵でしか通らない。
+   - サーバーに置くのは、牧場ID・牧場名・Lv・称号・公開鍵・提携関係・移動中の牛データだけ。 */
+
+const ORIGINS = ['https://tochigitfruits.github.io'];
+const DEV_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const MAX_BODY = 6000;              // 本文の上限（バイト）
+const SKEW = 5 * 60 * 1000;         // 時刻のずれの許容
+const DAY = 86400000;
+const HOLD = 14 * DAY;              // 受け取り期限（送った14日後）
+const MAX_PARTNERS = 30;            // 提携は1牧場30軒まで
+const MAX_REQ_OUT = 30;             // 申し込み中の上限
+const MAX_REQ_IN = 50;              // 届いている申し込みの上限
+const MAX_WAIT_OUT = 10;            // 受け取り待ちで送れる牛の上限
+const MAX_WAIT_PAIR = 5;            // 同じ相手への受け取り待ちの上限
+const ID_RE = /^[A-Z0-9]{3,16}$/;
+const TID_RE = /^[A-Za-z0-9]{8,24}$/;
+const CID_RE = /^[A-Za-z0-9_-]{1,24}$/;
+const KEY_RE = /^[A-Za-z0-9_-]{43}$/;
+const BREEDS = ['hol', 'red', 'jer', 'bs', 'wag'];
+const TRAITS = ['milk', 'comp', 'frame', 'feet', 'ds', 'udder', 'long'];
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS farms (id TEXT PRIMARY KEY, n TEXT NOT NULL, lv INTEGER NOT NULL DEFAULT 1, ti TEXT NOT NULL DEFAULT '', x TEXT NOT NULL, y TEXT NOT NULL, created INTEGER NOT NULL, seen INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS links (lo TEXT NOT NULL, hi TEXT NOT NULL, st TEXT NOT NULL, by TEXT NOT NULL, created INTEGER NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY (lo, hi))`,
+  `CREATE INDEX IF NOT EXISTS links_hi ON links (hi)`,
+  `CREATE TABLE IF NOT EXISTS transfers (id TEXT PRIMARY KEY, fr TEXT NOT NULL, to_id TEXT NOT NULL, m TEXT NOT NULL, cid TEXT NOT NULL, cow TEXT NOT NULL, st TEXT NOT NULL, how TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL, exp INTEGER NOT NULL, updated INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS transfers_to ON transfers (to_id, st)`,
+  `CREATE INDEX IF NOT EXISTS transfers_fr ON transfers (fr, st)`,
+  `CREATE INDEX IF NOT EXISTS transfers_upd ON transfers (st, updated)`
+];
+let schemaReady = false;    // 同じ実行環境では1回だけ（テーブルが無ければ作る）
+
+class Err extends Error { constructor(status, code, msg, extra) { super(msg); this.status = status; this.code = code; this.extra = extra; } }
+const bad = (msg, code = 'bad') => new Err(400, code, msg);
+
+/* ---------- 共通 ---------- */
+function corsHeaders(origin) {
+  const ok = origin && (ORIGINS.includes(origin) || DEV_ORIGIN.test(origin));
+  return ok ? {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Farm-Id, X-Farm-Time, X-Farm-Sig',
+    'Access-Control-Max-Age': '7200',
+    'Vary': 'Origin'
+  } : { 'Vary': 'Origin' };
+}
+function json(obj, status, origin) {
+  return new Response(JSON.stringify(Object.assign({ now: Date.now() }, obj)), {
+    status, headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, corsHeaders(origin))
+  });
+}
+const clean = s => String(s).replace(/[\u0000-\u001f\u007f<>]/g, '').trim();
+function str(v, max, name) {
+  if (v === undefined || v === null) return '';
+  if (typeof v !== 'string') throw bad(`${name}が正しくありません`);
+  const s = clean(v);
+  if ([...s].length > max) throw bad(`${name}は${max}文字までです`);
+  return s;
+}
+function int(v, lo, hi, dflt) { const n = Number(v); if (!Number.isFinite(n)) return dflt; return Math.max(lo, Math.min(hi, Math.round(n))); }
+function num(v, lo, hi, dflt) { const n = Number(v); if (!Number.isFinite(n)) return dflt; return Math.round(Math.max(lo, Math.min(hi, n)) * 100) / 100; }
+function farmId(v) { const s = typeof v === 'string' ? v.trim().toUpperCase() : ''; if (!ID_RE.test(s)) throw bad('牧場IDが正しくありません', 'id'); return s; }
+const pair = (a, b) => a < b ? [a, b] : [b, a];
+
+function b64uToBytes(s) {
+  const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
+  const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u;
+}
+async function verifySig(x, y, sig, text) {
+  try {
+    const key = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x, y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64uToBytes(sig), new TextEncoder().encode(text));
+  } catch (e) { return false; }
+}
+
+/* 牛のデータは必要な項目だけ通す */
+function cleanCow(c) {
+  if (!c || typeof c !== 'object' || Array.isArray(c)) throw bad('牛のデータがありません');
+  const id = typeof c.id === 'string' ? c.id : '';
+  if (!CID_RE.test(id)) throw bad('牛のIDが正しくありません');
+  const b = BREEDS.includes(c.b) ? c.b : null; if (!b) throw bad('この品種の牛は送れません');
+  const t = {}; TRAITS.forEach(k => { t[k] = num(c.t && c.t[k], -9, 9, 0); });
+  const a = {};
+  if (c.a && typeof c.a === 'object' && !Array.isArray(c.a)) {
+    Object.entries(c.a).slice(0, 40).forEach(([k, g]) => { if (CID_RE.test(k)) a[k] = int(g, 1, 5, 1); });
+  }
+  const ref = v => (typeof v === 'string' && CID_RE.test(v)) ? v : '';
+  return {
+    id, n: str(c.n, 20, '牛の名前') || '名なし', b, t, a,
+    st: int(c.st, 0, 4, 3), p: str(c.p, 30, '賞'), pa: int(c.pa, 0, 30, 0), lk: int(c.lk, 0, 99, 0),
+    ag: int(c.ag, 0, 600, 60), f: num(c.f, 0, 1, 0), bc: num(c.bc, 1, 5, 3.25), sr: ref(c.sr), dm: ref(c.dm)
+  };
+}
+
+/* ---------- 認証 ---------- */
+async function auth(req, env, path, body, profile) {
+  const id = farmId(req.headers.get('X-Farm-Id'));
+  const t = req.headers.get('X-Farm-Time') || ''; const sig = req.headers.get('X-Farm-Sig') || '';
+  const tn = Number(t);
+  if (!/^\d{10,16}$/.test(t) || Math.abs(Date.now() - tn) > SKEW) throw new Err(401, 'time', '端末の時刻がずれています');
+  if (!/^[A-Za-z0-9_-]{40,120}$/.test(sig)) throw new Err(401, 'sig', '署名がありません');
+  const msg = `${req.method}\n${path}\n${t}\n${body}`;
+  const row = await env.DB.prepare('SELECT id, n, lv, ti, x, y FROM farms WHERE id = ?').bind(id).first();
+  if (row) {
+    if (!(await verifySig(row.x, row.y, sig, msg))) {
+      if (profile && (profile.x !== row.x || profile.y !== row.y)) throw new Err(409, 'taken', 'この牧場IDは別の端末で使われています');
+      throw new Err(401, 'sig', '署名が正しくありません');
+    }
+    return { id, row };
+  }
+  if (!profile) throw new Err(401, 'unknown', 'この牧場はまだ登録されていません');
+  if (!(await verifySig(profile.x, profile.y, sig, msg))) throw new Err(401, 'sig', '署名が正しくありません');
+  return { id, row: null };
+}
+function readProfile(p) {
+  if (!p || typeof p !== 'object') return null;
+  const x = typeof p.x === 'string' ? p.x : ''; const y = typeof p.y === 'string' ? p.y : '';
+  if (!KEY_RE.test(x) || !KEY_RE.test(y)) throw bad('公開鍵が正しくありません');
+  return { n: str(p.n, 20, '牧場名') || 'わたしの牧場', lv: int(p.lv, 1, 99, 1), ti: str(p.ti, 20, '称号'), x, y };
+}
+async function upsertFarm(env, me, p) {
+  const now = Date.now();
+  if (!me.row) {
+    const r = await env.DB.prepare('INSERT INTO farms (id, n, lv, ti, x, y, created, seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING')
+      .bind(me.id, p.n, p.lv, p.ti, p.x, p.y, now, now).run();
+    if (!r.meta.changes) throw new Err(409, 'taken', 'この牧場IDは別の端末で使われています');
+    return;
+  }
+  await env.DB.prepare('UPDATE farms SET n = ?, lv = ?, ti = ?, seen = ? WHERE id = ? AND x = ? AND y = ?').bind(p.n, p.lv, p.ti, now, me.id, me.row.x, me.row.y).run();
+}
+
+/* ---------- 同期（自分のデータ一式） ---------- */
+async function syncData(env, me) {
+  const now = Date.now(); const db = env.DB;
+  const [lk, inbox, sent] = await db.batch([
+    db.prepare(`SELECT l.st, l.by, l.created, l.updated, f.id AS pid, f.n, f.lv, f.ti
+      FROM links l LEFT JOIN farms f ON f.id = CASE WHEN l.lo = ?1 THEN l.hi ELSE l.lo END
+      WHERE l.lo = ?1 OR l.hi = ?1 ORDER BY l.created`).bind(me.id),
+    db.prepare(`SELECT t.id, t.fr, t.m, t.cow, t.created, t.exp, f.n AS fn FROM transfers t LEFT JOIN farms f ON f.id = t.fr
+      WHERE t.to_id = ? AND t.st = 'wait' AND t.exp > ? ORDER BY t.created LIMIT 20`).bind(me.id, now),
+    db.prepare(`SELECT t.id, t.to_id, t.m, t.cid, t.st, t.how, t.created, t.exp, t.updated, json_extract(t.cow, '$.n') AS cn, f.n AS tn
+      FROM transfers t LEFT JOIN farms f ON f.id = t.to_id
+      WHERE t.fr = ? AND t.created > ? ORDER BY t.created DESC LIMIT 30`).bind(me.id, now - 60 * DAY)
+  ]);
+  const partners = [], reqIn = [], reqOut = [];
+  lk.results.forEach(r => {
+    if (!r.pid) return;
+    const o = { id: r.pid, n: r.n, lv: r.lv, ti: r.ti, d: r.created };
+    if (r.st === 'ok') { o.d = r.updated; partners.push(o); } else if (r.by === me.id) reqOut.push(o); else reqIn.push(o);
+  });
+  return {
+    me: { id: me.id },
+    partners, reqIn, reqOut,
+    inbox: inbox.results.map(r => ({ id: r.id, fr: r.fr, fn: r.fn || '', m: r.m, cow: JSON.parse(r.cow), d: r.created, exp: r.exp })),
+    sent: sent.results.map(r => {
+      const st = r.st === 'wait' && r.exp <= now ? 'exp' : r.st;
+      return { id: r.id, to: r.to_id, tn: r.tn || '', m: r.m, cid: r.cid, cn: r.cn || '', st, how: r.how, d: r.created, exp: r.exp, u: r.updated,
+        back: r.m === 'give' && (st === 'no' || st === 'exp') };
+    })
+  };
+}
+
+/* ---------- 提携 ---------- */
+async function linkCounts(env, id) {
+  const r = await env.DB.prepare(`SELECT
+      SUM(CASE WHEN st = 'ok' THEN 1 ELSE 0 END) AS ok,
+      SUM(CASE WHEN st = 'req' AND by = ?1 THEN 1 ELSE 0 END) AS rout,
+      SUM(CASE WHEN st = 'req' AND by <> ?1 THEN 1 ELSE 0 END) AS rin
+    FROM links WHERE lo = ?1 OR hi = ?1`).bind(id).first();
+  return { ok: r.ok || 0, rout: r.rout || 0, rin: r.rin || 0 };
+}
+async function requestOne(env, me, to, mine) {
+  if (to === me.id) return 'self';
+  const db = env.DB; const now = Date.now(); const [lo, hi] = pair(me.id, to);
+  const other = await db.prepare('SELECT id FROM farms WHERE id = ?').bind(to).first();
+  if (!other) return 'nf';
+  const ex = await db.prepare('SELECT st, by FROM links WHERE lo = ? AND hi = ?').bind(lo, hi).first();
+  if (ex && ex.st === 'ok') return 'ok';
+  if (ex && ex.by === me.id) return 'req';
+  if (ex) {    // 相手からも申し込まれていた → 成立
+    if (mine.ok >= MAX_PARTNERS) return 'full';
+    const oc = await linkCounts(env, to); if (oc.ok >= MAX_PARTNERS) return 'full2';
+    const r = await db.prepare("UPDATE links SET st = 'ok', updated = ? WHERE lo = ? AND hi = ? AND st = 'req' AND by = ?").bind(now, lo, hi, to).run();
+    if (r.meta.changes) { mine.ok++; return 'ok'; }
+    return 'retry';
+  }
+  if (mine.ok >= MAX_PARTNERS) return 'full';
+  if (mine.rout >= MAX_REQ_OUT) return 'many';
+  const oc = await linkCounts(env, to); if (oc.rin >= MAX_REQ_IN) return 'busy';
+  const r = await db.prepare("INSERT INTO links (lo, hi, st, by, created, updated) VALUES (?, ?, 'req', ?, ?, ?) ON CONFLICT(lo, hi) DO NOTHING").bind(lo, hi, me.id, now, now).run();
+  if (r.meta.changes) { mine.rout++; return 'req'; }
+  return 'retry';
+}
+const LINK_MSG = {
+  self: '自分の牧場IDです', nf: 'その牧場IDは見つかりません（相手がアプリの「農場」を一度開くと登録されます）',
+  full: '提携牧場は30軒までです', full2: '相手の提携牧場が30軒に達しています', many: '申し込み中が多すぎます（30件まで）',
+  busy: '相手に届いている申し込みが多すぎます', retry: 'もう一度お試しください'
+};
+
+/* ---------- 処理の振り分け ---------- */
+async function handle(req, env, ctx, path) {
+  if (!schemaReady) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); schemaReady = true; }
+  if (req.method === 'GET' && path === '/v1/health') return { ok: true };
+  if (req.method !== 'POST') throw new Err(405, 'method', 'このメソッドは使えません');
+  const len = Number(req.headers.get('Content-Length') || 0);
+  if (len > MAX_BODY) throw new Err(413, 'size', '送るデータが大きすぎます');
+  const text = await req.text();
+  if (new TextEncoder().encode(text).length > MAX_BODY) throw new Err(413, 'size', '送るデータが大きすぎます');
+  let body; try { body = text ? JSON.parse(text) : {}; } catch (e) { throw bad('JSONが正しくありません'); }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw bad('JSONが正しくありません');
+  const db = env.DB; const now = Date.now();
+
+  if (path === '/v1/sync' || path === '/v1/farm') {
+    const p = readProfile(body.p);
+    if (path === '/v1/farm' && !p) throw bad('牧場の情報がありません');
+    const me = await auth(req, env, path, text, p);
+    if (p) await upsertFarm(env, me, p); else if (!me.row) throw new Err(401, 'unknown', 'この牧場はまだ登録されていません');
+    if (Math.random() < 0.02) ctx.waitUntil(cleanup(env).catch(() => {}));
+    return path === '/v1/farm' ? { ok: true } : Object.assign({ ok: true }, await syncData(env, me));
+  }
+
+  const me = await auth(req, env, path, text, null);
+  switch (path) {
+    case '/v1/link/request': {
+      const ids = Array.isArray(body.ids) ? body.ids.slice(0, 8) : [body.to];
+      const mine = await linkCounts(env, me.id); const res = {};
+      for (const v of ids) { let to; try { to = farmId(v); } catch (e) { continue; } res[to] = await requestOne(env, me, to, mine); }
+      if (!Array.isArray(body.ids)) {
+        const r = Object.values(res)[0];
+        if (!r) throw bad('牧場IDが正しくありません', 'id');
+        if (r !== 'ok' && r !== 'req') throw new Err(r === 'nf' ? 404 : 409, r, LINK_MSG[r]);
+        return { ok: true, st: r };
+      }
+      return { ok: true, res };
+    }
+    case '/v1/link/accept': {
+      const other = farmId(body.id); const [lo, hi] = pair(me.id, other);
+      const mine = await linkCounts(env, me.id); if (mine.ok >= MAX_PARTNERS) throw new Err(409, 'full', LINK_MSG.full);
+      const oc = await linkCounts(env, other); if (oc.ok >= MAX_PARTNERS) throw new Err(409, 'full2', LINK_MSG.full2);
+      const r = await db.prepare("UPDATE links SET st = 'ok', updated = ? WHERE lo = ? AND hi = ? AND st = 'req' AND by = ?").bind(now, lo, hi, other).run();
+      if (!r.meta.changes) throw new Err(404, 'nf', 'この申し込みは見つかりません（取り消されたか、承認済みです）');
+      return { ok: true };
+    }
+    case '/v1/link/decline': {
+      const other = farmId(body.id); const [lo, hi] = pair(me.id, other);
+      await db.prepare("DELETE FROM links WHERE lo = ? AND hi = ? AND st = 'req' AND by = ?").bind(lo, hi, other).run();
+      return { ok: true };
+    }
+    case '/v1/link/remove': {     // 提携の解除、または自分の申し込みの取り消し
+      const other = farmId(body.id); const [lo, hi] = pair(me.id, other);
+      await db.prepare("DELETE FROM links WHERE lo = ? AND hi = ? AND (st = 'ok' OR by = ?)").bind(lo, hi, me.id).run();
+      return { ok: true };
+    }
+    case '/v1/cow/send': {
+      const tid = typeof body.id === 'string' && TID_RE.test(body.id) ? body.id : null; if (!tid) throw bad('送付IDが正しくありません');
+      const to = farmId(body.to); if (to === me.id) throw bad('自分の牧場には送れません');
+      const m = body.m === 'give' ? 'give' : body.m === 'lend' ? 'lend' : null; if (!m) throw bad('送り方が正しくありません');
+      const cow = cleanCow(body.cow);
+      const [lo, hi] = pair(me.id, to);
+      const [lk, cnt, dup] = await db.batch([
+        db.prepare("SELECT st FROM links WHERE lo = ? AND hi = ? AND st = 'ok'").bind(lo, hi),
+        db.prepare("SELECT COUNT(*) AS n, SUM(CASE WHEN to_id = ? THEN 1 ELSE 0 END) AS np FROM transfers WHERE fr = ? AND st = 'wait' AND exp > ?").bind(to, me.id, now),
+        db.prepare('SELECT id, to_id, st FROM transfers WHERE id = ? OR (fr = ? AND cid = ? AND st = \'wait\' AND exp > ?)').bind(tid, me.id, cow.id, now)
+      ]);
+      const d = dup.results.find(r => r.id === tid);
+      if (d) { if (d.to_id === to) return { ok: true, id: tid, again: true }; throw bad('送付IDが重複しています'); }
+      if (!lk.results.length) throw new Err(403, 'nolink', '提携している牧場にだけ送れます');
+      if (dup.results.length) throw new Err(409, 'dup', 'この牛はすでに送っています');
+      const c = cnt.results[0] || {};
+      if ((c.n || 0) >= MAX_WAIT_OUT) throw new Err(409, 'many', '受け取り待ちの牛が多すぎます（10頭まで）');
+      if ((c.np || 0) >= MAX_WAIT_PAIR) throw new Err(409, 'many', 'この牧場への受け取り待ちが多すぎます（5頭まで）');
+      await db.prepare("INSERT INTO transfers (id, fr, to_id, m, cid, cow, st, how, created, exp, updated) VALUES (?, ?, ?, ?, ?, ?, 'wait', '', ?, ?, ?)")
+        .bind(tid, me.id, to, m, cow.id, JSON.stringify(cow), now, now + HOLD, now).run();
+      return { ok: true, id: tid, exp: now + HOLD };
+    }
+    case '/v1/cow/take': {      // 受け取り：1回だけ成立（条件付きUPDATE）
+      const tid = typeof body.id === 'string' && TID_RE.test(body.id) ? body.id : null; if (!tid) throw bad('送付IDが正しくありません');
+      const how = ['herd', 'guest', 'sire'].includes(body.how) ? body.how : null; if (!how) throw bad('受け取り方が正しくありません');
+      const r = await db.prepare(`UPDATE transfers SET st = 'taken', how = ?1, updated = ?2
+        WHERE id = ?3 AND to_id = ?4 AND st = 'wait' AND exp > ?2 AND (?1 = 'sire' OR (m = 'lend' AND ?1 = 'guest') OR (m = 'give' AND ?1 = 'herd'))
+        RETURNING fr, m, cow`).bind(how, now, tid, me.id).first();
+      if (!r) throw new Err(409, 'gone', 'この牛は受け取れません（受け取り済み・期限切れ・取り消しのいずれかです）');
+      const f = await db.prepare('SELECT n FROM farms WHERE id = ?').bind(r.fr).first();
+      return { ok: true, fr: r.fr, fn: f ? f.n : '', m: r.m, cow: JSON.parse(r.cow) };
+    }
+    case '/v1/cow/decline': {
+      const tid = typeof body.id === 'string' && TID_RE.test(body.id) ? body.id : null; if (!tid) throw bad('送付IDが正しくありません');
+      const r = await db.prepare("UPDATE transfers SET st = 'no', updated = ? WHERE id = ? AND to_id = ? AND st = 'wait'").bind(now, tid, me.id).run();
+      if (!r.meta.changes) throw new Err(409, 'gone', 'この牛は、もう断れません');
+      return { ok: true };
+    }
+    case '/v1/cow/back': {      // ゆずった牛が断られた・期限切れのとき、送り主に戻す（1回だけ）
+      const tid = typeof body.id === 'string' && TID_RE.test(body.id) ? body.id : null; if (!tid) throw bad('送付IDが正しくありません');
+      const r = await db.prepare(`UPDATE transfers SET st = 'back', updated = ?1
+        WHERE id = ?2 AND fr = ?3 AND m = 'give' AND (st = 'no' OR (st = 'wait' AND exp <= ?1)) RETURNING cow`).bind(now, tid, me.id).first();
+      if (!r) throw new Err(409, 'gone', 'この牛は戻せません（戻し済みか、受け取られています）');
+      return { ok: true, cow: JSON.parse(r.cow) };
+    }
+  }
+  throw new Err(404, 'path', 'ありません');
+}
+
+/* 古い完了済みレコードの掃除（アクセス時にときどき） */
+async function cleanup(env) {
+  const now = Date.now(); const db = env.DB;
+  await db.batch([
+    db.prepare("DELETE FROM transfers WHERE st IN ('taken', 'back') AND updated < ?").bind(now - 30 * DAY),
+    db.prepare("DELETE FROM transfers WHERE m = 'lend' AND (st = 'no' OR st = 'wait') AND exp < ?").bind(now - 30 * DAY),
+    db.prepare("DELETE FROM transfers WHERE m = 'give' AND st IN ('no', 'wait') AND updated < ?").bind(now - 365 * DAY),
+    db.prepare("DELETE FROM links WHERE st = 'req' AND updated < ?").bind(now - 90 * DAY),
+    db.prepare("DELETE FROM links WHERE lo IN (SELECT id FROM farms WHERE seen < ?1) OR hi IN (SELECT id FROM farms WHERE seen < ?1)").bind(now - 400 * DAY),
+    db.prepare('DELETE FROM farms WHERE seen < ?').bind(now - 400 * DAY)
+  ]);
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    const origin = req.headers.get('Origin') || '';
+    const url = new URL(req.url);
+    if (origin && !ORIGINS.includes(origin) && !DEV_ORIGIN.test(origin)) return json({ ok: false, error: 'origin', msg: '許可されていない呼び出し元です' }, 403, '');
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    try {
+      const out = await handle(req, env, ctx, url.pathname);
+      return json(out, 200, origin);
+    } catch (e) {
+      if (e instanceof Err) return json(Object.assign({ ok: false, error: e.code, msg: e.message }, e.extra || {}), e.status, origin);
+      console.error(e && e.stack || e);
+      return json({ ok: false, error: 'server', msg: 'サーバーでエラーが起きました' }, 500, origin);
+    }
+  }
+};

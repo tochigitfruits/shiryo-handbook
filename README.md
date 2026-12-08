@@ -40,6 +40,9 @@
 - kentei.js：画面と進行（レベル別けいこ・道場モード・復習ノート・肝の一覧・出典）。記録は S.kentei に入る。
 - 正解は学習ポイントになる（1日15LPまで、完了ボーナスは1日3回まで）。5問以上で「今日のクイズ」「お世話」に数える。
 
+## オンライン交流サーバー（worker/）
+- 農場ゲームの提携・預託放牧・牛をゆずるを行う API（Cloudflare Workers + D1、無料枠）。コードは `worker/`（`src/index.js`・`schema.sql`・`wrangler.toml`）。Cloudflareダッシュボードの「Workers & Pages → 作成 → リポジトリをインポート」でこのリポジトリを選び、ルートディレクトリを `worker` にしてデプロイする（手順は `worker/README.md`）。サーバーに置くのは牧場ID・牧場名・Lv・称号・公開鍵・提携関係・移動中の牛データだけで、学習成績は置かない。表示されたURLを `data/farm.json` の `api` に入れると、アプリの交流がオンラインになる（空のあいだは「準備中」）。
+
 ## 同梱ライブラリ
 
 `vendor/qrcode.js`：qrcode-generator 1.4.4（Kazuhiko Arase、MIT License）。集計コードのQR表示に使用。
