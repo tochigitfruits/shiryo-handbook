@@ -2340,6 +2340,16 @@
    "no": "468",
    "ja": "あたり",
    "ready": true
+  },
+  "milk-truck-m": {
+   "no": "469",
+   "ja": "集乳車（中型）",
+   "ready": false
+  },
+  "milk-truck-l": {
+   "no": "470",
+   "ja": "集乳車（大型）",
+   "ready": false
   }
  }
 }

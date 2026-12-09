@@ -383,6 +383,7 @@ function viewHome() {
   V().innerHTML = `${ledgerPop()}
   ${KIDS ? '' : `<div class="search" style="position:static"><form id="qf"><input type="search" id="qq" placeholder="きかれたことを検索（例：WCS 水分）" enterkeyhint="search"></form></div>`}
   ${(f.net && f.net.gifts || []).length && apiBase() ? `<a class="card tap evcard evtop good major" href="#farm/gift"><div class="evhead">🎁 プレゼントが届きました！</div><div class="evbody"><span style="font-size:44px">🎁</span><div><div class="evtitle">${f.net.gifts.length}件 届いています</div><div class="small">${esc(f.net.gifts[0].m || '')}</div></div></div><div class="evgo">タップして受け取る →</div></a>` : ''}
+  ${f.pendingBreed === today() && canBreed(f.cow) ? `<a class="card tap evcard evtop good" href="#farm/breed/main" style="display:block;text-decoration:none;color:inherit"><b>💕 ${KIDS ? 'お父さん牛をえらびましょう' : '発情を見つけました。種雄牛を選びます'}</b><div class="small muted">今日のうちに決めます →</div></a>` : ''}
   ${eventCard()}
   ${scene()}
   <div class="card stat">
@@ -397,7 +398,7 @@ function viewHome() {
   </div>
   ${msgs.length ? `<div class="card ncard"><div class="nhead">📬 お知らせ（${msgs.length}件）</div>${msgs.map(m => `<div class="nrow">${esc(m)}</div>`).join('')}</div>` : ''}
   ${newYearCard()}
-  ${(() => { const iss = scaleIssues(); return iss.length ? `<a class="card tap evcard bad" href="#farm/shop" style="display:block;text-decoration:none;color:inherit">⚠️ 規模に対して足りない設備：${iss.map(r => esc(r.label)).join('、')}<div class="small muted">${esc(iss[0].why)}</div></a>` : ''; })()}
+  ${(() => { const iss = KIDS ? scaleIssues() : []; return iss.length ? `<a class="card tap evcard bad" href="#farm/shop" style="display:block;text-decoration:none;color:inherit">⚠️ 規模に対して足りない設備：${iss.map(r => esc(r.label)).join('、')}<div class="small muted">${esc(iss[0].why)}</div></a>` : ''; })()}
   ${f.corp && f.corp.kessan ? '<a class="card tap evcard bad" href="#farm/corp" style="display:block;text-decoration:none;color:inherit">📒 決算の時期です。会計ソフトで決算をしましょう（3問）→</a>' : ''}
   ${f.feedMode === 'manual' && (() => { const n = dailyNeed(); return f.stock.rough < n.r * 3 || f.stock.conc < n.c * 3; })() ? '<a class="say" href="#farm/feed" style="display:block;margin:8px 0;text-decoration:none">⚠️ 飼料の在庫が3日分を切っています。「🛒 飼料」で買い足しましょう</a>' : ''}
   ${f.ail ? `<a class="btn pri block big-btn" href="#farm/treat">🩺 手当てする（あと${f.ail.left}${KIDS ? '回' : '問'}）</a>`
@@ -471,6 +472,7 @@ function viewCare() {
   if (f.lastDay === t) { V().innerHTML = back() + `<div class="card">今日のお世話は済みました。${esc(f.today.sum || '')}</div>`; return; }
   if (!care || care.d !== t) {
     const c = f.cow;
+    if (KIDS && f.pendingBreed && f.pendingBreed !== t) { if (canBreed(c)) kidsBreed('hol'); else f.pendingBreed = null; }
     c.cyc = canBreed(c) ? c.cyc : 0;
     const estrus = canBreed(c) && (c.cyc % F.time.estrusCycle === 0);
     care = { d: t, estrus, step: 0, sign: null, signOK: null, feeds: {}, milk: [], milkOK: null, clean: null, brush: false, trim: false };
@@ -490,9 +492,8 @@ function viewCare() {
     ${care.signOK === false ? `<p class="small">正しくは「${esc(s.a)}」。</p>` : care.signOK && s.id === 'estrus' ? (KIDS ? '<p class="small">よく気づきました。お世話のあとで、獣医さんにお願いします。</p>' : '<p class="small">発情を見つけました。お世話のあとで種雄牛を選びます。</p>') : ''}
   </div>
   <div class="card"><h3 style="margin-top:0">② 給餌</h3>
-    ${KIDS ? '<p class="small">🌾 牛の体に合ったごはんを、えらんであげました。</p>' : f.fac.autofeeder ? '<p class="small">自動給餌機が、牛ごとのステージに合った配合で給餌します。</p>' : `<p class="small">群に分けて配合を選びます（群の中では同じ配合なので、ステージの違う牛は少し不利になります）。</p>${feedGroups().map(g => { const gi = groupInfo(g); const ch = care.feeds[g]; return `<div style="margin-top:8px"><b>${FGN[g]}</b>（${gi.cs.length}頭：${Object.entries(gi.ph).map(([l, n]) => `${esc(l)}${n}`).join('・')}）
-    ${F.feed.options.map(o => `<button class="btn opt ${ch === o.id ? (o.id === gi.best ? 'ok' : 'ng') : ''}" data-fd="${g}:${o.id}" ${ch ? 'disabled' : ''}>${esc(o.label)}</button>`).join('')}
-    ${ch ? `<p class="small">${ch === gi.best ? '⭕ ' : '△ この群には「' + esc(F.feed.options.find(o => o.id === gi.best).label) + '」が合います。'}${esc(gi.why)}</p>` : ''}</div>`; }).join('')}`}
+    ${KIDS ? '<p class="small">🌾 牛の体に合ったごはんを、えらんであげました。</p>' : f.fac.autofeeder ? '<p class="small">自動給餌機が、牛ごとのステージに合った配合で給餌します。</p>' : `<p class="small">群に分けて配合を選びます（群の中では同じ配合になります）。</p>${feedGroups().map(g => { const gi = groupInfo(g); const ch = care.feeds[g]; return `<div style="margin-top:8px"><b>${FGN[g]}</b>（${gi.cs.length}頭：${Object.entries(gi.ph).map(([l, n]) => `${esc(l)}${n}`).join('・')}）
+    ${F.feed.options.map(o => `<button class="btn opt ${ch === o.id ? 'pri' : ''}" data-fd="${g}:${o.id}">${esc(o.label)}</button>`).join('')}</div>`; }).join('')}`}
     <p class="muted small">在庫：粗飼料 ${Math.floor(f.stock.rough)}（品質 ${Math.round((f.stock.roughQ || 0) * 100)}）・配合 ${Math.floor(f.stock.conc)}。足りない分は購入（乾草 ${F.feed.price.hay}LP・配合 ${F.feed.price.conc}LP/頭日）。</p>
   </div>
   ${anyLact ? `<div class="card"><h3 style="margin-top:0">③ 搾乳</h3>
@@ -561,13 +562,22 @@ function finishCare() {
   spendF(cost, 'えさ代'); f.month.feedLp += cost; f.month.own += ownUse; f.month.all += roughNeed;
   const poor = f.debt > F.lp.debtCap;
   if (cost > 0.5) log.push(`飼料を${lpStr(cost)}分購入しました${poor ? '（つけが多く、安い飼料しか買えません）' : ''}`);
+  // 給与の見直しをしないまま続けると、牛の体に出る（起きてから原因を伝える）
+  if (!KIDS && !f.fac.autofeeder) { f.fmiss = f.fmiss || {}; const ids = F.feed.options.map(o => o.id);
+    feedGroups().forEach(g => { const gi = groupInfo(g); const ch = care.feeds[g];
+      if (ch === gi.best) { f.fmiss[g] = 0; return; }
+      const n = f.fmiss[g] = (f.fmiss[g] || 0) + 1; if (n !== 2 && !(n > 2 && n % 3 === 2)) return;
+      const dir = ids.indexOf(ch) - ids.indexOf(gi.best); gi.cs.forEach(c => { c.bcs = clamp(c.bcs + (dir < 0 ? -0.1 : 0.1), 2.0, 4.5); });
+      const lb = id => F.feed.options.find(o => o.id === id).label;
+      log.push(`⚠️ ${FGN[g]}の牛が${dir < 0 ? '痩せてきました' : '太ってきました'}。${n}日続けて「${lb(ch)}」を与えたためです。この群（${Object.entries(gi.ph).map(([l, k]) => `${l}${k}`).join('・')}）には「${lb(gi.best)}」が合っていました。${gi.why}${dir < 0 ? '' : '太りすぎは、分娩前後の病気のもとになります。'}`); }); }
   // 1頭ずつ1お世話日を進める
   const born = [];
-  let milkSum = 0;
+  let milkSum = 0; const mk = { pot: 0, n: 0, fs: 0, r: 0, comp: 0, br: 0, scc: 0 };
   all().forEach(c => {
     const fs = feedScoreFor(c) * (poor ? 0.6 : 1) * fedFrac;
     stepCow(c, fs, born, log);
     const kg = milkKg(c, fs, { milkOK: hasRobot() ? true : care.milkOK, heatOK: sg.id === 'heat' && care.signOK });
+    if (lactating(c)) { mk.n++; mk.pot += milkKg(c, 1, { milkOK: true, heatOK: sg.id === 'heat' }); mk.fs += fs; mk.r += F.feed.options.find(o => o.id === feedOf(c)).r; mk.comp += c.t.comp || 0; mk.br += { jer: 1.0, bs: 0.2 }[c.breed] || 0; mk.scc += c.scc; }
     const mm = f.ev.mods.milk; const kg2 = mm && f.careDays < mm.until ? kg * mm.mult : kg;
     c.milkToday = kg2; milkSum += kg2;
     if (lactating(c)) f.month.scc.push(c.scc);
@@ -603,19 +613,44 @@ function finishCare() {
   f.today = Object.assign(f.today, { d: t, happy: t, sum: milkSum > 0 ? `乳量 合計${r1(milkSum)}kg/日` : '' });
   monthRoll(); missionCheck(log);
   if (care.estrus && (care.signOK || f.fac.sensor) && canBreed(f.cow)) {
-    if (KIDS) {   // 子ども用：お父さん牛は自動でえらぶ
-      const s = sireById(f.sire) || F.sires[0]; spendF(s.price, '繁殖'); breed(f.cow, s, false, true); f.names[s.id] = s.name;
-      log.push(`💕 ${f.cow.name}が、お母さんになる準備ができました。獣医さんにお願いしました（${s.price}LP）。しばらくすると、おなかに赤ちゃんができたかどうかが分かります`);
-    } else { f.pendingBreed = t; if (!care.signOK) log.push('📡 センサーが発情を検知しました'); }
+    f.pendingBreed = t; if (!KIDS && !care.signOK) log.push('📡 センサーが発情を検知しました');
+    if (KIDS) log.push(`💕 ${f.cow.name}が、お母さんになる準備ができました。お父さん牛をえらびましょう`);
   }
   A.save();
   const r = care; care = null;
   V().innerHTML = back() + `<h2>お世話完了</h2>
+  ${milkSum > 0 ? truckCard(milkSum, mk, r) : ''}
   <div class="card"><div class="cow">${cowPic(f.cow, 'eat')}<div>${milkSum > 0 ? `<div class="big">${r1(milkSum)}kg</div><div class="muted small">今日の乳量（全頭・1日あたり）<br>` : `<div class="big">${STN[mainStage(f.cow)]}</div><div class="muted small">まだ搾乳する牛はいません<br>`}BCS ${f.cow.bcs.toFixed(2)}・乳質 ${F.sccLabel[f.cow.scc]}</div></div></div>
   ${log.map(l => `<div class="say" style="margin-top:6px">${esc(l)}</div>`).join('')}</div>
-  ${f.pendingBreed === t ? '<a class="btn pri block big-btn" href="#farm/breed/main">💕 発情を見つけました。種雄牛を選ぶ</a>' : ''}
+  ${f.pendingBreed === t ? `<a class="btn pri block big-btn" href="#farm/breed/main">${KIDS ? '💕 お父さん牛をえらぶ' : '💕 発情を見つけました。種雄牛を選ぶ'}</a>` : ''}
   <div class="row">${KIDS ? '<a class="btn pri" href="#farm/games">🎮 ゲームでポイントをかせぐ</a>' : '<a class="btn pri" href="#learn">クイズで学習ポイントを稼ぐ</a>'}<a class="btn" href="#farm">農場へ</a></div>`;
-  void r;
+  void r; window.scrollTo(0, 0);
+}
+/* 集乳車：お世話のあとに毎回来て、今日の出荷乳量を見せる（評価は大人用だけ） */
+function truckTier() { const n = all().length; return n <= 10 ? 0 : n <= 30 ? 1 : 2; }
+function truckKey() { return ['milk-truck', 'milk-truck-m', 'milk-truck-l'].slice(0, truckTier() + 1).reverse().find(k => asset(k)) || 'milk-truck'; }
+function truckCard(milkSum, mk, r) {
+  const tier = truckTier(); const m = mon(fToday());
+  let ev = '';
+  if (!KIDS && mk.n) {
+    const mark = v => ['△', '○', '◎'][v];
+    const ratio = mk.pot ? milkSum / mk.pot : 1; const v1 = ratio >= 0.97 ? 2 : ratio >= 0.9 ? 1 : 0;
+    const why = [];
+    if (!hasRobot() && r.milkOK === false) why.push('搾乳の手順');
+    if (mk.fs / mk.n < 0.9) why.push('配合が牛のステージに合っていない');
+    if ((f.stock.roughQ || 0.5) < 0.5) why.push('粗飼料の品質');
+    if ((m === 7 || m === 8) && !(f.fac.tunnel || f.fac.mist)) why.push('暑さ');
+    if (f.ail) why.push('主役の牛の不調');
+    const scc = Math.round(mk.scc / mk.n); const pf = F.sccFactor[scc]; const mp = (f.ev && f.ev.mods.milkPrice) || 1; const v2 = pf * mp >= 1 ? 2 : pf * mp >= 0.92 ? 1 : 0;
+    const fat = clamp(3.9 + 0.12 * mk.comp / mk.n + mk.br / mk.n + (mk.r / mk.n - 0.5) * 1.0 + ((f.stock.roughQ || 0.6) - 0.6) * 0.3 - ((m === 7 || m === 8) ? (f.fac.tunnel || f.fac.mist ? 0.05 : 0.2) : 0), 3.2, 5.4);
+    const v3 = fat >= 3.8 ? 2 : fat >= 3.5 ? 1 : 0;
+    ev = `<table class="tkev"><tr><th>乳量</th><td class="tm v${v1}">${mark(v1)}</td><td>1頭あたり ${r1(milkSum / mk.n)}kg（今の牛群で出せる量の${Math.round(ratio * 100)}%）${v1 < 2 && why.length ? `<br><span class="muted">下げた要因：${why.join('・')}</span>` : ''}</td></tr>
+      <tr><th>乳価</th><td class="tm v${v2}">${mark(v2)}</td><td>乳質「${esc(F.sccLabel[scc])}」で、乳代の係数 ×${r1(pf * mp * 100) / 100}${mp !== 1 ? '（今月は相場の変動あり）' : ''}${v2 < 2 ? '<br><span class="muted">搾乳の手順と牛床の清潔さで、体細胞数を下げると上がります</span>' : ''}</td></tr>
+      <tr><th>乳脂肪分</th><td class="tm v${v3}">${mark(v3)}</td><td>${fat.toFixed(2)}%${v3 < 2 ? `<br><span class="muted">${(m === 7 || m === 8) ? '夏は下がりやすい時期です。' : ''}粗飼料の割合と品質を上げると、乳脂肪分は上がります</span>` : ''}</td></tr></table>
+      <p class="muted small" style="margin:4px 0 0">ゲーム上の目安です。乳代は月末にまとめて入ります（今月の出荷 ${Math.round(f.month.milk)}kg）。</p>`;
+  }
+  return `<div class="card truckev"><div class="tkroad"><span class="tkcar t${tier}">${pic(truckKey(), '🚛', 'tkimg', '集乳車')}</span></div>
+    <div class="tkhead">🚛 集乳車が来ました</div><div class="tkbig">${r1(milkSum)}<small>kg</small></div><div class="muted small" style="text-align:center">今日の出荷乳量（搾乳牛 ${mk.n}頭）</div>${ev}</div>`;
 }
 function stepCow(c, fs, born, log) {
   const T = F.time;
@@ -1016,7 +1051,8 @@ function viewEventCore() {
   }
   V().innerHTML = back() + head + `<button class="btn pri block" id="ok">${['pos', 'later'].includes(e.type) ? '受け取る' : e.type === 'mini' ? 'わかった' : '対応する'}</button>`;
   const mit = !!(e.mit && f.fac[e.mit]) || (e.mitAny || []).some(k => f.fac[k]);
-  $('ok').onclick = () => finish(1, e.mit && !mit ? `「${F.shop.find(s => s.id === e.mit).label}」があれば被害を減らせます（設備から導入できます）。` : '');
+  const sc = e.scale && (F.scale || []).find(r => r.kind === e.scale && scaleIssues().includes(r));
+  $('ok').onclick = () => finish(1, sc ? `原因：今の頭数に対して「${sc.label}」がありませんでした。${sc.why}` : e.mit && !mit ? `「${F.shop.find(s => s.id === e.mit).label}」があれば被害を減らせます（設備から導入できます）。` : '');
 }
 /* 正月の初詣 */
 function newYearCard() {
@@ -1213,8 +1249,29 @@ function prospectF(dam, s) {
   const As = Object.assign({ [s.id]: 0 }, s.anc || {}); const Ad = Object.assign({ [dam.id]: 0 }, dam.anc || {});
   let Fi = 0; Object.keys(As).forEach(a => { if (a in Ad) Fi += Math.pow(0.5, As[a] + Ad[a] + 1); }); return Fi;
 }
+/* 子ども用：お父さん牛は「乳牛の子」か「肉用牛の子」かの2つからえらぶ */
+function kidsSires() {
+  const lv = farmLv(); const ok = F.sires.filter(s => s.lv <= lv);
+  const cur = sireById(f.sire);
+  return { hol: cur && cur.breed === 'hol' ? cur : ok.filter(s => s.breed === 'hol').slice(-1)[0] || F.sires[0], wag: ok.filter(s => s.beef).slice(-1)[0] || F.sires.find(s => s.beef) };
+}
+function kidsBreed(kind) {
+  const s = kidsSires()[kind]; spendF(s.price, '繁殖'); breed(f.cow, s, false, true); f.names[s.id] = s.name; f.pendingBreed = null;
+  f.msg.push(`💕 ${f.cow.name}のお父さん牛は「${s.name}」にきまりました（${s.price}LP）。しばらくすると、おなかに赤ちゃんができたかどうかが分かります`);
+  A.save();
+}
+function viewBreedKids() {
+  if (!(f.pendingBreed === today() && canBreed(f.cow))) { location.hash = '#farm'; return; }
+  const ks = kidsSires();
+  const card = (kind, emoji, img, ttl, txt) => `<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center">${pic(img, emoji, 'spr md', ttl)}<div style="flex:1"><b>${ttl}</b><div class="small">${txt}</div><div class="small muted">${esc(ks[kind].name)}・${ks[kind].price}LP</div></div></div><button class="btn pri block" data-k="${kind}">このお父さん牛にする（${ks[kind].price}LP）</button></div>`;
+  V().innerHTML = back() + `<h2>💕 お父さん牛をえらぶ</h2><p class="small">${esc(f.cow.name)}が、お母さんになる準備ができました。どんな子牛がほしいか、えらびましょう。</p>
+  ${card('hol', '🐄', 'sire-milk', 'ホルスタイン（乳牛）の子', '白と黒の乳牛の子が生まれます。メスなら牧場で育てて、大きくなったらミルクを出してくれます。')}
+  ${ks.wag ? card('wag', '🐂', 'sire-wagyu', '和牛（肉用牛）の子', 'お父さんが和牛の子が生まれます。お肉になる牛として育ててもらうために、大きくなったら出荷（売ること）して、ポイントになります。') : ''}
+  <p class="muted small">えらばないで次の日になると、ホルスタインのお父さん牛に自動できまります。</p>`;
+  V().querySelectorAll('[data-k]').forEach(b => b.onclick = () => { kidsBreed(b.dataset.k); location.hash = '#farm'; });
+}
 function viewBreed(mode) {
-  if (KIDS) { location.hash = '#farm'; return; }
+  if (KIDS) return viewBreedKids();
   const main = mode === 'main' && f.pendingBreed === today() && canBreed(f.cow);
   const lv = farmLv();
   const list = F.sires.filter(s => s.lv <= lv).concat(f.sires);
@@ -1257,7 +1314,7 @@ function viewShop() {
   const lv = farmLv();
   const iss = scaleIssues();
   V().innerHTML = back() + `<h2>🏗️ 設備・機械</h2>
-  <div class="card small"><b>規模と設備</b>：頭数が増えると、それに見合う設備が必要になります（堆肥の保管・搾乳・給餌・暑熱）。${iss.length ? `<br><span style="color:var(--red)">今足りないもの：${iss.map(r => esc(r.label)).join('、')}</span>` : '<br>今の規模に必要な設備はそろっています。'}<br><span class="muted">頭数の目安：10頭で堆肥舎（家畜排せつ物法）、搾乳牛6頭でパーラー、10頭でTMRミキサー、8頭で送風機、20頭で堆肥化施設</span></div><p class="small">💰 ${lpStr(f.lp)}${f.debt ? `（つけ ${lpStr(f.debt)}。返済が先です）` : ''}・牧場Lv${lv}</p>
+  ${KIDS ? '' : '<!--'}<div class="card small"><b>規模と設備</b>：頭数が増えると、それに見合う設備が必要になります（堆肥の保管・搾乳・給餌・暑熱）。${iss.length ? `<br><span style="color:var(--red)">今足りないもの：${iss.map(r => esc(r.label)).join('、')}</span>` : '<br>今の規模に必要な設備はそろっています。'}<br><span class="muted">頭数の目安：10頭で堆肥舎（家畜排せつ物法）、搾乳牛6頭でパーラー、10頭でTMRミキサー、8頭で送風機、20頭で堆肥化施設</span></div>${KIDS ? '' : '-->'}<p class="small">💰 ${lpStr(f.lp)}${f.debt ? `（つけ ${lpStr(f.debt)}。返済が先です）` : ''}・牧場Lv${lv}</p>
   ${(() => { let lastGrp = null; return F.shop.filter(s => !s.gift || (s.kind === 'fac' && f.fac[s.id])).map(s => {
     if (s.gift) return `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}</div></div><span class="badge b-ok">非売品</span></div>`;
     const owned = s.multi ? (f.fields.length - 1) >= s.multi : !!f.fac[s.id];
@@ -1266,7 +1323,7 @@ function viewShop() {
     const can = !owned && reqOk && f.lp >= cost && !f.debt;
     const loan = !owned && reqOk && f.corp && cost >= 2000 && !f.debt && f.lp >= Math.ceil(cost * 0.1);
     const head = s.grp !== lastGrp ? `<h3>${esc(s.grp || 'その他')}</h3>` : ''; lastGrp = s.grp;
-    const needed = scaleIssues().some(r => r.needAny[0] === s.id) && !owned;
+    const needed = KIDS && scaleIssues().some(r => r.needAny[0] === s.id) && !owned;
     return head + `<div class="card row" style="align-items:center;flex-wrap:nowrap;${reqOk || owned ? '' : 'opacity:.55'}">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}</div>${needed ? '<div class="small" style="color:var(--red)">⚠️ 今の規模では必要な設備です</div>' : ''}<div class="small"><b>${cost.toLocaleString()}LP</b>・牧場Lv${s.lv}〜${s.req ? `・要「${esc(F.shop.find(x => x.id === s.req).label)}」` : ''}</div></div>
     <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ${can ? 'pri' : ''}" data-b="${s.id}" ${can ? '' : 'disabled'}>${owned ? '導入済み' : '導入'}</button>${loan && !can ? `<button class="btn" data-loan="${s.id}">融資で導入</button>` : ''}</div></div>`;
   }).join(''); })()}`;
@@ -1366,52 +1423,230 @@ function mgmtScore(c) {
   const parts = { bcs: clamp(100 - 60 * Math.abs(c.bcs - tgt), 0, 100), coat: c.coat, hoof: c.hoof, scc: c.parity ? 100 - c.scc * 15 : 100, health: f.ail && c.main ? 60 : 100 };
   return { v: (parts.bcs * 0.35 + parts.coat * 0.2 + parts.hoof * 0.2 + parts.scc * 0.15 + parts.health * 0.1), parts };
 }
-let prep = null;
+/* ---------- 共進会：審査用の牛の絵（体型の特徴を形で描き分ける） ---------- */
+const SV = { O: '#4a3426', W: '#fffdf8', G: '#e6e1d8', B: '#2e2a28', P: '#f3a7b4', PD: '#e58a9b', H: '#6b5a4c' };
+const svTube = (d, w, fill) => `<path d="${d}" fill="none" stroke="${SV.O}" stroke-width="${w + 5}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const svE = q => clamp((1 - q) * 1.5, 0, 1);   // 欠点の強さ（0＝理想、1＝はっきりした欠点）
+function cowSvg(e, view) {
+  const x = e.x; const fat = clamp((e.bcs - 3.4) / 0.8, 0, 1); const thin = clamp((3.0 - e.bcs) / 0.5, 0, 1);
+  const sc = 0.9 + x.st * 0.13; const S = SV; const cid = 'cp' + e.no + view;
+  const dirt = e.coat < 55 ? (n => n.map(([a, b, r]) => `<ellipse cx="${a}" cy="${b}" rx="${r}" ry="${r * 0.7}" fill="#b08a5a" opacity=".55"/>`).join('')) : () => '';
+  const pat = (list) => list.map(([a, b, rx, ry, rot]) => `<ellipse cx="${a}" cy="${b}" rx="${rx}" ry="${ry}" transform="rotate(${rot || 0} ${a} ${b})" fill="${S.B}"/>`).join('');
+  const hoofL = 7 + (e.hoof < 60 ? (60 - e.hoof) / 60 * 7 : 0);
+  if (view === 'L' || view === 'R') {
+    const sag = svE(x.tl) * 11; const slope = 5 - svE(x.rp) * 11; const dp = x.dp;
+    const by = 147 + dp * 9 + fat * 5; const cy = 144 + dp * 5 + fat * 3; const neck = svE(x.ag);
+    const body = `M52,62 Q74,${62 - neck * 7} 94,78 Q146,${78 + sag * 2} 198,77 L243,${77 + slope} C253,${98 + slope} 250,126 236,141 L214,141 Q160,${by + 4} 108,${cy} Q${84 - fat * 4},${cy + 3 + fat * 4} ${77 - fat * 3},128 Q${62 - neck * 3},${110 + neck * 9} 50,92 Z`;
+    const ls = x.ls; const hkx = 240 + ls * 5, hky = 168 - ls * 2, ftx = 233 - ls * 8 + (ls < 0 ? -ls * 2 : 0);
+    const rear = dx => `M${232 + dx},132 L${hkx + dx},${hky} L${ftx + dx},203`;
+    const hoof = (fx, far) => `<path d="M${fx - hoofL - 2},210 Q${fx - hoofL - 2},202 ${fx - 2},201 L${fx + 7},201 L${fx + 8},210 Z" fill="${far ? '#57483c' : S.H}" stroke="${S.O}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const ub = 159 + svE(x.ud) * 19; const fa = svE(x.fa); const fx0 = 164 + fa * 24;
+    const udder = e.parity ? `<path d="M${fx0},${143 + fa * 2} Q${fx0 - 4 + fa * 2},${ub + 3 - (1 - fa) * 10} ${fx0 + 22},${ub} L226,${ub} Q241,${ub - 3} 238,138 Z" fill="${S.P}" stroke="${S.O}" stroke-width="3" stroke-linejoin="round"/>${[fx0 + 20, 222].map(tx => `<path d="M${tx},${ub - 1} l${-1 - svE(x.tp) * 3},8" stroke="${S.O}" stroke-width="7" stroke-linecap="round"/><path d="M${tx},${ub - 1} l${-1 - svE(x.tp) * 3},8" stroke="${S.PD}" stroke-width="3.5" stroke-linecap="round"/>`).join('')}`
+      : `<path d="M206,141 Q214,150 228,141 Z" fill="${S.P}" stroke="${S.O}" stroke-width="2.5"/>`;
+    const pt = [[[128, 96, 30, 20, -8], [192, 112, 26, 24, 10], [232, 88, 16, 13, 0], [74, 92, 13, 17, 20]], [[150, 88, 40, 16, 4], [108, 128, 18, 14, 0], [226, 118, 18, 22, -10], [70, 84, 12, 14, 10]], [[112, 100, 22, 26, 0], [176, 90, 24, 14, -6], [214, 124, 22, 16, 8], [236, 86, 10, 10, 0]]][e.look % 3];
+    const ribs = thin ? [150, 164, 178].map(rx => `<path d="M${rx},100 q-5,18 -2,34" fill="none" stroke="${S.O}" stroke-width="1.6" opacity="${0.35 + thin * 0.4}"/>`).join('') + `<path d="M192,84 q8,-3 12,4" fill="none" stroke="${S.O}" stroke-width="1.8" opacity=".7"/>` : '';
+    const g = `<g transform="translate(150 212) scale(${sc}) translate(-150 -212)">
+      ${svTube(`M119,138 L121,203`, 10, S.G)}${hoof(121, 1)}${svTube(rear(-15), 11, S.G)}${hoof(ftx - 15, 1)}
+      ${svTube(`M245,${80 + slope} C256,${104 + slope} 252,128 254,150`, 3, S.W)}<ellipse cx="254" cy="156" rx="5" ry="9" fill="${S.B}" stroke="${S.O}" stroke-width="2"/>
+      ${udder}
+      <clipPath id="${cid}"><path d="${body}"/></clipPath><path d="${body}" fill="${S.W}"/><g clip-path="url(#${cid})">${pat(pt)}${dirt([[224, 122, 12], [170, 140, 10], [130, 138, 8]])}</g>${ribs}<path d="${body}" fill="none" stroke="${S.O}" stroke-width="4" stroke-linejoin="round"/>
+      ${fat > 0.3 ? `<path d="M232,${80 + slope} q8,-5 12,2" fill="none" stroke="${S.O}" stroke-width="2"/>` : ''}
+      ${svTube(`M104,136 L104,203`, 11, S.W)}${hoof(104)}${svTube(rear(0), 12, S.W)}${hoof(ftx)}
+      ${e.coat < 55 ? `<ellipse cx="${hkx - 2}" cy="${hky + 8}" rx="5" ry="8" fill="#b08a5a" opacity=".6"/>` : ''}
+      <ellipse cx="60" cy="56" rx="11" ry="6" transform="rotate(-25 60 56)" fill="${S.B}" stroke="${S.O}" stroke-width="3"/>
+      <path d="M44,47 q2,-9 8,-6" fill="none" stroke="${S.O}" stroke-width="6" stroke-linecap="round"/><path d="M44,47 q2,-9 8,-6" fill="none" stroke="#e9dcc0" stroke-width="3" stroke-linecap="round"/>
+      <rect x="20" y="50" width="42" height="42" rx="13" fill="${S.W}" stroke="${S.O}" stroke-width="4"/><path d="M40,52 h10 a11,11 0 0 1 11,11 v10 q-12,4 -21,-6 z" fill="${S.B}"/>
+      <rect x="12" y="76" width="30" height="21" rx="9" fill="${S.P}" stroke="${S.O}" stroke-width="3.5"/><circle cx="19" cy="85" r="1.8" fill="${S.O}"/><circle cx="26" cy="85" r="1.8" fill="${S.O}"/><circle cx="44" cy="68" r="3" fill="${S.W}"/><circle cx="44" cy="68" r="2.2" fill="#1b1b1b"/>
+    </g>`;
+    return `<svg viewBox="0 0 300 226" class="jsvg">${view === 'R' ? `<g transform="translate(300 0) scale(-1 1)">${g}</g>` : g}</svg>`;
+  }
+  if (view === 'B') {
+    const bw = 56 + x.dp * 8 + fat * 7 - thin * 4; const hw = 38 + x.rw * 5 + fat * 3; const hi = svE(x.hk) * 13;
+    const leg = s => `M${100 + s * 35},134 L${100 + s * (35 - hi)},172 L${100 + s * (35 + hi * 0.5)},203`;
+    const uy = 108 + svE(x.rh) * 26; const uw = 12 + x.rw * 12; const ub = 161 + svE(x.ud) * 19; const cl = 1 - svE(x.cl); const tw = 9 + svE(x.tp) * 9;
+    const rump = `M${100 - hw},74 Q100,50 ${100 + hw},74 C${100 + hw + 8},100 147,124 142,142 L58,142 C53,124 ${100 - hw - 8},100 ${100 - hw},74 Z`;
+    const udder = e.parity ? `<path d="M${100 - uw},${uy} C${100 - uw - 14},${(uy + ub) / 2} 70,${ub} 86,${ub} Q97,${ub} 100,${ub - cl * 10} Q103,${ub} 114,${ub} C130,${ub} ${100 + uw + 14},${(uy + ub) / 2} ${100 + uw},${uy} Z" fill="${S.P}" stroke="${S.O}" stroke-width="3" stroke-linejoin="round"/><path d="M100,${uy + 8} L100,${ub - cl * 10}" stroke="${S.PD}" stroke-width="${1 + cl * 2.5}" opacity="${0.25 + cl * 0.75}" stroke-linecap="round"/>${[-1, 1].map(s => `<path d="M${100 + s * tw},${ub - 1} l${s * svE(x.tp) * 4},8" stroke="${S.O}" stroke-width="7" stroke-linecap="round"/><path d="M${100 + s * tw},${ub - 1} l${s * svE(x.tp) * 4},8" stroke="${S.PD}" stroke-width="3.5" stroke-linecap="round"/>`).join('')}`
+      : `<path d="M90,140 Q100,152 110,140 Z" fill="${S.P}" stroke="${S.O}" stroke-width="2.5"/>`;
+    const hoof = s => { const fx = 100 + s * (35 + hi * 0.5); return `<path d="M${fx - 9},210 Q${fx - 9},201 ${fx},200 Q${fx + 9},201 ${fx + 9},210 Z" transform="rotate(${s * hi * 1.6} ${fx} 205)" fill="${S.H}" stroke="${S.O}" stroke-width="2.5"/>`; };
+    const pt = [[[72, 96, 20, 26, 10], [128, 120, 16, 18, 0]], [[122, 92, 22, 20, -10], [70, 126, 14, 14, 0]], [[100, 70, 26, 12, 0], [136, 112, 12, 20, 0]]][e.look % 3];
+    return `<svg viewBox="0 0 200 226" class="jsvg"><g transform="translate(100 212) scale(${sc}) translate(-100 -212)">
+      <ellipse cx="100" cy="104" rx="${bw}" ry="44" fill="${S.G}" stroke="${S.O}" stroke-width="4"/>
+      ${udder}
+      <clipPath id="${cid}"><path d="${rump}"/></clipPath><path d="${rump}" fill="${S.W}"/><g clip-path="url(#${cid})">${pat(pt)}${dirt([[78, 128, 11], [126, 132, 9]])}</g><path d="${rump}" fill="none" stroke="${S.O}" stroke-width="4" stroke-linejoin="round"/>
+      ${thin ? `<path d="M${100 - hw + 4},78 q6,6 14,4 M${100 + hw - 4},78 q-6,6 -14,4" fill="none" stroke="${S.O}" stroke-width="1.8" opacity=".7"/>` : ''}
+      ${e.parity ? `<path d="M${100 - uw},${uy} Q100,${uy - 5} ${100 + uw},${uy}" fill="none" stroke="${S.O}" stroke-width="2.5"/>` : ''}
+      ${svTube(leg(-1), 13, S.W)}${svTube(leg(1), 13, S.W)}${hoof(-1)}${hoof(1)}
+      ${e.coat < 55 ? `<ellipse cx="${100 - 35 + hi}" cy="178" rx="5" ry="8" fill="#b08a5a" opacity=".6"/>` : ''}
+      ${svTube(`M100,58 C120,62 150,84 154,132`, 2, S.W)}<ellipse cx="154" cy="139" rx="4.5" ry="8" fill="${S.B}" stroke="${S.O}" stroke-width="2"/>
+    </g></svg>`;
+  }
+  // 前から
+  const bw = 48 + x.dp * 7 + fat * 7 - thin * 4; const cw = 15 + x.cw * 13 + fat * 2; const ki = svE(x.ff) * 7; const neck = svE(x.ag);
+  const leg = s => `M${100 + s * cw},140 L${100 + s * (cw - ki)},174 L${100 + s * (cw + ki * 0.6)},203`;
+  const hoof = s => { const fx = 100 + s * (cw + ki * 0.6); return `<path d="M${fx - 9},210 Q${fx - 9},201 ${fx},200 Q${fx + 9},201 ${fx + 9},210 Z" transform="rotate(${s * ki * 2.2} ${fx} 205)" fill="${S.H}" stroke="${S.O}" stroke-width="2.5"/>`; };
+  const chest = `M${100 - cw - 12},108 Q100,${92 - neck * 4} ${100 + cw + 12},108 L${100 + cw + 9},146 Q100,${160 + fat * 8} ${100 - cw - 9},146 Z`;
+  const pt = [[[100 - cw, 124, 12, 14, 0]], [[100 + cw, 120, 13, 16, 0]], [[100 - cw - 4, 112, 10, 10, 0], [100 + cw, 136, 9, 9, 0]]][e.look % 3];
+  return `<svg viewBox="0 0 200 226" class="jsvg"><g transform="translate(100 212) scale(${sc}) translate(-100 -212)">
+    <ellipse cx="100" cy="112" rx="${bw}" ry="44" fill="${S.G}" stroke="${S.O}" stroke-width="4"/>
+    ${svTube(leg(-1), 13, S.W)}${svTube(leg(1), 13, S.W)}${hoof(-1)}${hoof(1)}
+    <clipPath id="${cid}"><path d="${chest}"/></clipPath><path d="${chest}" fill="${S.W}"/><g clip-path="url(#${cid})">${pat(pt)}</g><path d="${chest}" fill="none" stroke="${S.O}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M${100 - 17 - neck * 5},78 L${100 - 20 - neck * 6},112 M${100 + 17 + neck * 5},78 L${100 + 20 + neck * 6},112" stroke="${S.O}" stroke-width="3" fill="none"/>
+    ${[-1, 1].map(s => `<ellipse cx="${100 + s * 34}" cy="50" rx="12" ry="6.5" transform="rotate(${s * -18} ${100 + s * 34} 50)" fill="${S.B}" stroke="${S.O}" stroke-width="3"/><path d="M${100 + s * 17},33 q${s * 3},-9 ${s * 8},-7" fill="none" stroke="${S.O}" stroke-width="6" stroke-linecap="round"/><path d="M${100 + s * 17},33 q${s * 3},-9 ${s * 8},-7" fill="none" stroke="#e9dcc0" stroke-width="3" stroke-linecap="round"/>`).join('')}
+    <rect x="73" y="32" width="54" height="50" rx="15" fill="${S.W}" stroke="${S.O}" stroke-width="4"/>
+    <path d="M75,48 a13,13 0 0 1 13,-14 h4 q4,22 -6,34 q-8,2 -11,-4 z M125,48 a13,13 0 0 0 -13,-14 h-4 q-4,22 6,34 q8,2 11,-4 z" fill="${S.B}"/>
+    <rect x="80" y="66" width="40" height="25" rx="11" fill="${S.P}" stroke="${S.O}" stroke-width="3.5"/><circle cx="93" cy="78" r="2" fill="${S.O}"/><circle cx="107" cy="78" r="2" fill="${S.O}"/>
+    <circle cx="86" cy="54" r="3.2" fill="${S.W}"/><circle cx="86" cy="54" r="2.4" fill="#1b1b1b"/><circle cx="114" cy="54" r="3.2" fill="${S.W}"/><circle cx="114" cy="54" r="2.4" fill="#1b1b1b"/>
+  </g></svg>`;
+}
+let prep = null; let showRun = null;
 function viewShow() {
+  if (showRun && showRun.done) showRun = null;
+  if (showRun) return showStage();
   const open = showWindow(); const L = F.show.levels[f.qual];
   if (!prep || prep.key !== showKey()) prep = { key: showKey(), done: {}, cow: f.cow.id };
   const cand = all().filter(c => c.sex === 'F' && c.breed !== 'f1' && stageOf(c) >= 1);
   if (cand.length && !cand.some(c => c.id === prep.cow)) prep.cow = cand[0].id;
-  const hist = f.shows.slice(-8).reverse();
+  const hist = f.shows.slice(-8).reverse(); const nDone = Object.keys(prep.done).length; const pc = cand.find(c => c.id === prep.cow);
   V().innerHTML = back() + `<h2>🏆 共進会</h2>
   <p class="small">年4回（${F.show.months.join('・')}月の1〜${F.show.lastDay}日）。審査は体型（体貌と骨格・肢蹄・乳用強健性・乳器）と、管理（BCS・毛づや・蹄・乳質）、当日の仕上げで決まります。</p>
   ${open ? `<div class="card"><b>${esc(L.label)} 開催中</b>（出品料 ${L.fee}LP）
     <label class="small">出品する牛</label><select id="sc">${cand.map(c => `<option value="${c.id}" ${prep.cow === c.id ? 'selected' : ''}>${esc(c.name)}（${c.parity ? '経産' : '未経産'}・${STN[stageOf(c)]}）</option>`).join('')}</select>
-    <p class="small" style="margin-top:8px">出品前の仕上げ</p><div class="row">${F.show.prep.map(([k, l, d]) => `<button class="btn ${prep.done[k] ? 'pri' : ''}" data-p="${k}" title="${esc(d)}">${pic(k, '✨', 'tiny')} ${esc(l)}</button>`).join('')}</div>
-    <button class="btn pri block" id="go" style="margin-top:8px" ${cand.length ? '' : 'disabled'}>出品する</button>${cand.length ? '' : '<p class="small">育成牛以上の雌牛が必要です。</p>'}</div>`
+    ${pc ? `<div class="prepstage ${nDone >= F.show.prep.length ? 'ready' : ''}">${cowSvg(showEntrant(pc, 0, nDone), 'L')}${nDone >= F.show.prep.length ? '<i>✨</i><i>✨</i><i>✨</i>' : ''}</div>` : ''}
+    <p class="small" style="margin-top:8px">出品前の仕上げ（${nDone}/${F.show.prep.length}）</p><div class="row">${F.show.prep.map(([k, l, d]) => `<button class="btn ${prep.done[k] ? 'pri' : ''}" data-p="${k}" title="${esc(d)}">${pic(k, '✨', 'tiny')} ${esc(l)}${prep.done[k] ? ' ✓' : ''}</button>`).join('')}</div>
+    ${hasItem('show-pro') ? '<p class="small">🎒 仕上げのアイテムを持っています。出品のときに使われます。</p>' : ''}
+    <p class="small ${nDone >= F.show.prep.length ? '' : 'muted'}">${nDone >= F.show.prep.length ? '✨ 準備が整いました。' : '仕上げをすると、当日の印象が上がります。'}</p>
+    <button class="btn pri block" id="go" style="margin-top:8px" ${cand.length ? '' : 'disabled'}>🚚 会場へ出発する（出品）</button>${cand.length ? '' : '<p class="small">育成牛以上の雌牛が必要です。</p>'}</div>`
     : `<div class="card small">次回は${nextShow()}です。${f.shows.some(s => s.key === showKey()) ? '今回は出品済みです。' : ''}出品できるのは ${esc(L.label)} です。</div>`}
   ${hist.length ? `<h3>これまでの成績</h3>${hist.map(h => `<div class="card small">${pic(F.show.prizeImg[h.p], '🎀', 'tiny')} ${h.key} ${esc(h.lv)} ${esc(h.cls)}：<b>${esc(h.cow)}</b> ${esc(F.show.prizes[h.p])}（${h.rank}位/${h.n}頭・${h.score}点）<br><span class="muted">${esc(h.cm)}</span></div>`).join('')}` : ''}`;
-  const sc = $('sc'); if (sc) sc.onchange = () => { prep.cow = sc.value; };
+  const sc = $('sc'); if (sc) sc.onchange = () => { prep.cow = sc.value; keep(viewShow); };
   V().querySelectorAll('[data-p]').forEach(b => b.onclick = () => { prep.done[b.dataset.p] = 1; keep(viewShow); });
   const go = $('go'); if (go) go.onclick = () => runShow(all().find(c => c.id === prep.cow) || f.cow, L);
+}
+/* 出品牛：体型の4区分（遺伝的な力）から、目で見える特徴を作る。x の各値は 1＝理想、0＝欠点が強い */
+const SHOW_FARMS = ['みどり牧場', 'あさひ牧場', '那須の丘牧場', 'さくら牧場', 'はるかぜ牧場', '大谷ファーム', '鬼怒川牧場', 'ひまわり牧場', '八溝ファーム', 'しらさぎ牧場', 'こもれび牧場', '日光ファーム', 'つばめ牧場', 'あおぞら牧場', '益子の里牧場', 'とちのき牧場'];
+const SHOW_NAMES = ['ルビー', 'マーガレット', 'スター', 'ダリア', 'リリー', 'ジュエル', 'アイリス', 'メロディ', 'クイーン', 'ローズ', 'エース', 'パール', 'デイジー', 'ノエル', 'ミント', 'サニー'];
+function showFeat(t, seed) {
+  const n = k => (hash(seed + k) - 0.5) * 0.26; const q = (v, k) => clamp(0.5 + v / 3.2 + n(k), 0, 1);
+  const lq = q(t.feet, 'ls');
+  return { st: q(t.frame, 'st'), tl: q(t.frame, 'tl'), rp: q(t.frame, 'rp'), dp: q(t.ds, 'dp'), ag: q(t.ds, 'ag'), cw: q(t.ds, 'cw'),
+    ud: q(t.udder, 'ud'), fa: q(t.udder, 'fa'), rh: q(t.udder, 'rh'), rw: q(t.udder, 'rw'), cl: q(t.udder, 'cl'), tp: q(t.udder, 'tp'),
+    hk: q(t.feet, 'hk'), ff: q(t.feet, 'ff'), lq, ls: (hash(seed + 'sg') < 0.5 ? -1 : 1) * svE(lq) };
+}
+function showEntrant(c, no, nPrep) {
+  return { no, own: true, name: c.name, farm: f.name || 'わたしの牧場', parity: c.parity, look: c.look || 1, t: c.t, x: showFeat(c.t, c.id), bcs: c.bcs, coat: c.coat, hoof: c.hoof, prep: nPrep };
+}
+function showRival(S, parity, i) {
+  const mgv = clamp(78 + gauss() * 8, 45, 100); const day = clamp(72 + gauss() * 9, 55, 100);
+  const g = clamp((S - 0.3 * mgv - 0.2 * day) / 0.5, 42, 100); const T = (g - 70) / 8; const w = F.show.weights;
+  const nz = { frame: gauss() * 0.45, feet: gauss() * 0.45, ds: gauss() * 0.45, udder: gauss() * 0.45 };
+  const off = Object.keys(nz).reduce((a, k) => a + w[k] * nz[k], 0) / 100; const t = {}; Object.keys(nz).forEach(k => { t[k] = T + nz[k] - off; });
+  const tgt = parity ? 3.375 : 3.125; const sd = 'R' + i + Math.round(S * 100);
+  const bcs = clamp(tgt + (hash(sd + 'b') < 0.5 ? -1 : 1) * (100 - mgv) / 60 * (0.4 + hash(sd + 'c') * 0.6), 2.4, 4.4);
+  return { no: 0, own: false, name: SHOW_NAMES[Math.floor(rnd() * SHOW_NAMES.length)], farm: '', parity, look: 1 + Math.floor(rnd() * 12), t, x: showFeat(t, sd), bcs,
+    coat: clamp(mgv + gauss() * 8, 20, 100), hoof: clamp(mgv + gauss() * 8, 20, 100), prep: day >= 85 ? 3 : day >= 72 ? 2 : day >= 62 ? 1 : 0, g, mg: mgv, day, score: Math.round((g * 0.5 + mgv * 0.3 + day * 0.2) * 10) / 10 };
 }
 function runShow(c, L) {
   spendF(L.fee, '共進会');
   const g = genScore(c); const mg = mgmtScore(c);
   const recent = Math.min(7, f.careLog.filter(d => SH.daysBetween(d, today()) <= 7).length);
-  const pro = useItem('show-pro');
-  const day = clamp(55 + recent * 4 + Object.keys(prep.done).length * 5 + (pro ? 15 : 0), 0, 100);
+  const pro = useItem('show-pro'); const nPrep = Object.keys(prep.done).length;
+  const day = clamp(55 + recent * 4 + nPrep * 5 + (pro ? 15 : 0), 0, 100);
   const score = Math.round((g * 0.5 + mg.v * 0.3 + day * 0.2) * 10) / 10;
-  const rivals = Array.from({ length: L.n }, () => L.mu + gauss() * L.sd);
-  const rank = 1 + rivals.filter(x => x > score).length; const n = L.n + 1;
+  const farms = A.shuffle(SHOW_FARMS.slice());
+  const rivals = Array.from({ length: L.n }, (_, i) => Object.assign(showRival(L.mu + gauss() * L.sd, c.parity ? 1 : 0, i), { farm: farms[i % farms.length] })).sort((a, b) => b.score - a.score);
+  const rank = 1 + rivals.filter(x => x.score > score).length; const n = L.n + 1;
   let p = rank === 1 ? 0 : rank === 2 ? 1 : rank / n <= 0.3 ? 2 : rank / n <= 0.6 ? 3 : rank / n <= 0.85 ? 4 : 5;
   const weak = [];
   const tr = [['frame', '体貌と骨格'], ['feet', '肢蹄'], ['ds', '乳用強健性'], ['udder', '乳器']].sort((a, b) => c.t[a[0]] - c.t[b[0]])[0];
   weak.push(`体型では${tr[1]}が課題。交配する種雄牛で改良を`);
   const mp = Object.entries(mg.parts).sort((a, b) => a[1] - b[1])[0];
   weak.push({ bcs: `BCS ${c.bcs.toFixed(2)}。${c.parity ? '経産は3.25〜3.5' : '未経産は3.0〜3.25'}を目安に給与を調整`, coat: '毛づやが不足。毎日のブラッシングと清潔な牛床を', hoof: '肢蹄の状態が不十分。定期的な削蹄を', scc: '乳質（体細胞）を下げる搾乳手順を', health: '体調を整えてから出品を' }[mp[0]]);
-  if (Object.keys(prep.done).length < 3) weak.push('当日の仕上げ（洗い・毛刈り・トップライン）で印象が変わります');
+  if (nPrep < 3) weak.push('当日の仕上げ（洗い・毛刈り・トップライン）で印象が変わります');
   const cm = (p <= 1 ? '堂々とした出品でした。' : '') + weak.slice(0, 2).join('。') + '。';
   f.shows.push({ key: showKey(), lv: L.label, cls: c.parity ? '経産の部' : '未経産の部', cow: c.name, p, rank, n, score, cm });
   earnF(F.show.prizeLp[p], '共進会');
   if (!c.prize || F.show.prizes.indexOf(c.prize) > p) c.prize = F.show.prizes[p];
   if (f.qual === 0 && p <= 2) { f.qual = 1; f.msg.push('次回から県共進会に出品できます'); }
   else if (f.qual === 1 && p <= 1) { f.qual = 2; f.msg.push('次回から全国共進会に出品できます'); }
-  A.save(); prep = null;
-  V().innerHTML = back('#farm/show', '共進会へ') + `<h2>${esc(L.label)} 審査結果</h2>
-  <div class="card" style="text-align:center">${pic(F.show.prizeImg[p], '🎀', 'spr lg', F.show.prizes[p])}<div class="big">${esc(F.show.prizes[p])}</div><div>${esc(c.name)}・${rank}位 / ${n}頭・${score}点（+${F.show.prizeLp[p]}LP）</div></div>
-  <div class="card small"><b>内訳</b><br>体型 ${Math.round(g)}・管理 ${Math.round(mg.v)}・当日の仕上げ ${Math.round(day)}<br><b>審査講評</b><br>${esc(cm)}</div>
-  <a class="btn block" href="#farm/card">記念カードを作る</a>`;
+  // くわしく見る5頭：自分の牛＋順位の散らばった4頭
+  const own = Object.assign(showEntrant(c, 0, nPrep + (pro ? 1 : 0)), { g, mg: mg.v, day, score });
+  const idx = [...new Set([0, Math.floor((L.n - 1) / 3), Math.floor((L.n - 1) * 2 / 3), L.n - 1])];
+  const ents = A.shuffle([own, ...idx.map(i => rivals[i])]); ents.forEach((e, i) => { e.no = i + 1; });
+  showRun = { step: 'parade', L: L.label, cls: c.parity ? '経産の部' : '未経産の部', n, ents, truth: ents.slice().sort((a, b) => b.score - a.score).map(e => e.no), pick: [], sel: ents.find(e => e.own).no, view: 'L', res: { p, rank, score, g, mg: mg.v, day, cm, cow: c.name } };
+  A.save(); prep = null; showStage();
+}
+const SHOW_VIEWS = [['L', '左から'], ['F', '前から'], ['R', '右から'], ['B', '後ろから']];
+const SHOW_TIPS = {
+  L: ['背線（背中の線）がまっすぐで強いか', '尻が腰角から坐骨へ、ゆるやかに下がっているか（坐骨が高いのは欠点）', '後ろ足の飛節の角度がほどよいか（曲がりすぎ＝曲飛、まっすぐすぎ＝直飛）', '乳房の底が飛節より上にあるか', '前乳房が腹になめらかについているか', '首が細く長く、体に深みがあるか'],
+  F: ['胸の幅があるか', '前足がまっすぐ平行に立っているか（つま先が外を向くのは欠点）', '体に深みと幅があるか'],
+  B: ['後乳房の付着が高く、幅が広いか', '乳房のまん中の溝（乳房の懸垂）がはっきりしているか', '乳頭が真下を向いているか', '飛節が内に寄っていないか（後ろ足が平行か）', '乳房の底が飛節より上にあるか'] };
+SHOW_TIPS.R = SHOW_TIPS.L;
+const SHOW_GOOD = { st: '体が大きく伸びがある', tl: '背線が強くまっすぐ', rp: '尻の角度がよい', dp: '体に深みがある', ag: '首が細く長く、鋭角性に富む', cw: '胸の幅が広い', ud: '乳房の底が高い', fa: '前乳房の付着が強い', rh: '後乳房の付着が高い', rw: '後乳房の幅が広い', cl: '乳房の懸垂が強い（溝がはっきり）', tp: '乳頭の配置がよい', hk: '後ろ足が平行でまっすぐ', ff: '前足がまっすぐ', lq: '飛節の角度がほどよい' };
+const SHOW_BAD = { st: '体が小さめ', tl: '背線がゆるい', rp: '坐骨が高く、尻の角度がよくない', dp: '体の深みが足りない', ag: '首が太く、鋭角性に欠ける', cw: '胸の幅がせまい', ud: '乳房が深い（底が飛節に近い）', fa: '前乳房の付着が弱い', rh: '後乳房の付着が低い', rw: '後乳房の幅がせまい', cl: '乳房の懸垂が弱い（溝が浅い）', tp: '乳頭が外を向く', hk: '飛節が内に寄る', ff: '前足のつま先が外を向く', lq: '' };
+function showComment(e) {
+  const ks = Object.keys(SHOW_GOOD).filter(k => e.parity || !['ud', 'fa', 'rh', 'rw', 'cl', 'tp'].includes(k)).sort((a, b) => e.x[b] - e.x[a]);
+  const best = ks.slice(0, 2).filter(k => e.x[k] >= 0.6).map(k => SHOW_GOOD[k]);
+  const worst = ks.slice(-2).reverse().filter(k => e.x[k] < 0.62).map(k => k === 'lq' ? (e.x.ls > 0 ? '飛節が曲がりすぎ（曲飛）' : '飛節がまっすぐすぎ（直飛）') : SHOW_BAD[k]);
+  const tgt = e.parity ? 3.375 : 3.125; const mgm = [];
+  if (Math.abs(e.bcs - tgt) > 0.4) mgm.push(e.bcs > tgt ? '太りぎみ' : 'やせぎみ'); if (e.coat < 55) mgm.push('毛づやと汚れ'); if (e.hoof < 60) mgm.push('蹄の伸び');
+  return `${best.length ? '長所：' + best.join('、') + '。' : ''}${worst.length ? '課題：' + worst.join('、') + '。' : ''}${mgm.length ? '管理：' + mgm.join('・') + '。' : ''}`;
+}
+const gr3 = v => v >= 80 ? '◎' : v >= 60 ? '○' : '△';
+function showStage() {
+  const R = showRun; const E = no => R.ents.find(e => e.no === no);
+  const tag = e => `<b class="zk ${e.own ? 'own' : ''}">${e.no}</b>`;
+  if (R.step === 'parade') {
+    V().innerHTML = `<h2>🏆 ${esc(R.L)} ${esc(R.cls)}</h2>
+    <div class="ring" id="ring">${pic('show-ring', '', 'ringbg', 'リング')}<span class="rjudge">${pic('judge', '🧑‍⚖️', 'rj', '審査員')}</span>
+      ${R.ents.map(e => `<span class="rcow" data-no="${e.no}">${cowSvg(e, 'L')}${tag(e)}</span>`).join('')}</div>
+    <div class="card small">出品牛が、リングの中をゆっくり歩いています。審査員は、歩く姿と立ち姿を見くらべて順位を決めます。<br>全${R.n}頭のうち、<b>ゼッケン${R.ents.map(e => e.no).join('・')}の5頭</b>（${tag(E(R.sel))}が${esc(R.res.cow)}）をくわしく見て、順位を予想してみましょう。</div>
+    <button class="btn pri block big-btn" id="nx">🔍 出品牛をくわしく見る</button>`;
+    const ring = $('ring'); const cows = [...ring.querySelectorAll('.rcow')]; const t0 = performance.now();
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const step = now => { if (!document.body.contains(ring)) return;
+      cows.forEach((el, i) => { const a = (still ? 0 : (now - t0) / 9000) * Math.PI * 2 + i * Math.PI * 2 / cows.length; const sx = Math.cos(a), sy = Math.sin(a);
+        el.style.left = (50 + sx * 23) + '%'; el.style.top = (66 + sy * 8) + '%'; el.style.zIndex = Math.round(50 + sy * 20);
+        el.style.transform = `translate(-50%,-78%) scale(${(0.86 + sy * 0.14).toFixed(3)})`; el.firstElementChild.style.transform = sy < 0 ? 'scaleX(-1)' : ''; });
+      if (!still) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    $('nx').onclick = () => { R.step = 'judge'; showStage(); };
+    return;
+  }
+  if (R.step === 'judge') {
+    const e = E(R.sel); const tgt = e.parity ? '3.25〜3.5' : '3.0〜3.25';
+    V().innerHTML = `<h2>🔍 出品牛を見る</h2>
+    <div class="row jchips">${R.ents.map(x => `<button class="btn ${x.no === R.sel ? 'pri' : ''}" data-e="${x.no}">${tag(x)}</button>`).join('')}</div>
+    <div class="card jview"><div class="small"><b>ゼッケン${e.no}　${esc(e.name)}</b>${e.own ? '（あなたの牛）' : `　<span class="muted">${esc(e.farm)}</span>`}</div>
+      <div class="jstage">${cowSvg(e, R.view)}</div>
+      <div class="row jv">${SHOW_VIEWS.map(([k, l]) => `<button class="btn ${R.view === k ? 'pri' : ''}" data-v="${k}">${l}</button>`).join('')}</div>
+      <div class="small">BCS ${e.bcs.toFixed(2)}<span class="muted">（目安 ${tgt}）</span>・毛づや ${gr3(e.coat)}・蹄 ${gr3(e.hoof)}・仕上げ ${'✨'.repeat(Math.min(4, e.prep)) || 'なし'}</div>
+      ${e.parity ? '' : `<div class="small">未経産牛は乳房がまだ小さいので、乳器は血統の評価で見ます：<b>${gr3(50 + (e.t.udder || 0) * 20)}</b></div>`}
+      <details class="small"><summary><b>${SHOW_VIEWS.find(v => v[0] === R.view)[1]}見るポイント</b></summary><ul style="margin:4px 0;padding-left:1.3em">${SHOW_TIPS[R.view].filter(t => e.parity || !/乳房|乳頭/.test(t)).map(t => `<li>${t}</li>`).join('')}</ul></details></div>
+    <div class="card"><b>順位を予想する</b><div class="small muted">1位だと思う牛から順にタップします。配点は 体型50・管理30・当日の仕上げ20 です。</div>
+      <div class="jpick">${R.ents.map(x => { const k = R.pick.indexOf(x.no); return `<button class="jp ${k >= 0 ? 'on' : ''}" data-pk="${x.no}">${cowSvg(x, 'L')}${tag(x)}${k >= 0 ? `<em>${k + 1}位</em>` : ''}</button>`; }).join('')}</div>
+      <div class="row"><button class="btn" id="rs" ${R.pick.length ? '' : 'disabled'}>やり直す</button><button class="btn pri" id="ok" ${R.pick.length === R.ents.length ? '' : 'disabled'}>この予想で審査結果を見る</button></div>
+      <button class="btn block" id="skip" style="margin-top:6px">予想しないで結果を見る</button></div>`;
+    V().querySelectorAll('[data-e]').forEach(b => b.onclick = () => { R.sel = Number(b.dataset.e); keep(showStage); });
+    V().querySelectorAll('[data-v]').forEach(b => b.onclick = () => { R.view = b.dataset.v; keep(showStage); });
+    V().querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { const no = Number(b.dataset.pk); if (R.pick.includes(no)) R.pick = R.pick.filter(x => x !== no); else R.pick.push(no); R.sel = no; keep(showStage); });
+    $('rs').onclick = () => { R.pick = []; keep(showStage); };
+    $('ok').onclick = () => { R.step = 'result'; showStage(); };
+    $('skip').onclick = () => { R.pick = []; R.step = 'result'; showStage(); };
+    return;
+  }
+  R.done = true; const r = R.res; const hits = R.pick.length ? R.truth.filter((no, i) => R.pick[i] === no).length : 0;
+  const bonus = R.pick.length ? hits * 2 + (hits === R.ents.length ? 5 : 0) : 0;
+  if (bonus && !R.paid) { earn(bonus, '審査の予想'); R.paid = true; A.save(); }
+  V().innerHTML = back('#farm/show', '共進会へ') + `<h2>${esc(R.L)} 審査結果</h2>
+  <div class="card" style="text-align:center">${pic(F.show.prizeImg[r.p], '🎀', 'spr lg', F.show.prizes[r.p])}<div class="big">${esc(F.show.prizes[r.p])}</div><div>${esc(r.cow)}・${r.rank}位 / ${R.n}頭・${r.score}点（+${F.show.prizeLp[r.p]}LP）</div></div>
+  <div class="card small"><b>内訳</b><br>体型 ${Math.round(r.g)}・管理 ${Math.round(r.mg)}・当日の仕上げ ${Math.round(r.day)}<br><b>審査講評</b><br>${esc(r.cm)}</div>
+  <h3>くわしく見た5頭の序列</h3>
+  ${R.pick.length ? `<div class="card small">あなたの予想は <b>${hits}頭</b> の順位が当たりました${bonus ? `（+${bonus}LP）` : ''}。${hits === R.ents.length ? '完ぺきです。審査員と同じ目を持っています。' : hits >= 3 ? 'よく見えています。' : '講評を読んで、もう一度 絵を見くらべてみましょう。'}</div>` : ''}
+  ${R.truth.map((no, i) => { const e = E(no); const pk = R.pick.indexOf(no); return `<div class="card jres ${e.own ? 'own' : ''}"><div class="jrl">${cowSvg(e, 'L')}</div><div class="small" style="flex:1"><b>${i + 1}位</b> ${tag(e)} ${esc(e.name)}${e.own ? '（あなたの牛）' : ''}　<b>${e.score}点</b>${R.pick.length ? `　<span class="${pk === i ? 'hit' : 'miss'}">予想 ${pk + 1}位${pk === i ? ' ⭕' : ''}</span>` : ''}<br><span class="muted">体型 ${Math.round(e.g)}・管理 ${Math.round(e.mg)}・仕上げ ${Math.round(e.day)}</span><br>${esc(showComment(e))}</div></div>`; }).join('')}
+  <div class="row"><button class="btn" id="again">🔍 もう一度 絵を見る</button><a class="btn" href="#farm/card">記念カードを作る</a></div>
+  <a class="btn pri block" id="done" href="#farm">農場へもどる</a>`;
+  $('again').onclick = () => { R.step = 'judge'; showStage(); };
+  $('done').onclick = () => { showRun = null; };
 }
 
 /* ---------- LINEで送る ---------- */
@@ -1963,7 +2198,7 @@ function viewMap() {
     ${outCows.length > 14 ? `<span class="fm-tag fs-more">ほか${outCows.length - 14}頭</span>` : ''}${(f.away || []).length ? `<span class="fm-tag fs-away">🚚 預託中 ${f.away.length}頭</span>` : ''}
     ${at('gate', '🚪', 10, 91.5, 11)}${f.corp ? at('corp-sign', '🏢', 2, 91, 8) : ''}
     ${has('dairy-plant') ? fa('dairy-plant', 26, 100, 15) : ''}${has('shop') ? fa('shop', 42, 100, 14) : ''}${has('cafe') ? fa('cafe', 57, 100, 14) : ''}${has('tourist') ? fa('tourist', 72, 100, 16) : ''}
-    <span class="fo truck" style="top:${92 - 9 * K}%;width:9%;z-index:92">${pic('milk-truck', '🚛', 'msi', '集乳車')}</span>
+    <span class="fo truck" style="top:${(92 - [9, 12, 15][truckTier()] * K).toFixed(1)}%;width:${[9, 12, 15][truckTier()]}%;z-index:92">${pic(truckKey(), '🚛', 'msi', '集乳車')}</span>
   </div>`;
   const indoor = `<div class="fmap in">
     <div class="fm-roof">${Array.from({ length: nFan }, () => sp('fan', 'sm spin')).join('')}${has('mist') ? sp('mist', 'sm') : ''}${has('tunnel') ? sp('tunnel', 'sm') : ''}${nFan || has('mist') ? '' : '<span class="fm-tag">送風機などを設置するとここに付きます</span>'}</div>
@@ -2041,8 +2276,8 @@ function viewReport() {
   const ci = ints.length ? Math.round(ints.reduce((a, b) => a + b, 0) / ints.length) : null;
   const rows = [cur, ...f.reports];
   V().innerHTML = back() + `<h2>📈 経営レポート</h2>
-  <div class="card small">今月の正解 <b>${mo.q || 0}</b>問。設備の収入は ${F.lp.incomeQ}問で満額、乳代ボーナスも正解が少ないと減ります（学ぶほど経営が回ります）。</div>
-  <div class="card small"><b>🐄 牛群検定の力</b>（合格したレベルの効果）<br>${window.KENTEI_UI ? KENTEI_UI.effects.map((e, i) => i ? `<span style="${kl(i) ? '' : 'opacity:.45'}">${kl(i) ? '✅' : '⬜'} Lv.${i} ${esc(e)}</span>` : '').filter(Boolean).join('<br>') : ''}<br><a href="#learn/k">道場へ →</a></div>
+  ${KIDS ? `<div class="card small">今月 ゲームでかせいだポイント <b>${mo.q || 0}</b>。ゲームをがんばった月ほど、設備の収入と乳代ボーナスが ふえます。</div>` : `<div class="card small">今月の正解 <b>${mo.q || 0}</b>問。設備の収入は ${F.lp.incomeQ}問で満額、乳代ボーナスも正解が少ないと減ります（学ぶほど経営が回ります）。</div>
+  <div class="card small"><b>🐄 牛群検定の力</b>（合格したレベルの効果）<br>${window.KENTEI_UI ? KENTEI_UI.effects.map((e, i) => i ? `<span style="${kl(i) ? '' : 'opacity:.45'}">${kl(i) ? '✅' : '⬜'} Lv.${i} ${esc(e)}</span>` : '').filter(Boolean).join('<br>') : ''}<br><a href="#learn/k">道場へ →</a></div>`}
   <div class="card small">平均分娩間隔：${ci ? ci + '日' : 'データなし'}・飼料在庫：粗飼料 ${Math.floor(f.stock.rough)}／配合 ${Math.floor(f.stock.conc)}・圃場 ${f.fields.length}枚</div>
   <div class="tw"><table><tr><th>月</th><th class="num">出荷乳量</th><th class="num">飼料費</th><th class="num">自給率</th><th>乳質</th><th class="num">分娩</th><th class="num">収入</th><th class="num">支出</th></tr>
   ${rows.map(r => `<tr><td>${esc(r.m)}</td><td class="num">${r.milk}kg</td><td class="num">${r.feed}</td><td class="num">${r.self}%</td><td>${F.sccLabel[r.scc]}</td><td class="num">${r.calv}</td><td class="num">${r.inLp}</td><td class="num">${r.outLp}</td></tr>`).join('')}</table></div>

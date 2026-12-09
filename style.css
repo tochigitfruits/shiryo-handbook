@@ -299,3 +299,41 @@ table.sheet{border-collapse:collapse;width:100%;font-size:13px;font-variant-nume
 .lhead{font-size:12px;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:3px}
 .lrow{display:flex;justify-content:space-between;font-size:12px;line-height:1.7}
 .lrow b{font-weight:600}
+/* 共進会：審査用の牛の絵・リング・順位予想 */
+.jsvg{width:100%;height:auto;display:block}
+.zk{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;border-radius:6px;background:#fff;color:#333;border:2px solid #4a3426;font-size:12px;line-height:1}
+.zk.own{background:#ffd95a}
+.prepstage{position:relative;max-width:260px;margin:8px auto 0;background:#fff;border-radius:12px;padding:4px}
+.prepstage i{position:absolute;font-style:normal;font-size:18px;animation:twk 1.6s ease-in-out infinite}
+.prepstage i:nth-of-type(1){left:8%;top:10%}.prepstage i:nth-of-type(2){right:10%;top:22%;animation-delay:.5s}.prepstage i:nth-of-type(3){left:46%;top:2%;animation-delay:1s}
+@keyframes twk{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.ring{position:relative;width:100%;aspect-ratio:4/3;background:linear-gradient(#cfe6f5 0 34%,#b9d9a6 34%);border-radius:14px;overflow:hidden;margin-bottom:8px}
+.ring .ringbg{position:absolute;left:2%;top:3%;width:96%;height:auto}
+.ring .rjudge{position:absolute;left:50%;top:64%;width:13%;transform:translate(-50%,-80%);z-index:50}
+.ring .rjudge .rj{width:100%;height:auto;display:block}
+.ring .rcow{position:absolute;width:24%;will-change:left,top,transform}
+.ring .rcow .zk{position:absolute;left:50%;top:-6px;transform:translateX(-50%)}
+.jchips .btn{padding:6px 8px;min-width:44px}
+.jstage{background:#fff;border-radius:12px;margin:6px auto;padding:4px;display:flex;justify-content:center}
+.jstage .jsvg{height:230px;width:auto;max-width:100%}
+.jv .btn{flex:1;padding:8px 4px}
+.jpick{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}
+.jp{position:relative;background:#fff;border:2px solid var(--line,#ccc);border-radius:10px;padding:2px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
+.jp.on{border-color:var(--green,#3a7d44);background:#eef8ee}
+.jp em{position:absolute;right:-2px;top:-6px;background:var(--green,#3a7d44);color:#fff;font-style:normal;font-size:11px;border-radius:8px;padding:1px 5px}
+.jres{display:flex;gap:8px;align-items:center}.jres.own{outline:2px solid #ffd95a}
+.jres .jrl{width:96px;flex:none;background:#fff;border-radius:8px}
+.jres .hit{color:var(--green,#3a7d44);font-weight:700}.jres .miss{color:var(--sub,#888)}
+/* 集乳車 */
+.truckev{overflow:hidden}
+.tkroad{position:relative;height:84px;border-bottom:3px solid #9aa39a;margin-bottom:6px}
+.tkcar{position:absolute;bottom:-4px;right:8%;animation:tkin 1.6s cubic-bezier(.2,.7,.2,1) both}
+.tkcar.t0{width:96px}.tkcar.t1{width:128px}.tkcar.t2{width:160px}
+.tkcar .tkimg{width:100%;height:auto;display:block}.tkcar .tkimg.emo{font-size:56px}
+@keyframes tkin{from{transform:translateX(-120vw)}to{transform:none}}
+.tkhead{text-align:center;font-weight:700}
+.tkbig{text-align:center;font-size:44px;font-weight:800;line-height:1.1}.tkbig small{font-size:18px;margin-left:2px}
+.tkev{width:100%;margin-top:8px;border-collapse:collapse;font-size:13px}
+.tkev th{text-align:left;white-space:nowrap;padding:5px 4px;vertical-align:top}.tkev td{padding:5px 4px;border-top:1px solid var(--line,#ddd);vertical-align:top}
+.tkev .tm{font-size:18px;font-weight:800;width:1.6em;text-align:center}.tkev .v2{color:var(--green,#3a7d44)}.tkev .v1{color:#c98a00}.tkev .v0{color:var(--red,#c0392b)}
+@media (prefers-reduced-motion:reduce){.tkcar,.prepstage i{animation:none}}

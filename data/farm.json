@@ -2198,6 +2198,60 @@
    }
   },
   {
+   "id": "sc-mastitis",
+   "type": "neg",
+   "scale": "milking",
+   "w": 4,
+   "img": "bucket-milker",
+   "emoji": "🪣",
+   "title": "乳房炎が続けて出ました",
+   "text": "搾乳に時間がかかりすぎて、手順が乱れ、搾り残しも出ています。乳房炎の牛が続けて出て、治療と乳の廃棄で損が出ました。",
+   "eff": {
+    "lpLv": -8,
+    "milk": [
+     0.9,
+     3
+    ]
+   }
+  },
+  {
+   "id": "sc-feed",
+   "type": "neg",
+   "scale": "feeding",
+   "w": 4,
+   "img": "trough-full",
+   "emoji": "🌾",
+   "title": "食い負けする牛が出ました",
+   "text": "給餌のたびに配合がばらつき、強い牛ばかりが食べています。弱い牛が食い負けして痩せ、乳量が落ちました。",
+   "eff": {
+    "milk": [
+     0.92,
+     3
+    ]
+   }
+  },
+  {
+   "id": "sc-heat",
+   "type": "neg",
+   "scale": "heat",
+   "m": [
+    7,
+    8
+   ],
+   "w": 5,
+   "img": "heat-stress",
+   "emoji": "🥵",
+   "title": "暑さで牛がへばりました",
+   "text": "牛舎に熱がこもり、牛が口を開けて息をしています。食べる量が減って、乳量が大きく落ちました。",
+   "eff": {
+    "lpLv": -5,
+    "milk": [
+     0.85,
+     3
+    ]
+   }
+  },
+  {
    "id": "fam-class",
    "type": "family",
    "w": 2,

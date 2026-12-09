@@ -496,6 +496,8 @@ N = [
  ("kids-relief", "近所の助け合い", "friendly Japanese neighbor farmers and a JA staff member bringing hay bales and feed bags to help a small dairy farm, warm smiles"),
  ("kids-guest", "預かった牛", "a Holstein cow wearing a small travel flag ribbon arriving at a new farm gate, being greeted by another smiling cow"),
  ("kids-prize", "あたり", "an open gift box with a golden star popping out, ribbons and confetti, a small cow face sticker on the box"),
+ ("milk-truck-m", "集乳車（中型）", "a medium-size milk collection tanker truck with a longer stainless tank and two rear axles, side view facing left, Japanese style, no text"),
+ ("milk-truck-l", "集乳車（大型）", "a large milk collection tanker lorry, a tractor unit pulling a long stainless tank semi-trailer, side view facing left, Japanese style, no text"),
 ]
 for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N):
     for k, ja, en in grp:
