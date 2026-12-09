@@ -777,10 +777,18 @@ const calYear = y => y - Number(f.cal.base.slice(0, 4)) + 1;
 function viewHonors() {
   const h = f.honors;
   const list = [h.nogyoshi && `🎖️ 農業士（${esc(h.nogyoshi)} 認定）`, h.award && `🏆 とちぎ元気大賞（${esc(h.award)}）`, h.emperor && `🏅 天皇杯（${esc(h.emperor)}）`].filter(Boolean);
+  const shows = (f.shows || []).slice().sort((a, b) => a.p - b.p || (a.key < b.key ? 1 : -1));
+  const cnt = {}; shows.forEach(x => { cnt[x.p] = (cnt[x.p] || 0) + 1; });
+  const any = list.length || shows.length;
   V().innerHTML = back('#farm/corp', '経営へ') + `<h2>🎖️ 認定・表彰</h2>
-  <div class="card">${list.length ? list.join('<br>') : '<p class="small muted">まだありません。良い経営と地域への貢献を続けていると、ある日知らせが届くかもしれません。</p>'}</div>
-  ${(h.genkiLog || []).length ? `<div class="card small"><b>元気な農業コンクール</b><br>${h.genkiLog.map(x => `${x.y}年目：${esc(x.res)}`).join('<br>')}</div>` : ''}
-  <p class="muted small">${esc(F.honorsCfg.note)}</p>`;
+  ${list.length ? `<div class="card">${list.join('<br>')}</div>` : ''}
+  ${shows.length ? `<div class="card"><b>🏆 共進会の入賞</b>
+    <div class="small" style="margin:4px 0 6px">${Object.keys(cnt).sort().map(p => `${pic(F.show.prizeImg[p], '🎀', 'tiny')} ${esc(F.show.prizes[p])} ${cnt[p]}回`).join('　')}</div>
+    ${shows.slice(0, 12).map(x => `<div class="small">${pic(F.show.prizeImg[x.p], '🎀', 'tiny')} <b>${esc(F.show.prizes[x.p])}</b>　${esc(x.lv)}・${esc(x.cls)}　${esc(x.cow)}</div>`).join('')}
+    ${shows.length > 12 ? `<div class="small muted">ほか${shows.length - 12}回</div>` : ''}</div>` : ''}
+  ${any ? '' : '<div class="card"><p class="small muted">まだありません。</p></div>'}
+  ${(h.genkiLog || []).length ? `<div class="card small"><b>これまでの応募の結果</b><br>${h.genkiLog.map(x => `${x.y}年目：${esc(x.res)}`).join('<br>')}</div>` : ''}
+  ${list.length ? `<p class="muted small">${esc(F.honorsCfg.note)}</p>` : ''}`;
 }
 
 
@@ -1998,7 +2006,7 @@ function viewCorp() {
     <div class="card small"><b>融資</b>（設備の画面で 2,000LP 以上の設備を「融資で導入」できます）<br>${f.loans.length ? f.loans.map(l => `${esc(l.label)}：毎月${l.monthly}LP・残り${l.left}か月`).join('<br>') : '返済中の融資はありません'}</div>
     <p class="muted small">${esc(C2.note)}</p>`}
   <a class="btn block" href="#farm/report">📈 経営レポート</a>
-  <a class="btn block" href="#farm/honors" style="margin-top:6px">🎖️ 認定・表彰（農業士・元気な農業コンクール・天皇杯）</a>`;
+  <a class="btn block" href="#farm/honors" style="margin-top:6px">🎖️ 認定・表彰</a>`;
   const go = $('go'); if (go) go.onclick = () => {
     if (!confirm('法人化します。毎月の固定費がかかり、個人経営には戻せません。よろしいですか？')) return;
     spend(C2.setup); f.corp = { since: today(), staff: 0, acct: $('ac').value, kessan: null }; f.msg.push('🏛️ 法人化しました。社会保険の手続きと、毎月の固定費が始まります'); A.save(); location.hash = '#farm';
