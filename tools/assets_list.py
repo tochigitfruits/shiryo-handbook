@@ -367,7 +367,7 @@ Lx = [
  ("cow-preg-spring", "主役・春（初妊牛）", "a young pregnant Holstein heifer with a slightly rounded belly, black-and-white patches, with cherry blossom petals floating around and a small flower on the head"),
  ("cow-preg-summer", "主役・夏（初妊牛）", "a young pregnant Holstein heifer with a slightly rounded belly, black-and-white patches, wearing a small straw hat, a sunflower nearby"),
  ("cow-preg-autumn", "主役・秋（初妊牛）", "a young pregnant Holstein heifer with a slightly rounded belly, black-and-white patches, with red and orange maple leaves around"),
- ("cow-preg-winter", "主役・冬（初妊牛）", "a young pregnant Holstein heifer with a slightly rounded belly, black-and-white patches, wearing a red knitted scarf, a few snowflakes around"),
+ ("cow-preg-winter", "主役・冬（初妊牛）", "a young pregnant Holstein heifer standing naturally on exactly four legs (side view, not upright, no raised front legs), slightly rounded belly, black-and-white patches, wearing a red knitted scarf, a few snowflakes around"),
  ("cow-elite-spring", "主役・春（高能力牛）", "a large, elegant, high-producing Holstein cow with a big well-attached udder and a small gold star mark floating above her head, black-and-white patches, with cherry blossom petals floating around and a small flower on the head"),
  ("cow-elite-summer", "主役・夏（高能力牛）", "a large, elegant, high-producing Holstein cow with a big well-attached udder and a small gold star mark floating above her head, black-and-white patches, wearing a small straw hat, a sunflower nearby"),
  ("cow-elite-autumn", "主役・秋（高能力牛）", "a large, elegant, high-producing Holstein cow with a big well-attached udder and a small gold star mark floating above her head, black-and-white patches, with red and orange maple leaves around"),
