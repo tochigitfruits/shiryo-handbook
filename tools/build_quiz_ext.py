@@ -50,16 +50,16 @@ for fp in sorted((ROOT / "tools" / "facts").glob("*.txt")):
             if len(others) >= 3:
                 o3 = rnd.sample(others, 3)
                 # ④ 誤っているものを選ぶ（この事実だけ誤りにする）
-                add("w", lv=min(3, f["lv"] + 1), q=f"次のうち、{sn}の内容と合わないものは？", c=[Fz] + [g["st"].replace("{}", g["ch"][0]) for g in o3], a=0, ex=f"正しくは「{ok}」。" + f["ex"])
+                add("w", lv=min(3, f["lv"] + 1), q="次のうち、誤っているものは？", c=[Fz] + [g["st"].replace("{}", g["ch"][0]) for g in o3], a=0, ex=f"正しくは「{ok}」。" + f["ex"])
                 # ⑤ 正しいものを選ぶ（この事実だけ正しくする）
                 o3b = rnd.sample(others, 3)
-                add("r", lv=min(3, f["lv"] + 1), q=f"次のうち、{sn}の内容と合うものは？", c=[T] + [g["st"].replace("{}", g["ch"][1]) for g in o3b], a=0)
+                add("r", lv=min(3, f["lv"] + 1), q="次のうち、正しいものは？", c=[T] + [g["st"].replace("{}", g["ch"][1]) for g in o3b], a=0)
         if f["topic"]:
             # ⑥ 答えから問う（答え側を問題にする）。同じ資料の、答えが異なる題目を誤答にする
             cand = [g for g in facts if g is not f and g["topic"] and g["ch"][0] != ok and g["topic"] != f["topic"]]
             if len(cand) >= 3:
                 o3 = rnd.sample(cand, 3)
-                add("v", q=f"{sn}で「{ok}」とされているのは、次のどれ？", c=[f["topic"]] + [g["topic"] for g in o3], a=0, ex=f["ex"])
+                add("v", q=f"「{ok}」に当てはまるのは、次のどれ？", c=[f["topic"]] + [g["topic"] for g in o3], a=0, ex=f["ex"])
 out = {"_note": "tools/build_quiz_ext.py で自動生成。直接編集しない。もとは tools/facts/*.txt。", "cats": CATS, "items": items}
 (ROOT / "data" / "quiz_ext.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("facts", nfact, "items", len(items))
