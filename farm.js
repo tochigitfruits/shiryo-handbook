@@ -312,11 +312,6 @@ const back = (href = '#farm', label = '農場へ') => `<a class="back" href="${h
 
 function scene() {
   const lv = level(); const mood = lv === 0 ? (f.today.happy === fToday() ? 'happy' : 'ok') : lv === 1 ? 'low' : 'sick';
-  const cc = A.catCorrect();
-  const deco = D.qa.categories.map(k => {
-    const tier = F.catTiers.filter(x => (cc[k.id] || 0) >= x).length; if (!tier) return '';
-    return `<span class="deco" title="${esc(k.label)}">${pic(F.catDeco[k.id][tier - 1], F.catEmoji[k.id].repeat(tier), 'dspr', k.label)}</span>`;
-  }).join('');
   const barnId = ['freestall', 'barn-l', 'barn-m'].find(id => f.fac[id]) || 'barn-s';
   const herd = f.herd.slice(0, 12).map((c, i) => `<a class="hcow" href="#farm/cow/${c.id}" style="left:${8 + (i % 6) * 15}%;bottom:${i < 6 ? 6 : 24}%">${cowPic(c, 'ok', 'himg')}</a>`).join('');
   const guests = f.guests.map((g, i) => `<span class="hcow guest" style="right:${4 + i * 14}%;bottom:30%">${cowPic(g, g.adapt === 'stress' ? 'low' : 'ok', 'himg')}<i>${g.adapt === 'stress' ? '💧' : '🚩'}</i></span>`).join('');
@@ -324,13 +319,21 @@ function scene() {
   const rest = onRest();
   return `<div class="scene s-${['', 'spring', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter', 'winter'][mon(fToday())] || 'winter'}">
     <div class="barn">${pic(barnId, '🛖', 'bspr', '牛舎')}</div>
-    <div class="decos">${deco}${['solar', 'biogas', 'compost-plant', 'bunker', 'robot', 'parlor', 'tunnel', 'cafe', 'shop', 'tourist'].filter(k => f.fac[k]).slice(0, 5).map(k => { const it = F.shop.find(x => x.id === k); return `<span class="deco">${pic(it.img, it.emoji, 'dspr', it.label)}</span>`; }).join('')}</div>
+    <div class="decos">${['solar', 'biogas', 'compost-plant', 'bunker', 'robot', 'parlor', 'tunnel', 'cafe', 'shop', 'tourist'].filter(k => f.fac[k]).slice(0, 5).map(k => { const it = F.shop.find(x => x.id === k); return `<span class="deco">${pic(it.img, it.emoji, 'dspr', it.label)}</span>`; }).join('')}</div>
     ${herd}${guests}
     <a class="maincow ${'m-' + mood}" href="#farm/cow/${f.cow.id}">${cowPic(f.cow, mood)}${f.cow.breed === 'hol' && asset(`cow-${STK[mainStage(f.cow)]}-${mood}`) ? '' : mood === 'sick' ? '<i class="fx">🤒</i>' : mood === 'low' ? '<i class="fx">💧</i>' : mood === 'happy' ? '<i class="fx">✨</i>' : ''}</a>
     ${f.fac['robot-rake'] ? `<div class="robo">${pic('robot-pusher', '🤖', 'dspr', 'ロボット集草機')}</div>` : ''}
     ${rest ? `<div class="helper">${pic('helper', '🧑‍🌾', 'dspr', '酪農ヘルパー')}</div>` : ''}
     ${ev ? `<div class="evb">${pic(ev.img, ev.emoji, 'tiny', ev.label)}${esc(ev.label)}</div>` : ''}
   </div>`;
+}
+/* 学習のあしあと：分野ごとの正解数で増える飾り（設備とは別に表示） */
+function studyTrail() {
+  const cc = A.catCorrect();
+  const its = D.qa.categories.map(k => { const n = cc[k.id] || 0; const tier = F.catTiers.filter(x => n >= x).length; if (!tier) return '';
+    const next = F.catTiers[tier];
+    return `<button class="trail" data-trail="${esc(k.label)}：正解 ${n}問${next ? `（あと${next - n}問で次の絵）` : '（最高段階）'}">${pic(F.catDeco[k.id][tier - 1], F.catEmoji[k.id].repeat(tier), 'tspr', k.label)}</button>`; }).filter(Boolean);
+  return its.length ? `<div class="card trailbox"><div class="small"><b>📚 学習のあしあと</b> <span class="muted">クイズの正解で増える飾り（設備ではありません）</span></div><div class="trails">${its.join('')}</div><div class="small muted" id="trailMsg">絵をタップすると、分野と正解数が出ます。</div></div>` : '';
 }
 function viewHome() {
   const lv = level(); const th = thresholds(); const g = gap(); const c = f.cow; const st = mainStage(c);
@@ -365,6 +368,7 @@ function viewHome() {
   ${f.ail ? `<a class="btn pri block big-btn" href="#farm/treat">🩺 手当てする（あと${f.ail.left}問）</a>`
     : f.lastDay === t ? `<div class="card small">今日のお世話は済みました。${f.today.sum ? esc(f.today.sum) : ''}</div>`
     : `<a class="btn pri block big-btn" href="#farm/care">🧺 今日のお世話（約1分）</a>`}
+  ${studyTrail()}
   <h3>今日のミッション</h3>
   <div class="card">${ms.map(m => `<a class="mis ${m.ok ? 'ok' : ''}" href="${m.href}">${m.ok ? '✅' : '⬜'} ${esc(m.label)}</a>`).join('')}</div>
   <div class="grid3">
@@ -389,6 +393,7 @@ function viewHome() {
     <a class="tile s" href="#farm/set"><b>⚙️ 設定</b><span>おやすみ届など</span></a>
   </div>
   <a class="btn block" href="#farm/rec" style="margin-top:10px">📊 学習記録・集計コード・専門員の方へ</a>`;
+  V().querySelectorAll('[data-trail]').forEach(b => b.onclick = () => { $('trailMsg').textContent = b.dataset.trail; });
   bindNewYear(); homeSync();
   $('qf').onsubmit = e => { e.preventDefault(); const q = $('qq').value.trim(); A.setAsk(q); location.hash = '#ask'; };
 }
