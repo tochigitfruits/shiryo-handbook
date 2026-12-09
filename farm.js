@@ -1067,7 +1067,7 @@ function viewTreatKids(a) {
   const cost = F.lp.treat * f.ail.need;
   const acts = ['🌡️ 体温をはかる', '💧 水とえさを見直す', '🛏️ 寝床をきれいにする', '💊 獣医さんの薬をあげる', '🖐️ やさしくマッサージする'];
   V().innerHTML = back() + `<h2>🩺 手当て：${esc(a.name)}</h2>
-  <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center">${pic('vet', '🧑‍⚕️', 'spr md', '獣医')}${pic(a.img, '🤒', 'spr md', a.name)}</div>
+  <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center">${f.ail.need >= 3 && asset('kids-hospital') ? pic('kids-hospital', '🏥', 'spr lg', '入院') : pic('vet', '🧑‍⚕️', 'spr md', '獣医') + pic(a.img, '🤒', 'spr md', a.name)}</div>
   <p>${esc(a.story)}</p><p class="small muted">あと <b>${f.ail.left}回</b> の手当てで回復します。診療・薬代 ${lpStr(cost)}（回復したとき）</p></div>
   <button class="btn pri block big-btn" id="kt">${acts[(f.ail.tries || 0) % acts.length]}</button>`;
   $('kt').onclick = () => {
