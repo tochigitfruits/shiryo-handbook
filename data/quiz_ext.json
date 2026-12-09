@@ -49080,6 +49080,1917 @@
    "a": 1
   },
   {
+   "cat": "kankyo",
+   "lv": 1,
+   "fam": "x-a9d6402a",
+   "ex": "公共用水域に水を排出する場合が対象です。政令で定める市では、市長が届出先になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xa9d6402aa",
+   "q": "水質汚濁防止法で、特定施設（一定規模以上の牛房など）を設置しようとするときの届出先は？",
+   "c": [
+    "都道府県知事",
+    "農林水産大臣",
+    "市町村の農業委員会",
+    "家畜保健衛生所長"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 1,
+   "fam": "x-a9d6402a",
+   "ex": "公共用水域に水を排出する場合が対象です。政令で定める市では、市長が届出先になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xa9d6402at",
+   "q": "○か×か：水質汚濁防止法で、特定施設を設置しようとするときは、都道府県知事に届け出る。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 1,
+   "fam": "x-a9d6402a",
+   "ex": "正しくは「都道府県知事」。公共用水域に水を排出する場合が対象です。政令で定める市では、市長が届出先になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xa9d6402af",
+   "q": "○か×か：水質汚濁防止法で、特定施設を設置しようとするときは、農林水産大臣に届け出る。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-a9d6402a",
+   "ex": "正しくは「都道府県知事」。公共用水域に水を排出する場合が対象です。政令で定める市では、市長が届出先になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xa9d6402aw",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "水質汚濁防止法で、特定施設を設置しようとするときは、農林水産大臣に届け出る。",
+    "水質汚濁防止法で、都道府県知事が届出に係る計画の変更や廃止を命じることができるのは、届出の受理から60日以内である。",
+    "悪臭防止法では、市町村長は、事業場が規制基準に適合せず、住民の生活環境が損なわれていると認める場合に、改善勧告を行うことができる。",
+    "悪臭防止法の規制地域内では、業種や規模を問わず、すべての工場・事業場が規制の対象になる。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-a9d6402a",
+   "ex": "公共用水域に水を排出する場合が対象です。政令で定める市では、市長が届出先になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xa9d6402ar",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "水質汚濁防止法で、特定施設を設置しようとするときは、都道府県知事に届け出る。",
+    "水質汚濁防止法で、改善命令に違反した場合の罰則は、6か月以下の拘禁刑または50万円以下の罰金である。",
+    "悪臭防止法では、規制地域の悪臭の測定は都道府県の家畜保健衛生所が行う。",
+    "水質汚濁防止法では、過失によって排水基準に適合しない排出水を排出した場合も、故意でなければ罰則の対象にならない。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-e8627149",
+   "ex": "知事はこの期間を短縮できます。畜舎の新築・増築の計画では、早めの届出が必要です。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xe8627149a",
+   "q": "水質汚濁防止法で、特定施設の設置の届出をしたあと、原則として何日たたないと設置できない？",
+   "c": [
+    "届出の受理から60日",
+    "届出の受理から7日",
+    "届出の受理から14日",
+    "届出の受理から180日"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-e8627149",
+   "ex": "知事はこの期間を短縮できます。畜舎の新築・増築の計画では、早めの届出が必要です。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xe8627149t",
+   "q": "○か×か：水質汚濁防止法では、特定施設の設置の届出をした者は、原則として届出の受理から60日を経過した後でなければ設置できない。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-e8627149",
+   "ex": "正しくは「届出の受理から60日」。知事はこの期間を短縮できます。畜舎の新築・増築の計画では、早めの届出が必要です。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xe8627149f",
+   "q": "○か×か：水質汚濁防止法では、特定施設の設置の届出をした者は、原則として届出の受理から7日を経過した後でなければ設置できない。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-e8627149",
+   "ex": "正しくは「届出の受理から60日」。知事はこの期間を短縮できます。畜舎の新築・増築の計画では、早めの届出が必要です。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xe8627149w",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "水質汚濁防止法では、特定施設の設置の届出をした者は、原則として届出の受理から7日を経過した後でなければ設置できない。",
+    "水質汚濁防止法で、特定施設を設置しようとするときは、都道府県知事に届け出る。",
+    "悪臭防止法の臭気指数は、人間の嗅覚によって、においの程度を数値化したものである。",
+    "水質汚濁防止法で、都道府県知事が届出に係る計画の変更や廃止を命じることができるのは、届出の受理から60日以内である。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-e8627149",
+   "ex": "知事はこの期間を短縮できます。畜舎の新築・増築の計画では、早めの届出が必要です。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xe8627149r",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "水質汚濁防止法では、特定施設の設置の届出をした者は、原則として届出の受理から60日を経過した後でなければ設置できない。",
+    "悪臭防止法では、市町村長は、事業場が苦情が1件でもあった場合に、改善勧告を行うことができる。",
+    "水質汚濁防止法で、排出水の測定結果を記録しない、虚偽の記録をする、保存しないなどの場合は、罰則はない。",
+    "水質汚濁防止法では、従業員が業務に関して違反行為をした場合、行為者だけが罰せられる。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-ca4a3c07",
+   "ex": "排水基準に適合しないと認めるときに命じられます。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xca4a3c07a",
+   "q": "水質汚濁防止法で、都道府県知事が計画の変更や廃止を命じることができるのは、届出の受理からいつまで？",
+   "c": [
+    "60日以内",
+    "14日以内",
+    "30日以内",
+    "1年以内"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-ca4a3c07",
+   "ex": "排水基準に適合しないと認めるときに命じられます。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xca4a3c07t",
+   "q": "○か×か：水質汚濁防止法で、都道府県知事が届出に係る計画の変更や廃止を命じることができるのは、届出の受理から60日以内である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-ca4a3c07",
+   "ex": "正しくは「60日以内」。排水基準に適合しないと認めるときに命じられます。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xca4a3c07f",
+   "q": "○か×か：水質汚濁防止法で、都道府県知事が届出に係る計画の変更や廃止を命じることができるのは、届出の受理から14日以内である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-ca4a3c07",
+   "ex": "正しくは「60日以内」。排水基準に適合しないと認めるときに命じられます。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xca4a3c07w",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "水質汚濁防止法で、都道府県知事が届出に係る計画の変更や廃止を命じることができるのは、届出の受理から14日以内である。",
+    "水質汚濁防止法では、従業員が業務に関して違反行為をした場合、行為者のほか、法人や経営主にも罰金刑が科される。",
+    "悪臭防止法の規制地域内では、業種や規模を問わず、すべての工場・事業場が規制の対象になる。",
+    "悪臭防止法の臭気指数は、人間の嗅覚によって、においの程度を数値化したものである。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-ca4a3c07",
+   "ex": "排水基準に適合しないと認めるときに命じられます。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xca4a3c07r",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "水質汚濁防止法で、都道府県知事が届出に係る計画の変更や廃止を命じることができるのは、届出の受理から60日以内である。",
+    "水質汚濁防止法で、特定施設の設置の届出をしない、または虚偽の届出をした場合の罰則は、10万円以下の過料である。",
+    "水質汚濁防止法で、排出水の測定結果を記録しない、虚偽の記録をする、保存しないなどの場合は、罰則はない。",
+    "水質汚濁防止法では、従業員が業務に関して違反行為をした場合、行為者だけが罰せられる。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-fcdeb72b",
+   "ex": "経営の継承などで地位を承継したときも、30日以内の届出が必要です。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xfcdeb72ba",
+   "q": "水質汚濁防止法で、届出者の氏名の変更や、特定施設の使用廃止があったときの届出期限は？",
+   "c": [
+    "その日から30日以内",
+    "その日から7日以内",
+    "その日から90日以内",
+    "届出は不要"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-fcdeb72b",
+   "ex": "経営の継承などで地位を承継したときも、30日以内の届出が必要です。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xfcdeb72bt",
+   "q": "○か×か：水質汚濁防止法では、届出者の氏名の変更や特定施設の使用廃止があったときは、その日から30日以内に届け出る。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-fcdeb72b",
+   "ex": "正しくは「その日から30日以内」。経営の継承などで地位を承継したときも、30日以内の届出が必要です。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xfcdeb72bf",
+   "q": "○か×か：水質汚濁防止法では、届出者の氏名の変更や特定施設の使用廃止があったときは、その日から7日以内に届け出る。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-fcdeb72b",
+   "ex": "正しくは「その日から30日以内」。経営の継承などで地位を承継したときも、30日以内の届出が必要です。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xfcdeb72bw",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "水質汚濁防止法では、届出者の氏名の変更や特定施設の使用廃止があったときは、その日から7日以内に届け出る。",
+    "水質汚濁防止法で、排水基準に適合しない排出水を排出した場合の罰則は、6か月以下の拘禁刑または50万円以下の罰金である。",
+    "悪臭防止法の規制基準は、敷地境界線・気体排出口・排出水について定められる。",
+    "水質汚濁防止法では、特定施設の設置の届出をした者は、原則として届出の受理から60日を経過した後でなければ設置できない。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-fcdeb72b",
+   "ex": "経営の継承などで地位を承継したときも、30日以内の届出が必要です。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xfcdeb72br",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "水質汚濁防止法では、届出者の氏名の変更や特定施設の使用廃止があったときは、その日から30日以内に届け出る。",
+    "水質汚濁防止法で、排出水の測定結果を記録しない、虚偽の記録をする、保存しないなどの場合は、罰則はない。",
+    "水質汚濁防止法では、特定施設の設置の届出をした者は、原則として届出の受理から7日を経過した後でなければ設置できない。",
+    "水質汚濁防止法で、排水基準に適合しない排出水を排出した場合の罰則は、10万円以下の過料である。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-8581af28",
+   "ex": "届出をしない、または虚偽の届出をすると、10万円以下の過料の対象になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x8581af28a",
+   "q": "水質汚濁防止法で、経営の継承などにより特定施設の届出者の地位を承継したときの届出期限は？",
+   "c": [
+    "承継の日から30日以内",
+    "承継の日から1年以内",
+    "承継の前に届出が必要",
+    "届出は不要"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-8581af28",
+   "ex": "届出をしない、または虚偽の届出をすると、10万円以下の過料の対象になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x8581af28t",
+   "q": "○か×か：水質汚濁防止法では、特定施設の届出者の地位を承継した者は、承継の日から30日以内に届け出る。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-8581af28",
+   "ex": "正しくは「承継の日から30日以内」。届出をしない、または虚偽の届出をすると、10万円以下の過料の対象になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x8581af28f",
+   "q": "○か×か：水質汚濁防止法では、特定施設の届出者の地位を承継した者は、承継の日から1年以内に届け出る。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-8581af28",
+   "ex": "正しくは「承継の日から30日以内」。届出をしない、または虚偽の届出をすると、10万円以下の過料の対象になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x8581af28w",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "水質汚濁防止法では、特定施設の届出者の地位を承継した者は、承継の日から1年以内に届け出る。",
+    "悪臭防止法では、市町村長は、事業場が規制基準に適合せず、住民の生活環境が損なわれていると認める場合に、改善勧告を行うことができる。",
+    "水質汚濁防止法で、特定施設を設置しようとするときは、都道府県知事に届け出る。",
+    "水質汚濁防止法では、過失によって排水基準に適合しない排出水を排出した場合も、罰則の対象になる（3か月以下の拘禁刑または30万円以下の罰金）。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-8581af28",
+   "ex": "届出をしない、または虚偽の届出をすると、10万円以下の過料の対象になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x8581af28r",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "水質汚濁防止法では、特定施設の届出者の地位を承継した者は、承継の日から30日以内に届け出る。",
+    "悪臭防止法では、規制地域の悪臭の測定は都道府県の家畜保健衛生所が行う。",
+    "水質汚濁防止法で、都道府県知事が届出に係る計画の変更や廃止を命じることができるのは、届出の受理から14日以内である。",
+    "水質汚濁防止法で、特定施設を設置しようとするときは、農林水産大臣に届け出る。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 1,
+   "fam": "x-3c8c4d82",
+   "ex": "6か月以下の拘禁刑または50万円以下の罰金です。排水口で基準に適合しているかどうかで判断されます。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x3c8c4d82a",
+   "q": "水質汚濁防止法で、排水基準に適合しない排出水を排出した場合の扱いは？",
+   "c": [
+    "改善命令がなくても、罰則の対象になる",
+    "改善命令に違反して初めて罰則の対象になる",
+    "指導を受けるだけで罰則はない",
+    "過料だけが科される"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 1,
+   "fam": "x-3c8c4d82",
+   "ex": "6か月以下の拘禁刑または50万円以下の罰金です。排水口で基準に適合しているかどうかで判断されます。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x3c8c4d82t",
+   "q": "○か×か：水質汚濁防止法では、排水基準に適合しない排出水を排出した場合、改善命令がなくても、罰則の対象になる。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 1,
+   "fam": "x-3c8c4d82",
+   "ex": "正しくは「改善命令がなくても、罰則の対象になる」。6か月以下の拘禁刑または50万円以下の罰金です。排水口で基準に適合しているかどうかで判断されます。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x3c8c4d82f",
+   "q": "○か×か：水質汚濁防止法では、排水基準に適合しない排出水を排出した場合、改善命令に違反して初めて罰則の対象になる。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-3c8c4d82",
+   "ex": "正しくは「改善命令がなくても、罰則の対象になる」。6か月以下の拘禁刑または50万円以下の罰金です。排水口で基準に適合しているかどうかで判断されます。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x3c8c4d82w",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "水質汚濁防止法では、排水基準に適合しない排出水を排出した場合、改善命令に違反して初めて罰則の対象になる。",
+    "水質汚濁防止法では、届出者の氏名の変更や特定施設の使用廃止があったときは、その日から30日以内に届け出る。",
+    "水質汚濁防止法では、従業員が業務に関して違反行為をした場合、行為者のほか、法人や経営主にも罰金刑が科される。",
+    "悪臭防止法では、規制地域内の事業場で悪臭を伴う事故が起きたとき、設置者は直ちに市町村長に通報し、応急措置をとることとされている。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-3c8c4d82",
+   "ex": "6か月以下の拘禁刑または50万円以下の罰金です。排水口で基準に適合しているかどうかで判断されます。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x3c8c4d82r",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "水質汚濁防止法では、排水基準に適合しない排出水を排出した場合、改善命令がなくても、罰則の対象になる。",
+    "悪臭防止法では、規制地域内の事業場で悪臭を伴う事故が起きたとき、設置者は1か月以内に都道府県知事に報告することとされている。",
+    "水質汚濁防止法で、特定施設を設置しようとするときは、農林水産大臣に届け出る。",
+    "水質汚濁防止法では、過失によって排水基準に適合しない排出水を排出した場合も、故意でなければ罰則の対象にならない。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-affdcc8b",
+   "ex": "過失の場合でも、3か月以下の拘禁刑または30万円以下の罰金の対象になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xaffdcc8ba",
+   "q": "水質汚濁防止法で、排水基準に適合しない排出水を排出した場合の罰則は？",
+   "c": [
+    "6か月以下の拘禁刑または50万円以下の罰金",
+    "10万円以下の過料",
+    "3年以下の拘禁刑または300万円以下の罰金",
+    "罰則はない"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-affdcc8b",
+   "ex": "過失の場合でも、3か月以下の拘禁刑または30万円以下の罰金の対象になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xaffdcc8bt",
+   "q": "○か×か：水質汚濁防止法で、排水基準に適合しない排出水を排出した場合の罰則は、6か月以下の拘禁刑または50万円以下の罰金である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-affdcc8b",
+   "ex": "正しくは「6か月以下の拘禁刑または50万円以下の罰金」。過失の場合でも、3か月以下の拘禁刑または30万円以下の罰金の対象になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xaffdcc8bf",
+   "q": "○か×か：水質汚濁防止法で、排水基準に適合しない排出水を排出した場合の罰則は、10万円以下の過料である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-affdcc8b",
+   "ex": "正しくは「6か月以下の拘禁刑または50万円以下の罰金」。過失の場合でも、3か月以下の拘禁刑または30万円以下の罰金の対象になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xaffdcc8bw",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "水質汚濁防止法で、排水基準に適合しない排出水を排出した場合の罰則は、10万円以下の過料である。",
+    "水質汚濁防止法では、過失によって排水基準に適合しない排出水を排出した場合も、罰則の対象になる（3か月以下の拘禁刑または30万円以下の罰金）。",
+    "悪臭防止法では、規制地域の悪臭の測定は市町村長が行う。",
+    "水質汚濁防止法で、特定施設を設置しようとするときは、都道府県知事に届け出る。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-affdcc8b",
+   "ex": "過失の場合でも、3か月以下の拘禁刑または30万円以下の罰金の対象になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xaffdcc8br",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "水質汚濁防止法で、排水基準に適合しない排出水を排出した場合の罰則は、6か月以下の拘禁刑または50万円以下の罰金である。",
+    "水質汚濁防止法で、特定施設を設置しようとするときは、農林水産大臣に届け出る。",
+    "水質汚濁防止法では、特定施設の設置の届出をした者は、原則として届出の受理から7日を経過した後でなければ設置できない。",
+    "悪臭防止法の規制地域内では、一定の頭数以上を飼う畜産農家だけが規制の対象になる。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-fe886b06",
+   "ex": "浄化処理施設の故障や管理の不足でも、責任を問われることがあります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xfe886b06a",
+   "q": "水質汚濁防止法で、過失によって排水基準に適合しない排出水を排出した場合は？",
+   "c": [
+    "罰則の対象になる（3か月以下の拘禁刑または30万円以下の罰金）",
+    "故意でなければ罰則の対象にならない",
+    "過料だけが科される",
+    "指導の対象になるだけ"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-fe886b06",
+   "ex": "浄化処理施設の故障や管理の不足でも、責任を問われることがあります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xfe886b06t",
+   "q": "○か×か：水質汚濁防止法では、過失によって排水基準に適合しない排出水を排出した場合も、罰則の対象になる（3か月以下の拘禁刑または30万円以下の罰金）。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-fe886b06",
+   "ex": "正しくは「罰則の対象になる（3か月以下の拘禁刑または30万円以下の罰金）」。浄化処理施設の故障や管理の不足でも、責任を問われることがあります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xfe886b06f",
+   "q": "○か×か：水質汚濁防止法では、過失によって排水基準に適合しない排出水を排出した場合も、故意でなければ罰則の対象にならない。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-fe886b06",
+   "ex": "正しくは「罰則の対象になる（3か月以下の拘禁刑または30万円以下の罰金）」。浄化処理施設の故障や管理の不足でも、責任を問われることがあります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xfe886b06w",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "水質汚濁防止法では、過失によって排水基準に適合しない排出水を排出した場合も、故意でなければ罰則の対象にならない。",
+    "水質汚濁防止法で、特定施設を設置しようとするときは、都道府県知事に届け出る。",
+    "水質汚濁防止法で、都道府県知事が届出に係る計画の変更や廃止を命じることができるのは、届出の受理から60日以内である。",
+    "水質汚濁防止法では、事故で汚水が流出し被害のおそれがあるとき、設置者は直ちに応急の措置をとり、速やかに都道府県知事に届け出ることとされている。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-fe886b06",
+   "ex": "浄化処理施設の故障や管理の不足でも、責任を問われることがあります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xfe886b06r",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "水質汚濁防止法では、過失によって排水基準に適合しない排出水を排出した場合も、罰則の対象になる（3か月以下の拘禁刑または30万円以下の罰金）。",
+    "水質汚濁防止法では、都道府県知事は、苦情が1件でも寄せられたときに、期限を定めて施設の改善や排出の一時停止を命じることができる。",
+    "水質汚濁防止法では、従業員が業務に関して違反行為をした場合、行為者だけが罰せられる。",
+    "水質汚濁防止法では、事故で汚水が流出し被害のおそれがあるとき、設置者は復旧してから1か月以内に報告することとされている。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-97c76710",
+   "ex": "命令に違反すると、1年以下の拘禁刑または100万円以下の罰金の対象になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x97c76710a",
+   "q": "水質汚濁防止法で、都道府県知事が改善命令や排出の一時停止を命じることができるのは、どんなとき？",
+   "c": [
+    "排水基準に適合しない排出水を排出するおそれがあると認めるとき",
+    "苦情が1件でも寄せられたとき",
+    "飼養頭数が増えたとき",
+    "測定を1回でも怠ったとき"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-97c76710",
+   "ex": "命令に違反すると、1年以下の拘禁刑または100万円以下の罰金の対象になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x97c76710t",
+   "q": "○か×か：水質汚濁防止法では、都道府県知事は、排水基準に適合しない排出水を排出するおそれがあると認めるときに、期限を定めて施設の改善や排出の一時停止を命じることができる。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-97c76710",
+   "ex": "正しくは「排水基準に適合しない排出水を排出するおそれがあると認めるとき」。命令に違反すると、1年以下の拘禁刑または100万円以下の罰金の対象になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x97c76710f",
+   "q": "○か×か：水質汚濁防止法では、都道府県知事は、苦情が1件でも寄せられたときに、期限を定めて施設の改善や排出の一時停止を命じることができる。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-97c76710",
+   "ex": "正しくは「排水基準に適合しない排出水を排出するおそれがあると認めるとき」。命令に違反すると、1年以下の拘禁刑または100万円以下の罰金の対象になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x97c76710w",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "水質汚濁防止法では、都道府県知事は、苦情が1件でも寄せられたときに、期限を定めて施設の改善や排出の一時停止を命じることができる。",
+    "水質汚濁防止法で、特定施設を設置しようとするときは、都道府県知事に届け出る。",
+    "水質汚濁防止法で、特定施設の設置の届出をしない、または虚偽の届出をした場合の罰則は、3か月以下の拘禁刑または30万円以下の罰金である。",
+    "水質汚濁防止法では、排水基準に適合しない排出水を排出した場合、改善命令がなくても、罰則の対象になる。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-97c76710",
+   "ex": "命令に違反すると、1年以下の拘禁刑または100万円以下の罰金の対象になります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x97c76710r",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "水質汚濁防止法では、都道府県知事は、排水基準に適合しない排出水を排出するおそれがあると認めるときに、期限を定めて施設の改善や排出の一時停止を命じることができる。",
+    "水質汚濁防止法で、排出水の測定結果を記録しない、虚偽の記録をする、保存しないなどの場合は、罰則はない。",
+    "悪臭防止法の臭気指数は、アンモニアの濃度だけを測った値である。",
+    "悪臭防止法の規制地域内では、一定の頭数以上を飼う畜産農家だけが規制の対象になる。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-e72e8250",
+   "ex": "排水基準違反そのもの（6か月以下の拘禁刑または50万円以下の罰金）より重くなっています。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xe72e8250a",
+   "q": "水質汚濁防止法で、改善命令に違反した場合の罰則は？",
+   "c": [
+    "1年以下の拘禁刑または100万円以下の罰金",
+    "6か月以下の拘禁刑または50万円以下の罰金",
+    "30万円以下の罰金",
+    "10万円以下の過料"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-e72e8250",
+   "ex": "排水基準違反そのもの（6か月以下の拘禁刑または50万円以下の罰金）より重くなっています。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xe72e8250t",
+   "q": "○か×か：水質汚濁防止法で、改善命令に違反した場合の罰則は、1年以下の拘禁刑または100万円以下の罰金である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-e72e8250",
+   "ex": "正しくは「1年以下の拘禁刑または100万円以下の罰金」。排水基準違反そのもの（6か月以下の拘禁刑または50万円以下の罰金）より重くなっています。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xe72e8250f",
+   "q": "○か×か：水質汚濁防止法で、改善命令に違反した場合の罰則は、6か月以下の拘禁刑または50万円以下の罰金である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-e72e8250",
+   "ex": "正しくは「1年以下の拘禁刑または100万円以下の罰金」。排水基準違反そのもの（6か月以下の拘禁刑または50万円以下の罰金）より重くなっています。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xe72e8250w",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "水質汚濁防止法で、改善命令に違反した場合の罰則は、6か月以下の拘禁刑または50万円以下の罰金である。",
+    "水質汚濁防止法では、特定施設の届出者の地位を承継した者は、承継の日から30日以内に届け出る。",
+    "悪臭防止法では、規制地域の悪臭の測定は市町村長が行う。",
+    "水質汚濁防止法では、特定施設の設置の届出をした者は、原則として届出の受理から60日を経過した後でなければ設置できない。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-e72e8250",
+   "ex": "排水基準違反そのもの（6か月以下の拘禁刑または50万円以下の罰金）より重くなっています。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xe72e8250r",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "水質汚濁防止法で、改善命令に違反した場合の罰則は、1年以下の拘禁刑または100万円以下の罰金である。",
+    "水質汚濁防止法で、特定施設の設置の届出をしない、または虚偽の届出をした場合の罰則は、10万円以下の過料である。",
+    "悪臭防止法では、市町村長は、事業場が苦情が1件でもあった場合に、改善勧告を行うことができる。",
+    "悪臭防止法では、規制地域の悪臭の測定は都道府県の家畜保健衛生所が行う。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-297f5e19",
+   "ex": "構造等の変更の届出も同じ扱いです。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x297f5e19a",
+   "q": "水質汚濁防止法で、特定施設の設置の届出をしなかったり、虚偽の届出をしたりした場合の罰則は？",
+   "c": [
+    "3か月以下の拘禁刑または30万円以下の罰金",
+    "10万円以下の過料",
+    "1年以下の拘禁刑または100万円以下の罰金",
+    "罰則はない"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-297f5e19",
+   "ex": "構造等の変更の届出も同じ扱いです。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x297f5e19t",
+   "q": "○か×か：水質汚濁防止法で、特定施設の設置の届出をしない、または虚偽の届出をした場合の罰則は、3か月以下の拘禁刑または30万円以下の罰金である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-297f5e19",
+   "ex": "正しくは「3か月以下の拘禁刑または30万円以下の罰金」。構造等の変更の届出も同じ扱いです。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x297f5e19f",
+   "q": "○か×か：水質汚濁防止法で、特定施設の設置の届出をしない、または虚偽の届出をした場合の罰則は、10万円以下の過料である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-297f5e19",
+   "ex": "正しくは「3か月以下の拘禁刑または30万円以下の罰金」。構造等の変更の届出も同じ扱いです。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x297f5e19w",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "水質汚濁防止法で、特定施設の設置の届出をしない、または虚偽の届出をした場合の罰則は、10万円以下の過料である。",
+    "水質汚濁防止法で、排水基準に適合しない排出水を排出した場合の罰則は、6か月以下の拘禁刑または50万円以下の罰金である。",
+    "悪臭防止法の臭気指数は、人間の嗅覚によって、においの程度を数値化したものである。",
+    "悪臭防止法では、規制地域内の事業場で悪臭を伴う事故が起きたとき、設置者は直ちに市町村長に通報し、応急措置をとることとされている。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-297f5e19",
+   "ex": "構造等の変更の届出も同じ扱いです。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x297f5e19r",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "水質汚濁防止法で、特定施設の設置の届出をしない、または虚偽の届出をした場合の罰則は、3か月以下の拘禁刑または30万円以下の罰金である。",
+    "水質汚濁防止法では、従業員が業務に関して違反行為をした場合、行為者だけが罰せられる。",
+    "水質汚濁防止法では、特定施設の設置の届出をした者は、原則として届出の受理から7日を経過した後でなければ設置できない。",
+    "悪臭防止法の規制基準は、畜舎の中・堆肥舎の中・事務所について定められる。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-803cca5d",
+   "ex": "測定は年1回以上、記録は3年間保存します。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x803cca5da",
+   "q": "水質汚濁防止法で、排出水の測定結果を記録しなかったり、虚偽の記録をしたり、保存しなかったりした場合は？",
+   "c": [
+    "30万円以下の罰金の対象になる",
+    "罰則はない",
+    "指導を受けるだけ",
+    "10万円以下の過料の対象になる"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-803cca5d",
+   "ex": "測定は年1回以上、記録は3年間保存します。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x803cca5dt",
+   "q": "○か×か：水質汚濁防止法で、排出水の測定結果を記録しない、虚偽の記録をする、保存しないなどの場合は、30万円以下の罰金の対象になる。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-803cca5d",
+   "ex": "正しくは「30万円以下の罰金の対象になる」。測定は年1回以上、記録は3年間保存します。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x803cca5df",
+   "q": "○か×か：水質汚濁防止法で、排出水の測定結果を記録しない、虚偽の記録をする、保存しないなどの場合は、罰則はない。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-803cca5d",
+   "ex": "正しくは「30万円以下の罰金の対象になる」。測定は年1回以上、記録は3年間保存します。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x803cca5dw",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "水質汚濁防止法で、排出水の測定結果を記録しない、虚偽の記録をする、保存しないなどの場合は、罰則はない。",
+    "悪臭防止法の規制地域は、都道府県知事（市の区域は市長）が指定する。",
+    "水質汚濁防止法では、従業員が業務に関して違反行為をした場合、行為者のほか、法人や経営主にも罰金刑が科される。",
+    "水質汚濁防止法で、都道府県知事が届出に係る計画の変更や廃止を命じることができるのは、届出の受理から60日以内である。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-803cca5d",
+   "ex": "測定は年1回以上、記録は3年間保存します。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x803cca5dr",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "水質汚濁防止法で、排出水の測定結果を記録しない、虚偽の記録をする、保存しないなどの場合は、30万円以下の罰金の対象になる。",
+    "水質汚濁防止法では、届出者の氏名の変更や特定施設の使用廃止があったときは、その日から7日以内に届け出る。",
+    "水質汚濁防止法で、改善命令に違反した場合の罰則は、6か月以下の拘禁刑または50万円以下の罰金である。",
+    "悪臭防止法の規制地域内では、一定の頭数以上を飼う畜産農家だけが規制の対象になる。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-08316704",
+   "ex": "事故の状況と、講じた措置の概要を届け出ます。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x08316704a",
+   "q": "水質汚濁防止法で、施設の故障などの事故で汚水が流出し、被害が生じるおそれがあるときに求められるのは？",
+   "c": [
+    "直ちに応急の措置をとり、速やかに都道府県知事に届け出る",
+    "復旧してから1か月以内に報告する",
+    "近隣の農家だけに知らせる",
+    "特に定めはない"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-08316704",
+   "ex": "事故の状況と、講じた措置の概要を届け出ます。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x08316704t",
+   "q": "○か×か：水質汚濁防止法では、事故で汚水が流出し被害のおそれがあるとき、設置者は直ちに応急の措置をとり、速やかに都道府県知事に届け出ることとされている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-08316704",
+   "ex": "正しくは「直ちに応急の措置をとり、速やかに都道府県知事に届け出る」。事故の状況と、講じた措置の概要を届け出ます。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x08316704f",
+   "q": "○か×か：水質汚濁防止法では、事故で汚水が流出し被害のおそれがあるとき、設置者は復旧してから1か月以内に報告することとされている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-08316704",
+   "ex": "正しくは「直ちに応急の措置をとり、速やかに都道府県知事に届け出る」。事故の状況と、講じた措置の概要を届け出ます。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x08316704w",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "水質汚濁防止法では、事故で汚水が流出し被害のおそれがあるとき、設置者は復旧してから1か月以内に報告することとされている。",
+    "水質汚濁防止法では、特定施設の届出者の地位を承継した者は、承継の日から30日以内に届け出る。",
+    "悪臭防止法の規制地域は、都道府県知事（市の区域は市長）が指定する。",
+    "水質汚濁防止法では、届出者の氏名の変更や特定施設の使用廃止があったときは、その日から30日以内に届け出る。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-08316704",
+   "ex": "事故の状況と、講じた措置の概要を届け出ます。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x08316704r",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "水質汚濁防止法では、事故で汚水が流出し被害のおそれがあるとき、設置者は直ちに応急の措置をとり、速やかに都道府県知事に届け出ることとされている。",
+    "水質汚濁防止法では、特定施設の設置の届出をした者は、原則として届出の受理から7日を経過した後でなければ設置できない。",
+    "水質汚濁防止法では、排水基準に適合しない排出水を排出した場合、改善命令に違反して初めて罰則の対象になる。",
+    "悪臭防止法の規制地域は、環境大臣が指定する。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-b6acd0ea",
+   "ex": "いわゆる両罰規定です。家畜排せつ物法にも同じ規定があります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xb6acd0eaa",
+   "q": "水質汚濁防止法の違反で、従業員が業務に関して違反行為をした場合は？",
+   "c": [
+    "行為者のほか、法人や経営主にも罰金刑が科される",
+    "行為者だけが罰せられる",
+    "法人だけが罰せられる",
+    "だれも罰せられない"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-b6acd0ea",
+   "ex": "いわゆる両罰規定です。家畜排せつ物法にも同じ規定があります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xb6acd0eat",
+   "q": "○か×か：水質汚濁防止法では、従業員が業務に関して違反行為をした場合、行為者のほか、法人や経営主にも罰金刑が科される。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-b6acd0ea",
+   "ex": "正しくは「行為者のほか、法人や経営主にも罰金刑が科される」。いわゆる両罰規定です。家畜排せつ物法にも同じ規定があります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xb6acd0eaf",
+   "q": "○か×か：水質汚濁防止法では、従業員が業務に関して違反行為をした場合、行為者だけが罰せられる。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-b6acd0ea",
+   "ex": "正しくは「行為者のほか、法人や経営主にも罰金刑が科される」。いわゆる両罰規定です。家畜排せつ物法にも同じ規定があります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xb6acd0eaw",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "水質汚濁防止法では、従業員が業務に関して違反行為をした場合、行為者だけが罰せられる。",
+    "水質汚濁防止法では、特定施設の設置の届出をした者は、原則として届出の受理から60日を経過した後でなければ設置できない。",
+    "悪臭防止法では、規制地域内の事業場で悪臭を伴う事故が起きたとき、設置者は直ちに市町村長に通報し、応急措置をとることとされている。",
+    "悪臭防止法の臭気指数は、人間の嗅覚によって、においの程度を数値化したものである。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-b6acd0ea",
+   "ex": "いわゆる両罰規定です。家畜排せつ物法にも同じ規定があります。",
+   "src": "水質汚濁防止法（条文：茨城県掲載）",
+   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xb6acd0ear",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "水質汚濁防止法では、従業員が業務に関して違反行為をした場合、行為者のほか、法人や経営主にも罰金刑が科される。",
+    "悪臭防止法の規制地域は、環境大臣が指定する。",
+    "悪臭防止法では、規制地域の悪臭の測定は都道府県の家畜保健衛生所が行う。",
+    "水質汚濁防止法では、排水基準に適合しない排出水を排出した場合、改善命令に違反して初めて罰則の対象になる。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-20f1c64c",
+   "ex": "規制基準も同じく、知事（市の区域は市長）が定めます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x20f1c64ca",
+   "q": "悪臭防止法の規制地域を指定するのは？",
+   "c": [
+    "都道府県知事（市の区域は市長）",
+    "環境大臣",
+    "農林水産大臣",
+    "町村の議会"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-20f1c64c",
+   "ex": "規制基準も同じく、知事（市の区域は市長）が定めます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x20f1c64ct",
+   "q": "○か×か：悪臭防止法の規制地域は、都道府県知事（市の区域は市長）が指定する。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-20f1c64c",
+   "ex": "正しくは「都道府県知事（市の区域は市長）」。規制基準も同じく、知事（市の区域は市長）が定めます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x20f1c64cf",
+   "q": "○か×か：悪臭防止法の規制地域は、環境大臣が指定する。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-20f1c64c",
+   "ex": "正しくは「都道府県知事（市の区域は市長）」。規制基準も同じく、知事（市の区域は市長）が定めます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x20f1c64cw",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "悪臭防止法の規制地域は、環境大臣が指定する。",
+    "水質汚濁防止法で、改善命令に違反した場合の罰則は、1年以下の拘禁刑または100万円以下の罰金である。",
+    "水質汚濁防止法で、排出水の測定結果を記録しない、虚偽の記録をする、保存しないなどの場合は、30万円以下の罰金の対象になる。",
+    "水質汚濁防止法で、特定施設の設置の届出をしない、または虚偽の届出をした場合の罰則は、3か月以下の拘禁刑または30万円以下の罰金である。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-20f1c64c",
+   "ex": "規制基準も同じく、知事（市の区域は市長）が定めます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x20f1c64cr",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "悪臭防止法の規制地域は、都道府県知事（市の区域は市長）が指定する。",
+    "水質汚濁防止法では、特定施設の届出者の地位を承継した者は、承継の日から1年以内に届け出る。",
+    "水質汚濁防止法で、都道府県知事が届出に係る計画の変更や廃止を命じることができるのは、届出の受理から14日以内である。",
+    "水質汚濁防止法で、改善命令に違反した場合の罰則は、6か月以下の拘禁刑または50万円以下の罰金である。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-cfda8447",
+   "ex": "規制地域内の事業場は、これらの基準を守らなければなりません。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "xcfda8447a",
+   "q": "悪臭防止法の規制基準が定められる3つの場所の組合せは？",
+   "c": [
+    "敷地境界線・気体排出口・排出水",
+    "畜舎の中・堆肥舎の中・事務所",
+    "敷地境界線だけ",
+    "最寄りの住宅の玄関・道路・河川"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-cfda8447",
+   "ex": "規制地域内の事業場は、これらの基準を守らなければなりません。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "xcfda8447t",
+   "q": "○か×か：悪臭防止法の規制基準は、敷地境界線・気体排出口・排出水について定められる。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-cfda8447",
+   "ex": "正しくは「敷地境界線・気体排出口・排出水」。規制地域内の事業場は、これらの基準を守らなければなりません。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "xcfda8447f",
+   "q": "○か×か：悪臭防止法の規制基準は、畜舎の中・堆肥舎の中・事務所について定められる。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-cfda8447",
+   "ex": "正しくは「敷地境界線・気体排出口・排出水」。規制地域内の事業場は、これらの基準を守らなければなりません。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "xcfda8447w",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "悪臭防止法の規制基準は、畜舎の中・堆肥舎の中・事務所について定められる。",
+    "悪臭防止法の臭気指数は、人間の嗅覚によって、においの程度を数値化したものである。",
+    "水質汚濁防止法で、改善命令に違反した場合の罰則は、1年以下の拘禁刑または100万円以下の罰金である。",
+    "悪臭防止法では、市町村長は、事業場が規制基準に適合せず、住民の生活環境が損なわれていると認める場合に、改善勧告を行うことができる。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-cfda8447",
+   "ex": "規制地域内の事業場は、これらの基準を守らなければなりません。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "xcfda8447r",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "悪臭防止法の規制基準は、敷地境界線・気体排出口・排出水について定められる。",
+    "悪臭防止法では、規制地域内の事業場で悪臭を伴う事故が起きたとき、設置者は1か月以内に都道府県知事に報告することとされている。",
+    "水質汚濁防止法では、都道府県知事は、苦情が1件でも寄せられたときに、期限を定めて施設の改善や排出の一時停止を命じることができる。",
+    "水質汚濁防止法で、都道府県知事が届出に係る計画の変更や廃止を命じることができるのは、届出の受理から14日以内である。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 1,
+   "fam": "x-1301230d",
+   "ex": "畜産業も、規模にかかわらず対象です。家畜排せつ物法の管理基準が適用されない小規模な農家も含まれます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x1301230da",
+   "q": "悪臭防止法の規制地域内で、規制の対象になる事業場は？",
+   "c": [
+    "業種や規模を問わず、すべての工場・事業場",
+    "一定の頭数以上を飼う畜産農家だけ",
+    "製造業の工場だけ",
+    "新しく建てた施設だけ"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 1,
+   "fam": "x-1301230d",
+   "ex": "畜産業も、規模にかかわらず対象です。家畜排せつ物法の管理基準が適用されない小規模な農家も含まれます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x1301230dt",
+   "q": "○か×か：悪臭防止法の規制地域内では、業種や規模を問わず、すべての工場・事業場が規制の対象になる。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 1,
+   "fam": "x-1301230d",
+   "ex": "正しくは「業種や規模を問わず、すべての工場・事業場」。畜産業も、規模にかかわらず対象です。家畜排せつ物法の管理基準が適用されない小規模な農家も含まれます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x1301230df",
+   "q": "○か×か：悪臭防止法の規制地域内では、一定の頭数以上を飼う畜産農家だけが規制の対象になる。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-1301230d",
+   "ex": "正しくは「業種や規模を問わず、すべての工場・事業場」。畜産業も、規模にかかわらず対象です。家畜排せつ物法の管理基準が適用されない小規模な農家も含まれます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x1301230dw",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "悪臭防止法の規制地域内では、一定の頭数以上を飼う畜産農家だけが規制の対象になる。",
+    "水質汚濁防止法で、改善命令に違反した場合の罰則は、1年以下の拘禁刑または100万円以下の罰金である。",
+    "水質汚濁防止法では、排水基準に適合しない排出水を排出した場合、改善命令がなくても、罰則の対象になる。",
+    "悪臭防止法では、規制地域の悪臭の測定は市町村長が行う。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-1301230d",
+   "ex": "畜産業も、規模にかかわらず対象です。家畜排せつ物法の管理基準が適用されない小規模な農家も含まれます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x1301230dr",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "悪臭防止法の規制地域内では、業種や規模を問わず、すべての工場・事業場が規制の対象になる。",
+    "水質汚濁防止法では、排水基準に適合しない排出水を排出した場合、改善命令に違反して初めて罰則の対象になる。",
+    "水質汚濁防止法では、特定施設の届出者の地位を承継した者は、承継の日から1年以内に届け出る。",
+    "水質汚濁防止法では、事故で汚水が流出し被害のおそれがあるとき、設置者は復旧してから1か月以内に報告することとされている。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-59b905b4",
+   "ex": "勧告に従わないときは、改善命令を行うことができます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x59b905b4a",
+   "q": "悪臭防止法で、市町村長が改善勧告を行うことができるのは、どんな場合？",
+   "c": [
+    "規制基準に適合せず、住民の生活環境が損なわれていると認める場合",
+    "苦情が1件でもあった場合",
+    "規制基準に適合していても、においが感じられる場合",
+    "飼養頭数が増えた場合"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-59b905b4",
+   "ex": "勧告に従わないときは、改善命令を行うことができます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x59b905b4t",
+   "q": "○か×か：悪臭防止法では、市町村長は、事業場が規制基準に適合せず、住民の生活環境が損なわれていると認める場合に、改善勧告を行うことができる。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-59b905b4",
+   "ex": "正しくは「規制基準に適合せず、住民の生活環境が損なわれていると認める場合」。勧告に従わないときは、改善命令を行うことができます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x59b905b4f",
+   "q": "○か×か：悪臭防止法では、市町村長は、事業場が苦情が1件でもあった場合に、改善勧告を行うことができる。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-59b905b4",
+   "ex": "正しくは「規制基準に適合せず、住民の生活環境が損なわれていると認める場合」。勧告に従わないときは、改善命令を行うことができます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x59b905b4w",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "悪臭防止法では、市町村長は、事業場が苦情が1件でもあった場合に、改善勧告を行うことができる。",
+    "水質汚濁防止法で、都道府県知事が届出に係る計画の変更や廃止を命じることができるのは、届出の受理から60日以内である。",
+    "水質汚濁防止法で、排水基準に適合しない排出水を排出した場合の罰則は、6か月以下の拘禁刑または50万円以下の罰金である。",
+    "悪臭防止法の規制基準は、敷地境界線・気体排出口・排出水について定められる。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-59b905b4",
+   "ex": "勧告に従わないときは、改善命令を行うことができます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x59b905b4r",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "悪臭防止法では、市町村長は、事業場が規制基準に適合せず、住民の生活環境が損なわれていると認める場合に、改善勧告を行うことができる。",
+    "水質汚濁防止法では、過失によって排水基準に適合しない排出水を排出した場合も、故意でなければ罰則の対象にならない。",
+    "水質汚濁防止法では、特定施設の設置の届出をした者は、原則として届出の受理から7日を経過した後でなければ設置できない。",
+    "悪臭防止法の臭気指数は、アンモニアの濃度だけを測った値である。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-99319933",
+   "ex": "市町村長は、状況に応じて応急措置命令を出すことができます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x99319933a",
+   "q": "悪臭防止法で、規制地域内の事業場で悪臭を伴う事故が起きたときに求められるのは？",
+   "c": [
+    "直ちに市町村長に通報し、応急措置をとる",
+    "1か月以内に都道府県知事に報告する",
+    "農協に連絡する",
+    "特に定めはない"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-99319933",
+   "ex": "市町村長は、状況に応じて応急措置命令を出すことができます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x99319933t",
+   "q": "○か×か：悪臭防止法では、規制地域内の事業場で悪臭を伴う事故が起きたとき、設置者は直ちに市町村長に通報し、応急措置をとることとされている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-99319933",
+   "ex": "正しくは「直ちに市町村長に通報し、応急措置をとる」。市町村長は、状況に応じて応急措置命令を出すことができます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x99319933f",
+   "q": "○か×か：悪臭防止法では、規制地域内の事業場で悪臭を伴う事故が起きたとき、設置者は1か月以内に都道府県知事に報告することとされている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-99319933",
+   "ex": "正しくは「直ちに市町村長に通報し、応急措置をとる」。市町村長は、状況に応じて応急措置命令を出すことができます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x99319933w",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "悪臭防止法では、規制地域内の事業場で悪臭を伴う事故が起きたとき、設置者は1か月以内に都道府県知事に報告することとされている。",
+    "悪臭防止法の規制地域は、都道府県知事（市の区域は市長）が指定する。",
+    "悪臭防止法の規制基準は、敷地境界線・気体排出口・排出水について定められる。",
+    "水質汚濁防止法では、排水基準に適合しない排出水を排出した場合、改善命令がなくても、罰則の対象になる。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-99319933",
+   "ex": "市町村長は、状況に応じて応急措置命令を出すことができます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x99319933r",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "悪臭防止法では、規制地域内の事業場で悪臭を伴う事故が起きたとき、設置者は直ちに市町村長に通報し、応急措置をとることとされている。",
+    "悪臭防止法の規制地域は、環境大臣が指定する。",
+    "水質汚濁防止法で、排出水の測定結果を記録しない、虚偽の記録をする、保存しないなどの場合は、罰則はない。",
+    "水質汚濁防止法で、都道府県知事が届出に係る計画の変更や廃止を命じることができるのは、届出の受理から14日以内である。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-afa25ec7",
+   "ex": "物質ごとの濃度では捉えにくい、複合したにおいにも対応できます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "xafa25ec7a",
+   "q": "悪臭防止法の「臭気指数」とは？",
+   "c": [
+    "人間の嗅覚によって、においの程度を数値化したもの",
+    "アンモニアの濃度だけを測った値",
+    "においの届く距離をメートルで示した値",
+    "苦情の件数を指数にしたもの"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-afa25ec7",
+   "ex": "物質ごとの濃度では捉えにくい、複合したにおいにも対応できます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "xafa25ec7t",
+   "q": "○か×か：悪臭防止法の臭気指数は、人間の嗅覚によって、においの程度を数値化したものである。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-afa25ec7",
+   "ex": "正しくは「人間の嗅覚によって、においの程度を数値化したもの」。物質ごとの濃度では捉えにくい、複合したにおいにも対応できます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "xafa25ec7f",
+   "q": "○か×か：悪臭防止法の臭気指数は、アンモニアの濃度だけを測った値である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-afa25ec7",
+   "ex": "正しくは「人間の嗅覚によって、においの程度を数値化したもの」。物質ごとの濃度では捉えにくい、複合したにおいにも対応できます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "xafa25ec7w",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "悪臭防止法の臭気指数は、アンモニアの濃度だけを測った値である。",
+    "水質汚濁防止法で、特定施設の設置の届出をしない、または虚偽の届出をした場合の罰則は、3か月以下の拘禁刑または30万円以下の罰金である。",
+    "水質汚濁防止法で、特定施設を設置しようとするときは、都道府県知事に届け出る。",
+    "水質汚濁防止法で、改善命令に違反した場合の罰則は、1年以下の拘禁刑または100万円以下の罰金である。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-afa25ec7",
+   "ex": "物質ごとの濃度では捉えにくい、複合したにおいにも対応できます。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "xafa25ec7r",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "悪臭防止法の臭気指数は、人間の嗅覚によって、においの程度を数値化したものである。",
+    "水質汚濁防止法で、改善命令に違反した場合の罰則は、6か月以下の拘禁刑または50万円以下の罰金である。",
+    "悪臭防止法の規制基準は、畜舎の中・堆肥舎の中・事務所について定められる。",
+    "水質汚濁防止法で、特定施設を設置しようとするときは、農林水産大臣に届け出る。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-08270df8",
+   "ex": "特定悪臭物質の濃度、または臭気指数を測定します。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x08270df8a",
+   "q": "悪臭防止法で、規制地域の悪臭の測定を行うのは？",
+   "c": [
+    "市町村長",
+    "都道府県の家畜保健衛生所",
+    "農林水産大臣",
+    "事業者の団体"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-08270df8",
+   "ex": "特定悪臭物質の濃度、または臭気指数を測定します。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x08270df8t",
+   "q": "○か×か：悪臭防止法では、規制地域の悪臭の測定は市町村長が行う。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-08270df8",
+   "ex": "正しくは「市町村長」。特定悪臭物質の濃度、または臭気指数を測定します。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x08270df8f",
+   "q": "○か×か：悪臭防止法では、規制地域の悪臭の測定は都道府県の家畜保健衛生所が行う。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-08270df8",
+   "ex": "正しくは「市町村長」。特定悪臭物質の濃度、または臭気指数を測定します。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x08270df8w",
+   "q": "次のうち、誤っているものは？",
+   "c": [
+    "悪臭防止法では、規制地域の悪臭の測定は都道府県の家畜保健衛生所が行う。",
+    "水質汚濁防止法で、都道府県知事が届出に係る計画の変更や廃止を命じることができるのは、届出の受理から60日以内である。",
+    "水質汚濁防止法では、都道府県知事は、排水基準に適合しない排出水を排出するおそれがあると認めるときに、期限を定めて施設の改善や排出の一時停止を命じることができる。",
+    "水質汚濁防止法では、排水基準に適合しない排出水を排出した場合、改善命令がなくても、罰則の対象になる。"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 3,
+   "fam": "x-08270df8",
+   "ex": "特定悪臭物質の濃度、または臭気指数を測定します。",
+   "src": "環境省「悪臭防止法の概要」",
+   "url": "https://www.env.go.jp/air/akushu/low-gaiyo.html",
+   "ext": true,
+   "review": "draft",
+   "id": "x08270df8r",
+   "q": "次のうち、正しいものは？",
+   "c": [
+    "悪臭防止法では、規制地域の悪臭の測定は市町村長が行う。",
+    "悪臭防止法では、規制地域内の事業場で悪臭を伴う事故が起きたとき、設置者は1か月以内に都道府県知事に報告することとされている。",
+    "水質汚濁防止法では、排水基準に適合しない排出水を排出した場合、改善命令に違反して初めて罰則の対象になる。",
+    "水質汚濁防止法では、特定施設の設置の届出をした者は、原則として届出の受理から7日を経過した後でなければ設置できない。"
+   ],
+   "a": 0
+  },
+  {
    "cat": "tokei",
    "lv": 2,
    "fam": "x-73a399ca",
