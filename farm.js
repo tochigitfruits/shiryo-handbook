@@ -348,6 +348,7 @@ function viewHome() {
   const death = th[3] - g;
   V().innerHTML = `
   <div class="search" style="position:static"><form id="qf"><input type="search" id="qq" placeholder="きかれたことを検索（例：WCS 水分）" enterkeyhint="search"></form></div>
+  ${(f.net && f.net.gifts || []).length && apiBase() ? `<a class="card tap evcard evtop good major" href="#farm/gift"><div class="evhead">🎁 プレゼントが届きました！</div><div class="evbody"><span style="font-size:44px">🎁</span><div><div class="evtitle">${f.net.gifts.length}件 届いています</div><div class="small">${esc(f.net.gifts[0].m || '')}</div></div></div><div class="evgo">タップして受け取る →</div></a>` : ''}
   ${eventCard()}
   ${scene()}
   <div class="card stat">
@@ -1367,6 +1368,7 @@ let swapIn = null;
 function viewGift(code) {
   V().innerHTML = back() + `<h2>🎁 プレゼント・研修会コード</h2>
   ${giftBox()}
+  ${(f.net && f.net.gifts || []).length ? `<div class="card"><b>🎁 届いているプレゼント（${f.net.gifts.length}件）</b>${f.net.gifts.map((g, i) => { const it = F.shop.find(s => s.id === g.g) || {}; return `<div class="row" style="align-items:center;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0">${pic(it.img, it.emoji || '🎁', 'spr md', it.label || '')}<div style="flex:1;min-width:0" class="small"><b>${esc(it.label || 'プレゼント')}</b><br>${esc(g.m || '')}</div><button class="btn pri" data-gin="${i}">開く</button></div>`; }).join('')}</div>` : ''}
   <div class="card"><b>届いたコードを読み込む</b>（プレゼント・研修会コード）
     <div class="row" style="margin-top:6px"><button class="btn pri" id="cam">📷 カメラ</button><label class="btn">🖼 画像から<input type="file" id="imgPick" accept="image/*" hidden></label></div>
     <video id="vid" playsinline muted style="width:100%;display:none;border-radius:8px;margin-top:6px"></video><canvas id="cv" hidden></canvas>
@@ -1376,6 +1378,7 @@ function viewGift(code) {
   $('rd').onclick = () => readCode($('pc').value);
   $('cam').onclick = startCam;
   $('imgPick').onchange = e => { const fl = e.target.files[0]; if (fl) readImage(fl); };
+  V().querySelectorAll('[data-gin]').forEach(b => b.onclick = () => { const g = f.net.gifts[+b.dataset.gin]; swapIn = { kind: 'SHT1', obj: g, raw: 'srv:' + g.id, srv: g.id }; showIn(); const r = $('res'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'center' }); });
   bindGiftBox();
   if (code) {
     const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
@@ -1430,7 +1433,8 @@ async function showIn() {
     el.innerHTML = `<div class="card" style="text-align:center">${pic(gift.img, gift.emoji, 'spr lg', gift.label)}<h3>🎁 ${esc(gift.label)}</h3>
     <p class="small">${esc(obj.m || '')}</p><p class="small muted">${esc(gift.desc)}</p>${grantNote}${obj.exp ? `<p class="small muted">受け取り期限：${esc(obj.exp)}</p>` : ''}
     <button class="btn pri block" id="ap" ${have ? 'disabled' : ''}>${have ? '受け取り済みです' : '受け取る'}</button></div>`;
-    const ap = $('ap'); if (ap) ap.onclick = () => {
+    const ap = $('ap'); if (ap) ap.onclick = async () => {
+      if (swapIn.srv) { ap.disabled = true; try { await api('/v1/gift/take', { id: obj.id }); } catch (e) { ap.disabled = false; A.toast(e.message || '受け取れませんでした'); return; } f.net.gifts = (f.net.gifts || []).filter(g => g.id !== obj.id); NET.at = 0; }
       f.giftIds = (f.giftIds || []).concat(obj.id || '');
       if (gift.kind === 'stock') {
         const g = gift.grant || {};
@@ -1569,7 +1573,7 @@ async function afterSync(d) {
       if (o) { o.st = 'back'; delete o.cow; } s.st = 'back'; s.back = false; d.ret++;
     } catch (e) { if (e.code === 'net') break; }
   }
-  f.net = { p: d.partners.length, rq: d.reqIn.length, cw: d.inbox.length, d: today() };
+  f.net = { p: d.partners.length, rq: d.reqIn.length, cw: d.inbox.length, d: today(), gifts: (d.gifts || []).filter(g => !(f.giftIds || []).includes(g.id)) };
   A.save();
 }
 function finishSend(s) {
@@ -1603,7 +1607,7 @@ function homeSync() {
   if (!apiBase()) return;
   sync(false).then(d => {
     if (!d || (location.hash || '#farm') !== '#farm' || !$('tI')) return;
-    if (d.ret) { d.ret = 0; keep(viewHome); return; }
+    if (d.ret || ((f.net.gifts || []).length && !V().querySelector('[href="#farm/gift"].evtop'))) { d.ret = 0; keep(viewHome); return; }
     const t = tileText(); Object.keys(t).forEach(k => { const e = $(k); if (e) e.innerHTML = t[k]; });
   }).catch(() => { /* 通信できなくても、ほかの機能には影響させない */ });
 }

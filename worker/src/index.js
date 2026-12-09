@@ -31,7 +31,9 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS transfers_to ON transfers (to_id, st)`,
   `CREATE INDEX IF NOT EXISTS transfers_fr ON transfers (fr, st)`,
   `CREATE INDEX IF NOT EXISTS transfers_upd ON transfers (st, updated)`,
-  `CREATE TABLE IF NOT EXISTS moves (id TEXT PRIMARY KEY, data TEXT NOT NULL, exp INTEGER NOT NULL)`
+  `CREATE TABLE IF NOT EXISTS moves (id TEXT PRIMARY KEY, data TEXT NOT NULL, exp INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS gifts (id TEXT PRIMARY KEY, to_id TEXT NOT NULL, data TEXT NOT NULL, st TEXT NOT NULL, exp INTEGER NOT NULL, created INTEGER NOT NULL, updated INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS gifts_to ON gifts (to_id, st)`
 ];
 let schemaReady = false;    // 同じ実行環境では1回だけ（テーブルが無ければ作る）
 
@@ -147,6 +149,8 @@ async function syncData(env, me) {
       FROM transfers t LEFT JOIN farms f ON f.id = t.to_id
       WHERE t.fr = ? AND t.created > ? ORDER BY t.created DESC LIMIT 30`).bind(me.id, now - 60 * DAY)
   ]);
+  const gf = await db.prepare("SELECT data FROM gifts WHERE to_id = ? AND st = 'wait' AND exp > ? ORDER BY created LIMIT 10").bind(me.id, now).all();
+  const gifts = gf.results.map(x => { try { return JSON.parse(x.data); } catch (e) { return null; } }).filter(Boolean);
   const partners = [], reqIn = [], reqOut = [];
   lk.results.forEach(r => {
     if (!r.pid) return;
@@ -155,7 +159,7 @@ async function syncData(env, me) {
   });
   return {
     me: { id: me.id },
-    partners, reqIn, reqOut,
+    gifts, partners, reqIn, reqOut,
     inbox: inbox.results.map(r => ({ id: r.id, fr: r.fr, fn: r.fn || '', m: r.m, cow: JSON.parse(r.cow), d: r.created, exp: r.exp })),
     sent: sent.results.map(r => {
       const st = r.st === 'wait' && r.exp <= now ? 'exp' : r.st;
@@ -208,6 +212,7 @@ async function handle(req, env, ctx, path) {
   if (req.method === 'GET' && path === '/v1/health') return { ok: true };
   if (req.method !== 'POST') throw new Err(405, 'method', 'このメソッドは使えません');
   if (path === '/v1/move/put' || path === '/v1/move/get') return moveHandle(req, env, path);
+  if (path === '/v1/gift/send' || path === '/v1/gift/list') return giftAdmin(req, env, path);
   const len = Number(req.headers.get('Content-Length') || 0);
   if (len > MAX_BODY) throw new Err(413, 'size', '送るデータが大きすぎます');
   const text = await req.text();
@@ -238,6 +243,12 @@ async function handle(req, env, ctx, path) {
         return { ok: true, st: r };
       }
       return { ok: true, res };
+    }
+    case '/v1/gift/take': {
+      const id = String(body.id || '');
+      const r = await db.prepare("UPDATE gifts SET st = 'done', updated = ? WHERE id = ? AND to_id = ? AND st = 'wait' AND exp > ?").bind(now, id, me.id, now).run();
+      if (!r.meta.changes) throw new Err(409, 'gone', 'このプレゼントは受け取り済みか、期限が切れています');
+      return { ok: true };
     }
     case '/v1/link/accept': {
       const other = farmId(body.id); const [lo, hi] = pair(me.id, other);
@@ -304,6 +315,35 @@ async function handle(req, env, ctx, path) {
     }
   }
   throw new Err(404, 'path', 'ありません');
+}
+
+/* プレゼントを直接届ける
+   届けられるのは、発行用キー（秘密鍵は発行者の手元だけ）で署名されたプレゼントだけ。サーバーは公開鍵で署名を確かめる。
+   受け取りは宛先の牧場が1回だけ。アプリ側でも同じ署名をもう一度確かめる。 */
+const GIFT_PUB = { kty: 'EC', crv: 'P-256', x: 'gEiiodlfa-PMgerykAnjboc8mS-hjzBgYpctb_XSNRY', y: '6Dd0LIIjes4azSJ3i9zutVojiny08NUU32CCma6JtSs' };
+const GIFT_LIVE = 500;
+const giftText = o => ['shiryo-gift-v2', o.g || '', o.m || '', o.exp || '', o.to || '', o.id || ''].join('|');
+async function giftSigOk(o) { return !!o && typeof o.s2 === 'string' && o.s2.length < 200 && await verifySig(GIFT_PUB.x, GIFT_PUB.y, o.s2, giftText(o)); }
+async function giftAdmin(req, env, path) {
+  const text = await req.text(); if (text.length > 3000) throw new Err(413, 'size', '送るデータが大きすぎます');
+  let body; try { body = JSON.parse(text); } catch (e) { throw bad('JSONが正しくありません'); }
+  const o = body && body.o; const db = env.DB; const now = Date.now();
+  if (!o || typeof o !== 'object' || !(await giftSigOk(o))) throw new Err(403, 'sig', '発行用キーの署名が正しくありません');
+  if (path === '/v1/gift/list') {
+    if (o.g !== '__list' || Math.abs(now - Number(o.m)) > 5 * 60 * 1000) throw new Err(403, 'time', '時刻がずれています。もう一度お試しください');
+    const r = await db.prepare(`SELECT g.id, g.to_id, g.st, g.exp, g.created, g.updated, json_extract(g.data, '$.g') AS g, f.n FROM gifts g LEFT JOIN farms f ON f.id = g.to_id ORDER BY g.created DESC LIMIT 50`).all();
+    return { ok: true, now, list: r.results.map(x => ({ id: x.id, to: x.to_id, n: x.n || '', g: x.g, st: x.st === 'wait' && x.exp <= now ? 'exp' : x.st, exp: x.exp, at: x.created, done: x.st === 'done' ? x.updated : 0 })) };
+  }
+  const to = farmId(o.to); const id = String(o.id || ''); if (!/^[a-z0-9]{6,12}$/.test(id) || typeof o.g !== 'string' || !/^[a-z0-9-]{2,40}$/.test(o.g) || String(o.m || '').length > 200) throw bad('プレゼントの内容が正しくありません');
+  let exp = now + 30 * DAY;
+  if (o.exp) { if (!/^\d{4}-\d{2}-\d{2}$/.test(o.exp)) throw bad('期限の形式が正しくありません'); exp = Date.parse(o.exp + 'T23:59:59+09:00'); if (!(exp > now)) throw bad('期限が過ぎています'); }
+  await db.prepare("DELETE FROM gifts WHERE (st = 'wait' AND exp < ?) OR (st = 'done' AND updated < ?)").bind(now - 30 * DAY, now - 180 * DAY).run();
+  const c = await db.prepare("SELECT COUNT(*) AS n FROM gifts WHERE st = 'wait'").first(); if (c && c.n >= GIFT_LIVE) throw new Err(503, 'busy', '受け取り待ちのプレゼントが多すぎます');
+  const farm = await db.prepare('SELECT n FROM farms WHERE id = ?').bind(to).first();
+  const data = JSON.stringify({ t: 'train', n: 'プレゼント', g: o.g, m: String(o.m || ''), id, to, exp: o.exp || undefined, s2: o.s2 });
+  const r = await db.prepare("INSERT OR IGNORE INTO gifts (id, to_id, data, st, exp, created, updated) VALUES (?, ?, ?, 'wait', ?, ?, ?)").bind(id, to, data, exp, now, now).run();
+  if (!r.meta.changes) throw new Err(409, 'dup', 'このプレゼントはすでに届けてあります');
+  return { ok: true, known: !!farm, n: farm ? farm.n : '' };
 }
 
 /* 記録の引き継ぎ（合言葉方式）

@@ -52,3 +52,15 @@ CREATE TABLE IF NOT EXISTS moves (
   data TEXT NOT NULL,              -- 暗号文（AES-GCM）
   exp  INTEGER NOT NULL            -- 期限（預けた10分後）
 );
+
+-- 直接届けるプレゼント：発行用キーで署名されたものだけ受け付ける。宛先の牧場が1回だけ受け取れる。
+CREATE TABLE IF NOT EXISTS gifts (
+  id      TEXT PRIMARY KEY,
+  to_id   TEXT NOT NULL,
+  data    TEXT NOT NULL,           -- 署名つきのプレゼント（アプリ側でも署名を確かめる）
+  st      TEXT NOT NULL,           -- wait / done
+  exp     INTEGER NOT NULL,
+  created INTEGER NOT NULL,
+  updated INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS gifts_to ON gifts (to_id, st);

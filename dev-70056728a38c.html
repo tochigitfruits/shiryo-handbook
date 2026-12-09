@@ -23,7 +23,9 @@
   <label class="small">メッセージ</label><input type="text" id="gm" maxlength="60" value="ご寄付ありがとうございました。お礼にお贈りします。">
   <label class="small">相手の牧場ID（届いたLINEのメッセージをまるごと貼り付けてもOK）</label><input type="text" id="gt" placeholder="例：K3X9QA" style="text-transform:uppercase">
   <label class="small">受け取り期限（任意）</label><input type="date" id="ge">
-  <button class="btn pri block" id="gb" style="margin-top:8px">コードを作る</button><div id="go2"></div></div>
+  <button class="btn pri block" id="gs" style="margin-top:8px">🚀 直接届ける（相手がアプリを開くと届く）</button>
+  <button class="btn block" id="gb" style="margin-top:6px">コードを作る（QR・LINEで渡す）</button><div id="go2"></div></div>
+<div class="card"><b>届けたプレゼントの状況</b> <button class="btn" id="gl2">更新</button><div id="glist" class="small muted">「更新」を押すと、直近50件が出ます。</div></div>
   <button class="btn block" id="unlock" style="margin-top:8px">キーを確認して開く</button></div>
   <div class="card small muted">流れ：もらう人がアプリの「農場 → 設定（または交流）」から牧場IDをLINEで送る → そのメッセージをコピーして、このページの牧場ID欄に貼る → 「コードを作る」→「LINEで送る」。このページのURLは人に教えないでください（開発者用）。</div>
   <p class="small"><a href="index.html">ハンドブックへ戻る</a></p>
@@ -51,6 +53,32 @@ const esc = SH.esc;
   document.getElementById('unlock').onclick = () => tryUnlock(document.getElementById('gk').value.trim());
   if (document.getElementById('gk').value) tryUnlock(document.getElementById('gk').value.trim(), true);
   document.getElementById('gt').addEventListener('change', e => { const m = /牧場IDです[：:]\s*([A-Za-z0-9]{6})/.exec(e.target.value) || /\b([A-Z0-9]{6})\b/.exec(e.target.value.toUpperCase()); if (m) e.target.value = m[1].toUpperCase(); });
+  const apiBase = String(farmCfg.api || '').replace(/\/$/, '');
+  const post = async (path, o) => { const r = await fetch(apiBase + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ o }), cache: 'no-store' }); return r.json(); };
+  const loadList = async () => {
+    const el = document.getElementById('glist'); const keyText = document.getElementById('gk').value.trim();
+    try { const o = { g: '__list', m: String(Date.now()), id: Math.random().toString(36).slice(2, 10) }; o.s2 = await SH.giftSign(o, keyText); const j = await post('/v1/gift/list', o);
+      if (!j.ok) throw new Error(j.msg || '取得できませんでした');
+      const lab = { wait: '⏳ 受け取り待ち', done: '✅ 受け取り済み', exp: '⌛ 期限切れ' };
+      el.innerHTML = j.list.length ? '<div class="tw"><table><tr><th>届けた日</th><th>宛先</th><th>プレゼント</th><th>状況</th></tr>' + j.list.map(x => `<tr><td>${new Date(x.at).toLocaleDateString('ja-JP')}</td><td>${esc(x.to)}${x.n ? '<br>' + esc(x.n) : '<br><span style="color:#b00">未登録のID</span>'}</td><td>${esc((gifts.find(g => g.id === x.g) || {}).label || x.g)}</td><td>${lab[x.st] || esc(x.st)}</td></tr>`).join('') + '</table></div>' : 'まだありません。';
+    } catch (e) { el.textContent = e.message || '取得できませんでした（通信を確かめてください）'; }
+  };
+  document.getElementById('gl2').onclick = loadList;
+  document.getElementById('gs').onclick = async () => {
+    const keyText = document.getElementById('gk').value.trim(); const out = document.getElementById('go2');
+    const to = document.getElementById('gt').value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(to)) { alert('相手の牧場ID（6文字）を入れてください'); return; }
+    if (!apiBase) { alert('サーバーが設定されていません'); return; }
+    const obj = { t: 'train', n: 'プレゼント', g: document.getElementById('gg').value, m: document.getElementById('gm').value.trim(), id: Math.random().toString(36).slice(2, 10), to };
+    const exp = document.getElementById('ge').value; if (exp) obj.exp = exp;
+    try { obj.s2 = await SH.giftSign(obj, keyText); } catch (e) { alert('発行用キーが正しくありません'); return; }
+    const g = gifts.find(x => x.id === obj.g);
+    if (!confirm(`牧場ID ${to} に「${g ? g.label : obj.g}」を届けます。よろしいですか？`)) return;
+    try { const j = await post('/v1/gift/send', obj); if (!j.ok) throw new Error(j.msg || '届けられませんでした');
+      out.innerHTML = `<div class="say" style="margin-top:8px">✅ 届けました。${j.known ? `宛先：${esc(j.n || to)}（${esc(to)}）。相手がアプリを開くと、農場のいちばん上に出ます。` : `<b style="color:#b00">牧場ID ${esc(to)} は、まだサーバーに登録がありません。</b>IDの打ち間違いでなければ、相手がアプリの「🤝 提携する」を一度開くと登録され、届きます。`}${exp ? `受け取り期限 ${esc(exp)}。` : '期限は30日です。'}</div>`;
+      loadList();
+    } catch (e) { out.innerHTML = `<p class="small" style="color:#b00">${esc(e.message || '届けられませんでした（通信を確かめてください）')}</p>`; }
+  };
   document.getElementById('gb').onclick = async () => {
     const keyText = document.getElementById('gk').value.trim();
     if (!keyText) { alert('発行用キーを入れてください'); return; }
