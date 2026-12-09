@@ -1,0 +1,1513 @@
+{
+ "_note": "tools/build_quiz_ext.py で自動生成。直接編集しない。もとは tools/facts/*.txt。",
+ "cats": [
+  {
+   "id": "rakuno",
+   "label": "酪農・乳牛の管理",
+   "icon": "🥛"
+  },
+  {
+   "id": "niku",
+   "label": "肉用牛",
+   "icon": "🐂"
+  },
+  {
+   "id": "kankyo",
+   "label": "堆肥・畜産環境",
+   "icon": "♻️"
+  },
+  {
+   "id": "smart",
+   "label": "スマート畜産・繁殖",
+   "icon": "📡"
+  },
+  {
+   "id": "tokei",
+   "label": "栃木の畜産（統計）",
+   "icon": "📊"
+  }
+ ],
+ "items": [
+  {
+   "cat": "seido",
+   "lv": 1,
+   "fam": "x-8c9827d6",
+   "ex": "建築基準法の特例を定めた法律です。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x8c9827d6a",
+   "q": "「畜舎特例法」の正式名称は？",
+   "c": [
+    "畜舎等の建築等及び利用の特例に関する法律",
+    "畜舎等の構造及び設備の基準に関する法律",
+    "畜産経営の安定に関する法律",
+    "家畜排せつ物の管理の適正化及び利用の促進に関する法律"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 1,
+   "fam": "x-08aac9ad",
+   "ex": "認定を受けると、建築基準法の適用が除外されます。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x08aac9ada",
+   "q": "畜舎特例法で、計画の認定を行うのは？",
+   "c": [
+    "都道府県知事",
+    "市町村長",
+    "農林水産大臣",
+    "農業委員会"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 1,
+   "fam": "x-08aac9ad",
+   "ex": "認定を受けると、建築基準法の適用が除外されます。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x08aac9adt",
+   "q": "○か×か：畜舎特例法の計画の認定は都道府県知事が行う。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 1,
+   "fam": "x-08aac9ad",
+   "ex": "正しくは「都道府県知事」。認定を受けると、建築基準法の適用が除外されます。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x08aac9adf",
+   "q": "○か×か：畜舎特例法の計画の認定は市町村長が行う。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-f84d4786",
+   "ex": "軒高は設定されていません。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xf84d4786a",
+   "q": "畜舎特例法の対象となる畜舎等の高さは？",
+   "c": [
+    "16m以下",
+    "8m以下",
+    "13m以下",
+    "20m以下"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-f84d4786",
+   "ex": "軒高は設定されていません。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xf84d4786t",
+   "q": "○か×か：畜舎特例法の対象となる畜舎等の高さは16m以下である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-f84d4786",
+   "ex": "正しくは「16m以下」。軒高は設定されていません。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xf84d4786f",
+   "q": "○か×か：畜舎特例法の対象となる畜舎等の高さは8m以下である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-7b8fe20d",
+   "ex": "高さ16m以下の平屋で、居住のための居室がないものです。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x7b8fe20da",
+   "q": "畜舎特例法の対象となる畜舎等の階数は？",
+   "c": [
+    "平屋",
+    "2階建てまで",
+    "3階建てまで",
+    "制限なし"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-7b8fe20d",
+   "ex": "高さ16m以下の平屋で、居住のための居室がないものです。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x7b8fe20dt",
+   "q": "○か×か：畜舎特例法の対象となる畜舎等は平屋である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-7b8fe20d",
+   "ex": "正しくは「平屋」。高さ16m以下の平屋で、居住のための居室がないものです。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x7b8fe20df",
+   "q": "○か×か：畜舎特例法の対象となる畜舎等は2階建てまでである。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-3e9f4599",
+   "ex": "市街地から離れた地域が対象です。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x3e9f4599a",
+   "q": "畜舎特例法の対象になるのは、どの地域の敷地に建てる畜舎等？",
+   "c": [
+    "市街化区域外・用途地域外",
+    "市街化区域内",
+    "用途地域内",
+    "どの地域でもよい"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-3e9f4599",
+   "ex": "市街地から離れた地域が対象です。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x3e9f4599t",
+   "q": "○か×か：畜舎特例法の対象は、市街化区域外・用途地域外の敷地に建てる畜舎等である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-3e9f4599",
+   "ex": "正しくは「市街化区域外・用途地域外」。市街地から離れた地域が対象です。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x3e9f4599f",
+   "q": "○か×か：畜舎特例法の対象は、市街化区域内の敷地に建てる畜舎等である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-d0637ef3",
+   "ex": "利用基準を守っているかの確認です。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xd0637ef3a",
+   "q": "畜舎特例法で、認定を受けた者が利用の状況を知事に報告する頻度は？",
+   "c": [
+    "5年に1回",
+    "毎年",
+    "10年に1回",
+    "報告は不要"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-d0637ef3",
+   "ex": "利用基準を守っているかの確認です。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xd0637ef3t",
+   "q": "○か×か：畜舎特例法の認定を受けた者は、利用の状況を5年に1回、知事に報告する。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-d0637ef3",
+   "ex": "正しくは「5年に1回」。利用基準を守っているかの確認です。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xd0637ef3f",
+   "q": "○か×か：畜舎特例法の認定を受けた者は、利用の状況を毎年、知事に報告する。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-e26a6a88",
+   "ex": "A構造畜舎等は、建築基準法と同等の技術基準です。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xe26a6a88a",
+   "q": "畜舎特例法の「B構造畜舎等」の技術基準は、建築基準法と比べて？",
+   "c": [
+    "緩和されている",
+    "同等である",
+    "厳しくなっている",
+    "技術基準はない"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-e26a6a88",
+   "ex": "A構造畜舎等は、建築基準法と同等の技術基準です。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xe26a6a88t",
+   "q": "○か×か：畜舎特例法のB構造畜舎等の技術基準は、建築基準法と比べて緩和されている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-e26a6a88",
+   "ex": "正しくは「緩和されている」。A構造畜舎等は、建築基準法と同等の技術基準です。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xe26a6a88f",
+   "q": "○か×か：畜舎特例法のB構造畜舎等の技術基準は、建築基準法と比べて同等である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "seido",
+   "lv": 2,
+   "fam": "x-2d1c6250",
+   "ex": "B構造畜舎等は、建築基準法より緩和された技術基準です。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x2d1c6250a",
+   "q": "畜舎特例法の「A構造畜舎等」の技術基準は、建築基準法と比べて？",
+   "c": [
+    "同等である",
+    "緩和されている",
+    "厳しくなっている",
+    "技術基準はない"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 3,
+   "fam": "x-af17ef91",
+   "ex": "手続きの負担が軽くなります。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xaf17ef91a",
+   "q": "畜舎特例法で、技術基準に係る計画申請・審査が省略されるのは、床面積がどれだけの畜舎等？",
+   "c": [
+    "3,000㎡以下",
+    "500㎡以下",
+    "1,000㎡以下",
+    "10,000㎡以下"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 3,
+   "fam": "x-af17ef91",
+   "ex": "手続きの負担が軽くなります。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xaf17ef91t",
+   "q": "○か×か：畜舎特例法では、床面積3,000㎡以下の畜舎等は技術基準に係る審査が省略される。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 3,
+   "fam": "x-af17ef91",
+   "ex": "正しくは「3,000㎡以下」。手続きの負担が軽くなります。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xaf17ef91f",
+   "q": "○か×か：畜舎特例法では、床面積500㎡以下の畜舎等は技術基準に係る審査が省略される。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "seido",
+   "lv": 3,
+   "fam": "x-d40174ab",
+   "ex": "届出の期限は短いので注意します。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xd40174aba",
+   "q": "畜舎特例法で、工事完了の届出は工事完了から何日以内？",
+   "c": [
+    "4日以内",
+    "14日以内",
+    "30日以内",
+    "60日以内"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 3,
+   "fam": "x-d40174ab",
+   "ex": "届出の期限は短いので注意します。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xd40174abt",
+   "q": "○か×か：畜舎特例法では、工事完了の届出を工事完了から4日以内に行う。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 3,
+   "fam": "x-d40174ab",
+   "ex": "正しくは「4日以内」。届出の期限は短いので注意します。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xd40174abf",
+   "q": "○か×か：畜舎特例法では、工事完了の届出を工事完了から14日以内に行う。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "seido",
+   "lv": 3,
+   "fam": "x-1f354d6c",
+   "ex": "基礎に係る深さの規定は設けない、とされています。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x1f354d6ca",
+   "q": "畜舎特例法では、畜舎等の基礎の深さ（根入れ）の規定は？",
+   "c": [
+    "設けられていない",
+    "30cm以上",
+    "60cm以上",
+    "1m以上"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 3,
+   "fam": "x-c01000a7",
+   "ex": "堆肥化施設なども対象になります。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xc01000a7a",
+   "q": "畜舎特例法の対象に含まれる発酵槽等は、高さが何mを超えるもの？",
+   "c": [
+    "8m",
+    "3m",
+    "16m",
+    "20m"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 3,
+   "fam": "x-c01000a7",
+   "ex": "堆肥化施設なども対象になります。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xc01000a7t",
+   "q": "○か×か：畜舎特例法の対象には、高さが8mを超える発酵槽等も含まれる。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "seido",
+   "lv": 3,
+   "fam": "x-c01000a7",
+   "ex": "正しくは「8m」。堆肥化施設なども対象になります。",
+   "src": "農林水産省「畜舎特例法の概要」（令和8年6月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_tiku_manage/attach/pdf/chikusya-106.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xc01000a7f",
+   "q": "○か×か：畜舎特例法の対象には、高さが3mを超える発酵槽等も含まれる。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 1,
+   "fam": "x-078a3e6a",
+   "ex": "耕畜連携で堆肥の利用を進める背景になっている目標です。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x078a3e6aa",
+   "q": "「みどりの食料システム戦略」が掲げる、2050年までの化学肥料使用量の削減目標は？",
+   "c": [
+    "30％削減",
+    "10％削減",
+    "50％削減",
+    "70％削減"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 1,
+   "fam": "x-078a3e6a",
+   "ex": "耕畜連携で堆肥の利用を進める背景になっている目標です。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x078a3e6at",
+   "q": "○か×か：みどりの食料システム戦略は、2050年までに化学肥料使用量の30％削減を目標にしている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 1,
+   "fam": "x-078a3e6a",
+   "ex": "正しくは「30％削減」。耕畜連携で堆肥の利用を進める背景になっている目標です。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x078a3e6af",
+   "q": "○か×か：みどりの食料システム戦略は、2050年までに化学肥料使用量の10％削減を目標にしている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-b44a9b9d",
+   "ex": "米ぬかは堆肥化の熱源になります。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xb44a9b9da",
+   "q": "畜産酪農研究センターの堆肥の試験で、発酵を促すために添加した米ぬかの量は？",
+   "c": [
+    "堆肥体積の5％程度",
+    "堆肥体積の1％程度",
+    "堆肥体積の20％程度",
+    "堆肥体積の50％程度"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-b44a9b9d",
+   "ex": "米ぬかは堆肥化の熱源になります。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xb44a9b9dt",
+   "q": "○か×か：センターの試験では、米ぬかを堆肥体積の5％程度添加して堆肥の発酵を促した。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-b44a9b9d",
+   "ex": "正しくは「堆肥体積の5％程度」。米ぬかは堆肥化の熱源になります。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xb44a9b9df",
+   "q": "○か×か：センターの試験では、米ぬかを堆肥体積の1％程度添加して堆肥の発酵を促した。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-8d22f418",
+   "ex": "試験では週に1度、ローダーで切り返しています。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x8d22f418a",
+   "q": "センターの堆肥の試験で、ローダーによる切り返しの頻度は？",
+   "c": [
+    "週に1度",
+    "毎日",
+    "月に1度",
+    "切り返しなし"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-8d22f418",
+   "ex": "試験では週に1度、ローダーで切り返しています。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x8d22f418t",
+   "q": "○か×か：センターの堆肥の試験では、ローダーでの切り返しを週に1度行った。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-8d22f418",
+   "ex": "正しくは「週に1度」。試験では週に1度、ローダーで切り返しています。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x8d22f418f",
+   "q": "○か×か：センターの堆肥の試験では、ローダーでの切り返しを毎日行った。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-c29e46ed",
+   "ex": "米ぬかの添加で発酵が進み、温度が上がりました。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xc29e46eda",
+   "q": "センターの試験で、米ぬかを添加した堆肥の内部温度は、添加しない区と比べてどうなった？",
+   "c": [
+    "10〜15℃程度高く推移した",
+    "変わらなかった",
+    "10〜15℃程度低く推移した",
+    "30℃以上高く推移した"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-c29e46ed",
+   "ex": "米ぬかの添加で発酵が進み、温度が上がりました。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xc29e46edt",
+   "q": "○か×か：米ぬかを添加した堆肥の内部温度は、添加しない区に比べて10〜15℃程度高く推移した。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-c29e46ed",
+   "ex": "正しくは「10〜15℃程度高く推移した」。米ぬかの添加で発酵が進み、温度が上がりました。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xc29e46edf",
+   "q": "○か×か：米ぬかを添加した堆肥の内部温度は、添加しない区に比べて変わらなかった。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "kankyo",
+   "lv": 2,
+   "fam": "x-2d5f718f",
+   "ex": "資料では「発酵がかなり進んでいるが、完熟ではない堆肥」と説明されています。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x2d5f718fa",
+   "q": "センターの米ぬか添加試験で使われた、発酵がかなり進んでいるが完熟ではない堆肥を何という？",
+   "c": [
+    "中熟堆肥",
+    "未熟堆肥",
+    "完熟堆肥",
+    "戻し堆肥"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "smart",
+   "lv": 1,
+   "fam": "x-22f22ab4",
+   "ex": "センターだよりのスマート畜産特集で紹介されています。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x22f22ab4a",
+   "q": "首輪に付けたセンサーで、牛の採食時間や反芻時間を24時間連続で記録する仕組みを何という？",
+   "c": [
+    "行動モニタリングシステム",
+    "分娩感知システム",
+    "哺乳ロボット",
+    "自動給餌機"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "smart",
+   "lv": 1,
+   "fam": "x-436b8ab7",
+   "ex": "THIはTemperature Humidity Index（温湿度指数）の略です。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x436b8ab7a",
+   "q": "暑熱ストレスの程度を評価する指標「THI」は、何と何から求める？",
+   "c": [
+    "気温と湿度",
+    "気温と風速",
+    "湿度と日射量",
+    "体温と呼吸数"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "smart",
+   "lv": 1,
+   "fam": "x-436b8ab7",
+   "ex": "THIはTemperature Humidity Index（温湿度指数）の略です。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x436b8ab7t",
+   "q": "○か×か：THI（温湿度指数）は、気温と湿度から暑熱ストレスの程度を評価する指標である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "smart",
+   "lv": 1,
+   "fam": "x-436b8ab7",
+   "ex": "正しくは「気温と湿度」。THIはTemperature Humidity Index（温湿度指数）の略です。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x436b8ab7f",
+   "q": "○か×か：THI（温湿度指数）は、気温と風速から暑熱ストレスの程度を評価する指標である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "smart",
+   "lv": 1,
+   "fam": "x-62e146c1",
+   "ex": "気温と湿度から、牛の暑熱ストレスの程度を評価します。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x62e146c1a",
+   "q": "「THI」を日本語でいうと？",
+   "c": [
+    "温湿度指数",
+    "体感温度指数",
+    "暑熱負荷係数",
+    "熱量増加指数"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "smart",
+   "lv": 2,
+   "fam": "x-b0f88203",
+   "ex": "搾乳ロボットは、搾乳しながら個体ごとのデータを自動で集めます。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xb0f88203a",
+   "q": "搾乳ロボットが個体ごとに自動で収集する情報として、資料に挙げられているものは？",
+   "c": [
+    "搾乳回数・乳量・乳成分・体重",
+    "血液成分と体温",
+    "飼料の成分と水分",
+    "蹄の状態と歩数だけ"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "smart",
+   "lv": 2,
+   "fam": "x-a0ffbf8d",
+   "ex": "カメラで母牛を見守り、AIが分娩前の特徴的な行動を解析します。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xa0ffbf8da",
+   "q": "畜産酪農研究センターが導入した分娩感知システムは、何を使って分娩の兆候を検知する？",
+   "c": [
+    "分娩房内のカメラ映像をAIが解析する",
+    "腟内に入れた温度センサー",
+    "尾に付けた傾斜センサー",
+    "首輪の歩数計"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "smart",
+   "lv": 2,
+   "fam": "x-a0ffbf8d",
+   "ex": "カメラで母牛を見守り、AIが分娩前の特徴的な行動を解析します。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xa0ffbf8dt",
+   "q": "○か×か：センターの分娩感知システムは、分娩房内のカメラ映像をAIが解析することで分娩の兆候を検知する。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "smart",
+   "lv": 2,
+   "fam": "x-a0ffbf8d",
+   "ex": "正しくは「分娩房内のカメラ映像をAIが解析する」。カメラで母牛を見守り、AIが分娩前の特徴的な行動を解析します。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xa0ffbf8df",
+   "q": "○か×か：センターの分娩感知システムは、腟内に入れた温度センサーことで分娩の兆候を検知する。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "smart",
+   "lv": 3,
+   "fam": "x-2a479458",
+   "ex": "導入後に活用した7頭では、分娩事故は0件でした。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x2a479458a",
+   "q": "畜産酪農研究センターが分娩感知システムを導入したのはいつから？",
+   "c": [
+    "令和8年度",
+    "令和5年度",
+    "令和6年度",
+    "令和7年度"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "smart",
+   "lv": 3,
+   "fam": "x-2a479458",
+   "ex": "導入後に活用した7頭では、分娩事故は0件でした。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x2a479458t",
+   "q": "○か×か：畜産酪農研究センターは令和8年度から分娩感知システムを導入した。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "smart",
+   "lv": 3,
+   "fam": "x-2a479458",
+   "ex": "正しくは「令和8年度」。導入後に活用した7頭では、分娩事故は0件でした。",
+   "src": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x2a479458f",
+   "q": "○か×か：畜産酪農研究センターは令和5年度から分娩感知システムを導入した。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "shukaku",
+   "lv": 1,
+   "fam": "x-f6011c8c",
+   "ex": "遅れると収量が落ちます。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xf6011c8ca",
+   "q": "栃木県内でのイタリアンライグラスの播種適期は？",
+   "c": [
+    "10月上旬から中旬",
+    "9月上旬から中旬",
+    "11月上旬から中旬",
+    "12月上旬から中旬"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "shukaku",
+   "lv": 1,
+   "fam": "x-f6011c8c",
+   "ex": "遅れると収量が落ちます。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xf6011c8ct",
+   "q": "○か×か：栃木県内のイタリアンライグラスの播種適期は10月上旬から中旬である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "shukaku",
+   "lv": 1,
+   "fam": "x-f6011c8c",
+   "ex": "正しくは「10月上旬から中旬」。遅れると収量が落ちます。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xf6011c8cf",
+   "q": "○か×か：栃木県内のイタリアンライグラスの播種適期は9月上旬から中旬である。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "shukaku",
+   "lv": 2,
+   "fam": "x-f5c8fd2e",
+   "ex": "暖かく推移した年は、11月播種でも収量はほとんど変わりませんでした。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xf5c8fd2ea",
+   "q": "イタリアンライグラスを11月に播くと、10月播種に比べて収量はどうなった？（気温が平年並みか寒い年）",
+   "c": [
+    "2〜3割減少した",
+    "ほとんど変わらなかった",
+    "5割以上減少した",
+    "1割ほど増加した"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "shukaku",
+   "lv": 2,
+   "fam": "x-f5c8fd2e",
+   "ex": "暖かく推移した年は、11月播種でも収量はほとんど変わりませんでした。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xf5c8fd2et",
+   "q": "○か×か：気温が平年並みか寒い年には、11月播種のイタリアンライグラスの収量は10月播種に比べて2〜3割減少した。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "shukaku",
+   "lv": 2,
+   "fam": "x-f5c8fd2e",
+   "ex": "正しくは「2〜3割減少した」。暖かく推移した年は、11月播種でも収量はほとんど変わりませんでした。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xf5c8fd2ef",
+   "q": "○か×か：気温が平年並みか寒い年には、11月播種のイタリアンライグラスの収量は10月播種に比べてほとんど変わらなかった。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "shukaku",
+   "lv": 3,
+   "fam": "x-300b6141",
+   "ex": "気温が作期をとおして暖かく推移した年の結果です。年によって違うので、適期播種が基本です。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x300b6141a",
+   "q": "暖かく推移した年に、イタリアンライグラスの播種が11月になった場合の収量は？",
+   "c": [
+    "ほとんど変わらなかった",
+    "2〜3割減少した",
+    "半分以下になった",
+    "2倍になった"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "sehi",
+   "lv": 1,
+   "fam": "x-6ff65168",
+   "ex": "多く播いても効果はありません。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x6ff65168a",
+   "q": "センターの試験で、イタリアンライグラスの適量とされた播種量は？",
+   "c": [
+    "2.0〜2.5kg/10a",
+    "0.5〜1.0kg/10a",
+    "4.0〜5.0kg/10a",
+    "8.0〜10kg/10a"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "sehi",
+   "lv": 1,
+   "fam": "x-6ff65168",
+   "ex": "多く播いても効果はありません。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x6ff65168t",
+   "q": "○か×か：イタリアンライグラスの播種量は2.0〜2.5kg/10aが適量とされている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "sehi",
+   "lv": 1,
+   "fam": "x-6ff65168",
+   "ex": "正しくは「2.0〜2.5kg/10a」。多く播いても効果はありません。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x6ff65168f",
+   "q": "○か×か：イタリアンライグラスの播種量は0.5〜1.0kg/10aが適量とされている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "sehi",
+   "lv": 2,
+   "fam": "x-ba491706",
+   "ex": "多く播いても増収効果は期待できません。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xba491706a",
+   "q": "イタリアンライグラスを10a当たり3kg以上播くと、収量は？",
+   "c": [
+    "上がらない",
+    "播いた分だけ上がる",
+    "半分に下がる",
+    "2倍になる"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "sehi",
+   "lv": 2,
+   "fam": "x-ba491706",
+   "ex": "多く播いても増収効果は期待できません。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xba491706t",
+   "q": "○か×か：イタリアンライグラスを10a当たり3kg以上播くと、収量は上がらない。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "sehi",
+   "lv": 2,
+   "fam": "x-ba491706",
+   "ex": "正しくは「上がらない」。多く播いても増収効果は期待できません。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xba491706f",
+   "q": "○か×か：イタリアンライグラスを10a当たり3kg以上播くと、収量は播いた分だけ上がる。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "sehi",
+   "lv": 2,
+   "fam": "x-9c4d0630",
+   "ex": "少なすぎても多すぎてもよくありません。適量は2.0〜2.5kg/10aです。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x9c4d0630a",
+   "q": "イタリアンライグラスの播種量を10a当たり1.5kgにすると、どうなった？",
+   "c": [
+    "年によって収量が低下した",
+    "毎年、収量が最も多かった",
+    "硝酸態窒素が大きく増えた",
+    "倒伏がなくなった"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "sehi",
+   "lv": 2,
+   "fam": "x-083f2bb7",
+   "ex": "収量と硝酸態窒素濃度の両方から判断した量です。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x083f2bb7a",
+   "q": "センターの試験で、イタリアンライグラスの適正とされた基肥の窒素量は？",
+   "c": [
+    "13kg/10a",
+    "3kg/10a",
+    "25kg/10a",
+    "40kg/10a"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "sehi",
+   "lv": 2,
+   "fam": "x-083f2bb7",
+   "ex": "収量と硝酸態窒素濃度の両方から判断した量です。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x083f2bb7t",
+   "q": "○か×か：イタリアンライグラスの基肥の窒素量は13kg/10aが適正とされている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "sehi",
+   "lv": 2,
+   "fam": "x-083f2bb7",
+   "ex": "正しくは「13kg/10a」。収量と硝酸態窒素濃度の両方から判断した量です。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x083f2bb7f",
+   "q": "○か×か：イタリアンライグラスの基肥の窒素量は3kg/10aが適正とされている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "eiyo",
+   "lv": 1,
+   "fam": "x-00bd5c6b",
+   "ex": "窒素を多く施すと、硝酸態窒素濃度が高くなります。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x00bd5c6ba",
+   "q": "粗飼料の硝酸態窒素は、どの濃度以上で給与時に注意が必要とされている？",
+   "c": [
+    "2,000mg/kg以上",
+    "200mg/kg以上",
+    "20,000mg/kg以上",
+    "20mg/kg以上"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "eiyo",
+   "lv": 1,
+   "fam": "x-00bd5c6b",
+   "ex": "窒素を多く施すと、硝酸態窒素濃度が高くなります。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x00bd5c6bt",
+   "q": "○か×か：硝酸態窒素は2,000mg/kg以上で給与時に注意が必要とされている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "eiyo",
+   "lv": 1,
+   "fam": "x-00bd5c6b",
+   "ex": "正しくは「2,000mg/kg以上」。窒素を多く施すと、硝酸態窒素濃度が高くなります。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x00bd5c6bf",
+   "q": "○か×か：硝酸態窒素は200mg/kg以上で給与時に注意が必要とされている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "shukaku",
+   "lv": 2,
+   "fam": "x-e0a3150a",
+   "ex": "霜の発生条件は「気温4℃以下・平均風速3.0m/s以下」とされています。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "xe0a3150aa",
+   "q": "霜の発生条件として、気温とともに挙げられているものは？",
+   "c": [
+    "平均風速3.0m/s以下",
+    "平均風速10m/s以上",
+    "降水量10mm以上",
+    "湿度30％以下"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "shukaku",
+   "lv": 2,
+   "fam": "x-08727b6f",
+   "ex": "0℃でなくても霜は降ります。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x08727b6fa",
+   "q": "霜の発生条件として挙げられている気温は？",
+   "c": [
+    "4℃以下",
+    "0℃以下",
+    "10℃以下",
+    "−5℃以下"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "shukaku",
+   "lv": 2,
+   "fam": "x-08727b6f",
+   "ex": "0℃でなくても霜は降ります。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x08727b6ft",
+   "q": "○か×か：霜の発生条件の気温は4℃以下とされている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "shukaku",
+   "lv": 2,
+   "fam": "x-08727b6f",
+   "ex": "正しくは「4℃以下」。0℃でなくても霜は降ります。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x08727b6ff",
+   "q": "○か×か：霜の発生条件の気温は0℃以下とされている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "shukaku",
+   "lv": 3,
+   "fam": "x-0c4a6e2d",
+   "ex": "播種が遅れると、霜までに十分生育できません。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x0c4a6e2da",
+   "q": "大田原アメダスの平均値で、霜の発生はいつ頃とされている？",
+   "c": [
+    "11月15日頃",
+    "10月1日頃",
+    "12月15日頃",
+    "1月10日頃"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "shukaku",
+   "lv": 3,
+   "fam": "x-0c4a6e2d",
+   "ex": "播種が遅れると、霜までに十分生育できません。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x0c4a6e2dt",
+   "q": "○か×か：大田原アメダスの平均値では、霜の発生は11月15日頃とされている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 0
+  },
+  {
+   "cat": "shukaku",
+   "lv": 3,
+   "fam": "x-0c4a6e2d",
+   "ex": "正しくは「11月15日頃」。播種が遅れると、霜までに十分生育できません。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x0c4a6e2df",
+   "q": "○か×か：大田原アメダスの平均値では、霜の発生は10月1日頃とされている。",
+   "c": [
+    "○（正しい）",
+    "×（誤り）"
+   ],
+   "a": 1
+  },
+  {
+   "cat": "hinshu",
+   "lv": 2,
+   "fam": "x-5a6ac835",
+   "ex": "資料の品種一覧による区分です。",
+   "src": "栃木県畜産酪農研究センター「イタリアンライグラスの収量アップを目指しましょう！」（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "ext": true,
+   "review": "draft",
+   "id": "x5a6ac835a",
+   "q": "イタリアンライグラスの品種「ジャイアント」の草型は？",
+   "c": [
+    "ほふく",
+    "直立",
+    "中間",
+    "つる性"
+   ],
+   "a": 0
+  }
+ ]
+}

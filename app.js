@@ -34,7 +34,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const pick = (arr, avoid) => { const c = arr.filter(x => x !== avoid); const p = c.length ? c : arr; return p[Math.floor(Math.random() * p.length)]; };
 const srcById = id => D.sources.find(s => s.id === id);
 const cardById = id => D.qa.cards.find(c => c.id === id);
-const catLabel = id => (D.qa.categories.find(c => c.id === id) || {}).label || id;
+const catLabel = id => (D.qa.categories.concat(D.qcats || []).find(c => c.id === id) || {}).label || id;
 const online = () => navigator.onLine !== false;
 async function copy(text) {
   try { await navigator.clipboard.writeText(text); toast('コピーしました'); }
@@ -410,7 +410,7 @@ function viewLearn() {
     <a class="tile" href="#learn/g/time" data-g><b>⏱ 適期あて60秒</b><span>収穫適期を早押し</span></a>
   </div>
   <h3>分類を選ぶ</h3>
-  <div class="grid2">${D.qa.categories.map(c => `<button class="btn" data-m="cat" data-c="${c.id}">${c.icon} ${esc(c.label)}</button>`).join('')}</div>
+  <div class="grid2">${D.qa.categories.concat((D.qcats || []).filter(c => D.quiz.items.some(q => q.cat === c.id))).map(c => `<button class="btn" data-m="cat" data-c="${c.id}">${c.icon} ${esc(c.label)}</button>`).join('')}</div>
   <p class="muted small" style="margin-top:12px">年度で変わる問題（交付金の単価など）は令和${esc(D.sub.currentFiscalYear.replace('R', ''))}年度の内容です。</p>`;
   $view.querySelectorAll('[data-g]').forEach(a => a.addEventListener('click', () => { G = null; }));
   $view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
@@ -425,11 +425,11 @@ function viewRun() {
   const it = run.qs[run.i];
   const q = it.q;
   const done = it.chosen !== null;
-  $view.innerHTML = `<div class="progress">${run.i + 1} / ${run.qs.length}　${catLabel(q.cat)}${q.fy ? ` <span class="badge b-fy">${esc(q.fy)}</span>` : ''}</div>
+  $view.innerHTML = `<div class="progress">${run.i + 1} / ${run.qs.length}　${catLabel(q.cat)}${q.fy ? ` <span class="badge b-fy">${esc(q.fy)}</span>` : ''}${q.ext ? ' <span class="badge b-draft">確認中</span>' : ''}</div>
   <div class="bar"><i style="width:${(run.i + (done ? 1 : 0)) / run.qs.length * 100}%"></i></div>
   <div class="card"><p class="q" style="font-size:17px">${esc(q.q)}</p>
   ${it.order.map((oi, k) => `<button class="btn opt ${done && k === it.answer ? 'ok' : ''} ${done && k === it.chosen && k !== it.answer ? 'ng' : ''}" data-k="${k}" ${done ? 'disabled' : ''}>${esc(q.c[oi])}</button>`).join('')}
-  ${done ? `<div class="say" style="margin-top:8px">${it.chosen === it.answer ? '⭕ 正解' : '❌ 正解は「' + esc(q.c[q.a]) + '」'}</div><p>${esc(q.ex)}</p>${q.qa ? `<a class="small" href="#ask/c/${q.qa}" target="_self">くわしく（カードを開く）</a>` : ''}` : ''}
+  ${done ? `<div class="say" style="margin-top:8px">${it.chosen === it.answer ? '⭕ 正解' : '❌ 正解は「' + esc(q.c[q.a]) + '」'}</div><p>${esc(q.ex)}</p>${q.src ? `<p class="small muted">出典：${q.url ? `<a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.src)}</a>` : esc(q.src)}</p>` : ''}${q.qa ? `<a class="small" href="#ask/c/${q.qa}" target="_self">くわしく（カードを開く）</a>` : ''}` : ''}
   </div>
   ${done ? `<button class="btn pri block" id="next">${run.i + 1 < run.qs.length ? '次へ' : '結果を見る'}</button>` : `<button class="btn block" id="quit">やめる</button>`}`;
   $view.querySelectorAll('[data-k]').forEach(b => b.onclick = () => answer(Number(b.dataset.k)));
@@ -857,8 +857,9 @@ const APP = {
 async function init() {
   try {
     const [qa, sub, src, vr, qz, fe, meta, muni, games, qg, farmCfg, care, assets] = await Promise.all(['qa', 'subsidies', 'sources', 'varieties', 'quiz', 'fertilizer', 'meta', 'municipal', 'games', 'quiz_gen', 'farm', 'care', 'assets'].map(SH.load));
+    const qx = await SH.load('quiz_ext').catch(() => ({ cats: [], items: [] }));
     Object.assign(D, { qa, sub, sources: src.sources, var: vr, quiz: qz, fert: fe, meta, muni, games, farmCfg, care, assets });
-    D.quiz.items = D.quiz.items.concat(qg.items);
+    D.quiz.items = D.quiz.items.concat(qg.items, qx.items); D.qcats = qx.cats;
   } catch (e) {
     $view.innerHTML = `<p class="empty">データを読み込めませんでした。通信できる場所で一度開いてください。<br><span class="small">${esc(e.message)}</span></p>`;
     return;

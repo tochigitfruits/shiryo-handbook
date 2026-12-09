@@ -29,16 +29,16 @@
 'use strict';
 (async () => {
   const esc = SH.esc;
-  const [qa, quiz, src, qg, care, farm] = await Promise.all([SH.load('qa'), SH.load('quiz'), SH.load('sources'), SH.load('quiz_gen'), SH.load('care'), SH.load('farm')]); quiz.items = quiz.items.concat(qg.items);
+  const [qa, quiz, src, qg, care, farm] = await Promise.all([SH.load('qa'), SH.load('quiz'), SH.load('sources'), SH.load('quiz_gen'), SH.load('care'), SH.load('farm')]); const qx = await SH.load('quiz_ext').catch(() => ({ cats: [], items: [] })); quiz.items = quiz.items.concat(qg.items, qx.items); qa.categories = qa.categories.concat(qx.cats);
   const cl = id => (qa.categories.find(c => c.id === id) || {}).label || id;
   const sn = x => { const s = src.sources.find(s => s.id === x.id); return (s ? s.org + '「' + s.title + '」' : x.id) + (x.p ? ' p.' + x.p : ''); };
   const rows = qa.cards.map(c => [c.id, cl(c.cat), c.q, c.answer, (c.detail || []).join(' / '), c.caution || '', (c.src || []).map(sn).join(' / '), c.review]);
   document.getElementById('t1').innerHTML = `<table><tr><th>id</th><th>分類</th><th>質問</th><th>結論</th><th>根拠</th><th>注意</th><th>出典</th><th>状態</th></tr>${rows.map(r => '<tr>' + r.map(v => `<td>${esc(v)}</td>`).join('') + '</tr>').join('')}</table>`;
-  const qrows = quiz.items.map(q => [q.id + (q.gen ? '（自動）' : ''), q.fam || '', cl(q.cat), q.lv, q.fy || '', q.q, q.c[q.a], q.c.filter((_, i) => i !== q.a).join(' / '), q.ex, q.qa]);
-  document.getElementById('t2').innerHTML = `<table><tr><th>id</th><th>論点</th><th>分類</th><th>Lv</th><th>年度</th><th>問題</th><th>正解</th><th>誤答</th><th>解説</th><th>カード</th></tr>${qrows.map(r => '<tr>' + r.map(v => `<td>${esc(v)}</td>`).join('') + '</tr>').join('')}</table>`;
+  const qrows = quiz.items.map(q => [q.id + (q.gen ? '（自動）' : ''), q.fam || '', cl(q.cat), q.lv, q.fy || '', q.q, q.c[q.a], q.c.filter((_, i) => i !== q.a).join(' / '), q.ex, q.qa || q.src || '']);
+  document.getElementById('t2').innerHTML = `<table><tr><th>id</th><th>論点</th><th>分類</th><th>Lv</th><th>年度</th><th>問題</th><th>正解</th><th>誤答</th><th>解説</th><th>カード・出典</th></tr>${qrows.map(r => '<tr>' + r.map(v => `<td>${esc(v)}</td>`).join('') + '</tr>').join('')}</table>`;
   const an = id => (care.ailments.find(a => a.id === id) || {}).name || id;
   const crows = care.items.map(q => [q.id, an(q.ail), q.q, q.c[q.a], q.c.filter((_, i) => i !== q.a).join(' / '), q.ex, q.qa || '', (q.src || []).map(sn).join(' / '), q.review]);
-  document.getElementById('t3').innerHTML = `<p class="small">症状：${care.ailments.map(a => `${esc(a.name)}（${esc(a.story)}）`).join('／')}</p><table><tr><th>id</th><th>症状</th><th>問題</th><th>正解</th><th>誤答</th><th>解説</th><th>カード</th><th>出典</th><th>状態</th></tr>${crows.map(r => '<tr>' + r.map(v => `<td>${esc(v)}</td>`).join('') + '</tr>').join('')}</table>`;
+  document.getElementById('t3').innerHTML = `<p class="small">症状：${care.ailments.map(a => `${esc(a.name)}（${esc(a.story)}）`).join('／')}</p><table><tr><th>id</th><th>症状</th><th>問題</th><th>正解</th><th>誤答</th><th>解説</th><th>カード・出典</th><th>出典</th><th>状態</th></tr>${crows.map(r => '<tr>' + r.map(v => `<td>${esc(v)}</td>`).join('') + '</tr>').join('')}</table>`;
   const frows = [...Object.values(farm.feed.phase).map(p => ['給餌', p.label, farm.feed.options.find(o => o.id === p.best).label, p.why]), ['搾乳', '手順', farm.milking.steps.join('→'), farm.milking.why], ...farm.signs.map(s => ['見回り', s.text, s.a, s.wrong.join(' / '), '']), ...(farm.acclim || []).map(q => ['預かり牛の受け入れ', q.q, q.a, q.why + '　誤答：' + q.wrong.join(' / ')])];
   document.getElementById('t4').innerHTML = `<p class="small">${esc(farm.note)}　${esc(farm.show.note)}</p><table><tr><th>場面</th><th>状況</th><th>正しい対応</th><th>説明・誤答</th></tr>${frows.map(r => '<tr>' + r.slice(0, 4).map(v => `<td>${esc(v)}</td>`).join('') + '</tr>').join('')}</table>`;
   document.getElementById('c3').onclick = () => SH.download('care_review.csv', SH.csv([['id', '症状', '問題', '正解', '誤答', '解説', 'カード', '出典', '状態'], ...crows]));

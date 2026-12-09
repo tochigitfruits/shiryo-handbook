@@ -41,7 +41,7 @@
 'use strict';
 (async () => {
   const esc = SH.esc;
-  const [qa, quiz, qg] = await Promise.all([SH.load('qa'), SH.load('quiz'), SH.load('quiz_gen')]); quiz.items = quiz.items.concat(qg.items);
+  const [qa, quiz, qg] = await Promise.all([SH.load('qa'), SH.load('quiz'), SH.load('quiz_gen')]); const qx = await SH.load('quiz_ext').catch(() => ({ cats: [], items: [] })); quiz.items = quiz.items.concat(qg.items, qx.items); qa.categories = qa.categories.concat(qx.cats);
   const cats = qa.categories; const items = quiz.items;
   const cl = id => (cats.find(c => c.id === id) || {}).label || id;
   let lastQ = [], lastU = [];
