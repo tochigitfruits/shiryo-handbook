@@ -25,7 +25,9 @@
   <label class="small">受け取り期限（任意）</label><input type="date" id="ge">
   <button class="btn pri block" id="gs" style="margin-top:8px">🚀 直接届ける（相手がアプリを開くと届く）</button>
   <button class="btn block" id="gb" style="margin-top:6px">コードを作る（QR・LINEで渡す）</button><div id="go2"></div></div>
-<div class="card"><b>届けたプレゼントの状況</b> <button class="btn" id="gl2">更新</button><div id="glist" class="small muted">「更新」を押すと、直近50件が出ます。</div></div>
+<div class="card"><b>送った人の一覧</b> <button class="btn" id="gl2">更新</button>
+  <p class="muted small">牧場IDごとに、これまで送ったものと状況が出ます。メモ（だれの牧場か）はこの端末だけに保存され、サーバーにも相手にも送られません。</p>
+  <div id="glist" class="small muted">発行用キーを入れると表示されます。</div></div>
   <button class="btn block" id="unlock" style="margin-top:8px">キーを確認して開く</button></div>
   <div class="card small muted">流れ：もらう人がアプリの「農場 → 設定（または交流）」から牧場IDをLINEで送る → そのメッセージをコピーして、このページの牧場ID欄に貼る → 「コードを作る」→「LINEで送る」。このページのURLは人に教えないでください（開発者用）。</div>
   <p class="small"><a href="index.html">ハンドブックへ戻る</a></p>
@@ -47,7 +49,7 @@ const esc = SH.esc;
   try { const k = localStorage.getItem('shiryo.giftkey'); if (k) { document.getElementById('gk').value = k; document.getElementById('gks').checked = true; } } catch (e) {}
   const form = document.getElementById('form');
   async function tryUnlock(k, quiet) {
-    try { const t = { g: 'x', m: 'x', id: 'x' }; t.s2 = await SH.giftSign(t, k); if (await SH.giftVerify(t, farmCfg.giftPub)) { form.hidden = false; document.getElementById('unlock').hidden = true; return true; } } catch (e) {}
+    try { const t = { g: 'x', m: 'x', id: 'x' }; t.s2 = await SH.giftSign(t, k); if (await SH.giftVerify(t, farmCfg.giftPub)) { form.hidden = false; document.getElementById('unlock').hidden = true; setTimeout(() => loadList(), 0); return true; } } catch (e) {}
     if (!quiet) alert('発行用キーが正しくありません'); return false;
   }
   document.getElementById('unlock').onclick = () => tryUnlock(document.getElementById('gk').value.trim());
@@ -55,13 +57,29 @@ const esc = SH.esc;
   document.getElementById('gt').addEventListener('change', e => { const m = /牧場IDです[：:]\s*([A-Za-z0-9]{6})/.exec(e.target.value) || /\b([A-Z0-9]{6})\b/.exec(e.target.value.toUpperCase()); if (m) e.target.value = m[1].toUpperCase(); });
   const apiBase = String(farmCfg.api || '').replace(/\/$/, '');
   const post = async (path, o) => { const r = await fetch(apiBase + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ o }), cache: 'no-store' }); return r.json(); };
+  /* 送った記録：サーバーの記録（直接届けた分）＋この端末の記録（コードで渡した分）。メモはこの端末だけ */
+  const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  let srvList = []; const memos = LS.get('shiryo.giftmemo') || {}; const localLog = LS.get('shiryo.giftlog') || [];
+  const ONCE = ['fac', 'grant', 'sire'];      // 一度届けば二つは入らないもの
+  const gname = id => (gifts.find(g => g.id === id) || {}).label || id;
+  const allSent = () => srvList.map(x => ({ to: x.to, n: x.n, g: x.g, st: x.st, at: x.at, via: '直接' })).concat(localLog.map(x => ({ to: x.to, n: '', g: x.g, st: 'code', at: x.at, via: 'コード' })));
+  const sentBefore = (to, gid) => allSent().find(x => x.to === to && x.g === gid && x.st !== 'exp');
+  const blockMsg = (to, g) => { if (!g || !ONCE.includes(g.kind)) return ''; const b = sentBefore(to, g.id); return b ? `牧場ID ${to}${memos[to] ? `（${memos[to]}）` : ''} には、「${g.label}」を ${new Date(b.at).toLocaleDateString('ja-JP')} に送っています（${b.st === 'done' ? '受け取り済み' : b.st === 'wait' ? '受け取り待ち' : 'コードで発行'}）。設備などは2つ入らないので、送れません。` : ''; };
+  const render = () => {
+    const el = document.getElementById('glist'); const rows = allSent(); const ids = [...new Set(rows.map(x => x.to).concat(Object.keys(memos)))];
+    const lab = { wait: '⏳待ち', done: '✅済み', exp: '⌛期限切れ', code: '📄コード' };
+    if (!ids.length) { el.textContent = 'まだありません。'; return; }
+    ids.sort((a, b) => Math.max(0, ...rows.filter(x => x.to === b).map(x => x.at)) - Math.max(0, ...rows.filter(x => x.to === a).map(x => x.at)));
+    el.innerHTML = '<div class="tw"><table><tr><th>牧場ID・牧場名</th><th>メモ（だれの牧場か）</th><th>送ったもの</th><th></th></tr>' + ids.map(id => { const rs = rows.filter(x => x.to === id).sort((a, b) => b.at - a.at); const nm = (rs.find(x => x.n) || {}).n || '';
+      return `<tr><td><b>${esc(id)}</b><br>${nm ? esc(nm) : '<span class="muted">（未登録か、コードのみ）</span>'}</td><td><input data-memo="${esc(id)}" value="${esc(memos[id] || '')}" maxlength="40" placeholder="例：〇〇さん" style="min-width:120px"></td><td>${rs.map(x => `${new Date(x.at).toLocaleDateString('ja-JP')} ${esc(gname(x.g))} ${lab[x.st] || ''}`).join('<br>') || '—'}</td><td><button class="btn" data-pick="${esc(id)}">この人に送る</button></td></tr>`; }).join('') + '</table></div>';
+    el.querySelectorAll('[data-memo]').forEach(i => i.onchange = () => { const v = i.value.trim(); if (v) memos[i.dataset.memo] = v; else delete memos[i.dataset.memo]; LS.set('shiryo.giftmemo', memos); });
+    el.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { document.getElementById('gt').value = b.dataset.pick; document.getElementById('gt').scrollIntoView({ block: 'center' }); });
+  };
   const loadList = async () => {
-    const el = document.getElementById('glist'); const keyText = document.getElementById('gk').value.trim();
-    try { const o = { g: '__list', m: String(Date.now()), id: Math.random().toString(36).slice(2, 10) }; o.s2 = await SH.giftSign(o, keyText); const j = await post('/v1/gift/list', o);
-      if (!j.ok) throw new Error(j.msg || '取得できませんでした');
-      const lab = { wait: '⏳ 受け取り待ち', done: '✅ 受け取り済み', exp: '⌛ 期限切れ' };
-      el.innerHTML = j.list.length ? '<div class="tw"><table><tr><th>届けた日</th><th>宛先</th><th>プレゼント</th><th>状況</th></tr>' + j.list.map(x => `<tr><td>${new Date(x.at).toLocaleDateString('ja-JP')}</td><td>${esc(x.to)}${x.n ? '<br>' + esc(x.n) : '<br><span style="color:#b00">未登録のID</span>'}</td><td>${esc((gifts.find(g => g.id === x.g) || {}).label || x.g)}</td><td>${lab[x.st] || esc(x.st)}</td></tr>`).join('') + '</table></div>' : 'まだありません。';
-    } catch (e) { el.textContent = e.message || '取得できませんでした（通信を確かめてください）'; }
+    const keyText = document.getElementById('gk').value.trim();
+    try { if (!apiBase) throw new Error('x'); const o = { g: '__list', m: String(Date.now()), id: Math.random().toString(36).slice(2, 10) }; o.s2 = await SH.giftSign(o, keyText); const j = await post('/v1/gift/list', o);
+      if (!j.ok) throw new Error(j.msg || '取得できませんでした'); srvList = j.list; render(); return true;
+    } catch (e) { render(); const el = document.getElementById('glist'); el.insertAdjacentHTML('afterbegin', '<p style="color:#b00">サーバーの記録を取得できませんでした（通信を確かめてください）。下は、この端末の記録だけです。</p>'); return false; }
   };
   document.getElementById('gl2').onclick = loadList;
   document.getElementById('gs').onclick = async () => {
@@ -73,6 +91,7 @@ const esc = SH.esc;
     const exp = document.getElementById('ge').value; if (exp) obj.exp = exp;
     try { obj.s2 = await SH.giftSign(obj, keyText); } catch (e) { alert('発行用キーが正しくありません'); return; }
     const g = gifts.find(x => x.id === obj.g);
+    await loadList(); const bm = blockMsg(to, g); if (bm) { alert(bm); return; }
     if (!confirm(`牧場ID ${to} に「${g ? g.label : obj.g}」を届けます。よろしいですか？`)) return;
     try { const j = await post('/v1/gift/send', obj); if (!j.ok) throw new Error(j.msg || '届けられませんでした');
       out.innerHTML = `<div class="say" style="margin-top:8px">✅ 届けました。${j.known ? `宛先：${esc(j.n || to)}（${esc(to)}）。相手がアプリを開くと、農場のいちばん上に出ます。` : `<b style="color:#b00">牧場ID ${esc(to)} は、まだサーバーに登録がありません。</b>IDの打ち間違いでなければ、相手がアプリの「🤝 提携する」を一度開くと登録され、届きます。`}${exp ? `受け取り期限 ${esc(exp)}。` : '期限は30日です。'}</div>`;
@@ -87,10 +106,12 @@ const esc = SH.esc;
     const to = document.getElementById('gt').value.trim().toUpperCase();
     if (!/^[A-Z0-9]{6}$/.test(to)) { alert('相手の牧場ID（6文字）を入れてください'); return; }
     obj.to = to;
+    { await loadList(); const bm = blockMsg(to, gifts.find(x => x.id === obj.g)); if (bm) { alert(bm); return; } }
     const exp = document.getElementById('ge').value; if (exp) obj.exp = exp;
     try { obj.s2 = await SH.giftSign(obj, keyText); } catch (e) { alert('発行用キーが正しくありません'); return; }
     if (!(await SH.giftVerify(obj, farmCfg.giftPub))) { alert('発行用キーが正しくありません（このアプリ用のキーではありません）'); return; }
     const code = (await SH.encode(obj)).replace(/^SH1/, 'SHT1');
+    localLog.push({ to, g: obj.g, at: Date.now() }); LS.set('shiryo.giftlog', localLog); render();
     const url = location.href.replace(/[^/]*$/, '') + '#farm/swap/' + code;
     let qr = ''; try { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = `<div style="background:#fff;padding:8px;border-radius:8px;margin-top:8px;text-align:center;max-width:320px">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div>`; } catch (e) {}
     const msg = `【飼料作物 現場ハンドブック】プレゼントが届きました🎁\n${obj.m}\n\n下のリンクを開いて「受け取る」を押してください${exp ? `（受け取り期限 ${exp}）` : ''}\n${url}\n\n※ホーム画面のアイコンからアプリを使っている人は、このメッセージをコピーして、アプリの「農場 → 交流」の欄に貼り付けて「読み込む」を押してください。`;

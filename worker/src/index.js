@@ -331,13 +331,13 @@ async function giftAdmin(req, env, path) {
   if (!o || typeof o !== 'object' || !(await giftSigOk(o))) throw new Err(403, 'sig', '発行用キーの署名が正しくありません');
   if (path === '/v1/gift/list') {
     if (o.g !== '__list' || Math.abs(now - Number(o.m)) > 5 * 60 * 1000) throw new Err(403, 'time', '時刻がずれています。もう一度お試しください');
-    const r = await db.prepare(`SELECT g.id, g.to_id, g.st, g.exp, g.created, g.updated, json_extract(g.data, '$.g') AS g, f.n FROM gifts g LEFT JOIN farms f ON f.id = g.to_id ORDER BY g.created DESC LIMIT 50`).all();
+    const r = await db.prepare(`SELECT g.id, g.to_id, g.st, g.exp, g.created, g.updated, json_extract(g.data, '$.g') AS g, f.n FROM gifts g LEFT JOIN farms f ON f.id = g.to_id ORDER BY g.created DESC LIMIT 400`).all();
     return { ok: true, now, list: r.results.map(x => ({ id: x.id, to: x.to_id, n: x.n || '', g: x.g, st: x.st === 'wait' && x.exp <= now ? 'exp' : x.st, exp: x.exp, at: x.created, done: x.st === 'done' ? x.updated : 0 })) };
   }
   const to = farmId(o.to); const id = String(o.id || ''); if (!/^[a-z0-9]{6,12}$/.test(id) || typeof o.g !== 'string' || !/^[a-z0-9-]{2,40}$/.test(o.g) || String(o.m || '').length > 200) throw bad('プレゼントの内容が正しくありません');
   let exp = now + 30 * DAY;
   if (o.exp) { if (!/^\d{4}-\d{2}-\d{2}$/.test(o.exp)) throw bad('期限の形式が正しくありません'); exp = Date.parse(o.exp + 'T23:59:59+09:00'); if (!(exp > now)) throw bad('期限が過ぎています'); }
-  await db.prepare("DELETE FROM gifts WHERE (st = 'wait' AND exp < ?) OR (st = 'done' AND updated < ?)").bind(now - 30 * DAY, now - 180 * DAY).run();
+  await db.prepare("DELETE FROM gifts WHERE (st = 'wait' AND exp < ?) OR (st = 'done' AND updated < ?)").bind(now - 30 * DAY, now - 1100 * DAY).run();
   const c = await db.prepare("SELECT COUNT(*) AS n FROM gifts WHERE st = 'wait'").first(); if (c && c.n >= GIFT_LIVE) throw new Err(503, 'busy', '受け取り待ちのプレゼントが多すぎます');
   const farm = await db.prepare('SELECT n FROM farms WHERE id = ?').bind(to).first();
   const data = JSON.stringify({ t: 'train', n: 'プレゼント', g: o.g, m: String(o.m || ''), id, to, exp: o.exp || undefined, s2: o.s2 });

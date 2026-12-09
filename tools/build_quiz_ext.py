@@ -1,11 +1,11 @@
 """tools/facts/*.txt（資料から抜き出して二重に照合した事実）から、data/quiz_ext.json を作る。
-1つの事実から最大6通り（4択／○／×／合わないものを選ぶ／合うものを選ぶ／答えから問う）を作る。同じ事実の問題は fam が同じなので、同じ日に重ねては出ない。
+1つの事実から最大5通り（4択／○／×／誤っているものを選ぶ／正しいものを選ぶ）を作る。同じ事実の問題は fam が同じなので、同じ日に重ねては出ない。
 
 事実ファイルの書式：
   # で始まる行はメモ
   @src 出典の表示名            … 以降の事実の出典
   @url URL
-  分野|Lv|問い|正答|誤答1|誤答2|誤答3|文（{} に正答が入る。空欄なら○×を作らない）|解説|題目（任意。「答えから問う」問題の選択肢になる短い名詞句）
+  分野|Lv|問い|正答|誤答1|誤答2|誤答3|文（{} に正答が入る。空欄なら○×を作らない）|解説|題目（任意。今は使っていない）
 """
 import json, hashlib, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -54,12 +54,6 @@ for fp in sorted((ROOT / "tools" / "facts").glob("*.txt")):
                 # ⑤ 正しいものを選ぶ（この事実だけ正しくする）
                 o3b = rnd.sample(others, 3)
                 add("r", lv=min(3, f["lv"] + 1), q="次のうち、正しいものは？", c=[T] + [g["st"].replace("{}", g["ch"][1]) for g in o3b], a=0)
-        if f["topic"]:
-            # ⑥ 答えから問う（答え側を問題にする）。同じ資料の、答えが異なる題目を誤答にする
-            cand = [g for g in facts if g is not f and g["topic"] and g["ch"][0] != ok and g["topic"] != f["topic"]]
-            if len(cand) >= 3:
-                o3 = rnd.sample(cand, 3)
-                add("v", q=f"「{ok}」に当てはまるのは、次のどれ？", c=[f["topic"]] + [g["topic"] for g in o3], a=0, ex=f["ex"])
 out = {"_note": "tools/build_quiz_ext.py で自動生成。直接編集しない。もとは tools/facts/*.txt。", "cats": CATS, "items": items}
 (ROOT / "data" / "quiz_ext.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print("facts", nfact, "items", len(items))
