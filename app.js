@@ -118,7 +118,7 @@ function cardMini(c) {
 function viewAsk() {
   $view.innerHTML = `
   <div class="search"><input id="q" type="search" placeholder="生産者の言葉で検索（例：WCS 刈り遅れ）" value="${esc(askState.q)}" autocomplete="off" enterkeyhint="search">
-  <div class="chips" id="cats">${[{ id: '', label: 'すべて', icon: '' }, ...D.qa.categories].map(c => `<button class="chip ${askState.cat === c.id ? 'on' : ''}" data-cat="${c.id}">${c.icon || ''}${esc(c.label)}</button>`).join('')}</div>
+  <div class="chips" id="cats">${[{ id: '', label: 'すべて', icon: '' }, ...D.qa.categories, ...(D.qcats || []).filter(c => D.qa.cards.some(x => x.cat === c.id))].map(c => `<button class="chip ${askState.cat === c.id ? 'on' : ''}" data-cat="${c.id}">${c.icon || ''}${esc(c.label)}</button>`).join('')}</div>
   <div class="chips" id="crops">${CROPS.map(([id, l]) => `<button class="chip ${askState.crop === id ? 'on' : ''}" data-crop="${id}">${esc(l)}</button>`).join('')}</div></div>
   <div id="list"></div>`;
   const q = document.getElementById('q');
