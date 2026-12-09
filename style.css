@@ -288,3 +288,14 @@ table.sheet{border-collapse:collapse;width:100%;font-size:13px;font-variant-nume
 .trails{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
 .trail{border:1px solid var(--line);background:#fbf8ee;border-radius:10px;padding:3px;width:46px;height:46px;display:flex;align-items:center;justify-content:center}
 .tspr{width:36px;height:36px;object-fit:contain}.tspr.emo{font-size:20px;width:auto;height:auto}
+
+/* 前の日の収支のお知らせ */
+.ledov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
+.ledbox{background:var(--card);border-radius:16px;padding:16px;width:min(420px,100%);max-height:86vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.lednet{font-size:54px;font-weight:800;line-height:1.1;text-align:center;margin:4px 0 10px}
+.lednet small{font-size:20px;margin-left:4px}
+.lednet.plus{color:#2e7d32}.lednet.minus{color:var(--red)}
+.ledcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lhead{font-size:12px;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:3px}
+.lrow{display:flex;justify-content:space-between;font-size:12px;line-height:1.7}
+.lrow b{font-weight:600}

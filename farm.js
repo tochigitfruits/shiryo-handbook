@@ -144,6 +144,7 @@ function level() {
 }
 function tick() {
   if (!f || f.dead) return;
+  ledRoll();
   const back = (f.away || []).filter(a => a.until < today());
   if (back.length) {
     back.forEach(a => { a.cow.age += 14; a.cow.coat = clamp((a.cow.coat || 60) + 10, 0, 100); f.herd.push(a.cow); f.msg.push(`🚚 ${a.cow.name}が、${a.to}での預託放牧から帰ってきました`); });
@@ -157,7 +158,7 @@ function tick() {
     }
     if (KIDS) {   // 子ども用：死なせない。重い病気になり、入院費がかかる
       const fee = F.lp.treat * 6;
-      f.lastCare = SH.addDays(today(), -thresholds()[2]); setAil(pickAil(), 3); f.heavy = (f.heavy || 0) + 1; spendF(fee);
+      f.lastCare = SH.addDays(today(), -thresholds()[2]); setAil(pickAil(), 3); f.heavy = (f.heavy || 0) + 1; spendF(fee, '診療・薬代');
       f.cow.bcs = clamp((f.cow.bcs || 3.25) - 0.5, 2, 4.5); f.cow.coat = 20;
       f.msg.push(`🏥 長いあいだお世話ができず、${f.cow.name}は重い病気になりました。獣医さんが入院させて助けてくれました（入院費 ${fee}LP）。手当てをして元気にしましょう`); A.save(); return;
     }
@@ -246,22 +247,25 @@ function milkKg(c, feedScore, extra = {}) {
 /* ---------- 学習ポイント ---------- */
 /* 農業所得：牧場の売上（乳代・設備収入・家畜の販売・共進会の賞金）− 経営費（飼料・治療・授精・ヘルパー・人件費など）。
    学習で得たLPと設備投資は含めない */
-function earnF(n) { if (n <= 0) return; earn(n); f.month.fin = (f.month.fin || 0) + n; }
-function spendF(n) { if (n <= 0) return; spend(n); f.month.fout = (f.month.fout || 0) + n; }
+function earnF(n, tag) { if (n <= 0) return; earn(n, tag); f.month.fin = (f.month.fin || 0) + n; }
+function spendF(n, tag) { if (n <= 0) return; spend(n, tag); f.month.fout = (f.month.fout || 0) + n; }
 const manOf = lp => Math.round(lp * F.honorsCfg.manPerLp);
 function incomeYear() {
   const rs = f.reports.filter(r => r.fi != null).slice(0, 12);
   const sum = rs.reduce((a, r) => a + r.fi, 0);
   return { n: rs.length, man: rs.length ? manOf(sum * 12 / rs.length) : 0 };
 }
-function earn(n) { if (n <= 0) return; let x = n; if (f.debt > 0) { const p = Math.min(f.debt, x); f.debt -= p; x -= p; } f.lp += x; f.month.inLp += n; }
-function spend(n) { if (n <= 0) return; f.month.outLp += n; if (f.lp >= n) f.lp -= n; else { f.debt += n - f.lp; f.lp = 0; } }
+/* 1日ごとの収支メモ（翌日の最初に、前の日の収支を知らせる） */
+function led(side, tag, n) { const t = today(); if (!f.led || f.led.d !== t) ledRoll(); const o = f.led[side]; const k = tag || 'その他'; o[k] = Math.round(((o[k] || 0) + n) * 10) / 10; }
+function ledRoll() { const t = today(); if (f.led && f.led.d === t) return; if (f.led && (Object.keys(f.led.in).length || Object.keys(f.led.out).length)) f.ledPrev = { d: f.led.d, in: f.led.in, out: f.led.out, seen: false }; f.led = { d: t, in: {}, out: {} }; }
+function earn(n, tag) { if (n <= 0) return; led('in', tag, n); let x = n; if (f.debt > 0) { const p = Math.min(f.debt, x); f.debt -= p; x -= p; } f.lp += x; f.month.inLp += n; }
+function spend(n, tag) { if (n <= 0) return; led('out', tag, n); f.month.outLp += n; if (f.lp >= n) f.lp -= n; else { f.debt += n - f.lp; f.lp = 0; } }
 const lpStr = n => `${Math.round(n)}LP`;
 
 /* ---------- app.js からの通知 ---------- */
 function onAnswer(ok, first) {
   if (!f || f.dead) return;
-  if (ok) { earn(F.lp.correct + (first ? F.lp.firstCorrect : 0)); f.month.q = (f.month.q || 0) + 1; if (!f.ail) { f.cow.gp++; f.xp++; } }
+  if (ok) { earn(F.lp.correct + (first ? F.lp.firstCorrect : 0), 'クイズの正解'); f.month.q = (f.month.q || 0) + 1; if (!f.ail) { f.cow.gp++; f.xp++; } }
 }
 function careMark() {
   const t = today();
@@ -272,15 +276,15 @@ function careMark() {
 function onSession(n, ok, bonus = true) {
   if (!f || f.dead) return [];
   const msgs = [];
-  if (n >= 5) { careMark(); if (bonus) earn(F.lp.session); f.today.quiz = today(); }
+  if (n >= 5) { careMark(); if (bonus) earn(F.lp.session, 'クイズの正解'); f.today.quiz = today(); }
   if (f.ail) msgs.push(`牛は「${ailName(f.ail.id)}」で弱っています。農場で手当てすると、また育つようになります。`);
   missionCheck(msgs); A.save();
   return msgs;
 }
-function onGame(correct) { if (!f || f.dead) return; careMark(); earn(correct); A.save(); }
+function onGame(correct) { if (!f || f.dead) return; careMark(); earn(correct, 'ゲーム'); A.save(); }
 /* 子ども用：ミニゲームの得点を牧場のポイントにする（クイズの正解と同じ扱い） */
 function kidsEarn(n) {
-  if (!f || n <= 0) return; careMark(); earn(n); f.month.q = (f.month.q || 0) + n; f.today.quiz = today();
+  if (!f || n <= 0) return; careMark(); earn(n, 'ゲーム'); f.month.q = (f.month.q || 0) + n; f.today.quiz = today();
   if (!f.ail) { const g = Math.round(n * 0.6); f.cow.gp += g; f.xp += g; }   // 普及指導員用のクイズ（1日15〜20問）と同じくらいの進み
   missionCheck(); A.save();
 }
@@ -301,7 +305,7 @@ function medalCheck() {
 }
 function missionCheck(msgs) {
   const t = today(); const m = missions();
-  if (m.every(x => x.ok) && f.today.bonus !== t) { f.today.bonus = t; earn(5); (msgs || f.msg).push('🎯 今日のミッションをすべて達成。5LPのボーナスです'); }
+  if (m.every(x => x.ok) && f.today.bonus !== t) { f.today.bonus = t; earn(5, 'ミッション'); (msgs || f.msg).push('🎯 今日のミッションをすべて達成。5LPのボーナスです'); }
 }
 function missions() {
   const t = today();
@@ -365,7 +369,7 @@ function viewHome() {
   let status = `${healthLabel(lv)}${f.ail ? `（${esc(ailName(f.ail.id))}）` : ''}`;
   if (rest) status += `・おやすみ届中（〜${rest.to}）`;
   const death = th[3] - g;
-  V().innerHTML = `
+  V().innerHTML = `${ledgerPop()}
   ${KIDS ? '' : `<div class="search" style="position:static"><form id="qf"><input type="search" id="qq" placeholder="きかれたことを検索（例：WCS 水分）" enterkeyhint="search"></form></div>`}
   ${(f.net && f.net.gifts || []).length && apiBase() ? `<a class="card tap evcard evtop good major" href="#farm/gift"><div class="evhead">🎁 プレゼントが届きました！</div><div class="evbody"><span style="font-size:44px">🎁</span><div><div class="evtitle">${f.net.gifts.length}件 届いています</div><div class="small">${esc(f.net.gifts[0].m || '')}</div></div></div><div class="evgo">タップして受け取る →</div></a>` : ''}
   ${eventCard()}
@@ -398,8 +402,8 @@ function viewHome() {
     <a class="tile s" href="#farm/consult"><b>📞 相談</b><span>${f.consult.d === t ? '回答済み' : '1件届いています'}</span></a>`}
     <a class="tile s" href="#farm/field"><b>🌱 圃場</b><span>${fieldTodo ? `作業${fieldTodo}件` : '今月の作業なし'}</span></a>
     <a class="tile s" href="#farm/herd"><b>📒 牛台帳</b><span>${all().length}頭</span></a>
-    <a class="tile s" href="#farm/breed/herd"><b>🧬 種雄牛</b><span>交配と血統</span></a>
-    <a class="tile s" href="#farm/feed"><b>🛒 飼料</b><span>${f.feedMode === 'manual' ? '自分で選ぶ' : '自動で購入'}</span></a>
+    ${KIDS ? '' : `<a class="tile s" href="#farm/breed/herd"><b>🧬 種雄牛</b><span>交配と血統</span></a>
+    <a class="tile s" href="#farm/feed"><b>🛒 飼料</b><span>${f.feedMode === 'manual' ? '自分で選ぶ' : '自動で購入'}</span></a>`}
     <a class="tile s" href="#farm/shop"><b>🏗️ 設備</b><span>買い物・拡張</span></a>
     <a class="tile s" href="#farm/show"><b>🏆 共進会</b><span>${showOpen ? '<b style="color:var(--red)">開催中</b>' : '次回 ' + nextShow()}</span></a>
     ${(() => { const tt = tileText(); return `<a class="tile s" href="#farm/swap/p"><b>🤝 提携する</b><span id="tP">${tt.tP}</span></a>
@@ -415,9 +419,26 @@ function viewHome() {
   </div>
   ${KIDS ? '' : '<a class="btn block" href="#farm/rec" style="margin-top:10px">📊 学習記録・集計コード・専門員の方へ</a>'}`;
   V().querySelectorAll('[data-trail]').forEach(b => b.onclick = () => { $('trailMsg').textContent = b.dataset.trail; });
-  bindNewYear(); homeSync();
+  bindNewYear(); bindLedger(); homeSync();
   if ($('qf')) $('qf').onsubmit = e => { e.preventDefault(); const q = $('qq').value.trim(); A.setAsk(q); location.hash = '#ask'; };
 }
+
+/* 前の日の収支のお知らせ（その日の最初に1回だけ） */
+function ledgerPop() {
+  const L = f.ledPrev; if (!L || L.seen) return '';
+  const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+  const i = sum(L.in), o = sum(L.out), net = Math.round(i - o);
+  const rows = (obj, sign) => Object.entries(obj).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="lrow"><span>${esc(k)}</span><b>${sign}${Math.round(v * 10) / 10}</b></div>`).join('');
+  const n = dailyNeed(); const dr = n.r > 0 ? Math.floor(f.stock.rough / n.r) : 0; const dc = n.c > 0 ? Math.floor(f.stock.conc / n.c) : 0;
+  const yest = L.d === SH.addDays(today(), -1);
+  return `<div class="ledov" id="ledov"><div class="ledbox"><div class="small muted">${yest ? 'きのう' : '前回'}（${Number(L.d.slice(5, 7))}月${Number(L.d.slice(8, 10))}日）の収支</div>
+  <div class="lednet ${net >= 0 ? 'plus' : 'minus'}">${net >= 0 ? '+' : '−'}${Math.abs(net)}<small>LP</small></div>
+  <div class="ledcols"><div><div class="lhead">入ったポイント　+${Math.round(i)}</div>${rows(L.in, '+') || '<div class="lrow muted"><span>なし</span></div>'}</div>
+  <div><div class="lhead">出たポイント　−${Math.round(o)}</div>${rows(L.out, '−') || '<div class="lrow muted"><span>なし</span></div>'}</div></div>
+  <div class="small muted" style="margin-top:8px">えさの残り：粗飼料 約${dr}日分・配合 約${dc}日分${f.feedMode === 'manual' ? '' : '（足りない分は自動で購入し、えさ代として引かれます）'}<br>今のポイント：${lpStr(f.lp)}${f.debt ? `・つけ ${lpStr(f.debt)}` : ''}</div>
+  <button class="btn pri block" id="ledok" style="margin-top:10px">とじる</button></div></div>`;
+}
+function bindLedger() { const b = $('ledok'); if (!b) return; b.onclick = () => { f.ledPrev.seen = true; A.save(); const o = $('ledov'); if (o) o.remove(); }; }
 
 /* ---------- 毎日のお世話 ---------- */
 let care = null;
@@ -443,6 +464,7 @@ function viewCare() {
     const estrus = canBreed(c) && (c.cyc % F.time.estrusCycle === 0);
     care = { d: t, estrus, step: 0, sign: null, signOK: null, feeds: {}, milk: [], milkOK: null, clean: null, brush: false, trim: false };
     care.sign = signFor();
+    if (KIDS) { care.opts = [care.sign.a]; care.milkOK = true; care.milk = F.milking.steps.slice(); feedGroups().forEach(g => { care.feeds[g] = groupInfo(g).best; }); }   // 子ども用：えさ選びと搾乳の手順は自動
   }
   const c = f.cow; const s = care.sign;
   const ph = phase(c); const phase0 = F.feed.phase[ph];
@@ -454,16 +476,16 @@ function viewCare() {
   <div class="card"><h3 style="margin-top:0">① 見回り</h3>
     <div class="row" style="align-items:center;flex-wrap:nowrap">${pic(s.img, s.emoji, 'spr md', '')}<p style="margin:0">${esc(c.name)}の様子：<b>${esc(s.text)}</b></p></div>
     ${care.opts.map(o => `<button class="btn opt ${care.signOK !== null && o === s.a ? 'ok' : ''} ${care.signPick === o && o !== s.a ? 'ng' : ''}" data-sg="${esc(o)}" ${care.signOK !== null ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
-    ${care.signOK === false ? `<p class="small">正しくは「${esc(s.a)}」。</p>` : care.signOK && s.id === 'estrus' ? '<p class="small">発情を見つけました。お世話のあとで種雄牛を選びます。</p>' : ''}
+    ${care.signOK === false ? `<p class="small">正しくは「${esc(s.a)}」。</p>` : care.signOK && s.id === 'estrus' ? (KIDS ? '<p class="small">よく気づきました。お世話のあとで、獣医さんにお願いします。</p>' : '<p class="small">発情を見つけました。お世話のあとで種雄牛を選びます。</p>') : ''}
   </div>
   <div class="card"><h3 style="margin-top:0">② 給餌</h3>
-    ${f.fac.autofeeder ? '<p class="small">自動給餌機が、牛ごとのステージに合った配合で給餌します。</p>' : `<p class="small">群に分けて配合を選びます（群の中では同じ配合なので、ステージの違う牛は少し不利になります）。</p>${feedGroups().map(g => { const gi = groupInfo(g); const ch = care.feeds[g]; return `<div style="margin-top:8px"><b>${FGN[g]}</b>（${gi.cs.length}頭：${Object.entries(gi.ph).map(([l, n]) => `${esc(l)}${n}`).join('・')}）
+    ${KIDS ? '<p class="small">🌾 牛の体に合ったごはんを、えらんであげました。</p>' : f.fac.autofeeder ? '<p class="small">自動給餌機が、牛ごとのステージに合った配合で給餌します。</p>' : `<p class="small">群に分けて配合を選びます（群の中では同じ配合なので、ステージの違う牛は少し不利になります）。</p>${feedGroups().map(g => { const gi = groupInfo(g); const ch = care.feeds[g]; return `<div style="margin-top:8px"><b>${FGN[g]}</b>（${gi.cs.length}頭：${Object.entries(gi.ph).map(([l, n]) => `${esc(l)}${n}`).join('・')}）
     ${F.feed.options.map(o => `<button class="btn opt ${ch === o.id ? (o.id === gi.best ? 'ok' : 'ng') : ''}" data-fd="${g}:${o.id}" ${ch ? 'disabled' : ''}>${esc(o.label)}</button>`).join('')}
     ${ch ? `<p class="small">${ch === gi.best ? '⭕ ' : '△ この群には「' + esc(F.feed.options.find(o => o.id === gi.best).label) + '」が合います。'}${esc(gi.why)}</p>` : ''}</div>`; }).join('')}`}
     <p class="muted small">在庫：粗飼料 ${Math.floor(f.stock.rough)}（品質 ${Math.round((f.stock.roughQ || 0) * 100)}）・配合 ${Math.floor(f.stock.conc)}。足りない分は購入（乾草 ${F.feed.price.hay}LP・配合 ${F.feed.price.conc}LP/頭日）。</p>
   </div>
   ${anyLact ? `<div class="card"><h3 style="margin-top:0">③ 搾乳</h3>
-    ${hasRobot() ? '<p class="small">搾乳ロボットが搾乳します。</p>' : `<p class="small">正しい順にタップ：</p>
+    ${KIDS ? '<p class="small">🥛 おっぱいをきれいにふいてから、やさしくしぼりました。</p>' : hasRobot() ? '<p class="small">搾乳ロボットが搾乳します。</p>' : `<p class="small">正しい順にタップ：</p>
     <div class="seq">${care.milk.map((m, i) => `<span class="chip on">${i + 1} ${esc(m)}</span>`).join('') || '<span class="muted small">（まだ）</span>'}</div>
     <div class="row">${care.mOrder.map(m => `<button class="btn" data-mk="${esc(m)}" ${care.milk.includes(m) || care.milkOK !== null ? 'disabled' : ''}>${esc(m)}</button>`).join('')}</div>
     ${care.milkOK !== null ? `<p class="small">${care.milkOK ? '⭕ 正しい手順です。' : '△ 正しくは ' + F.milking.steps.join('→') + '。'}${esc(F.milking.why)}</p>` : care.milk.length ? '<button class="btn" id="mreset">やり直す</button>' : ''}`}
@@ -525,7 +547,7 @@ function finishCare() {
   f.stock.rough -= ownUse; f.stock.conc -= ownC;
   const cost = (buyR * F.feed.price.hay + buyC * F.feed.price.conc) * (f.fac['robot-rake'] ? 0.9 : 1) * feedPriceMult() * (kl(8) ? 0.95 : 1);
   if (buyR > 0) f.stock.roughQ = f.stock.rough > 0 ? (f.stock.roughQ * f.stock.rough + 0.6 * buyR) / (f.stock.rough + buyR) : 0.6;
-  spendF(cost); f.month.feedLp += cost; f.month.own += ownUse; f.month.all += roughNeed;
+  spendF(cost, 'えさ代'); f.month.feedLp += cost; f.month.own += ownUse; f.month.all += roughNeed;
   const poor = f.debt > F.lp.debtCap;
   if (cost > 0.5) log.push(`飼料を${lpStr(cost)}分購入しました${poor ? '（つけが多く、安い飼料しか買えません）' : ''}`);
   // 1頭ずつ1お世話日を進める
@@ -548,8 +570,8 @@ function finishCare() {
   }
   // 子牛の誕生と出荷
   born.forEach(b => handleBirth(b, log));
-  f.herd.filter(c => c.breed === 'f1' && c.age >= F.time.f1Ship).forEach(c => { const p = f1Price(c); earnF(p); log.push(`F1の${c.name}を出荷しました（+${p}LP${c.cc ? `・父 ${sireById(c.sire)?.name || '黒毛和種'}` : ''}${c.weak ? '・難産の影響で発育がやや遅れ' : ''}）`); c.gone = true; });
-  f.herd.filter(c => c.parity > F.time.maxParity).forEach(c => { earnF(F.sell.cow); log.push(`${c.name}が${F.time.maxParity}産を終えて引退しました（+${F.sell.cow}LP）`); c.gone = true; });
+  f.herd.filter(c => c.breed === 'f1' && c.age >= F.time.f1Ship).forEach(c => { const p = f1Price(c); earnF(p, '牛の販売'); log.push(`F1の${c.name}を出荷しました（+${p}LP${c.cc ? `・父 ${sireById(c.sire)?.name || '黒毛和種'}` : ''}${c.weak ? '・難産の影響で発育がやや遅れ' : ''}）`); c.gone = true; });
+  f.herd.filter(c => c.parity > F.time.maxParity).forEach(c => { earnF(F.sell.cow, '牛の販売'); log.push(`${c.name}が${F.time.maxParity}産を終えて引退しました（+${F.sell.cow}LP）`); c.gone = true; });
   f.herd = f.herd.filter(c => !c.gone);
   f.guests.forEach(g => {
     if (g.adapt === 'stress' && care.brush) { g.calm = (g.calm || 0) + 1; if (g.calm >= (g.need || 2)) { g.adapt = 'ok'; log.push(`預かり牛の${g.name}が牧場に馴染みました`); } }
@@ -569,14 +591,19 @@ function finishCare() {
   eventTick(log);
   f.today = Object.assign(f.today, { d: t, happy: t, sum: milkSum > 0 ? `乳量 合計${r1(milkSum)}kg/日` : '' });
   monthRoll(); missionCheck(log);
-  if (care.estrus && (care.signOK || f.fac.sensor) && canBreed(f.cow)) { f.pendingBreed = t; if (!care.signOK) log.push('📡 センサーが発情を検知しました'); }
+  if (care.estrus && (care.signOK || f.fac.sensor) && canBreed(f.cow)) {
+    if (KIDS) {   // 子ども用：お父さん牛は自動でえらぶ
+      const s = sireById(f.sire) || F.sires[0]; spendF(s.price, '繁殖'); breed(f.cow, s, false, true); f.names[s.id] = s.name;
+      log.push(`💕 ${f.cow.name}が、お母さんになる準備ができました。獣医さんにお願いしました（${s.price}LP）。しばらくすると、おなかに赤ちゃんができたかどうかが分かります`);
+    } else { f.pendingBreed = t; if (!care.signOK) log.push('📡 センサーが発情を検知しました'); }
+  }
   A.save();
   const r = care; care = null;
   V().innerHTML = back() + `<h2>お世話完了</h2>
   <div class="card"><div class="cow">${cowPic(f.cow, 'eat')}<div>${milkSum > 0 ? `<div class="big">${r1(milkSum)}kg</div><div class="muted small">今日の乳量（全頭・1日あたり）<br>` : `<div class="big">${STN[mainStage(f.cow)]}</div><div class="muted small">まだ搾乳する牛はいません<br>`}BCS ${f.cow.bcs.toFixed(2)}・乳質 ${F.sccLabel[f.cow.scc]}</div></div></div>
   ${log.map(l => `<div class="say" style="margin-top:6px">${esc(l)}</div>`).join('')}</div>
   ${f.pendingBreed === t ? '<a class="btn pri block big-btn" href="#farm/breed/main">💕 発情を見つけました。種雄牛を選ぶ</a>' : ''}
-  <div class="row"><a class="btn pri" href="#learn">クイズで学習ポイントを稼ぐ</a><a class="btn" href="#farm">農場へ</a></div>`;
+  <div class="row">${KIDS ? '<a class="btn pri" href="#farm/games">🎮 ゲームでポイントをかせぐ</a>' : '<a class="btn pri" href="#learn">クイズで学習ポイントを稼ぐ</a>'}<a class="btn" href="#farm">農場へ</a></div>`;
   void r;
 }
 function stepCow(c, fs, born, log) {
@@ -640,9 +667,9 @@ function handleBirth(dam, log) {
   dam.calv.push(f.careDays); f.month.calv++;
   log.push(`🎉 ${dam.name}が分娩しました（${dam.parity}産目）。${calf.sex === 'F' ? '雌' : '雄'}の${F.breeds[calf.breed].label}の子牛です`);
   if (!f.seen.breeds.includes(calf.breed)) f.seen.breeds.push(calf.breed);
-  if (calf.sex === 'M' && calf.breed !== 'f1') { earnF(F.sell.holM); log.push(`雄の子牛は子牛市場へ出荷しました（+${F.sell.holM}LP）`); }
+  if (calf.sex === 'M' && calf.breed !== 'f1') { earnF(F.sell.holM, '牛の販売'); log.push(`雄の子牛は子牛市場へ出荷しました（+${F.sell.holM}LP）`); }
   else if (all().length >= cap()) {
-    earnF(calf.breed === 'f1' ? f1Price(calf) : F.sell.heifer);
+    earnF(calf.breed === 'f1' ? f1Price(calf) : F.sell.heifer, '牛の販売');
     log.push(`牛舎がいっぱいなので、子牛は市場へ出荷しました。設備で牛舎を広げると群を増やせます`);
   } else { f.herd.push(calf); f.names[calf.id] = calf.name; log.push(`子牛に「${calf.name}」と名付けました（牛台帳で変更できます）`); }
   if (dam.main && dam.parity > F.time.maxParity) {
@@ -686,20 +713,20 @@ function monthRoll() {
   const sccAvg = mo.scc.length ? Math.round(mo.scc.reduce((a, b) => a + b, 0) / mo.scc.length) : 1;
   const mp = (f.ev && f.ev.mods.milkPrice) || 1; if (f.ev) f.ev.mods.milkPrice = null;
   const bonus = Math.min(1, 0.5 + (mo.q || 0) / (2 * F.lp.incomeQ)) * mo.milk * F.milkLp * F.sccFactor[sccAvg] * (f.fac['dairy-plant'] ? 1.3 : 1) * (f.corp ? F.corp.milkBonus : 1) * mp * (kl(10) ? 1.1 : 1);
-  earnF(bonus);
+  earnF(bonus, '乳代');
   // 設備の収入は、その月の学習量に応じて入る（経営者が学ばないと事業は回らない）
   const incFull = F.shop.filter(x => x.inc && f.fac[x.id]).reduce((a, x) => a + x.inc, 0);
   const qRate = Math.min(1, (mo.q || 0) / F.lp.incomeQ);
   const inc = Math.round(incFull * qRate);
-  if (incFull) { earnF(inc); f.msg.push(`🏭 設備からの収入 ${inc}LP / 満額${incFull}LP（今月の正解 ${mo.q || 0}問。${F.lp.incomeQ}問で満額）`); }
+  if (incFull) { earnF(inc, '設備の収入'); f.msg.push(`🏭 設備からの収入 ${inc}LP / 満額${incFull}LP（今月の正解 ${mo.q || 0}問。${F.lp.incomeQ}問で満額）`); }
   if (f.corp) {
     const C2 = F.corp; const fixed = C2.insOwner + f.corp.staff * C2.staffPay + (f.corp.acct === 'tax' ? C2.taxAcct : C2.software);
     if (f.corp.staff > 0) f.corp.morale = clamp((f.corp.morale ?? 50) - 4, 0, 100);
-    spendF(fixed); f.msg.push(`🏛️ 法人の固定費 ${fixed}LP（社会保険・人件費・${f.corp.acct === 'tax' ? '税理士' : '会計ソフト'}）`);
+    spendF(fixed, '法人の固定費'); f.msg.push(`🏛️ 法人の固定費 ${fixed}LP（社会保険・人件費・${f.corp.acct === 'tax' ? '税理士' : '会計ソフト'}）`);
     const fy = `${m.slice(0, 4)}-04`;   // 3月決算：3月をまたいだら4月以降に決算作業
     if (f.corp.acct === 'self' && mo.m < fy && m >= fy) f.corp.kessan = m;
   }
-  (f.loans || []).forEach(l => { if (l.left > 0) { spend(l.monthly); l.left--; } });
+  (f.loans || []).forEach(l => { if (l.left > 0) { spend(l.monthly, 'ローンの返済'); l.left--; } });
   if ((f.loans || []).some(l => l.left === 0)) { f.msg.push('🏦 融資の返済が終わった設備があります'); f.loans = f.loans.filter(l => l.left > 0); }
   f.reports.unshift({ fi: Math.round((mo.fin || 0) - (mo.fout || 0)), m: mo.m, milk: Math.round(mo.milk), bonus: Math.round(bonus), feed: Math.round(mo.feedLp), self: mo.all ? Math.round(mo.own / mo.all * 100) : 0, scc: sccAvg, calv: mo.calv, inLp: Math.round(mo.inLp + bonus), outLp: Math.round(mo.outLp), herd: all().length });
   f.reports = f.reports.slice(0, 24);
@@ -814,14 +841,14 @@ function applyEff(eff, k = 1) {
   const out = [];
   if (!eff) return out;
   if (eff.lpLv) eff = Object.assign({}, eff, { lp: eff.lpLv * farmLv() });
-  if (eff.lp) { if (eff.lp > 0) earn(eff.lp * k); else spend(-eff.lp * k); out.push(`学習ポイント ${eff.lp > 0 ? '+' : '−'}${Math.round(Math.abs(eff.lp) * k)}LP`); }
+  if (eff.lp) { if (eff.lp > 0) earn(eff.lp * k, 'できごと'); else spend(-eff.lp * k, 'できごと'); out.push(`学習ポイント ${eff.lp > 0 ? '+' : '−'}${Math.round(Math.abs(eff.lp) * k)}LP`); }
   if (eff.feedPrice) { f.ev.mods.feedPrice = { mult: 1 + (eff.feedPrice[0] - 1) * k, until: f.careDays + eff.feedPrice[1] }; out.push(`購入飼料が${Math.round((eff.feedPrice[0] - 1) * k * 100)}%値上がり（お世話${eff.feedPrice[1]}日）`); }
   if (eff.milkPrice) { f.ev.mods.milkPrice = eff.milkPrice; out.push(`来月の乳代ボーナス×${eff.milkPrice}`); }
   if (eff.fam) { f.ev.fam = clamp(f.ev.fam + eff.fam, 0, 100); out.push(`家族のゆとり ${eff.fam > 0 ? '+' : ''}${eff.fam}`); }
   if (eff.loseHerd && f.herd.length) { const i = Math.floor(rnd() * f.herd.length); out.push(`${f.herd[i].name}を失った`); f.herd.splice(i, 1); }
   if (eff.staffLose && f.corp && f.corp.staff > 0) { f.corp.staff--; f.corp.morale = 45; out.push('従業員が1人減った'); }
   if (eff.sloppy) { all().forEach(c => { if (lactating(c)) c.scc = Math.min(4, c.scc + 1); c.coat = clamp(c.coat - 15, 0, 100); }); if (!f.ail && rnd() < 0.4) setAil(pickAil(), 1); out.push('乳質と毛づやが落ちた'); }
-  if (eff.helperDays) { const c = helperCost(eff.helperDays); spendF(c); out.push(`酪農ヘルパー費用 −${c}LP`); }
+  if (eff.helperDays) { const c = helperCost(eff.helperDays); spendF(c, 'ヘルパー'); out.push(`酪農ヘルパー費用 −${c}LP`); }
   if (eff.rough) { f.stock.rough = Math.max(0, f.stock.rough + eff.rough * k); out.push(`粗飼料 ${eff.rough > 0 ? '+' : '−'}${Math.round(Math.abs(eff.rough * k))}`); }
   if (eff.roughQ) { f.stock.roughQ = clamp(f.stock.roughQ + eff.roughQ * k, 0.2, 1); out.push(eff.roughQ > 0 ? '粗飼料の品質が上がった' : '粗飼料の品質が下がった'); }
   if (eff.conc) { f.stock.conc = Math.max(0, f.stock.conc + eff.conc * k); out.push(`配合飼料 ${eff.conc > 0 ? '+' : '−'}${Math.round(Math.abs(eff.conc * k))}`); }
@@ -851,8 +878,8 @@ function finishFor(e, head) {
   };
 }
 function applyChoice(e, c, finish, note) {
-  if (c.cost) spendF(c.cost);
-  if (c.costStaff) spendF(c.costStaff * Math.max(1, staff()));
+  if (c.cost) spendF(c.cost, 'できごと');
+  if (c.costStaff) spendF(c.costStaff * Math.max(1, staff()), 'できごと');
   if (c.morale && f.corp) f.corp.morale = clamp(f.corp.morale + c.morale, 0, 100);
   if (c.path) f.ev.child.path = c.path;
   if (c.fx === 'license' && f.corp) { f.corp.ai = true; note = (note ? note + ' ' : '') + '資格を取った従業員のおかげで、受胎率が上がります。'; }
@@ -863,7 +890,7 @@ function applyChoice(e, c, finish, note) {
     else { f.ev.fam = clamp(f.ev.fam - 15, 0, 100); if (!f.ail && rnd() < 0.3) setAil(pickAil(), 1); note = (note ? note + ' ' : '') + '研修生がなかなか仕事を覚えず、家族の心労が大きくなっています。'; }
   }
   if (c.fx === 'genki') { f.honors.genkiApp = { y: Number(fToday().slice(0, 4)), score: genkiScore().total, done: false }; note = (note ? note + ' ' : '') + '応募書類を出しました。結果は11月に届きます。'; }
-  if (c.gain) earn(c.gain);
+  if (c.gain) earn(c.gain, 'できごと');
   if (c.gw) f.ev.gw = clamp(f.ev.gw + gwUp(c.gw), 0, 100);
   if ((c.gw || 0) > 0) f.ev.contrib = (f.ev.contrib || 0) + 1;
   if (c.fam) f.ev.fam = clamp(f.ev.fam + c.fam, 0, 100);
@@ -891,7 +918,7 @@ function awayStep(e, c, head, finish) {
     if (a === 'staff') note = '従業員がしっかり牛を見てくれました。';
     else if (a === 'ticket') { useItem('helper-ticket'); note = 'ヘルパー無料券で酪農ヘルパーに来てもらい、牛は元気です。'; }
     else if (a === 'fticket') { useItem('family-ticket'); f.ev.fam = clamp(f.ev.fam + 10, 0, 100); note = '招待券のおかげで、家族と心おきなく出かけられました。'; }
-    else if (a === 'helper') { spendF(cost); note = `酪農ヘルパーに${cost}LPで来てもらい、牛は元気です。`; }
+    else if (a === 'helper') { spendF(cost, 'ヘルパー'); note = `酪農ヘルパーに${cost}LPで来てもらい、牛は元気です。`; }
     else {
       const risk = 0.35 + 0.15 * (c.away - 1);
       all().forEach(x => { x.coat = clamp(x.coat - 10, 0, 100); });
@@ -1008,7 +1035,7 @@ function viewFeed() {
     const [id, q] = b.dataset.buy.split(':'); const it = F.feedShop.find(x => x.id === id); const qty = +q;
     const d = F.feedBulk.find(([k]) => k === qty)[1]; const cost = it.price * qty * d * feedPriceMult();
     if (f.lp < cost) { A.toast('学習ポイントが足りません。クイズで稼ぎましょう'); return; }
-    spendF(cost); f.month.feedLp += cost;
+    spendF(cost, 'えさ代'); f.month.feedLp += cost;
     if (it.kind === 'rough') { f.stock.roughQ = (f.stock.roughQ * f.stock.rough + it.q * qty) / (f.stock.rough + qty); f.stock.rough += qty; } else f.stock.conc += qty;
     A.save(); A.toast(`${it.label}を${qty}買いました`); keep(viewFeed);
   });
@@ -1053,7 +1080,7 @@ function viewTreat() {
   const vc = $('vetc'); if (vc) vc.onclick = () => { if (useItem('vet-call')) { f.ail.left--; A.save(); viewTreat(); } };
   const nx = $('nx'); if (nx) nx.onclick = () => {
     if (f.ail.left <= 0) {
-      spendF(cost); f.cured++; if (!f.seen.ails.includes(a.id)) f.seen.ails.push(a.id);
+      spendF(cost, '診療・薬代'); f.cured++; if (!f.seen.ails.includes(a.id)) f.seen.ails.push(a.id);
       f.ail = null; tq = null; careMark(); f.today.happy = today();
       f.msg.push(`${f.cow.name}は元気になりました。診療・薬代 ${cost}LP。今日もクイズで学習を続けましょう`);
       A.save(); location.hash = '#farm'; return;
@@ -1073,7 +1100,7 @@ function viewTreatKids(a) {
   $('kt').onclick = () => {
     f.ail.tries++; f.ail.left--;
     if (f.ail.left <= 0) {
-      spendF(cost); f.cured++; if (!f.seen.ails.includes(a.id)) f.seen.ails.push(a.id);
+      spendF(cost, '診療・薬代'); f.cured++; if (!f.seen.ails.includes(a.id)) f.seen.ails.push(a.id);
       f.ail = null; careMark(); f.today.happy = today();
       f.msg.push(`${f.cow.name}は元気になりました。診療・薬代 ${cost}LP。毎日のお世話をつづけましょう`);
       A.save(); location.hash = '#farm'; return;
@@ -1103,7 +1130,7 @@ function viewConsult() {
   V().querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
     const i = Number(b.dataset.i); const ok = f.consult.order[i] === c.answer;
     f.consult.pick = i; f.consult.ok = ok;
-    if (ok) { earn(F.lp.consult); f.trust++; } else if (!S().take.some(x => x.id === c.id)) S().take.push({ id: c.id, q: c.q, d: today(), memo: '相談で答えられなかった', done: false });
+    if (ok) { earn(F.lp.consult, '相談'); f.trust++; } else if (!S().take.some(x => x.id === c.id)) S().take.push({ id: c.id, q: c.q, d: today(), memo: '相談で答えられなかった', done: false });
     missionCheck(); A.save(); viewConsult();
   });
 }
@@ -1125,7 +1152,7 @@ function viewHerd() {
   ${f.past.length ? `<h3>畜魂碑</h3><div class="card small">${f.past.map(p => `${esc(p.name)}（${esc(p.stage)}・${p.born}〜${p.died}）`).join('<br>')}</div>` : ''}`;
   const hb = $('hbuy'); if (hb) hb.onclick = () => {
     if (!confirm(`初妊牛を${HB.price}LPで導入しますか？`)) return;
-    const c = heiferPreg(null, 6 + Math.floor(rnd() * 15)); spend(HB.price); f.herd.push(c); f.names[c.id] = c.name;
+    const c = heiferPreg(null, 6 + Math.floor(rnd() * 15)); spend(HB.price, '牛の導入'); f.herd.push(c); f.names[c.id] = c.name;
     if (!f.seen.breeds.includes('hol')) f.seen.breeds.push('hol');
     A.save(); A.toast(`${c.name}を導入しました`); viewHerd();
   };
@@ -1146,7 +1173,7 @@ function viewCowDetail(id) {
   const sl = $('sl'); if (sl) sl.onclick = () => {
     const price = c.breed === 'f1' ? f1Price(c) : c.parity ? F.sell.cow : stageOf(c) >= 1 ? F.sell.heifer : F.sell.holM;
     if (!confirm(`${c.name}を${price}LPで出荷しますか？`)) return;
-    earnF(price); f.herd = f.herd.filter(x => x !== c); A.save(); location.hash = '#farm/herd';
+    earnF(price, '牛の販売'); f.herd = f.herd.filter(x => x !== c); A.save(); location.hash = '#farm/herd';
   };
 }
 function swapMain(c) {
@@ -1168,6 +1195,7 @@ function prospectF(dam, s) {
   let Fi = 0; Object.keys(As).forEach(a => { if (a in Ad) Fi += Math.pow(0.5, As[a] + Ad[a] + 1); }); return Fi;
 }
 function viewBreed(mode) {
+  if (KIDS) { location.hash = '#farm'; return; }
   const main = mode === 'main' && f.pendingBreed === today() && canBreed(f.cow);
   const lv = farmLv();
   const list = F.sires.filter(s => s.lv <= lv).concat(f.sires);
@@ -1195,7 +1223,7 @@ function viewBreed(mode) {
     if (main) {
       const freeSexed = !s.beef && useItem('sexed-free');
       const sexed = (f.sexed || freeSexed) && !s.beef;
-      spendF(s.price + (sexed && !freeSexed ? F.semen.sexed : 0));
+      spendF(s.price + (sexed && !freeSexed ? F.semen.sexed : 0), '繁殖');
       const prog = useItem('ai-program');
       breed(dam, s, sexed); if (prog && dam.bred && !dam.bred.ok && rnd() < 0.2 / (1 - F.time.conception)) dam.bred.ok = true;
       if (freeSexed) f.msg.push('記念品の性選別精液を使いました'); if (prog) f.msg.push('定時授精プログラムで受胎率を上げました'); f.pendingBreed = null; f.names[s.id] = s.name;
@@ -1227,13 +1255,13 @@ function viewShop() {
     const s = F.shop.find(x => x.id === b.dataset.loan); const cost = shopCost(s);
     const down = Math.ceil(cost * 0.1); const rest = cost - down; const monthly = Math.ceil(rest * (1 + F.corp.loanRate) / F.corp.loanMonths);
     if (!confirm(`${s.label}を融資で導入します。\n頭金 ${down}LP、残りは毎月 ${monthly}LP × ${F.corp.loanMonths}か月で返済します。`)) return;
-    spend(down); f.loans.push({ id: s.id, label: s.label, monthly, left: F.corp.loanMonths });
+    spend(down, '設備'); f.loans.push({ id: s.id, label: s.label, monthly, left: F.corp.loanMonths });
     if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else f.fac[s.id] = today();
     f.msg.push(`${s.label}を融資で導入しました（毎月${monthly}LPを返済）`); A.save(); keep(viewShop);
   });
   V().querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
     const s = F.shop.find(x => x.id === b.dataset.b);
-    spend(shopCost(s));
+    spend(shopCost(s), '設備');
     if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else f.fac[s.id] = today();
     f.msg.push(`${s.label}を導入しました`); A.save(); keep(viewShop);
   });
@@ -1287,7 +1315,7 @@ function finishField() {
   if (f.fac['auto-tractor']) fl.q = clamp(fl.q + 0.1, 0.2, 1);
   if (f.fac.drone && tk.cat === 'zasso') fl.q = clamp(fl.q + 0.1, 0.2, 1);
   const seed = tk.id === 'sow' ? 5 : 0;
-  spendF(fee + seed);
+  spendF(fee + seed, '圃場');
   if (fee) msgs.push(`コントラクターに委託（${fee}LP）`); if (seed) msgs.push(`種子・肥料代 ${seed}LP`);
   if (tk.id.startsWith('harvest')) {
     let units = cr.yield * (0.6 + 0.6 * fl.q) * (f.fac['compost-plant'] ? 1.2 : f.fac['compost-shed'] ? 1.1 : 1) * (robo ? 1.15 : 1);
@@ -1339,7 +1367,7 @@ function viewShow() {
   const go = $('go'); if (go) go.onclick = () => runShow(all().find(c => c.id === prep.cow) || f.cow, L);
 }
 function runShow(c, L) {
-  spendF(L.fee);
+  spendF(L.fee, '共進会');
   const g = genScore(c); const mg = mgmtScore(c);
   const recent = Math.min(7, f.careLog.filter(d => SH.daysBetween(d, today()) <= 7).length);
   const pro = useItem('show-pro');
@@ -1356,7 +1384,7 @@ function runShow(c, L) {
   if (Object.keys(prep.done).length < 3) weak.push('当日の仕上げ（洗い・毛刈り・トップライン）で印象が変わります');
   const cm = (p <= 1 ? '堂々とした出品でした。' : '') + weak.slice(0, 2).join('。') + '。';
   f.shows.push({ key: showKey(), lv: L.label, cls: c.parity ? '経産の部' : '未経産の部', cow: c.name, p, rank, n, score, cm });
-  earnF(F.show.prizeLp[p]);
+  earnF(F.show.prizeLp[p], '共進会');
   if (!c.prize || F.show.prizes.indexOf(c.prize) > p) c.prize = F.show.prizes[p];
   if (f.qual === 0 && p <= 2) { f.qual = 1; f.msg.push('次回から県共進会に出品できます'); }
   else if (f.qual === 1 && p <= 1) { f.qual = 2; f.msg.push('次回から全国共進会に出品できます'); }
@@ -1493,10 +1521,10 @@ async function showIn() {
         if (g.rough) { f.stock.roughQ = (f.stock.roughQ * f.stock.rough + (g.q || 0.8) * g.rough) / (f.stock.rough + g.rough); f.stock.rough += g.rough; }
         if (g.conc) f.stock.conc += g.conc;
         if (g.coat || g.hoof) all().forEach(c => { c.coat = clamp(c.coat + (g.coat || 0), 0, 100); c.hoof = clamp(c.hoof + (g.hoof || 0), 0, 100); });
-        if (g.lp) earn(g.lp);
+        if (g.lp) earn(g.lp, 'プレゼント・景品');
       } else if (gift.kind === 'item') {
         Object.entries(gift.items || {}).forEach(([k, n]) => { f.items[k] = (f.items[k] || 0) + n; });
-        if (gift.grantLp) earn(gift.grantLp);
+        if (gift.grantLp) earn(gift.grantLp, 'プレゼント・景品');
       } else if (gift.kind === 'grant') {
         let back = 0;
         (gift.facs || gift.fac || []).forEach(id => { const it = F.shop.find(x => x.id === id); if (f.fac[id]) back += Math.round((it ? it.cost : 0) * 0.5); else f.fac[id] = today(); });
@@ -2202,7 +2230,7 @@ function summary() {
   return { lv: farmLv(), h: all().length, cd: f.careDays, de: f.deaths, cu: f.cured, as: f.ailStat, bp: best, fr: f.friends.length, sf: own.length ? Math.round(own.reduce((a, r) => a + r.self, 0) / own.length) : null, m: mult(), gw: f.ev ? f.ev.gw : null, fm: f.ev ? f.ev.fam : null, ev: f.ev ? f.ev.log.length : 0, cp: f.corp ? 1 : 0 };
 }
 
-function grant(lp, items) { if (!f || f.dead) return; if (lp) earn(lp); Object.entries(items || {}).forEach(([k, n]) => { f.items[k] = (f.items[k] || 0) + n; }); A.save(); }
+function grant(lp, items) { if (!f || f.dead) return; if (lp) earn(lp, 'プレゼント・景品'); Object.entries(items || {}).forEach(([k, n]) => { f.items[k] = (f.items[k] || 0) + n; }); A.save(); }
 function itemLabel(id) { return itemDef(id).label; }
 /* 開発用：localhost で開いたときだけ、経営バランスのシミュレーションに使う */
 function devSimDay(o) {
