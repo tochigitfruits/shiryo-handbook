@@ -488,8 +488,8 @@ function viewCare() {
   V().innerHTML = back() + `<h2>今日のお世話</h2>
   <div class="card"><h3 style="margin-top:0">① 見回り</h3>
     <div class="row" style="align-items:center;flex-wrap:nowrap">${pic(s.img, s.emoji, 'spr md', '')}<p style="margin:0">${esc(c.name)}の様子：<b>${esc(s.text)}</b></p></div>
-    ${care.opts.map(o => `<button class="btn opt ${care.signOK !== null && o === s.a ? 'ok' : ''} ${care.signPick === o && o !== s.a ? 'ng' : ''}" data-sg="${esc(o)}" ${care.signOK !== null ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
-    ${care.signOK === false ? `<p class="small">正しくは「${esc(s.a)}」。</p>` : care.signOK && s.id === 'estrus' ? (KIDS ? '<p class="small">よく気づきました。お世話のあとで、獣医さんにお願いします。</p>' : '<p class="small">発情を見つけました。お世話のあとで種雄牛を選びます。</p>') : ''}
+    ${care.opts.map(o => `<button class="btn opt ${KIDS ? (care.signOK !== null && o === s.a ? 'ok' : '') + (care.signPick === o && o !== s.a ? ' ng' : '') : care.signPick === o ? 'pri' : ''}" data-sg="${esc(o)}" ${KIDS && care.signOK !== null ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+    ${!KIDS ? '' : care.signOK === false ? `<p class="small">正しくは「${esc(s.a)}」。</p>` : care.signOK && s.id === 'estrus' ? (KIDS ? '<p class="small">よく気づきました。お世話のあとで、獣医さんにお願いします。</p>' : '<p class="small">発情を見つけました。お世話のあとで種雄牛を選びます。</p>') : ''}
   </div>
   <div class="card"><h3 style="margin-top:0">② 給餌</h3>
     ${KIDS ? '<p class="small">🌾 牛の体に合ったごはんを、えらんであげました。</p>' : f.fac.autofeeder ? '<p class="small">自動給餌機が、牛ごとのステージに合った配合で給餌します。</p>' : `<p class="small">群に分けて配合を選びます（群の中では同じ配合になります）。</p>${feedGroups().map(g => { const gi = groupInfo(g); const ch = care.feeds[g]; return `<div style="margin-top:8px"><b>${FGN[g]}</b>（${gi.cs.length}頭：${Object.entries(gi.ph).map(([l, n]) => `${esc(l)}${n}`).join('・')}）
@@ -500,7 +500,7 @@ function viewCare() {
     ${KIDS ? '<p class="small">🥛 おっぱいをきれいにふいてから、やさしくしぼりました。</p>' : hasRobot() ? '<p class="small">搾乳ロボットが搾乳します。</p>' : `<p class="small">正しい順にタップ：</p>
     <div class="seq">${care.milk.map((m, i) => `<span class="chip on">${i + 1} ${esc(m)}</span>`).join('') || '<span class="muted small">（まだ）</span>'}</div>
     <div class="row">${care.mOrder.map(m => `<button class="btn" data-mk="${esc(m)}" ${care.milk.includes(m) || care.milkOK !== null ? 'disabled' : ''}>${esc(m)}</button>`).join('')}</div>
-    ${care.milkOK !== null ? `<p class="small">${care.milkOK ? '⭕ 正しい手順です。' : '△ 正しくは ' + F.milking.steps.join('→') + '。'}${esc(F.milking.why)}</p>` : care.milk.length ? '<button class="btn" id="mreset">やり直す</button>' : ''}`}
+    ${care.milk.length ? '<button class="btn" id="mreset">やり直す</button>' : ''}`}
   </div>` : ''}
   <div class="card"><h3 style="margin-top:0">${anyLact ? '④' : '③'} 清掃・敷料</h3>
     <div class="row"><button class="btn ${care.clean === 'full' ? 'pri' : ''}" data-cl="full">除ふん＋敷料交換</button><button class="btn ${care.clean === 'half' ? 'pri' : ''}" data-cl="half">除ふんだけ</button></div></div>
@@ -514,7 +514,7 @@ function viewCare() {
     if (care.milk.length === F.milking.steps.length) care.milkOK = care.milk.every((m, i) => m === F.milking.steps[i]);
     keep(viewCare);
   });
-  const mr = $('mreset'); if (mr) mr.onclick = () => { care.milk = []; keep(viewCare); };
+  const mr = $('mreset'); if (mr) mr.onclick = () => { care.milk = []; care.milkOK = null; keep(viewCare); };
   V().querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { care.clean = b.dataset.cl; keep(viewCare); });
   $('br').onclick = () => { care.brush = !care.brush; keep(viewCare); };
   const tr = $('tr'); if (tr) tr.onclick = () => { care.trim = !care.trim; keep(viewCare); };
@@ -569,6 +569,7 @@ function finishCare() {
       const n = f.fmiss[g] = (f.fmiss[g] || 0) + 1; if (n !== 2 && !(n > 2 && n % 3 === 2)) return;
       const dir = ids.indexOf(ch) - ids.indexOf(gi.best); gi.cs.forEach(c => { c.bcs = clamp(c.bcs + (dir < 0 ? -0.1 : 0.1), 2.0, 4.5); });
       const lb = id => F.feed.options.find(o => o.id === id).label;
+      if (!failWhy('feed')) { log.push(`⚠️ ${FGN[g]}の牛が${dir < 0 ? '痩せてきました' : '太ってきました'}。`); return; }
       log.push(`⚠️ ${FGN[g]}の牛が${dir < 0 ? '痩せてきました' : '太ってきました'}。${n}日続けて「${lb(ch)}」を与えたためです。この群（${Object.entries(gi.ph).map(([l, k]) => `${l}${k}`).join('・')}）には「${lb(gi.best)}」が合っていました。${gi.why}${dir < 0 ? '' : '太りすぎは、分娩前後の病気のもとになります。'}`); }); }
   // 1頭ずつ1お世話日を進める
   const born = [];
@@ -583,6 +584,12 @@ function finishCare() {
     if (lactating(c)) f.month.scc.push(c.scc);
   });
   f.month.milk += milkSum * F.time.farmDays;
+  if (!KIDS) {
+    if (care.signOK === false) { const why = failWhy('sign');
+      if (sg.id === 'estrus') log.push(`⚠️ ${f.cow.name}の発情を見逃しました。次の周期まで授精できません。`);
+      if (why) log.push(`⚠️ 見回りでの見落としが続いています。今日の様子「${sg.text}」は「${sg.a}」のサインでした。`); }
+    if (!hasRobot() && care.milkOK === false && mk.n) log.push(`⚠️ 乳の出が悪く、乳質も落ちぎみです。${failWhy('milk') ? `搾乳の手順が正しくなかったためです。正しくは ${F.milking.steps.join('→')}。${F.milking.why}` : ''}`);
+  }
   // 見回りの効果
   if (care.signOK) {
     if (sg.id === 'udder') all().forEach(c => { if (c.scc >= 3) c.scc--; });
@@ -626,6 +633,9 @@ function finishCare() {
   <div class="row">${KIDS ? '<a class="btn pri" href="#farm/games">🎮 ゲームでポイントをかせぐ</a>' : '<a class="btn pri" href="#learn">クイズで学習ポイントを稼ぐ</a>'}<a class="btn" href="#farm">農場へ</a></div>`;
   void r; window.scrollTo(0, 0);
 }
+/* 失敗から学ぶ（大人用）：同じ失敗が3回目になってから、原因を伝える。2回目まではできごとだけ */
+function failN(key) { return (f.fails || {})[key] || 0; }
+function failWhy(key, count = true) { if (KIDS) return true; f.fails = f.fails || {}; if (count) f.fails[key] = (f.fails[key] || 0) + 1; return (f.fails[key] || 0) >= 3; }
 /* 集乳車：お世話のあとに毎回来て、今日の出荷乳量を見せる（評価は大人用だけ） */
 function truckTier() { const n = all().length; return n <= 10 ? 0 : n <= 30 ? 1 : 2; }
 function truckKey() { return ['milk-truck', 'milk-truck-m', 'milk-truck-l'].slice(0, truckTier() + 1).reverse().find(k => asset(k)) || 'milk-truck'; }
@@ -636,17 +646,17 @@ function truckCard(milkSum, mk, r) {
     const mark = v => ['△', '○', '◎'][v];
     const ratio = mk.pot ? milkSum / mk.pot : 1; const v1 = ratio >= 0.97 ? 2 : ratio >= 0.9 ? 1 : 0;
     const why = [];
-    if (!hasRobot() && r.milkOK === false) why.push('搾乳の手順');
-    if (mk.fs / mk.n < 0.9) why.push('配合が牛のステージに合っていない');
-    if ((f.stock.roughQ || 0.5) < 0.5) why.push('粗飼料の品質');
-    if ((m === 7 || m === 8) && !(f.fac.tunnel || f.fac.mist)) why.push('暑さ');
+    if (!hasRobot() && r.milkOK === false && failWhy('milk', false)) why.push('搾乳の手順');
+    if (mk.fs / mk.n < 0.9 && failWhy('feed', false)) why.push('配合が牛のステージに合っていない');
+    if (v1 < 2 && (f.stock.roughQ || 0.5) < 0.5 && failWhy('tk-rough')) why.push('粗飼料の品質');
+    if (v1 < 2 && (m === 7 || m === 8) && !(f.fac.tunnel || f.fac.mist) && failWhy('tk-heat')) why.push('暑さへの備え');
     if (f.ail) why.push('主役の牛の不調');
     const scc = Math.round(mk.scc / mk.n); const pf = F.sccFactor[scc]; const mp = (f.ev && f.ev.mods.milkPrice) || 1; const v2 = pf * mp >= 1 ? 2 : pf * mp >= 0.92 ? 1 : 0;
     const fat = clamp(3.9 + 0.12 * mk.comp / mk.n + mk.br / mk.n + (mk.r / mk.n - 0.5) * 1.0 + ((f.stock.roughQ || 0.6) - 0.6) * 0.3 - ((m === 7 || m === 8) ? (f.fac.tunnel || f.fac.mist ? 0.05 : 0.2) : 0), 3.2, 5.4);
     const v3 = fat >= 3.8 ? 2 : fat >= 3.5 ? 1 : 0;
     ev = `<table class="tkev"><tr><th>乳量</th><td class="tm v${v1}">${mark(v1)}</td><td>1頭あたり ${r1(milkSum / mk.n)}kg（今の牛群で出せる量の${Math.round(ratio * 100)}%）${v1 < 2 && why.length ? `<br><span class="muted">下げた要因：${why.join('・')}</span>` : ''}</td></tr>
-      <tr><th>乳価</th><td class="tm v${v2}">${mark(v2)}</td><td>乳質「${esc(F.sccLabel[scc])}」で、乳代の係数 ×${r1(pf * mp * 100) / 100}${mp !== 1 ? '（今月は相場の変動あり）' : ''}${v2 < 2 ? '<br><span class="muted">搾乳の手順と牛床の清潔さで、体細胞数を下げると上がります</span>' : ''}</td></tr>
-      <tr><th>乳脂肪分</th><td class="tm v${v3}">${mark(v3)}</td><td>${fat.toFixed(2)}%${v3 < 2 ? `<br><span class="muted">${(m === 7 || m === 8) ? '夏は下がりやすい時期です。' : ''}粗飼料の割合と品質を上げると、乳脂肪分は上がります</span>` : ''}</td></tr></table>
+      <tr><th>乳価</th><td class="tm v${v2}">${mark(v2)}</td><td>乳質「${esc(F.sccLabel[scc])}」で、乳代の係数 ×${r1(pf * mp * 100) / 100}${mp !== 1 ? '（今月は相場の変動あり）' : ''}${v2 < 2 && failWhy('tk-scc') ? '<br><span class="muted">搾乳の手順と牛床の清潔さで、体細胞数を下げると上がります</span>' : ''}</td></tr>
+      <tr><th>乳脂肪分</th><td class="tm v${v3}">${mark(v3)}</td><td>${fat.toFixed(2)}%${v3 < 2 && failWhy('tk-fat') ? `<br><span class="muted">${(m === 7 || m === 8) ? '夏は下がりやすい時期です。' : ''}粗飼料の割合と品質を上げると、乳脂肪分は上がります</span>` : ''}</td></tr></table>
       <p class="muted small" style="margin:4px 0 0">ゲーム上の目安です。乳代は月末にまとめて入ります（今月の出荷 ${Math.round(f.month.milk)}kg）。</p>`;
   }
   return `<div class="card truckev"><div class="tkroad"><span class="tkcar t${tier}">${pic(truckKey(), '🚛', 'tkimg', '集乳車')}</span></div>
@@ -1052,7 +1062,7 @@ function viewEventCore() {
   V().innerHTML = back() + head + `<button class="btn pri block" id="ok">${['pos', 'later'].includes(e.type) ? '受け取る' : e.type === 'mini' ? 'わかった' : '対応する'}</button>`;
   const mit = !!(e.mit && f.fac[e.mit]) || (e.mitAny || []).some(k => f.fac[k]);
   const sc = e.scale && (F.scale || []).find(r => r.kind === e.scale && scaleIssues().includes(r));
-  $('ok').onclick = () => finish(1, sc ? `原因：今の頭数に対して「${sc.label}」がありませんでした。${sc.why}` : e.mit && !mit ? `「${F.shop.find(s => s.id === e.mit).label}」があれば被害を減らせます（設備から導入できます）。` : '');
+  $('ok').onclick = () => finish(1, sc ? !failWhy('sc-' + e.scale) ? '' : `原因：今の頭数に対して「${sc.label}」がありませんでした。${sc.why}` : e.mit && !mit && failWhy('mit-' + e.id) ? `「${F.shop.find(s => s.id === e.mit).label}」があれば被害を減らせます（設備から導入できます）。` : '');
 }
 /* 正月の初詣 */
 function newYearCard() {
