@@ -309,10 +309,10 @@
   },
   {
    "id": "suidaku-jobun",
-   "org": "茨城県（条文掲載）",
-   "title": "水質汚濁防止法（条文）",
-   "url": "https://www.pref.ibaraki.jp/somu/nishise/kogai/kankyo-hoan/kogai/documents/suishitsuodakubousihou.pdf",
-   "priority": 2,
+   "org": "e-Gov法令検索",
+   "title": "水質汚濁防止法",
+   "url": "https://laws.e-gov.go.jp/law/345AC0000000138",
+   "priority": 1,
    "checked": "2026-12-09",
    "readable": "text"
   },
@@ -394,6 +394,51 @@
    "title": "栃木の畜産 畜産環境（2026年5月掲載）",
    "url": "https://www.pref.tochigi.lg.jp/g06/system/honchou/honchou/documents/20260521130750.pdf",
    "priority": 1,
+   "checked": "2026-12-09",
+   "readable": "text"
+  },
+  {
+   "id": "egov-akushu",
+   "org": "e-Gov法令検索",
+   "title": "悪臭防止法",
+   "url": "https://laws.e-gov.go.jp/law/346AC0000000091",
+   "priority": 1,
+   "checked": "2026-12-09",
+   "readable": "text"
+  },
+  {
+   "id": "egov-hiryo",
+   "org": "e-Gov法令検索",
+   "title": "肥料の品質の確保等に関する法律・同施行規則",
+   "url": "https://laws.e-gov.go.jp/law/325AC0000000127",
+   "priority": 1,
+   "checked": "2026-12-09",
+   "readable": "text"
+  },
+  {
+   "id": "egov-midori",
+   "org": "e-Gov法令検索",
+   "title": "みどりの食料システム法・同施行規則",
+   "url": "https://laws.e-gov.go.jp/law/504AC0000000037",
+   "priority": 1,
+   "checked": "2026-12-09",
+   "readable": "text"
+  },
+  {
+   "id": "egov-haiso-rei",
+   "org": "e-Gov法令検索",
+   "title": "廃棄物の処理及び清掃に関する法律施行令",
+   "url": "https://laws.e-gov.go.jp/law/346CO0000000300",
+   "priority": 1,
+   "checked": "2026-12-09",
+   "readable": "text"
+  },
+  {
+   "id": "maff-haisetsu-tuti",
+   "org": "農林水産省",
+   "title": "家畜排せつ物の管理の適正化及び利用の促進に関する法律の施行について（施行通知）",
+   "url": "https://www.maff.go.jp/j/kokuji_tuti/tuti/t0000120.html",
+   "priority": 2,
    "checked": "2026-12-09",
    "readable": "text"
   }
