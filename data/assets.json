@@ -2294,52 +2294,52 @@
   "kids-title": {
    "no": "459",
    "ja": "とちぎの牧場づくり（タイトル）",
-   "ready": false
+   "ready": true
   },
   "kids-gamepad": {
    "no": "460",
    "ja": "ゲームコーナー",
-   "ready": false
+   "ready": true
   },
   "kids-roulette": {
    "no": "461",
    "ja": "ルーレット",
-   "ready": false
+   "ready": true
   },
   "kids-stamp": {
    "no": "462",
    "ja": "連続ログインのスタンプ",
-   "ready": false
+   "ready": true
   },
   "kids-coin": {
    "no": "463",
    "ja": "ポイント",
-   "ready": false
+   "ready": true
   },
   "kids-hospital": {
    "no": "464",
    "ja": "牛の入院",
-   "ready": false
+   "ready": true
   },
   "kids-recover": {
    "no": "465",
    "ja": "元気になった牛",
-   "ready": false
+   "ready": true
   },
   "kids-relief": {
    "no": "466",
    "ja": "近所の助け合い",
-   "ready": false
+   "ready": true
   },
   "kids-guest": {
    "no": "467",
    "ja": "預かった牛",
-   "ready": false
+   "ready": true
   },
   "kids-prize": {
    "no": "468",
    "ja": "あたり",
-   "ready": false
+   "ready": true
   }
  }
 }
