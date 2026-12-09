@@ -261,6 +261,17 @@ function ledRoll() { const t = today(); if (f.led && f.led.d === t) return; if (
 function earn(n, tag) { if (n <= 0) return; led('in', tag, n); let x = n; if (f.debt > 0) { const p = Math.min(f.debt, x); f.debt -= p; x -= p; } f.lp += x; f.month.inLp += n; }
 function spend(n, tag) { if (n <= 0) return; led('out', tag, n); f.month.outLp += n; if (f.lp >= n) f.lp -= n; else { f.debt += n - f.lp; f.lp = 0; } }
 const lpStr = n => `${Math.round(n)}LP`;
+/* 子ども用：名前に使えない言葉（性的な言葉・暴力的な言葉・差別的な言葉・下品な言葉）。
+   NG_RAW は書かれた形のまま照合（ひらがなにすると「ぼくそう」などに当たってしまう語）、NG_KANA はカタカナ・全角半角・空白の違いを無視して照合 */
+const NG_RAW = ['エロ', 'クソ', '糞', 'ホモ', 'レズ', 'チョン', 'シナ人', '土人', 'ナチ', 'アホ', 'バカ', '馬鹿', 'ゴミ', 'クズ', 'デブ', 'ブス', 'ハゲ', 'ガイジ', 'シャブ', 'テロ'];
+const NG_KANA = ['せっくす', 'sex', 'えっち', 'えろい', 'えろす', 'ちんこ', 'ちんぽ', 'ちんちん', 'まんこ', 'おまんこ', 'おっぱい', 'ぱいぱい', 'うんこ', 'うんち', 'おしっこ', 'しっこ', 'ぺにす', 'ゔぁぎな', 'ばぎな', '陰茎', '陰部', '性器', '膣', '射精', '精子', '精液', '性交', '交尾', '売春', '買春', '風俗', 'れいぷ', '強姦', '痴漢', '変態', 'へんたい', 'わいせつ', '猥褻', 'あだると', 'ぽるの', 'porn', 'ぬーど', '裸', 'はだか', 'ぱんつ', 'ぱんてぃ', 'ろりこん', 'fuck', 'ふぁっく', 'shit', 'bitch', 'びっち', 'dick', 'pussy', 'cock', 'nigger', 'nigga', 'asshole', '死ね', '氏ね', 'タヒね', 'しねよ', 'しんでしまえ', 'ころす', '殺', '自殺', 'じさつ', 'ひとごろし', 'くたばれ', 'きえろ', '消えろ', 'うざい', 'きもい', 'ぶさいく', 'ばかやろ', 'あほんだら', 'くそやろ', 'くそがき', 'がいじ', '麻薬', '大麻', '覚醒剤', '覚せい剤', 'どらっぐ', 'ひとらー', '爆弾', '戦争'];
+const kanaNorm = t => String(t).normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60)).replace(/[\s　・._\-ー〜~!！?？*＊、。,]/g, '');
+const NG_KANA_N = NG_KANA.map(kanaNorm);
+const NG_EXACT = ['しね', 'ばか', 'あほ', 'くそ', 'かす', 'ごみ', 'くず', 'えろ', 'きも', 'でぶ', 'ぶす', 'はげ', 'ちん', 'うん'];   // 名前がこの言葉だけのとき
+function badName(t) { if (!t) return false; const raw = String(t).normalize('NFKC'); if (NG_RAW.some(w => raw.includes(w.normalize('NFKC')))) return true; const k = kanaNorm(t); if (NG_EXACT.includes(k)) return true; return NG_KANA_N.some(w => k.includes(w)); }
+/* 子ども用では、名前に使えない言葉を受けつけない（入力）。ほかの牧場から届いた名前は kidsMask で伏せ字にする（表示） */
+function nameOk(t) { if (!KIDS || !badName(t)) return true; A.toast('その名前は使えません。べつの名前にしてください'); return false; }
+function kidsMask(t) { return KIDS && badName(t) ? '＊＊＊' : t; }
 
 /* ---------- app.js からの通知 ---------- */
 function onAnswer(ok, first) {
@@ -1176,7 +1187,7 @@ function viewCowDetail(id) {
   <h3>遺伝的な特徴</h3><div class="card">${tr}<p class="muted small">ゲーム上の育種価（平均0）。共進会の審査は体貌と骨格・肢蹄・乳用強健性・乳器で決まります。</p></div>
   <h3>血統（3代）</h3><div class="card small">${c.sire ? `父：${nm(c.sire)}<br>` : ''}${c.dam ? `母：${nm(c.dam)}<br>` : ''}${anc.filter(([, g]) => g >= 2).map(([a, g]) => `${g === 2 ? '祖' : '曽祖'}：${nm(a)}`).join('<br>') || (c.sire ? '' : '記録なし')}</div>
   <div class="row"><button class="btn" id="rn">名前を変える</button>${!c.main && c.sex === 'F' && c.breed !== 'f1' ? '<button class="btn" id="mk">主役にする</button>' : ''}${!c.main ? '<button class="btn" id="sl">出荷する</button>' : ''}</div>`;
-  $('rn').onclick = () => { const n = prompt('名前', c.name); if (n && n.trim()) { c.name = n.trim().slice(0, 12); f.names[c.id] = c.name; A.save(); viewCowDetail(c.id); } };
+  $('rn').onclick = () => { const n = prompt('名前', c.name); if (n && n.trim() && nameOk(n)) { c.name = n.trim().slice(0, 12); f.names[c.id] = c.name; A.save(); viewCowDetail(c.id); } };
   const mk = $('mk'); if (mk) mk.onclick = () => { if (!confirm(`${c.name}を主役にします。今の主役は群に入ります。`)) return; swapMain(c); A.save(); location.hash = '#farm'; };
   const sl = $('sl'); if (sl) sl.onclick = () => {
     const price = c.breed === 'f1' ? f1Price(c) : c.parity ? F.sell.cow : stageOf(c) >= 1 ? F.sell.heifer : F.sell.holM;
@@ -1646,6 +1657,12 @@ async function migrateLinks(d) {
   return changed ? api('/v1/sync', {}) : d;
 }
 async function afterSync(d) {
+  if (KIDS) {   // ほかの牧場から届く名前に、使えない言葉があれば伏せ字にする
+    [d.partners, d.reqIn, d.reqOut].forEach(L => (L || []).forEach(p => { if (p.n) p.n = kidsMask(p.n); }));
+    (d.inbox || []).forEach(it => { if (it.fn) it.fn = kidsMask(it.fn); if (it.cow && it.cow.n) it.cow.n = kidsMask(it.cow.n); });
+    (d.sent || []).forEach(x => { if (x.tn) x.tn = kidsMask(x.tn); });
+    (d.gifts || []).forEach(g => { if (g.m) g.m = kidsMask(g.m); });
+  }
   d.partners.forEach(p => { if (!f.friends.includes(p.id)) { f.friends.push(p.id); f.ev.gw = clamp(f.ev.gw + 2, 0, 100); } });
   // 送信の途中で通信が切れた牛：サーバーに届いていたら群から離す
   if (f.sending) { if (d.sent.some(s => s.id === f.sending.id)) finishSend(f.sending); else f.sending = null; }
@@ -1784,7 +1801,7 @@ function renderSwap(sub, d, st, redraw) {
   V().querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { if (confirm('この申し込みを断りますか？')) act(b, () => api('/v1/link/decline', { id: b.dataset.dec }), '断りました'); });
   V().querySelectorAll('[data-can]').forEach(b => b.onclick = () => { if (confirm('申し込みを取り消しますか？')) act(b, () => api('/v1/link/remove', { id: b.dataset.can }), '取り消しました'); });
   V().querySelectorAll('[data-unp]').forEach(b => b.onclick = () => { if (confirm('提携を解除しますか？（この牧場とは牛を送り合えなくなります。メモは残ります）')) act(b, () => api('/v1/link/remove', { id: b.dataset.unp }), '提携を解除しました'); });
-  V().querySelectorAll('[data-memo]').forEach(b => b.onclick = () => { const id = b.dataset.memo; const v = prompt('メモ（この端末だけに保存。40文字まで）', f.memos[id] || ''); if (v === null) return; if (v.trim()) f.memos[id] = v.trim().slice(0, 40); else delete f.memos[id]; A.save(); const y = window.scrollY; renderSwap(sub, d, st, redraw); window.scrollTo(0, y); });
+  V().querySelectorAll('[data-memo]').forEach(b => b.onclick = () => { const id = b.dataset.memo; const v = prompt('メモ（この端末だけに保存。40文字まで）', f.memos[id] || ''); if (v === null) return; if (!nameOk(v)) return; if (v.trim()) f.memos[id] = v.trim().slice(0, 40); else delete f.memos[id]; A.save(); const y = window.scrollY; renderSwap(sub, d, st, redraw); window.scrollTo(0, y); });
   V().querySelectorAll('[data-see]').forEach(b => b.onclick = () => showCow(d.inbox[+b.dataset.see], redraw));
   const mk = $('mkc'); if (mk) mk.onclick = async () => {
     const c = f.herd.find(x => x.id === $('mc').value); const p = P.find(x => x.id === $('sp').value); const m = $('sm').value;
@@ -2087,7 +2104,7 @@ function viewSet() {
   <a class="btn block" href="#farm/move">📲 記録の引き継ぎ（PC⇔スマホ）</a>
   <a class="btn block" href="#farm/rec" style="margin-top:8px">学習記録・集計コード</a>`;
   bindGiftBox();
-  $('fn').onchange = e => { f.name = e.target.value.trim().slice(0, 20); A.save(); syncProfile(); };
+  $('fn').onchange = e => { const v = e.target.value.trim().slice(0, 20); if (!nameOk(v)) { e.target.value = f.name || ''; return; } f.name = v; A.save(); syncProfile(); };
   $('sd').onchange = e => { f.show = e.target.checked; A.save(); };
   const rs = $('rs'); if (rs) rs.onclick = () => { const to = $('rt').value; if (!to || to < t) return; f.rests.push({ from: t, to }); A.save(); A.toast('おやすみ届を出しました'); keep(viewSet); };
   const ext = $('ext'); if (ext) ext.onclick = () => { r.to = SH.addDays(r.to, F.health.restMax); A.save(); keep(viewSet); };
@@ -2276,5 +2293,5 @@ function devSimDay(o) {
   return out;
 }
 if (LOCALHOST) window.FARM_DEV = { get f() { return f; }, day: devSimDay, incomeYear: () => incomeYear(), lv: () => farmLv(), cal: () => calLabel(), all: () => all(), genki: () => genkiScore() };
-return { init, view, onAnswer, onSession, onGame, kidsEarn, summary, level, tick, grant, itemLabel };
+return { init, view, onAnswer, onSession, onGame, kidsEarn, badName, summary, level, tick, grant, itemLabel };
 })();
