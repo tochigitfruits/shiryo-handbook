@@ -484,10 +484,23 @@ M = [
  ("ev-gift-heifer", "初妊牛の到着", "a young pregnant Holstein heifer stepping down from a small livestock truck with a ribbon on her neck"),
  ("dev-test", "開発者用（テスト）", "a small wooden toolbox with a wrench, a magnifying glass and a cow-shaped token"),
 ]
-for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M):
+# N 子ども用「とちぎの牧場づくり」（459–）
+N = [
+ ("kids-title", "とちぎの牧場づくり（タイトル）", "a cheerful small dairy farm on a green hill with a red barn, a smiling Holstein cow and calf in front, a child farmer waving, mountains behind, bright sunny sky, no text"),
+ ("kids-gamepad", "ゲームコーナー", "a smiling Holstein cow holding a colorful game controller with stars and coins floating around"),
+ ("kids-roulette", "ルーレット", "a colorful prize wheel roulette with eight segments and a red pointer, a happy Holstein calf standing next to it, confetti, no text"),
+ ("kids-stamp", "連続ログインのスタンプ", "a paper stamp card with seven round cow-face stamps and a small gift box at the end, no text"),
+ ("kids-coin", "ポイント", "a pile of shiny gold coins each embossed with a simple cow face, sparkles"),
+ ("kids-hospital", "牛の入院", "a tired Holstein cow resting on thick clean straw with a blanket, a kind Japanese veterinarian with a stethoscope caring for her, a small first aid kit"),
+ ("kids-recover", "元気になった牛", "a happy healthy Holstein cow jumping with joy next to a smiling Japanese veterinarian giving a thumbs up, sparkles"),
+ ("kids-relief", "近所の助け合い", "friendly Japanese neighbor farmers and a JA staff member bringing hay bales and feed bags to help a small dairy farm, warm smiles"),
+ ("kids-guest", "預かった牛", "a Holstein cow wearing a small travel flag ribbon arriving at a new farm gate, being greeted by another smiling cow"),
+ ("kids-prize", "あたり", "an open gift box with a golden star popping out, ribbons and confetti, a small cow face sticker on the box"),
+]
+for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N):
     for k, ja, en in grp:
         add(k, ja, en)
 
 GROUPS = [("A 主役の牛の状態", 20), ("B 手当て・死亡・人物", len(B)), ("C 毎日のお世話", len(C)), ("D 体型・状態の違い", len(D)),
           ("E しぐさ", len(E)), ("F 群・品種・繁殖", len(F)), ("G 共進会", len(G)), ("H 施設", len(H)), ("I 圃場・飼料", len(I)),
-          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M))]
+          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N))]
