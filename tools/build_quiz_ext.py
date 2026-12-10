@@ -14,7 +14,7 @@ CATS = [
  {"id": "niku", "label": "肉用牛", "icon": "🐂"},
  {"id": "kankyo", "label": "堆肥・畜産環境", "icon": "♻️"},
  {"id": "smart", "label": "スマート畜産・繁殖", "icon": "📡"},
- {"id": "tokei", "label": "栃木の畜産（統計）", "icon": "📊"},
+ {"id": "tokei", "label": "とちぎの畜産（統計）", "icon": "📊"},
  {"id": "hourei", "label": "畜産の法令", "icon": "⚖️"},
 ]
 OLD = {"zasso", "sehi", "hinshu", "shukaku", "eiyo", "seido"}
