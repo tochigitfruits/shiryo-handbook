@@ -51,7 +51,7 @@ def build():
     <header class="top"><h1>Gemini 画像プロンプト（優先順）</h1></header>
     <main>
     <div class="card small"><b>使い方</b><ol style="margin:6px 0;padding-left:1.4em">
-    <li>Geminiで新しいチャットを開き、今の牛の絵（5頭並び）を添付する</li>
+    <li>Geminiで新しいチャットを開き、<a href="img/ref-cows.png" download>模範の牛の絵（5頭並び）</a>を保存して添付する<br><img src="img/ref-cows.png" alt="模範の牛の絵" style="width:100%;max-width:480px;background:#fff;border-radius:8px"></li>
     <li>下の「コピー」→ Geminiに貼り付けて作成</li>
     <li>できたら「作成済み」にチェック（この端末に保存されます）</li>
     <li>上限まで作ったら、Geminiのライブラリを1画面12枚以下でスクショしてClaudeに貼る</li></ol>
@@ -89,7 +89,7 @@ fetch('data/assets.json', { cache: 'no-cache' }).then(r => r.json()).then(j => {
     document.getElementById('dl').onclick = e => { if (e.target.id === 'dn') return;
       const n = Math.max(1, Math.min(100, Number(document.getElementById('dn').value) || 20));
       const rows = D.filter(x => !done[x.no]).slice(0, n); if (!rows.length) { alert('未作成のプロンプトはありません'); return; }
-      const t = ['次の絵のプロンプトセット（' + rows[0].no + '〜' + rows[rows.length - 1].no + '、' + rows.length + '件）', '使い方：Geminiの新しいチャットに今の牛の絵（5頭並び）を添付してから、1件ずつ貼り付けて作成。', ''];
+      const t = ['次の絵のプロンプトセット（' + rows[0].no + '〜' + rows[rows.length - 1].no + '、' + rows.length + '件）', '使い方：Geminiの新しいチャットに模範の牛の絵（5頭並び：https://tochigitfruits.github.io/shiryo-handbook/img/ref-cows.png）を添付してから、1件ずつ貼り付けて作成。', ''];
       rows.forEach(x => t.push('### ' + x.no + ' ' + x.ja, x.p, ''));
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t.join('\n')], { type: 'text/plain' })); a.download = 'prompts_' + rows[0].no + '-' + rows[rows.length - 1].no + '.txt'; a.click(); };
     document.addEventListener('change', e => {
