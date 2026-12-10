@@ -508,29 +508,52 @@ N = [
  ("show-sorry", "次こそは", "a Japanese exhibitor gently patting a Holstein cow on the neck after the show, both looking a little tired but determined, sunset colors, no ribbon"),
  ("show-judge-mic", "講評する審査員", "a Japanese cattle show judge in a suit holding a microphone and gesturing toward a Holstein cow while giving his reasons"),
 ]
-O = [('paddy-grazing', '相談：田んぼで放牧', 'two Holstein cows grazing in a harvested rice paddy surrounded by a simple electric fence with white poles and tape. A small vignette scene is OK for this one (a little ground is fine), but keep the white background around it'),
- ('w-chikarashiba', '相談：チカラシバ', 'a clump of Chinese fountain grass (Pennisetum alopecuroides) with several purple-brown bottlebrush-shaped flower spikes with long bristles'),
- ('w-shibamugi', '相談：シバムギ（地下茎の雑草）', 'a quackgrass plant (Elymus repens) pulled from the soil showing long white creeping underground rhizomes spreading sideways'),
- ('flooded-grass', '相談：湿害で薄くなった草地', 'a patchy grass meadow with puddles of standing water and bare brown spots after heavy rain, a few thin orchardgrass tufts. A small vignette scene is OK for this one (a little ground is fine), but keep the white background around it'),
- ('frost-seedling', '相談：霜の降りたイタリアンの幼苗', 'small young Italian ryegrass seedlings in a row covered with white frost crystals on a cold morning'),
- ('corn-borer', '相談：アワノメイガの被害', 'a corn stalk broken at the middle with a small cream-colored caterpillar boring a hole in the stem, a fallen corn ear beside it'),
- ('calf-jacket', '相談：カーフジャケットの子牛', 'a Holstein calf wearing a quilted green calf jacket, standing on very thick fluffy straw bedding, looking cozy'),
- ('manure-pile-field', '相談：畑の隅の堆肥の山', 'a pile of dark brown cattle manure covered partly with a blue tarp sheet at the edge of a field. A small vignette scene is OK for this one (a little ground is fine), but keep the white background around it'),
- ('mud-road', '相談：公道に落ちた泥', 'a tractor leaving a muddy field onto a paved country road, leaving clumps of mud on the asphalt, a farmer with a shovel and broom cleaning it up. A small vignette scene is OK for this one (a little ground is fine), but keep the white background around it'),
- ('tractor-rotary-road', '相談：作業機を付けたトラクター', 'a small farm tractor with a rotary tiller attached at the rear, driving on a paved road with headlights and turn signals on, side view facing left'),
- ('tractor-towing', '相談：けん引して走るトラクター', 'a farm tractor towing a manure spreader trailer on a paved road, side view facing left'),
- ('tractor-plate', '相談：ナンバーを付けた小型トラクター', 'a small compact farm tractor with a small blank white license plate on the rear (no characters on the plate), rear three-quarter view'),
- ('private-road', '相談：私道の通行', 'a narrow gravel lane between two fields with a small private-road chain stand at the side, a Japanese farmer and a neighbor talking politely and bowing. A small vignette scene is OK for this one (a little ground is fine), but keep the white background around it'),
- ('land-map', '相談：公図で道を調べる', 'an old-style land parcel map sheet with outlined plots and a road strip, a magnifying glass on it, a pencil (no text, no numbers)'),
- ('road-branches', '相談：道路にはみ出した枝', 'tree branches from a roadside windbreak hanging over a paved road, a farmer on a stepladder trimming them with pruning shears, an orange traffic cone. A small vignette scene is OK for this one (a little ground is fine), but keep the white background around it'),
- ('slurry-injector', '相談：スラリーインジェクター', 'a tractor-drawn slurry tank with a rear injector bar with tines cutting into the soil, side view facing left'),
- ('compost-turning', '相談：堆肥の切り返し', 'a small wheel loader turning a long compost windrow under a roof, white steam rising from the compost, the wind direction shown by a small flag'),
- ('straw-burning', '相談：わらの野焼き', 'a pile of rice straw burning with thick grey smoke drifting toward a house, a worried neighbor at the window, a red prohibition circle icon floating above. A small vignette scene is OK for this one (a little ground is fine), but keep the white background around it'),
- ('abandoned-grazing', '相談：耕作放棄地の放牧', 'a few Japanese Black beef cows grazing tall weeds in an abandoned field enclosed by an electric fence, a farmer and local residents chatting at the gate. A small vignette scene is OK for this one (a little ground is fine), but keep the white background around it')]
-for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, O):
+# P 主役の牛のしぐさ（追加）：元気な日の日替わりの姿に自動で加わる
+_STG = [("calf", "子牛", "a small young Holstein calf with black-and-white patches, big head and short legs"),
+        ("heifer", "育成牛", "a growing Holstein heifer (about one year old), slim body, black-and-white patches"),
+        ("milker", "搾乳牛", "an adult Holstein milking cow with a full udder, black-and-white patches"),
+        ("preg", "初妊牛", "a young pregnant Holstein heifer with a slightly rounded belly, black-and-white patches"),
+        ("elite", "高能力牛", "a large, elegant, high-producing Holstein cow with a big well-attached udder and a small gold star mark floating above her head, black-and-white patches")]
+_POSE = [("lie", "寝そべって反すう", "lying down on straw with legs folded, calmly chewing cud with a relaxed face"),
+         ("curious", "首をかしげる", "tilting the head curiously and looking at the viewer with big round eyes, a small question-mark-like sparkle"),
+         ("butterfly", "鼻先のちょうちょ", "standing still and cross-eyed looking at a small yellow butterfly resting on the nose"),
+         ("scratch", "柱で体をかく", "happily rubbing the neck against a wooden post, eyes closed with pleasure"),
+         ("sunbathe", "日なたぼっこ", "lying in warm sunshine with eyes half closed, a small sun icon above, peaceful"),
+         ("yawn", "大あくび", "standing and giving a big yawn with mouth wide open and eyes squeezed shut"),
+         ("lick", "鼻をなめる", "licking its own nose with a long pink tongue, playful face")]
+P = [(f"cow-{sk}-{pk}", f"主役・{pj}（{sj}）", f"{se}, {pe}") for pk, pj, pe in _POSE for sk, sj, se in _STG]
+
+# Q 群の牛の柄（追加）13–24：群の牛の半分ほどが、できた柄から順に使う
+_PAT = ["three large round black patches in a row along the side like stepping stones, white legs",
+        "a black mask covering both eyes like goggles, white muzzle, white body with two black patches",
+        "white body with a black tail and black hind legs only, black ear tips",
+        "a long white stripe running along the whole back from neck to tail on a black body",
+        "black body with white patches shaped like clouds, a white tail switch",
+        "mostly white with a single black patch shaped like a map of an island on the side, black ears",
+        "a white face with a small black spot on the muzzle like a mustache, black body patches",
+        "black and white split vertically: left half black, right half white, gentle eyes",
+        "white body with black speckles only on the legs like stockings with dots, a black forehead patch",
+        "a black body with a white diamond shape on the forehead and a white belly band",
+        "white body with a big black patch covering the whole rump and tail, a small black spot on the cheek",
+        "mostly black with white knees and a white tip on the tail, a fluffy forelock of hair"]
+_AGE = [("calf", "子牛", "a small young Holstein calf, big head and short legs"),
+        ("heifer", "育成牛", "a growing Holstein heifer, slim body"),
+        ("cow", "成牛", "an adult Holstein cow with an udder")]
+Q = [(f"hv{n:02d}-{ak}", f"群の牛・個性{n:02d}（{aj}）", f"{ae}, distinctive coat pattern: {pt}, calm standing pose facing right")
+     for n, pt in enumerate(_PAT, 13) for ak, aj, ae in _AGE]
+
+# R 分野バッジ（追加）：クイズの分野ボタンに出る
+R = [("cat-rakuno", "分野バッジ 酪農・乳牛", "a round badge with a milk bottle and a small cow face emblem"),
+     ("cat-niku", "分野バッジ 肉用牛", "a round badge with a Japanese Black beef cow head emblem"),
+     ("cat-kankyo", "分野バッジ 堆肥・環境", "a round badge with a compost pile and a green recycling leaf emblem"),
+     ("cat-smart", "分野バッジ スマート畜産・繁殖", "a round badge with a cow neck collar sensor and small radio waves emblem"),
+     ("cat-tokei", "分野バッジ 統計", "a round badge with a simple bar chart and a cow silhouette emblem (no numbers)"),
+     ("cat-hourei", "分野バッジ 法令", "a round badge with a balance scale emblem"),
+     ("cat-chiiki", "分野バッジ 農地・道路・近所", "a round badge with a small farmhouse, a road and a field emblem")]
+for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R):
     for k, ja, en in grp:
         add(k, ja, en)
 
 GROUPS = [("A 主役の牛の状態", 20), ("B 手当て・死亡・人物", len(B)), ("C 毎日のお世話", len(C)), ("D 体型・状態の違い", len(D)),
           ("E しぐさ", len(E)), ("F 群・品種・繁殖", len(F)), ("G 共進会", len(G)), ("H 施設", len(H)), ("I 圃場・飼料", len(I)),
-          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("O 相談の場面", len(O))]
+          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R))]

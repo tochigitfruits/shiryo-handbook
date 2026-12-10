@@ -2396,99 +2396,394 @@
    "ja": "講評する審査員",
    "ready": true
   },
-  "paddy-grazing": {
+  "cow-calf-lie": {
    "no": "480",
-   "ja": "相談：田んぼで放牧",
+   "ja": "主役・寝そべって反すう（子牛）",
    "ready": false
   },
-  "w-chikarashiba": {
+  "cow-heifer-lie": {
    "no": "481",
-   "ja": "相談：チカラシバ",
+   "ja": "主役・寝そべって反すう（育成牛）",
    "ready": false
   },
-  "w-shibamugi": {
+  "cow-milker-lie": {
    "no": "482",
-   "ja": "相談：シバムギ（地下茎の雑草）",
+   "ja": "主役・寝そべって反すう（搾乳牛）",
    "ready": false
   },
-  "flooded-grass": {
+  "cow-preg-lie": {
    "no": "483",
-   "ja": "相談：湿害で薄くなった草地",
+   "ja": "主役・寝そべって反すう（初妊牛）",
    "ready": false
   },
-  "frost-seedling": {
+  "cow-elite-lie": {
    "no": "484",
-   "ja": "相談：霜の降りたイタリアンの幼苗",
+   "ja": "主役・寝そべって反すう（高能力牛）",
    "ready": false
   },
-  "corn-borer": {
+  "cow-calf-curious": {
    "no": "485",
-   "ja": "相談：アワノメイガの被害",
+   "ja": "主役・首をかしげる（子牛）",
    "ready": false
   },
-  "calf-jacket": {
+  "cow-heifer-curious": {
    "no": "486",
-   "ja": "相談：カーフジャケットの子牛",
+   "ja": "主役・首をかしげる（育成牛）",
    "ready": false
   },
-  "manure-pile-field": {
+  "cow-milker-curious": {
    "no": "487",
-   "ja": "相談：畑の隅の堆肥の山",
+   "ja": "主役・首をかしげる（搾乳牛）",
    "ready": false
   },
-  "mud-road": {
+  "cow-preg-curious": {
    "no": "488",
-   "ja": "相談：公道に落ちた泥",
+   "ja": "主役・首をかしげる（初妊牛）",
    "ready": false
   },
-  "tractor-rotary-road": {
+  "cow-elite-curious": {
    "no": "489",
-   "ja": "相談：作業機を付けたトラクター",
+   "ja": "主役・首をかしげる（高能力牛）",
    "ready": false
   },
-  "tractor-towing": {
+  "cow-calf-butterfly": {
    "no": "490",
-   "ja": "相談：けん引して走るトラクター",
+   "ja": "主役・鼻先のちょうちょ（子牛）",
    "ready": false
   },
-  "tractor-plate": {
+  "cow-heifer-butterfly": {
    "no": "491",
-   "ja": "相談：ナンバーを付けた小型トラクター",
+   "ja": "主役・鼻先のちょうちょ（育成牛）",
    "ready": false
   },
-  "private-road": {
+  "cow-milker-butterfly": {
    "no": "492",
-   "ja": "相談：私道の通行",
+   "ja": "主役・鼻先のちょうちょ（搾乳牛）",
    "ready": false
   },
-  "land-map": {
+  "cow-preg-butterfly": {
    "no": "493",
-   "ja": "相談：公図で道を調べる",
+   "ja": "主役・鼻先のちょうちょ（初妊牛）",
    "ready": false
   },
-  "road-branches": {
+  "cow-elite-butterfly": {
    "no": "494",
-   "ja": "相談：道路にはみ出した枝",
+   "ja": "主役・鼻先のちょうちょ（高能力牛）",
    "ready": false
   },
-  "slurry-injector": {
+  "cow-calf-scratch": {
    "no": "495",
-   "ja": "相談：スラリーインジェクター",
+   "ja": "主役・柱で体をかく（子牛）",
    "ready": false
   },
-  "compost-turning": {
+  "cow-heifer-scratch": {
    "no": "496",
-   "ja": "相談：堆肥の切り返し",
+   "ja": "主役・柱で体をかく（育成牛）",
    "ready": false
   },
-  "straw-burning": {
+  "cow-milker-scratch": {
    "no": "497",
-   "ja": "相談：わらの野焼き",
+   "ja": "主役・柱で体をかく（搾乳牛）",
    "ready": false
   },
-  "abandoned-grazing": {
+  "cow-preg-scratch": {
    "no": "498",
-   "ja": "相談：耕作放棄地の放牧",
+   "ja": "主役・柱で体をかく（初妊牛）",
+   "ready": false
+  },
+  "cow-elite-scratch": {
+   "no": "499",
+   "ja": "主役・柱で体をかく（高能力牛）",
+   "ready": false
+  },
+  "cow-calf-sunbathe": {
+   "no": "500",
+   "ja": "主役・日なたぼっこ（子牛）",
+   "ready": false
+  },
+  "cow-heifer-sunbathe": {
+   "no": "501",
+   "ja": "主役・日なたぼっこ（育成牛）",
+   "ready": false
+  },
+  "cow-milker-sunbathe": {
+   "no": "502",
+   "ja": "主役・日なたぼっこ（搾乳牛）",
+   "ready": false
+  },
+  "cow-preg-sunbathe": {
+   "no": "503",
+   "ja": "主役・日なたぼっこ（初妊牛）",
+   "ready": false
+  },
+  "cow-elite-sunbathe": {
+   "no": "504",
+   "ja": "主役・日なたぼっこ（高能力牛）",
+   "ready": false
+  },
+  "cow-calf-yawn": {
+   "no": "505",
+   "ja": "主役・大あくび（子牛）",
+   "ready": false
+  },
+  "cow-heifer-yawn": {
+   "no": "506",
+   "ja": "主役・大あくび（育成牛）",
+   "ready": false
+  },
+  "cow-milker-yawn": {
+   "no": "507",
+   "ja": "主役・大あくび（搾乳牛）",
+   "ready": false
+  },
+  "cow-preg-yawn": {
+   "no": "508",
+   "ja": "主役・大あくび（初妊牛）",
+   "ready": false
+  },
+  "cow-elite-yawn": {
+   "no": "509",
+   "ja": "主役・大あくび（高能力牛）",
+   "ready": false
+  },
+  "cow-calf-lick": {
+   "no": "510",
+   "ja": "主役・鼻をなめる（子牛）",
+   "ready": false
+  },
+  "cow-heifer-lick": {
+   "no": "511",
+   "ja": "主役・鼻をなめる（育成牛）",
+   "ready": false
+  },
+  "cow-milker-lick": {
+   "no": "512",
+   "ja": "主役・鼻をなめる（搾乳牛）",
+   "ready": false
+  },
+  "cow-preg-lick": {
+   "no": "513",
+   "ja": "主役・鼻をなめる（初妊牛）",
+   "ready": false
+  },
+  "cow-elite-lick": {
+   "no": "514",
+   "ja": "主役・鼻をなめる（高能力牛）",
+   "ready": false
+  },
+  "hv13-calf": {
+   "no": "515",
+   "ja": "群の牛・個性13（子牛）",
+   "ready": false
+  },
+  "hv13-heifer": {
+   "no": "516",
+   "ja": "群の牛・個性13（育成牛）",
+   "ready": false
+  },
+  "hv13-cow": {
+   "no": "517",
+   "ja": "群の牛・個性13（成牛）",
+   "ready": false
+  },
+  "hv14-calf": {
+   "no": "518",
+   "ja": "群の牛・個性14（子牛）",
+   "ready": false
+  },
+  "hv14-heifer": {
+   "no": "519",
+   "ja": "群の牛・個性14（育成牛）",
+   "ready": false
+  },
+  "hv14-cow": {
+   "no": "520",
+   "ja": "群の牛・個性14（成牛）",
+   "ready": false
+  },
+  "hv15-calf": {
+   "no": "521",
+   "ja": "群の牛・個性15（子牛）",
+   "ready": false
+  },
+  "hv15-heifer": {
+   "no": "522",
+   "ja": "群の牛・個性15（育成牛）",
+   "ready": false
+  },
+  "hv15-cow": {
+   "no": "523",
+   "ja": "群の牛・個性15（成牛）",
+   "ready": false
+  },
+  "hv16-calf": {
+   "no": "524",
+   "ja": "群の牛・個性16（子牛）",
+   "ready": false
+  },
+  "hv16-heifer": {
+   "no": "525",
+   "ja": "群の牛・個性16（育成牛）",
+   "ready": false
+  },
+  "hv16-cow": {
+   "no": "526",
+   "ja": "群の牛・個性16（成牛）",
+   "ready": false
+  },
+  "hv17-calf": {
+   "no": "527",
+   "ja": "群の牛・個性17（子牛）",
+   "ready": false
+  },
+  "hv17-heifer": {
+   "no": "528",
+   "ja": "群の牛・個性17（育成牛）",
+   "ready": false
+  },
+  "hv17-cow": {
+   "no": "529",
+   "ja": "群の牛・個性17（成牛）",
+   "ready": false
+  },
+  "hv18-calf": {
+   "no": "530",
+   "ja": "群の牛・個性18（子牛）",
+   "ready": false
+  },
+  "hv18-heifer": {
+   "no": "531",
+   "ja": "群の牛・個性18（育成牛）",
+   "ready": false
+  },
+  "hv18-cow": {
+   "no": "532",
+   "ja": "群の牛・個性18（成牛）",
+   "ready": false
+  },
+  "hv19-calf": {
+   "no": "533",
+   "ja": "群の牛・個性19（子牛）",
+   "ready": false
+  },
+  "hv19-heifer": {
+   "no": "534",
+   "ja": "群の牛・個性19（育成牛）",
+   "ready": false
+  },
+  "hv19-cow": {
+   "no": "535",
+   "ja": "群の牛・個性19（成牛）",
+   "ready": false
+  },
+  "hv20-calf": {
+   "no": "536",
+   "ja": "群の牛・個性20（子牛）",
+   "ready": false
+  },
+  "hv20-heifer": {
+   "no": "537",
+   "ja": "群の牛・個性20（育成牛）",
+   "ready": false
+  },
+  "hv20-cow": {
+   "no": "538",
+   "ja": "群の牛・個性20（成牛）",
+   "ready": false
+  },
+  "hv21-calf": {
+   "no": "539",
+   "ja": "群の牛・個性21（子牛）",
+   "ready": false
+  },
+  "hv21-heifer": {
+   "no": "540",
+   "ja": "群の牛・個性21（育成牛）",
+   "ready": false
+  },
+  "hv21-cow": {
+   "no": "541",
+   "ja": "群の牛・個性21（成牛）",
+   "ready": false
+  },
+  "hv22-calf": {
+   "no": "542",
+   "ja": "群の牛・個性22（子牛）",
+   "ready": false
+  },
+  "hv22-heifer": {
+   "no": "543",
+   "ja": "群の牛・個性22（育成牛）",
+   "ready": false
+  },
+  "hv22-cow": {
+   "no": "544",
+   "ja": "群の牛・個性22（成牛）",
+   "ready": false
+  },
+  "hv23-calf": {
+   "no": "545",
+   "ja": "群の牛・個性23（子牛）",
+   "ready": false
+  },
+  "hv23-heifer": {
+   "no": "546",
+   "ja": "群の牛・個性23（育成牛）",
+   "ready": false
+  },
+  "hv23-cow": {
+   "no": "547",
+   "ja": "群の牛・個性23（成牛）",
+   "ready": false
+  },
+  "hv24-calf": {
+   "no": "548",
+   "ja": "群の牛・個性24（子牛）",
+   "ready": false
+  },
+  "hv24-heifer": {
+   "no": "549",
+   "ja": "群の牛・個性24（育成牛）",
+   "ready": false
+  },
+  "hv24-cow": {
+   "no": "550",
+   "ja": "群の牛・個性24（成牛）",
+   "ready": false
+  },
+  "cat-rakuno": {
+   "no": "551",
+   "ja": "分野バッジ 酪農・乳牛",
+   "ready": false
+  },
+  "cat-niku": {
+   "no": "552",
+   "ja": "分野バッジ 肉用牛",
+   "ready": false
+  },
+  "cat-kankyo": {
+   "no": "553",
+   "ja": "分野バッジ 堆肥・環境",
+   "ready": false
+  },
+  "cat-smart": {
+   "no": "554",
+   "ja": "分野バッジ スマート畜産・繁殖",
+   "ready": false
+  },
+  "cat-tokei": {
+   "no": "555",
+   "ja": "分野バッジ 統計",
+   "ready": false
+  },
+  "cat-hourei": {
+   "no": "556",
+   "ja": "分野バッジ 法令",
+   "ready": false
+  },
+  "cat-chiiki": {
+   "no": "557",
+   "ja": "分野バッジ 農地・道路・近所",
    "ready": false
   }
  }

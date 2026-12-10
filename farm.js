@@ -52,11 +52,11 @@ function cowPic(c, mood, cls = 'cowimg') {
   if (c.breed === 'hol' && mood !== 'ok' && asset(k)) return `<img class="${cls} real" src="${asset(k)}" alt="${STN[st]}">`;
   if (c.main && c.breed === 'hol' && mood === 'ok') {     // 元気な日は、日替わりのしぐさや季節の姿
     const m = mon(fToday()); const sea = m >= 3 && m <= 5 ? 'spring' : m <= 8 && m >= 6 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
-    const cand = ['walk', 'sleep', 'drink', 'graze', sea, sea].map(v => `cow-${STK[st]}-${v}`).filter(x => asset(x));
+    const cand = ['walk', 'sleep', 'drink', 'graze', 'lie', 'curious', 'butterfly', 'scratch', 'sunbathe', 'yawn', 'lick', sea, sea, sea].map(v => `cow-${STK[st]}-${v}`).filter(x => asset(x));
     if (cand.length) { const x = cand[Math.floor(hash(fToday() + c.id) * cand.length)]; return `<img class="${cls} real" src="${asset(x)}" alt="${STN[st]}">`; }
   }
   if (!c.main && c.breed === 'hol') {     // 群の牛は個体ごとの柄（個性）で描く
-    const look = c.look || (1 + Math.floor(hash(c.id) * 12)); const age = st === 0 ? 'calf' : st <= 2 ? 'heifer' : 'cow';
+    const v2 = 13 + Math.floor(hash(c.id + 'v2') * 24); const look = c.look || (v2 <= 24 && asset(`hv${v2}-${st === 0 ? 'calf' : st <= 2 ? 'heifer' : 'cow'}`) ? v2 : 1 + Math.floor(hash(c.id) * 12));   // 13〜24は、できた柄から群の半分ほどに使う const age = st === 0 ? 'calf' : st <= 2 ? 'heifer' : 'cow';
     if (c.preg > 0 && c.parity === 0 && asset('heifer-preg')) return `<img class="${cls}" src="${asset('heifer-preg')}" alt="初妊牛">`;
     const k2 = `hv${String(look).padStart(2, '0')}-${age}`;
     if (asset(k2)) return `<img class="${cls}" src="${asset(k2)}" alt="${STN[st]}">`;

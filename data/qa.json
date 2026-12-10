@@ -3472,8 +3472,7 @@
     }
    ],
    "review": "draft",
-   "short": "放牧頭数×放牧日数で確認するので、記録を残します。",
-   "img": "paddy-grazing"
+   "short": "放牧頭数×放牧日数で確認するので、記録を残します。"
   },
   {
    "id": "kz05",
@@ -3576,8 +3575,7 @@
     }
    ],
    "review": "draft",
-   "short": "50茎に2本出穂した頃に、刈り高10cmで刈ります。",
-   "img": "w-chikarashiba"
+   "short": "50茎に2本出穂した頃に、刈り高10cmで刈ります。"
   },
   {
    "id": "zk02",
@@ -3610,8 +3608,7 @@
     }
    ],
    "review": "draft",
-   "short": "除草剤2回の秋夏体系処理で更新します。",
-   "img": "w-shibamugi"
+   "short": "除草剤2回の秋夏体系処理で更新します。"
   },
   {
    "id": "zk03",
@@ -3644,8 +3641,7 @@
     }
    ],
    "review": "draft",
-   "short": "多年生ライグラスを追播します（3〜6kg/10a）。",
-   "img": "flooded-grass"
+   "short": "多年生ライグラスを追播します（3〜6kg/10a）。"
   },
   {
    "id": "zk04",
@@ -3677,8 +3673,7 @@
     }
    ],
    "review": "draft",
-   "short": "平年並みか寒い年は、2〜3割減収します。",
-   "img": "frost-seedling"
+   "short": "平年並みか寒い年は、2〜3割減収します。"
   },
   {
    "id": "zk05",
@@ -3821,8 +3816,7 @@
     }
    ],
    "review": "draft",
-   "short": "アワノメイガ対策で、絹糸抽出期前後に散布します。",
-   "img": "corn-borer"
+   "short": "アワノメイガ対策で、絹糸抽出期前後に散布します。"
   },
   {
    "id": "zk09",
@@ -4027,8 +4021,7 @@
     }
    ],
    "review": "draft",
-   "short": "敷料を厚くし、ミルクは40〜42℃で段階的に増やします。",
-   "img": "calf-jacket"
+   "short": "敷料を厚くし、ミルクは40〜42℃で段階的に増やします。"
   },
   {
    "id": "nt01",
@@ -4180,8 +4173,7 @@
    "review": "draft",
    "short": "野積みは不可。置き場にするなら農業委員会に相談。",
    "legal": true,
-   "caution": "仮置きの扱いは個別の判断になります。農業委員会と、家畜排せつ物法は県の畜産担当に確認してください。",
-   "img": "manure-pile-field"
+   "caution": "仮置きの扱いは個別の判断になります。農業委員会と、家畜排せつ物法は県の畜産担当に確認してください。"
   },
   {
    "id": "rd01",
@@ -4215,8 +4207,7 @@
    ],
    "review": "draft",
    "short": "出口で泥を落とし、落としたらその日に清掃します。",
-   "legal": true,
-   "img": "mud-road"
+   "legal": true
   },
   {
    "id": "rd02",
@@ -4256,8 +4247,7 @@
    ],
    "review": "draft",
    "short": "灯火器が見え、幅に応じた免許・許可があれば可。",
-   "legal": true,
-   "img": "tractor-rotary-road"
+   "legal": true
   },
   {
    "id": "rd03",
@@ -4291,8 +4281,7 @@
    ],
    "review": "draft",
    "short": "条件を満たせば可。トレーラとして別の自動車扱い。",
-   "legal": true,
-   "img": "tractor-towing"
+   "legal": true
   },
   {
    "id": "rd04",
@@ -4327,8 +4316,7 @@
    "review": "draft",
    "short": "いります。走らなくても市町村に申告します。",
    "legal": true,
-   "caution": "税と標識の手続きは市町村の税務担当、免許は警察で確認してください。",
-   "img": "tractor-plate"
+   "caution": "税と標識の手続きは市町村の税務担当、免許は警察で確認してください。"
   },
   {
    "id": "rd05",
@@ -4363,8 +4351,7 @@
    "review": "draft",
    "short": "所有者と話し合い、通行の条件を書面に残します。",
    "legal": true,
-   "caution": "通行権の有無は個別の事情で変わります。法律相談につないでください。",
-   "img": "private-road"
+   "caution": "通行権の有無は個別の事情で変わります。法律相談につないでください。"
   },
   {
    "id": "rd06",
@@ -4399,8 +4386,7 @@
    "review": "draft",
    "short": "いきなり塞がず、条件を話し合って書面にします。",
    "legal": true,
-   "caution": "紛争になりそうなときは、早めに法律相談（法テラス・弁護士・市町の相談）へ。",
-   "img": "private-road"
+   "caution": "紛争になりそうなときは、早めに法律相談（法テラス・弁護士・市町の相談）へ。"
   },
   {
    "id": "rd07",
@@ -4434,8 +4420,7 @@
    ],
    "review": "draft",
    "short": "市町の道路台帳と法務局の公図で確認します。",
-   "legal": true,
-   "img": "land-map"
+   "legal": true
   },
   {
    "id": "rd08",
@@ -4469,8 +4454,7 @@
    ],
    "review": "draft",
    "short": "所有者が剪定します。事故になると責任を問われます。",
-   "legal": true,
-   "img": "road-branches"
+   "legal": true
   },
   {
    "id": "rd09",
@@ -4584,8 +4568,7 @@
     }
    ],
    "review": "draft",
-   "short": "完熟堆肥を使い、まいたらすぐすき込みます。",
-   "img": "slurry-injector"
+   "short": "完熟堆肥を使い、まいたらすぐすき込みます。"
   },
   {
    "id": "sm03",
@@ -4620,8 +4603,7 @@
     }
    ],
    "review": "draft",
-   "short": "発酵初期は臭いが強いので、風向きと時間を選びます。",
-   "img": "compost-turning"
+   "short": "発酵初期は臭いが強いので、風向きと時間を選びます。"
   },
   {
    "id": "sm04",
@@ -4658,8 +4640,7 @@
    ],
    "review": "draft",
    "short": "原則禁止。例外でも苦情があれば指導の対象です。",
-   "legal": true,
-   "img": "straw-burning"
+   "legal": true
   },
   {
    "id": "sm05",
@@ -4695,8 +4676,7 @@
     }
    ],
    "review": "draft",
-   "short": "住民の不安を先に聞き、面積に見合った頭数にします。",
-   "img": "abandoned-grazing"
+   "short": "住民の不安を先に聞き、面積に見合った頭数にします。"
   }
  ]
 }

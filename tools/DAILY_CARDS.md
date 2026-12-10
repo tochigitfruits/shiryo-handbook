@@ -18,8 +18,7 @@
 - 新しい出典は data/sources.json に追加（id, org, title, url, priority, checked=当日, readable）。src の id は必ず sources.json に存在させる。
 
 ## 画像
-- 各カードに img（data/assets.json の既存キー）を付けられるなら付ける。既存キーで合うものがなければ、tools/assets_list.py の O グループ（相談の場面）に新しいキー・日本語名・英語の被写体を追加し、`python3 tools/build_prompts.py /tmp/p.txt` で prompts.html と data/assets.json を作り直す（画像は依頼者がGeminiで作るので ready=false のまま。APIで画像を作らない）。
-- 1日に新規の画像は5枚程度までにする。
+- カードの img は付けなくてよい。付ける場合も data/assets.json の既存キー（ready=true）だけにし、カード用の新しい画像プロンプトは作らない（絵は牛のパターンとアプリ全体の絵を優先する方針）。
 
 ## 確認と公開
 1. JSON の整合性（キー、wrong 3つ、short が wrong に含まれない、src が存在、id が重複しない、img が assets.json に存在）を Python で確認。

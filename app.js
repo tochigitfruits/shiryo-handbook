@@ -415,7 +415,7 @@ function viewLearn() {
     <a class="tile" href="#learn/g/time" data-g><b>⏱ 適期あて60秒</b><span>収穫適期を早押し</span></a>
   </div>
   <h3>分類を選ぶ</h3>
-  <div class="grid2">${D.qa.categories.concat((D.qcats || []).filter(c => D.quiz.items.some(q => q.cat === c.id))).map(c => `<button class="btn" data-m="cat" data-c="${c.id}">${c.icon} ${esc(c.label)}</button>`).join('')}</div>
+  <div class="grid2">${D.qa.categories.concat((D.qcats || []).filter(c => D.quiz.items.some(q => q.cat === c.id))).map(c => `<button class="btn" data-m="cat" data-c="${c.id}">${D.assets && (D.assets.items['cat-' + c.id] || {}).ready ? `<img src="img/a/cat-${c.id}.png" alt="" style="width:28px;height:28px;vertical-align:middle;object-fit:contain">` : c.icon} ${esc(c.label)}</button>`).join('')}</div>
   <p class="muted small" style="margin-top:12px">年度で変わる問題（交付金の単価など）は令和${esc(D.sub.currentFiscalYear.replace('R', ''))}年度の内容です。</p>`;
   $view.querySelectorAll('[data-g]').forEach(a => a.addEventListener('click', () => { G = null; }));
   $view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {

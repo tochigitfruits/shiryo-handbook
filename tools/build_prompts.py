@@ -56,7 +56,7 @@ def build():
     <li>できたら「作成済み」にチェック（この端末に保存されます）</li>
     <li>上限まで作ったら、Geminiのライブラリを1画面12枚以下でスクショしてClaudeに貼る</li></ol>
     番号順に作ると取り込みが確実です。<br>GitHubの「画像を作る（Gemini API）」で自動作成した画像は、ここに絵が表示されます。</div>
-    <div class="sticky"><div class="row"><button class="btn" id="nx">次の未作成へ</button><label class="btn"><input type="checkbox" id="hide"> 作成済みを隠す</label></div>
+    <div class="sticky"><div class="row"><button class="btn" id="nx">次の未作成へ</button><label class="btn"><input type="checkbox" id="hide"> 作成済みを隠す</label><button class="btn pri" id="dl">次の<input id="dn" type="number" value="20" min="1" max="100" style="width:3.2em">件をtxtで保存</button></div>
     <div class="bar" style="margin-top:6px"><i id="pg"></i></div><div class="muted small" id="pt"></div></div>
     <div id="list"></div>
     <p class="small"><a href="index.html">ハンドブックへ戻る</a></p>
@@ -86,6 +86,12 @@ fetch('data/assets.json', { cache: 'no-cache' }).then(r => r.json()).then(j => {
       try { await navigator.clipboard.writeText(x.p); } catch (err) { const t = document.createElement('textarea'); t.value = x.p; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
       c.textContent = 'コピーしました'; setTimeout(() => { c.textContent = 'コピー'; }, 1500);
     });
+    document.getElementById('dl').onclick = e => { if (e.target.id === 'dn') return;
+      const n = Math.max(1, Math.min(100, Number(document.getElementById('dn').value) || 20));
+      const rows = D.filter(x => !done[x.no]).slice(0, n); if (!rows.length) { alert('未作成のプロンプトはありません'); return; }
+      const t = ['次の絵のプロンプトセット（' + rows[0].no + '〜' + rows[rows.length - 1].no + '、' + rows.length + '件）', '使い方：Geminiの新しいチャットに今の牛の絵（5頭並び）を添付してから、1件ずつ貼り付けて作成。', ''];
+      rows.forEach(x => t.push('### ' + x.no + ' ' + x.ja, x.p, ''));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t.join('\n')], { type: 'text/plain' })); a.download = 'prompts_' + rows[0].no + '-' + rows[rows.length - 1].no + '.txt'; a.click(); };
     document.addEventListener('change', e => {
       const d = e.target.dataset && e.target.dataset.d; if (!d) return;
       if (e.target.checked) done[d] = 1; else delete done[d];
