@@ -645,6 +645,7 @@ function finishCare() {
   ${milkSum > 0 ? truckCard(milkSum, mk, r) : ''}
   <div class="card"><div class="cow">${cowPic(f.cow, 'eat')}<div>${milkSum > 0 ? `<div class="big">${r1(milkSum)}kg</div><div class="muted small">今日の乳量（全頭・1日あたり）<br>` : `<div class="big">${STN[mainStage(f.cow)]}</div><div class="muted small">まだ搾乳する牛はいません<br>`}BCS ${f.cow.bcs.toFixed(2)}・乳質 ${F.sccLabel[f.cow.scc]}</div></div></div>
   ${log.map(l => `<div class="say" style="margin-top:6px">${esc(l)}</div>`).join('')}</div>
+  ${showTutOk() ? '<a class="btn pri block big-btn" href="#farm/show">🏆 共進会が開催されます。見学に行く</a>' : ''}
   ${f.pendingBreed === t ? `<a class="btn pri block big-btn" href="#farm/breed/main">${KIDS ? '💕 お父さん牛をえらぶ' : '💕 発情を見つけました。種雄牛を選ぶ'}</a>` : ''}
   <div class="row">${KIDS ? '<a class="btn pri" href="#farm/games">🎮 ゲームでポイントをかせぐ</a>' : '<a class="btn pri" href="#learn">クイズで学習ポイントを稼ぐ</a>'}<a class="btn" href="#farm">農場へ</a></div>`;
   void r; window.scrollTo(0, 0);
@@ -1786,8 +1787,8 @@ function runShow(c, L) {
 }
 /* 見学：出品しなくても、会場で順位の予想だけできる（開催ごとに1回） */
 function showWatchOk() { const t = fToday(); return F.show.months.includes(mon(t)) && Number(t.slice(8, 10)) <= F.show.lastDay && f.showWatch !== showKey(); }
-/* はじめての人向け：お世話3日目だけ、共進会を見学できる（未経産の部・ポイントなし） */
-function showTutOk() { return !f.tutDone && ((f.careDays === 2 && f.lastDay !== today()) || f.careDays >= 3); }   // 3日目から、見学するまで出し続ける
+/* はじめての人向け：最初のお世話のあと、共進会を見学できる（未経産の部・ポイントなし） */
+function showTutOk() { return !f.tutDone && f.careDays >= 1; }   // 最初のお世話が終わったら、見学するまで出し続ける
 function runWatch(L, tut) {
   const parity = tut ? 0 : rnd() < 0.6 ? 1 : 0; const n = L.n + 1; const farms = A.shuffle(SHOW_FARMS.slice());
   const all2 = Array.from({ length: n }, (_, i) => Object.assign(showRival(L.mu + gauss() * L.sd, parity, i), { farm: farms[i % farms.length] })).sort((a, b) => b.score - a.score);
