@@ -56,7 +56,8 @@ function cowPic(c, mood, cls = 'cowimg') {
     if (cand.length) { const x = cand[Math.floor(hash(fToday() + c.id) * cand.length)]; return `<img class="${cls} real" src="${asset(x)}" alt="${STN[st]}">`; }
   }
   if (!c.main && c.breed === 'hol') {     // 群の牛は個体ごとの柄（個性）で描く
-    const v2 = 13 + Math.floor(hash(c.id + 'v2') * 24); const look = c.look || (v2 <= 24 && asset(`hv${v2}-${st === 0 ? 'calf' : st <= 2 ? 'heifer' : 'cow'}`) ? v2 : 1 + Math.floor(hash(c.id) * 12));   // 13〜24は、できた柄から群の半分ほどに使う const age = st === 0 ? 'calf' : st <= 2 ? 'heifer' : 'cow';
+    const age = st === 0 ? 'calf' : st <= 2 ? 'heifer' : 'cow';
+    const v2 = 13 + Math.floor(hash(c.id + 'v2') * 24); const look = c.look || (v2 <= 24 && asset(`hv${v2}-${age}`) ? v2 : 1 + Math.floor(hash(c.id) * 12));   // 13〜24は、できた柄から群の半分ほどに使う
     if (c.preg > 0 && c.parity === 0 && asset('heifer-preg')) return `<img class="${cls}" src="${asset('heifer-preg')}" alt="初妊牛">`;
     const k2 = `hv${String(look).padStart(2, '0')}-${age}`;
     if (asset(k2)) return `<img class="${cls}" src="${asset(k2)}" alt="${STN[st]}">`;
