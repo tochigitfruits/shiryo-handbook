@@ -2399,102 +2399,102 @@
   "cow-calf-lie": {
    "no": "480",
    "ja": "主役・寝そべって反すう（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-lie": {
    "no": "481",
    "ja": "主役・寝そべって反すう（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-lie": {
    "no": "482",
    "ja": "主役・寝そべって反すう（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-lie": {
    "no": "483",
    "ja": "主役・寝そべって反すう（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-lie": {
    "no": "484",
    "ja": "主役・寝そべって反すう（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-curious": {
    "no": "485",
    "ja": "主役・首をかしげる（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-curious": {
    "no": "486",
    "ja": "主役・首をかしげる（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-curious": {
    "no": "487",
    "ja": "主役・首をかしげる（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-curious": {
    "no": "488",
    "ja": "主役・首をかしげる（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-curious": {
    "no": "489",
    "ja": "主役・首をかしげる（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-butterfly": {
    "no": "490",
    "ja": "主役・鼻先のちょうちょ（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-butterfly": {
    "no": "491",
    "ja": "主役・鼻先のちょうちょ（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-butterfly": {
    "no": "492",
    "ja": "主役・鼻先のちょうちょ（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-butterfly": {
    "no": "493",
    "ja": "主役・鼻先のちょうちょ（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-butterfly": {
    "no": "494",
    "ja": "主役・鼻先のちょうちょ（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-scratch": {
    "no": "495",
    "ja": "主役・柱で体をかく（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-scratch": {
    "no": "496",
    "ja": "主役・柱で体をかく（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-scratch": {
    "no": "497",
    "ja": "主役・柱で体をかく（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-scratch": {
    "no": "498",
    "ja": "主役・柱で体をかく（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-scratch": {
    "no": "499",
    "ja": "主役・柱で体をかく（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-sunbathe": {
    "no": "500",
