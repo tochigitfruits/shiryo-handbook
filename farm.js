@@ -399,6 +399,7 @@ function viewHome() {
   ${f.pendingBreed === today() && canBreed(f.cow) ? `<a class="card tap evcard evtop good" href="#farm/breed/main" style="display:block;text-decoration:none;color:inherit"><b>💕 ${KIDS ? 'お父さん牛をえらびましょう' : '発情を見つけました。種雄牛を選びます'}</b><div class="small muted">今日のうちに決めます →</div></a>` : ''}
   ${(() => { const tut = showTutOk(); if (!tut && !(showOpen && f.showWatch !== showKey())) return ''; const img = asset('show-venue');
     return `<a class="showtop" href="#farm/show">${img ? `<img src="${img}" alt="">` : ''}<span class="st-in"><b>🏆 共進会が開催されます</b><span>${tut ? '見学できます。牛を見て、順位を予想してみましょう →' : `${esc(F.show.levels[f.qual].label)}・${mon(fToday())}月${F.show.lastDay}日まで。出品も見学もできます →`}</span></span></a>`; })()}
+  ${tutCard()}
   ${eventCard()}
   ${scene()}
   <div class="card stat">
@@ -448,6 +449,7 @@ function viewHome() {
   ${KIDS ? '' : '<a class="btn block" href="#farm/rec" style="margin-top:10px">📊 学習記録・集計コード・専門員の方へ</a>'}`;
   V().querySelectorAll('[data-trail]').forEach(b => b.onclick = () => { $('trailMsg').textContent = b.dataset.trail; });
   bindNewYear(); bindLedger(); homeSync();
+  const tsk = $('tutskip'); if (tsk) tsk.onclick = ev => { ev.preventDefault(); f.tut = Object.assign(f.tut || {}, { skip: 1 }); A.save(); viewHome(); };
   if ($('qf')) $('qf').onsubmit = e => { e.preventDefault(); const q = $('qq').value.trim(); A.setAsk(q); location.hash = '#ask'; };
 }
 
@@ -502,6 +504,7 @@ function viewCare() {
   care.opts = care.opts || A.shuffle(opts);
   if (!care.mOrder) care.mOrder = A.shuffle(F.milking.steps);
   V().innerHTML = back() + `<h2>今日のお世話</h2>
+  ${f.careDays === 0 ? `<div class="card small tutcard"><b>🔰 はじめてのお世話</b><br>①から順に選んで、最後に「お世話を終える」を押します。${KIDS ? '' : '選んだ時点では、合っているかどうかは出ません。結果は、牛の体調や乳量、集乳車の評価に表れます。'}</div>` : ''}
   <div class="card"><h3 style="margin-top:0">① 見回り</h3>
     <div class="row" style="align-items:center;flex-wrap:nowrap">${pic(s.img, s.emoji, 'spr md', '')}<p style="margin:0">${esc(c.name)}の様子：<b>${esc(s.text)}</b></p></div>
     ${care.opts.map(o => `<button class="btn opt ${KIDS ? (care.signOK !== null && o === s.a ? 'ok' : '') + (care.signPick === o && o !== s.a ? ' ng' : '') : care.signPick === o ? 'pri' : ''}" data-sg="${esc(o)}" ${KIDS && care.signOK !== null ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
@@ -1156,6 +1159,7 @@ function dailyNeed() {
   return { r, c };
 }
 function viewFeed() {
+  tutMark('feed');
   const n = dailyNeed(); const days = k => n[k] ? Math.floor(f.stock[k === 'r' ? 'rough' : 'conc'] / n[k]) : '－';
   V().innerHTML = back() + `<h2>🛒 飼料</h2>
   <div class="card"><b>買い方</b><div class="row" style="margin-top:6px"><button class="btn ${f.feedMode === 'auto' ? 'pri' : ''}" data-fm="auto">自動で買う</button><button class="btn ${f.feedMode === 'manual' ? 'pri' : ''}" data-fm="manual">自分で選んで買う</button></div>
@@ -1787,6 +1791,23 @@ function runShow(c, L) {
 }
 /* 見学：出品しなくても、会場で順位の予想だけできる（開催ごとに1回） */
 function showWatchOk() { const t = fToday(); return F.show.months.includes(mon(t)) && Number(t.slice(8, 10)) <= F.show.lastDay && f.showWatch !== showKey(); }
+/* はじめての1日：操作の案内（何が正しいかは言わない）。3日目までに終えなければ自動で消える */
+function tutSteps() {
+  const t = f.tut || {};
+  return [['care', '今日のお世話をする', '#farm/care', f.careDays >= 1], ['map', '全体図で牧場を見わたす', '#farm/map', !!t.map],
+    ...(KIDS ? [] : [['feed', '飼料の画面で、在庫と買い方を見る', '#farm/feed', !!t.feed]]), ['show', '共進会を見学して、順位を予想する', '#farm/show', !!f.tutDone]];
+}
+function tutOn() { return !(f.tut && f.tut.done) && f.careDays <= 3 && !(f.tut && f.tut.skip); }
+function tutMark(k) { if (!tutOn()) return; f.tut = f.tut || {}; if (!f.tut[k]) { f.tut[k] = 1; A.save(); } }
+function tutCard() {
+  if (!tutOn()) return '';
+  const st = tutSteps(); const next = st.find(x => !x[3]);
+  if (!next) { f.tut = Object.assign(f.tut || {}, { done: today() }); const got = giveItems({ 'helper-ticket': 1 }); A.save();
+    return `<div class="card tutcard"><b>🔰 はじめての1日が終わりました</b><div class="small">お祝いに「${esc(got)}」をもらいました（非売品）。これからは、毎日のお世話と学習で牧場を育てていきましょう。</div></div>`; }
+  return `<div class="card tutcard"><b>🔰 はじめての1日</b>　<span class="small muted">${st.filter(x => x[3]).length}/${st.length}</span>
+    ${st.map(x => `<a class="tutrow ${x[3] ? 'ok' : x === next ? 'next' : ''}" href="${x[2]}">${x[3] ? '✅' : x === next ? '👉' : '⬜'} ${x[1]}</a>`).join('')}
+    <div class="small muted" style="margin-top:4px">${next[0] === 'show' && f.careDays < 1 ? '' : ''}順番どおりでなくてもかまいません。<a href="#" id="tutskip">案内を閉じる</a></div></div>`;
+}
 /* はじめての人向け：最初のお世話のあと、共進会を見学できる（未経産の部・ポイントなし） */
 function showTutOk() { return !f.tutDone && f.careDays >= 1; }   // 最初のお世話が終わったら、見学するまで出し続ける
 function runWatch(L, tut) {
@@ -2352,6 +2373,7 @@ function viewItems() {
 /* ---------- 牧場の全体図 ---------- */
 let mapTab = 'out';
 function viewMap() {
+  tutMark('map');
   const zones = [
     ['牛舎', ['barn-m', 'barn-l', 'freestall', 'freestall-xl', 'hutch', 'calf-feeder'], 'z-barn'],
     ['搾乳・牛群管理', ['parlor', 'robot', 'sensor', 'fan', 'mist', 'tunnel'], 'z-milk'],
