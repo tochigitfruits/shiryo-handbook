@@ -10,6 +10,19 @@ const $ = id => document.getElementById(id);
 const V = () => document.getElementById('view');
 const today = () => SH.today();
 /* 牧場の暦：お世話1日で F.time.farmDays 日進む（季節・月の締め・共進会・できごと・表彰に使う）。体調は実際の日数で判定 */
+/* 確認と入力は画面内のダイアログで（アプリ内ブラウザでは confirm / prompt が出ないことがあるため） */
+function askBox(msg, withInput, def) {
+  return new Promise(res => {
+    const ov = document.createElement('div'); ov.className = 'askov';
+    ov.innerHTML = `<div class="askbox" role="dialog" aria-modal="true"><p>${esc(msg).replace(/\n/g, '<br>')}</p>${withInput ? '<input type="text" class="askin" maxlength="40">' : ''}<div class="row"><button class="btn" data-a="0">やめる</button><button class="btn pri" data-a="1">${withInput ? '決定' : 'はい'}</button></div></div>`;
+    document.body.appendChild(ov); const inp = ov.querySelector('.askin'); if (inp) { inp.value = def || ''; setTimeout(() => inp.focus(), 50); }
+    const done = v => { ov.remove(); res(v); };
+    ov.querySelector('[data-a="0"]').onclick = () => done(withInput ? null : false);
+    ov.querySelector('[data-a="1"]').onclick = () => done(withInput ? inp.value : true);
+    if (inp) inp.onkeydown = ev => { if (ev.key === 'Enter') done(inp.value); };
+  });
+}
+const askOk = msg => askBox(msg, false); const askText = (msg, def) => askBox(msg, true, def);
 const fToday = () => (f && f.cal ? SH.addDays(f.cal.base, f.cal.d) : today());
 function calLabel() { const t = fToday(); return `牧場の暦 ${Number(t.slice(0, 4)) - Number(f.cal.base.slice(0, 4)) + 1}年目 ${mon(t)}月`; }
 const rnd = Math.random;
@@ -1268,8 +1281,8 @@ function viewHerd() {
     ${room ? (f.lp >= HB.price ? '' : '<p class="small muted">学習ポイントが足りません。</p>') : '<p class="small muted">牛舎がいっぱいです（設備で牛舎を広げると導入できます）。</p>'}</div>
   ${f.hall.length ? `<h3>殿堂入り</h3><div class="card small">${f.hall.map(h => `${pic('hall-of-fame', '💐', 'tiny')} ${esc(h.name)}（${h.parity}産${h.prize ? '・' + esc(h.prize) : ''}）`).join('<br>')}</div>` : ''}
   ${f.past.length ? `<h3>畜魂碑</h3><div class="card small">${f.past.map(p => `${esc(p.name)}（${esc(p.stage)}・${p.born}〜${p.died}）`).join('<br>')}</div>` : ''}`;
-  const hb = $('hbuy'); if (hb) hb.onclick = () => {
-    if (!confirm(`初妊牛を${HB.price}LPで導入しますか？`)) return;
+  const hb = $('hbuy'); if (hb) hb.onclick = async () => {
+    if (!await askOk(`初妊牛を${HB.price}LPで導入しますか？`)) return;
     const c = heiferPreg(null, 6 + Math.floor(rnd() * 15)); spend(HB.price, '牛の導入'); f.herd.push(c); f.names[c.id] = c.name;
     if (!f.seen.breeds.includes('hol')) f.seen.breeds.push('hol');
     A.save(); A.toast(`${c.name}を導入しました`); viewHerd();
@@ -1286,11 +1299,11 @@ function viewCowDetail(id) {
   <h3>遺伝的な特徴</h3><div class="card">${tr}<p class="muted small">ゲーム上の育種価（平均0）。共進会の審査は体貌と骨格・肢蹄・乳用強健性・乳器で決まります。</p></div>
   <h3>血統（3代）</h3><div class="card small">${c.sire ? `父：${nm(c.sire)}<br>` : ''}${c.dam ? `母：${nm(c.dam)}<br>` : ''}${anc.filter(([, g]) => g >= 2).map(([a, g]) => `${g === 2 ? '祖' : '曽祖'}：${nm(a)}`).join('<br>') || (c.sire ? '' : '記録なし')}</div>
   <div class="row"><button class="btn" id="rn">名前を変える</button>${!c.main && c.sex === 'F' && c.breed !== 'f1' ? '<button class="btn" id="mk">主役にする</button>' : ''}${!c.main ? '<button class="btn" id="sl">出荷する</button>' : ''}</div>`;
-  $('rn').onclick = () => { const n = prompt('名前', c.name); if (n && n.trim() && nameOk(n)) { c.name = n.trim().slice(0, 12); f.names[c.id] = c.name; A.save(); viewCowDetail(c.id); } };
-  const mk = $('mk'); if (mk) mk.onclick = () => { if (!confirm(`${c.name}を主役にします。今の主役は群に入ります。`)) return; swapMain(c); A.save(); location.hash = '#farm'; };
-  const sl = $('sl'); if (sl) sl.onclick = () => {
+  $('rn').onclick = async () => { const n = await askText('名前', c.name); if (n && n.trim() && nameOk(n)) { c.name = n.trim().slice(0, 12); f.names[c.id] = c.name; A.save(); viewCowDetail(c.id); } };
+  const mk = $('mk'); if (mk) mk.onclick = async () => { if (!await askOk(`${c.name}を主役にします。今の主役は群に入ります。`)) return; swapMain(c); A.save(); location.hash = '#farm'; };
+  const sl = $('sl'); if (sl) sl.onclick = async () => {
     const price = c.breed === 'f1' ? f1Price(c) : c.parity ? F.sell.cow : stageOf(c) >= 1 ? F.sell.heifer : F.sell.holM;
-    if (!confirm(`${c.name}を${price}LPで出荷しますか？`)) return;
+    if (!await askOk(`${c.name}を${price}LPで出荷しますか？`)) return;
     earnF(price, '牛の販売'); f.herd = f.herd.filter(x => x !== c); A.save(); location.hash = '#farm/herd';
   };
 }
@@ -1390,10 +1403,10 @@ function viewShop() {
     return head + `<div class="card row" style="align-items:center;flex-wrap:nowrap;${reqOk || owned ? '' : 'opacity:.55'}">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}</div>${needed ? '<div class="small" style="color:var(--red)">⚠️ 今の規模では必要な設備です</div>' : ''}<div class="small"><b>${cost.toLocaleString()}LP</b>・牧場Lv${s.lv}〜${s.req ? `・要「${esc(F.shop.find(x => x.id === s.req).label)}」` : ''}</div></div>
     <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ${can ? 'pri' : ''}" data-b="${s.id}" ${can ? '' : 'disabled'}>${isDown ? '故障中' : owned ? (s.tool ? '所持' : '導入済み') : s.tool ? '購入' : '導入'}</button>${loan && !can ? `<button class="btn" data-loan="${s.id}">融資で導入</button>` : ''}</div></div>`;
   }).join(''); })()}`;
-  V().querySelectorAll('[data-loan]').forEach(b => b.onclick = () => {
+  V().querySelectorAll('[data-loan]').forEach(b => b.onclick = async () => {
     const s = F.shop.find(x => x.id === b.dataset.loan); const cost = shopCost(s);
     const down = Math.ceil(cost * 0.1); const rest = cost - down; const monthly = Math.ceil(rest * (1 + F.corp.loanRate) / F.corp.loanMonths);
-    if (!confirm(`${s.label}を融資で導入します。\n頭金 ${down}LP、残りは毎月 ${monthly}LP × ${F.corp.loanMonths}か月で返済します。`)) return;
+    if (!await askOk(`${s.label}を融資で導入します。\n頭金 ${down}LP、残りは毎月 ${monthly}LP × ${F.corp.loanMonths}か月で返済します。`)) return;
     spend(down, '設備'); f.loans.push({ id: s.id, label: s.label, monthly, left: F.corp.loanMonths });
     if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else if (s.tool) f.tools[s.id] = s.dur; else { f.fac[s.id] = today(); if (MT[s.id]) f.mt[s.id] = { w: 0, life: 100 }; }
     f.msg.push(`${s.label}を融資で導入しました（毎月${monthly}LPを返済）`); A.save(); keep(viewShop);
@@ -1427,7 +1440,7 @@ function viewField(arg) {
     ${tasks}<select data-crop="${i}" style="margin-top:6px"><option value="">作物を選ぶ</option>${Object.entries(F.crops).map(([k, v]) => `<option value="${k}" ${fl.crop === k ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select></div>`;
   }).join('')}
   <p class="muted small">自給飼料は購入乾草より安く、飼料自給率が上がります。収穫した粗飼料は在庫に入り、毎日の給餌で使われます。</p>`;
-  V().querySelectorAll('[data-crop]').forEach(s => s.onchange = () => { const fl = f.fields[+s.dataset.crop]; if (fl.crop && !confirm('作物を変えると、今の生育はリセットされます。')) { s.value = fl.crop; return; } fl.crop = s.value; fl.q = 0.5; A.save(); keep(viewField); });
+  V().querySelectorAll('[data-crop]').forEach(s => s.onchange = async () => { const fl = f.fields[+s.dataset.crop]; if (fl.crop && !await askOk('作物を変えると、今の生育はリセットされます。')) { s.value = fl.crop; return; } fl.crop = s.value; fl.q = 0.5; A.save(); keep(viewField); });
   V().querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     const [i, id] = b.dataset.t.split(':'); const fl = f.fields[+i]; const tk = F.crops[fl.crop].tasks.find(x => x.id === id);
     if (KIDS) { fq = { i: +i, tk, qs: [], n: 0, ok: 1.6 }; return finishField(); }
@@ -2220,15 +2233,15 @@ function renderSwap(sub, d, st, redraw) {
     catch (e) { pr.disabled = false; $('pmsg').innerHTML = `<span style="color:var(--red)">${esc(e.message)}</span>`; }
   };
   V().querySelectorAll('[data-acc]').forEach(b => b.onclick = () => act(b, () => api('/v1/link/accept', { id: b.dataset.acc }), '提携が成立しました'));
-  V().querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { if (confirm('この申し込みを断りますか？')) act(b, () => api('/v1/link/decline', { id: b.dataset.dec }), '断りました'); });
-  V().querySelectorAll('[data-can]').forEach(b => b.onclick = () => { if (confirm('申し込みを取り消しますか？')) act(b, () => api('/v1/link/remove', { id: b.dataset.can }), '取り消しました'); });
-  V().querySelectorAll('[data-unp]').forEach(b => b.onclick = () => { if (confirm('提携を解除しますか？（この牧場とは牛を送り合えなくなります。メモは残ります）')) act(b, () => api('/v1/link/remove', { id: b.dataset.unp }), '提携を解除しました'); });
-  V().querySelectorAll('[data-memo]').forEach(b => b.onclick = () => { const id = b.dataset.memo; const v = prompt('メモ（この端末だけに保存。40文字まで）', f.memos[id] || ''); if (v === null) return; if (!nameOk(v)) return; if (v.trim()) f.memos[id] = v.trim().slice(0, 40); else delete f.memos[id]; A.save(); const y = window.scrollY; renderSwap(sub, d, st, redraw); window.scrollTo(0, y); });
+  V().querySelectorAll('[data-dec]').forEach(b => b.onclick = async () => { if (await askOk('この申し込みを断りますか？')) act(b, () => api('/v1/link/decline', { id: b.dataset.dec }), '断りました'); });
+  V().querySelectorAll('[data-can]').forEach(b => b.onclick = async () => { if (await askOk('申し込みを取り消しますか？')) act(b, () => api('/v1/link/remove', { id: b.dataset.can }), '取り消しました'); });
+  V().querySelectorAll('[data-unp]').forEach(b => b.onclick = async () => { if (await askOk('提携を解除しますか？（この牧場とは牛を送り合えなくなります。メモは残ります）')) act(b, () => api('/v1/link/remove', { id: b.dataset.unp }), '提携を解除しました'); });
+  V().querySelectorAll('[data-memo]').forEach(b => b.onclick = async () => { const id = b.dataset.memo; const v = await askText('メモ（この端末だけに保存。40文字まで）', f.memos[id] || ''); if (v === null) return; if (!nameOk(v)) return; if (v.trim()) f.memos[id] = v.trim().slice(0, 40); else delete f.memos[id]; A.save(); const y = window.scrollY; renderSwap(sub, d, st, redraw); window.scrollTo(0, y); });
   V().querySelectorAll('[data-see]').forEach(b => b.onclick = () => showCow(d.inbox[+b.dataset.see], redraw));
   const mk = $('mkc'); if (mk) mk.onclick = async () => {
     const c = f.herd.find(x => x.id === $('mc').value); const p = P.find(x => x.id === $('sp').value); const m = $('sm').value;
     if (!c || !p) return;
-    if (!confirm(m === 'give' ? `${c.name}を ${p.n} にゆずります。送った時点で牧場からいなくなり、取り消せません。よろしいですか？` : `${c.name}を ${p.n} に預けます。14日後に帰ってきます。送ると取り消せません。よろしいですか？`)) return;
+    if (!await askOk(m === 'give' ? `${c.name}を ${p.n} にゆずります。送った時点で牧場からいなくなり、取り消せません。よろしいですか？` : `${c.name}を ${p.n} に預けます。14日後に帰ってきます。送ると取り消せません。よろしいですか？`)) return;
     mk.disabled = true; $('smsg').textContent = '送信中…';
     try { await sendCow(c, p, m); A.toast(m === 'give' ? `${c.name}を ${p.n} に送りました` : `${c.name}を ${p.n} に預けました`); redraw(); }
     catch (e) { mk.disabled = false; $('smsg').innerHTML = `<span style="color:var(--red)">${esc(e.message)}${e.code === 'net' ? '（牛は牧場に残っています）' : ''}</span>`; }
@@ -2285,7 +2298,7 @@ function showCow(it, redraw) {
     f.sires.push(sr); f.sires = f.sires.slice(-12); A.save(); A.toast('種雄牛の候補に加えました'); location.hash = '#farm/breed/herd';
   };
   $('dn').onclick = async () => {
-    if (!confirm(`${c.n}を断りますか？${give ? '（牛は送り主の牧場に戻ります）' : '（預ける期間が終わると送り主に帰ります）'}`)) return;
+    if (!await askOk(`${c.n}を断りますか？${give ? '（牛は送り主の牧場に戻ります）' : '（預ける期間が終わると送り主に帰ります）'}`)) return;
     lock(true);
     try { await api('/v1/cow/decline', { id: it.id }); A.toast('断りました'); redraw(); }
     catch (e) { lock(false); $('acc').innerHTML = `<p class="small" style="color:var(--red)">${esc(e.message)}</p>`; }
@@ -2447,8 +2460,8 @@ function viewCorp() {
     <p class="muted small">${esc(C2.note)}</p>`}
   <a class="btn block" href="#farm/report">📈 経営レポート</a>
   <a class="btn block" href="#farm/honors" style="margin-top:6px">🎖️ 認定・表彰</a>`;
-  const go = $('go'); if (go) go.onclick = () => {
-    if (!confirm('法人化します。毎月の固定費がかかり、個人経営には戻せません。よろしいですか？')) return;
+  const go = $('go'); if (go) go.onclick = async () => {
+    if (!await askOk('法人化します。毎月の固定費がかかり、個人経営には戻せません。よろしいですか？')) return;
     spend(C2.setup); f.corp = { since: today(), staff: 0, acct: $('ac').value, kessan: null }; f.msg.push('🏛️ 法人化しました。社会保険の手続きと、毎月の固定費が始まります'); A.save(); location.hash = '#farm';
   };
   const hi = $('hire'); if (hi) hi.onclick = () => { f.corp.staff++; A.save(); keep(viewCorp); };
@@ -2644,8 +2657,8 @@ async function readMove(text) {
     el.innerHTML = `<div class="card" style="margin-top:8px"><b>どちらの記録を使いますか？</b><div class="tw"><table><tr><th></th><th>この端末</th><th>受け取った記録</th></tr>${Object.keys(a).map(k => `<tr><td>${k}</td><td>${esc(a[k])}</td><td>${esc(b[k])}</td></tr>`).join('')}</table></div>
       <p class="small muted">受け取った記録は ${esc(obj.at ? new Date(obj.at).toLocaleString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '不明')} に書き出されたものです。</p>
       <button class="btn pri block" id="mvApply">受け取った記録で上書きする</button><p class="small muted">上書きすると、この端末の今の記録は消えます。心配なら先に①で書き出しておいてください。</p></div>`;
-    $('mvApply').onclick = () => {
-      if (!confirm('この端末の記録を、受け取った記録で上書きします。よろしいですか？')) return;
+    $('mvApply').onclick = async () => {
+      if (!await askOk('この端末の記録を、受け取った記録で上書きします。よろしいですか？')) return;
       try { localStorage.setItem('shiryo.v1', JSON.stringify(moveIn.s)); } catch (e) { A.toast('保存できませんでした'); return; }
       location.hash = '#farm'; location.reload();
     };

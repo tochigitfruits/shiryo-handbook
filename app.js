@@ -573,7 +573,8 @@ function viewRec() {
   document.getElementById('yrs').onchange = e => { S.profile.y = e.target.value; save(); };
   document.getElementById('mk').onclick = makeCode;
   document.getElementById('wipe').onclick = () => {
-    if (confirm('学習記録・持ち帰り・お気に入りをすべて消します。よろしいですか？')) { S = blank(); save(); viewRec(); toast('消しました'); }
+    const b = document.getElementById('wipe'); if (b.dataset.arm !== '1') { b.dataset.t = b.textContent; b.dataset.arm = '1'; b.textContent = 'もう一度押すと、すべて消します'; setTimeout(() => { b.dataset.arm = ''; b.textContent = b.dataset.t || b.textContent; }, 4000); return; }
+    { S = blank(); save(); viewRec(); toast('消しました'); }
   };
 }
 async function makeCode() {
