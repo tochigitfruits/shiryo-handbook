@@ -2539,7 +2539,7 @@
   "cow-preg-yawn": {
    "no": "508",
    "ja": "主役・大あくび（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-yawn": {
    "no": "509",
@@ -2549,27 +2549,27 @@
   "cow-calf-lick": {
    "no": "510",
    "ja": "主役・鼻をなめる（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-lick": {
    "no": "511",
    "ja": "主役・鼻をなめる（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-lick": {
    "no": "512",
    "ja": "主役・鼻をなめる（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-lick": {
    "no": "513",
    "ja": "主役・鼻をなめる（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-lick": {
    "no": "514",
    "ja": "主役・鼻をなめる（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "hv13-calf": {
    "no": "515",
