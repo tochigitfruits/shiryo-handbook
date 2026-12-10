@@ -400,3 +400,12 @@ span.jp{display:flex}
 .echo-foot summary{cursor:pointer;min-height:32px}
 @keyframes echoIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.echo-res{animation:none}}
+/* 牛群検定道場：計算問題（数値入力）・上級レベル */
+.knote{display:block;margin-top:6px;font-size:13px;font-weight:400;color:var(--sub)}
+.knum{display:flex;align-items:center;gap:8px;margin-top:10px}
+.knum input{flex:1;min-width:0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.knum input:disabled{opacity:.8}
+.kunit{flex:0 0 auto;font-weight:700;max-width:40%}
+.kyour{margin-bottom:6px}
+.kwork{background:var(--blue2);border-radius:10px;padding:8px 10px;margin:6px 0;word-break:break-word;overflow-wrap:anywhere}
+.tile.klock{opacity:.55;cursor:not-allowed}
