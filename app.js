@@ -163,6 +163,7 @@ function viewCard(id) {
   if (c.cat === 'sehi') link += `<a class="btn block" style="margin-top:8px" href="#lib/sehi">施肥基準の表と計算</a>`;
   $view.innerHTML = `<a class="back" href="#ask">← 一覧へ</a>
   <div class="card">
+    ${(x => x && x.ready ? `<img class="spr lg" style="float:right;margin:0 0 6px 8px" src="img/a/${c.img}.png" alt="">` : '')(c.img && D.assets && D.assets.items[c.img])}
     <p class="q">${esc(c.q)}</p>
     ${c.review !== 'checked' ? '<span class="badge b-draft">確認中</span>' : '<span class="badge b-ok">確認済</span>'}
     <p class="ans">${esc(c.answer)}</p>

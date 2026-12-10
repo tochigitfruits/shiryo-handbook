@@ -2395,6 +2395,101 @@
    "no": "479",
    "ja": "講評する審査員",
    "ready": true
+  },
+  "paddy-grazing": {
+   "no": "480",
+   "ja": "相談：田んぼで放牧",
+   "ready": false
+  },
+  "w-chikarashiba": {
+   "no": "481",
+   "ja": "相談：チカラシバ",
+   "ready": false
+  },
+  "w-shibamugi": {
+   "no": "482",
+   "ja": "相談：シバムギ（地下茎の雑草）",
+   "ready": false
+  },
+  "flooded-grass": {
+   "no": "483",
+   "ja": "相談：湿害で薄くなった草地",
+   "ready": false
+  },
+  "frost-seedling": {
+   "no": "484",
+   "ja": "相談：霜の降りたイタリアンの幼苗",
+   "ready": false
+  },
+  "corn-borer": {
+   "no": "485",
+   "ja": "相談：アワノメイガの被害",
+   "ready": false
+  },
+  "calf-jacket": {
+   "no": "486",
+   "ja": "相談：カーフジャケットの子牛",
+   "ready": false
+  },
+  "manure-pile-field": {
+   "no": "487",
+   "ja": "相談：畑の隅の堆肥の山",
+   "ready": false
+  },
+  "mud-road": {
+   "no": "488",
+   "ja": "相談：公道に落ちた泥",
+   "ready": false
+  },
+  "tractor-rotary-road": {
+   "no": "489",
+   "ja": "相談：作業機を付けたトラクター",
+   "ready": false
+  },
+  "tractor-towing": {
+   "no": "490",
+   "ja": "相談：けん引して走るトラクター",
+   "ready": false
+  },
+  "tractor-plate": {
+   "no": "491",
+   "ja": "相談：ナンバーを付けた小型トラクター",
+   "ready": false
+  },
+  "private-road": {
+   "no": "492",
+   "ja": "相談：私道の通行",
+   "ready": false
+  },
+  "land-map": {
+   "no": "493",
+   "ja": "相談：公図で道を調べる",
+   "ready": false
+  },
+  "road-branches": {
+   "no": "494",
+   "ja": "相談：道路にはみ出した枝",
+   "ready": false
+  },
+  "slurry-injector": {
+   "no": "495",
+   "ja": "相談：スラリーインジェクター",
+   "ready": false
+  },
+  "compost-turning": {
+   "no": "496",
+   "ja": "相談：堆肥の切り返し",
+   "ready": false
+  },
+  "straw-burning": {
+   "no": "497",
+   "ja": "相談：わらの野焼き",
+   "ready": false
+  },
+  "abandoned-grazing": {
+   "no": "498",
+   "ja": "相談：耕作放棄地の放牧",
+   "ready": false
   }
  }
 }
