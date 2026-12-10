@@ -2552,7 +2552,7 @@ function viewMap() {
     ${outCows.length > 14 ? `<span class="fm-tag fs-more">ほか${outCows.length - 14}頭</span>` : ''}${(f.away || []).length ? `<span class="fm-tag fs-away">🚚 預託中 ${f.away.length}頭</span>` : ''}
     ${at('gate', '🚪', 10, 91.5, 11)}${f.corp ? at('corp-sign', '🏢', 2, 91, 8) : ''}
     ${has('dairy-plant') ? fa('dairy-plant', 26, 100, 15) : ''}${has('shop') ? fa('shop', 42, 100, 14) : ''}${has('cafe') ? fa('cafe', 57, 100, 14) : ''}${has('tourist') ? fa('tourist', 72, 100, 16) : ''}
-    <span class="fo truck" style="top:${(92 - [9, 12, 15][truckTier()] * K).toFixed(1)}%;width:${[9, 12, 15][truckTier()]}%;z-index:92">${pic(truckKey(), '🚛', 'msi', '集乳車')}</span>
+    ${(w => `<span class="fo truck" style="--tl:${(16.5 - w / 2).toFixed(1)}%;--t0:${(92 - w * 0.62).toFixed(1)}%;--t1:${(71 - w * 0.62).toFixed(1)}%;width:${w}%;z-index:92" title="集乳車（牛舎のバルククーラーまで生乳を集めに来ます）">`)([18, 24, 30][truckTier()])}${pic(truckKey(), '🚛', 'msi', '集乳車')}</span>
   </div>`;
   const indoor = `<div class="fmap in">
     <div class="fm-roof">${Array.from({ length: nFan }, () => sp('fan', 'sm spin')).join('')}${has('mist') ? sp('mist', 'sm') : ''}${has('tunnel') ? sp('tunnel', 'sm') : ''}${nFan || has('mist') ? '' : '<span class="fm-tag">送風機などを設置するとここに付きます</span>'}</div>

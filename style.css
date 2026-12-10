@@ -270,8 +270,8 @@ table.sheet{border-collapse:collapse;width:100%;font-size:13px;font-variant-nume
 .fscene .rig .msi{height:100%;width:auto}
 .fscene .rig.r2{animation-duration:21s;animation-delay:-8s}
 @keyframes rigmove{0%{left:92%}100%{left:-18%}}
-.fscene .truck{animation:truckmove 22s linear infinite}
-@keyframes truckmove{0%{left:102%}45%{left:16%}60%{left:16%}100%{left:-14%}}
+.fscene .truck{left:104%;top:var(--t0);animation:truckmove 26s ease-in-out infinite}
+@keyframes truckmove{0%{left:104%;top:var(--t0)}28%{left:var(--tl);top:var(--t0)}38%{left:var(--tl);top:var(--t1)}62%{left:var(--tl);top:var(--t1)}72%{left:var(--tl);top:var(--t0)}100%{left:-32%;top:var(--t0)}}
 .fscene .pc{animation:graze 6s ease-in-out infinite}
 @keyframes graze{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
 .fs-drive{position:absolute;left:13%;top:64%;width:7%;height:27%;background:#d8ccb4;z-index:12;border-left:2px solid #c2b59a;border-right:2px solid #c2b59a}
@@ -282,7 +282,7 @@ table.sheet{border-collapse:collapse;width:100%;font-size:13px;font-variant-nume
 .s-winter .fs-pad{background:rgba(255,255,255,.55)}.s-autumn .fs-pad{background:rgba(170,180,90,.55)}
 .fscene .barnspr i{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-style:normal;font-size:10.5px;font-weight:700;background:rgba(255,255,255,.92);border-radius:99px;padding:1px 7px;white-space:nowrap;color:#1d2420}
 .fs-more{position:absolute;right:5%;top:69.5%;z-index:95}.fs-away{position:absolute;left:36%;top:69.5%;z-index:95}
-@media (prefers-reduced-motion:reduce){.fscene .rig,.fscene .truck,.fscene .pc{animation:none}.fscene .rig{left:40%}.fscene .truck{left:16%}}
+@media (prefers-reduced-motion:reduce){.fscene .rig,.fscene .truck,.fscene .pc{animation:none}.fscene .rig{left:40%}.fscene .truck{left:var(--tl);top:var(--t1)}}
 
 .trailbox{padding:8px 12px}
 .trails{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
