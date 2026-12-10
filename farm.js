@@ -397,6 +397,7 @@ function viewHome() {
   ${KIDS ? '' : `<div class="search" style="position:static"><form id="qf"><input type="search" id="qq" placeholder="きかれたことを検索（例：WCS 水分）" enterkeyhint="search"></form></div>`}
   ${(f.net && f.net.gifts || []).length && apiBase() ? `<a class="card tap evcard evtop good major" href="#farm/gift"><div class="evhead">🎁 プレゼントが届きました！</div><div class="evbody"><span style="font-size:44px">🎁</span><div><div class="evtitle">${f.net.gifts.length}件 届いています</div><div class="small">${esc(f.net.gifts[0].m || '')}</div></div></div><div class="evgo">タップして受け取る →</div></a>` : ''}
   ${f.pendingBreed === today() && canBreed(f.cow) ? `<a class="card tap evcard evtop good" href="#farm/breed/main" style="display:block;text-decoration:none;color:inherit"><b>💕 ${KIDS ? 'お父さん牛をえらびましょう' : '発情を見つけました。種雄牛を選びます'}</b><div class="small muted">今日のうちに決めます →</div></a>` : ''}
+  ${showTutOk() ? `<a class="card tap evcard evtop good" href="#farm/show" style="display:block;text-decoration:none;color:inherit"><b>🏆 今日は共進会の見学ができます</b><div class="small muted">ほかの牧場の牛を見て、順位を予想してみましょう（今日だけ）→</div></a>` : ''}
   ${eventCard()}
   ${scene()}
   <div class="card stat">
@@ -1707,6 +1708,7 @@ function viewShow() {
     ${asset('show-ready') && ['wash', 'clip', 'top'].every(k => cnt(k)) ? `<div style="text-align:center">${pic('show-ready', '', 'sbres', '')}</div>` : ''}
     <button class="btn pri block" id="go" style="margin-top:8px" ${cand.length ? '' : 'disabled'}>🚚 会場へ出発する（出品）</button>${cand.length ? '' : '<p class="small">育成牛以上の雌牛が必要です。</p>'}</div>`
     : `<div class="card small">次回は${nextShow()}です。${f.shows.some(s => s.key === showKey()) ? '今回は出品済みです。' : ''}出品できるのは ${esc(L.label)} です。</div>`}
+  ${showTutOk() ? `<div class="card"><b>👀 はじめての共進会見学</b><div class="small">今日は近くで地区共進会があります。未経産の部を見学して、牛の見方と順位の付け方を体験できます（今日だけ・無料）。</div><button class="btn pri block" id="watchT" style="margin-top:6px">見学に行く</button></div>` : ''}
   ${showWatchOk() ? `<div class="card"><b>👀 見学に行く</b><div class="small">出品しなくても、会場でほかの牧場の牛を見て、順位の予想ができます（開催ごとに1回・無料）。</div><button class="btn block" id="watch" style="margin-top:6px">見学して順位を予想する</button></div>` : ''}
   ${hist.length ? `<h3>これまでの成績</h3>${hist.map(h => `<div class="card small">${pic(F.show.prizeImg[h.p], '🎀', 'tiny')} ${h.key} ${esc(h.lv)} ${esc(h.cls)}：<b>${esc(h.cow)}</b> ${esc(F.show.prizes[h.p])}（${h.rank}位/${h.n}頭・${h.score}点）<br><span class="muted">${esc(h.cm)}</span></div>`).join('')}` : ''}`;
   const sc = $('sc'); if (sc) sc.onchange = () => { prep.cow = sc.value; keep(viewShow); };
@@ -1716,6 +1718,7 @@ function viewShow() {
   const pc2 = $('pclr'); if (pc2) pc2.onclick = ev => { ev.preventDefault(); prep.acts = []; prep.ask = null; keep(viewShow); };
   const go = $('go'); if (go) go.onclick = () => runShow(all().find(c => c.id === prep.cow) || f.cow, L);
   const wb = $('watch'); if (wb) wb.onclick = () => runWatch(L);
+  const wt = $('watchT'); if (wt) wt.onclick = () => runWatch(F.show.levels[0], true);
 }
 /* 出品牛：体型の4区分（遺伝的な力）から、目で見える特徴を作る。x の各値は 1＝理想、0＝欠点が強い */
 const SHOW_FARMS = ['みどり牧場', 'あさひ牧場', '那須の丘牧場', 'さくら牧場', 'はるかぜ牧場', '大谷ファーム', '鬼怒川牧場', 'ひまわり牧場', '八溝ファーム', 'しらさぎ牧場', 'こもれび牧場', '日光ファーム', 'つばめ牧場', 'あおぞら牧場', '益子の里牧場', 'とちのき牧場'];
@@ -1778,13 +1781,15 @@ function runShow(c, L) {
 }
 /* 見学：出品しなくても、会場で順位の予想だけできる（開催ごとに1回） */
 function showWatchOk() { const t = fToday(); return F.show.months.includes(mon(t)) && Number(t.slice(8, 10)) <= F.show.lastDay && f.showWatch !== showKey(); }
-function runWatch(L) {
-  const parity = rnd() < 0.6 ? 1 : 0; const n = L.n + 1; const farms = A.shuffle(SHOW_FARMS.slice());
+/* はじめての人向け：お世話3日目だけ、共進会を見学できる（未経産の部・ポイントなし） */
+function showTutOk() { return !f.tutShow && ((f.careDays === 2 && f.lastDay !== today()) || (f.careDays === 3 && f.lastDay === today())); }
+function runWatch(L, tut) {
+  const parity = tut ? 0 : rnd() < 0.6 ? 1 : 0; const n = L.n + 1; const farms = A.shuffle(SHOW_FARMS.slice());
   const all2 = Array.from({ length: n }, (_, i) => Object.assign(showRival(L.mu + gauss() * L.sd, parity, i), { farm: farms[i % farms.length] })).sort((a, b) => b.score - a.score);
   const idx = [...new Set([0, Math.floor((n - 1) / 4), Math.floor((n - 1) / 2), Math.floor((n - 1) * 3 / 4), n - 1])];
   const ents = A.shuffle(idx.map(i => all2[i])); ents.forEach((e, i) => { e.no = i + 1; });
-  f.showWatch = showKey();
-  showRun = { watch: true, step: 'parade', L: L.label, cls: parity ? '経産の部' : '未経産の部', n, ents, truth: ents.slice().sort((a, b) => b.score - a.score).map(e => e.no), pick: [], sel: ents[0].no, view: 'L', res: null };
+  if (tut) f.tutShow = today(); else f.showWatch = showKey();
+  showRun = { tut: !!tut, watch: true, step: 'parade', L: L.label, cls: parity ? '経産の部' : '未経産の部', n, ents, truth: ents.slice().sort((a, b) => b.score - a.score).map(e => e.no), pick: [], sel: ents[0].no, view: 'L', res: null };
   A.save(); showStage(); window.scrollTo(0, 0);
 }
 const SHOW_VIEWS = [['L', '左から'], ['F', '前から'], ['R', '右から'], ['B', '後ろから']];
@@ -1852,10 +1857,10 @@ function showStage() {
     return;
   }
   R.done = true; const r = R.res; const hits = R.pick.length ? R.truth.filter((no, i) => R.pick[i] === no).length : 0;
-  const bonus = R.pick.length ? hits * 2 + (hits === R.ents.length ? 5 : 0) : 0;
+  const bonus = R.pick.length && !R.tut ? hits * 2 + (hits === R.ents.length ? 5 : 0) : 0;
   if (bonus && !R.paid) { earn(bonus, '審査の予想'); R.paid = true; A.save(); }
   V().innerHTML = back('#farm/show', '共進会へ') + `<h2>${esc(R.L)} 審査結果${R.watch ? '（見学）' : ''}</h2>
-  ${R.watch ? `<div class="card small">${asset('show-judge-mic') ? `<span style="float:right;width:72px;margin:0 0 4px 8px">${pic('show-judge-mic', '', 'sbj', '')}</span>` : ''}見学した${esc(R.cls)}（全${R.n}頭）の審査が終わりました。審査員の序列と講評を、自分の予想と見くらべましょう。</div>` : `<div class="card" style="text-align:center">${(k => asset(k) ? pic(k, '', 'sbres', '') : '')(r.p <= 1 ? 'show-champion' : r.p <= 3 ? 'show-photo' : 'show-sorry')}${pic(F.show.prizeImg[r.p], '🎀', 'spr lg', F.show.prizes[r.p])}<div class="big">${esc(F.show.prizes[r.p])}</div><div>${esc(r.cow)}・${r.rank}位 / ${R.n}頭・${r.score}点（+${F.show.prizeLp[r.p]}LP）</div>${r.gift ? `<div class="small" style="margin-top:4px">🎁 副賞：${esc(r.gift)}（非売品）</div>` : ''}</div>
+  ${R.watch ? `<div class="card small">${asset('show-judge-mic') ? `<span style="float:right;width:72px;margin:0 0 4px 8px">${pic('show-judge-mic', '', 'sbj', '')}</span>` : ''}見学した${esc(R.cls)}（全${R.n}頭）の審査が終わりました。審査員の序列と講評を、自分の予想と見くらべましょう。${R.tut ? '自分の牛が育成牛になると、未経産の部に出品できます。' : ''}</div>` : `<div class="card" style="text-align:center">${(k => asset(k) ? pic(k, '', 'sbres', '') : '')(r.p <= 1 ? 'show-champion' : r.p <= 3 ? 'show-photo' : 'show-sorry')}${pic(F.show.prizeImg[r.p], '🎀', 'spr lg', F.show.prizes[r.p])}<div class="big">${esc(F.show.prizes[r.p])}</div><div>${esc(r.cow)}・${r.rank}位 / ${R.n}頭・${r.score}点（+${F.show.prizeLp[r.p]}LP）</div>${r.gift ? `<div class="small" style="margin-top:4px">🎁 副賞：${esc(r.gift)}（非売品）</div>` : ''}</div>
   <div class="card small">${asset('show-judge-mic') ? `<span style="float:right;width:72px;margin:0 0 4px 8px">${pic('show-judge-mic', '', 'sbj', '')}</span>` : ''}<b>内訳</b><br>体型 ${Math.round(r.g)}・管理 ${Math.round(r.mg)}・当日の仕上げ ${Math.round(r.day)}<br><b>審査講評</b><br>${esc(r.cm)}</div>`}
   <h3>くわしく見た5頭の序列</h3>
   ${R.pick.length ? `<div class="card small">あなたの予想は <b>${hits}頭</b> の順位が当たりました${bonus ? `（+${bonus}LP）` : ''}。${hits === R.ents.length ? '完ぺきです。審査員と同じ目を持っています。' : hits >= 3 ? 'よく見えています。' : '講評を読んで、もう一度 絵を見くらべてみましょう。'}</div>` : ''}
