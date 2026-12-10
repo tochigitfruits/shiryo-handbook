@@ -34,7 +34,8 @@
   {
    "id": "chiiki",
    "label": "農地・道路・近所",
-   "icon": "🏘️"
+   "icon": "🏘️",
+   "extra": true
   }
  ],
  "cards": [

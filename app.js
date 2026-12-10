@@ -481,7 +481,7 @@ function streak() {
   return n;
 }
 function catCorrect() {
-  const m = {}; D.qa.categories.forEach(c => { m[c.id] = 0; });
+  const m = {}; D.qa.categories.filter(c => !c.extra).forEach(c => { m[c.id] = 0; });
   D.quiz.items.forEach(q => { const s = qStat(q.id); if (s) m[q.cat] = (m[q.cat] || 0) + s.c; });
   return m;
 }
@@ -490,7 +490,7 @@ function stageNow() {
   const cc = catCorrect(); let st = 0;
   STAGES.forEach((s, i) => {
     const covered = Object.values(cc).filter(v => v >= s.cover).length;
-    const needCover = i === 0 ? 0 : i === 1 ? 4 : D.qa.categories.length;
+    const needCover = i === 0 ? 0 : i === 1 ? 4 : D.qa.categories.filter(c => !c.extra).length;
     if (total >= s.need && covered >= needCover) st = i;
   });
   return st;
@@ -543,7 +543,7 @@ function viewRec() {
   const worst = D.quiz.items.map(q => ({ q, s: qStat(q.id) })).filter(x => x.s && x.s.n >= 1 && x.s.c < x.s.n).sort((a, b) => a.s.c / a.s.n - b.s.c / b.s.n).slice(0, 5);
   let hint = '';
   if (next) {
-    const lack = D.qa.categories.filter(c => (cc[c.id] || 0) < next.cover);
+    const lack = D.qa.categories.filter(c => !c.extra && (cc[c.id] || 0) < next.cover);
     hint = total < next.need ? `${next.name}まで あと正解${next.need - total}問` : '';
     if (lack.length && st >= 1) hint += `${hint ? '。' : ''}${lack.map(c => c.label).join('・')}の飼料が足りません（バランスよく）`;
   }

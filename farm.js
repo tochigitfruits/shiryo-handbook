@@ -208,7 +208,7 @@ function healthLabel(lv) { return ['元気', '元気がない', '不調', '病�
 /* ---------- 牛の段階・状態 ---------- */
 function mainStage(c) {
   const cc = A.catCorrect();
-  if (c.parity >= 1) return (c.parity >= 2 && c.gp >= 250 && D.qa.categories.every(k => (cc[k.id] || 0) >= 20)) ? 4 : 3;
+  if (c.parity >= 1) return (c.parity >= 2 && c.gp >= 250 && D.qa.categories.filter(k => !k.extra).every(k => (cc[k.id] || 0) >= 20)) ? 4 : 3;
   if (c.preg > 0) return 2;
   return c.gp >= 15 ? 1 : 0;
 }
@@ -378,7 +378,7 @@ function scene() {
 /* 学習のあしあと：分野ごとの正解数で増える飾り（設備とは別に表示） */
 function studyTrail() {
   const cc = A.catCorrect();
-  const its = D.qa.categories.map(k => { const n = cc[k.id] || 0; const tier = F.catTiers.filter(x => n >= x).length; if (!tier) return '';
+  const its = D.qa.categories.filter(k => F.catDeco[k.id]).map(k => { const n = cc[k.id] || 0; const tier = F.catTiers.filter(x => n >= x).length; if (!tier) return '';
     const next = F.catTiers[tier];
     return `<button class="trail" data-trail="${esc(k.label)}：正解 ${n}問${next ? `（あと${next - n}問で次の絵）` : '（最高段階）'}">${pic(F.catDeco[k.id][tier - 1], F.catEmoji[k.id].repeat(tier), 'tspr', k.label)}</button>`; }).filter(Boolean);
   return its.length ? `<div class="card trailbox"><div class="small"><b>📚 学習のあしあと</b> <span class="muted">クイズの正解で増える飾り（設備ではありません）</span></div><div class="trails">${its.join('')}</div><div class="small muted" id="trailMsg">絵をタップすると、分野と正解数が出ます。</div></div>` : '';
@@ -2644,7 +2644,7 @@ function viewZukan() {
   const grid = (arr) => `<div class="zk">${arr.join('')}</div>`;
   V().innerHTML = back() + `<h2>📖 図鑑</h2>
   <h3>称号・メダル</h3><div class="card">称号：<b>${title()}</b>・牧場Lv${farmLv()}<br>${F.streakMedals.map(m => `<span class="zi ${f.medals.includes('s' + m) ? '' : 'off'}">${pic('streak-' + m, '🏅', 'tiny')}${m}日</span>`).join('')}</div>
-  <h3>分野の施設</h3>${grid(D.qa.categories.map(k => { const tier = F.catTiers.filter(x => (cc[k.id] || 0) >= x).length; return `<div class="zi ${tier ? '' : 'off'}">${pic(F.catDeco[k.id][Math.max(0, tier - 1)], F.catEmoji[k.id], 'tiny')}<span>${esc(k.label)} ${'★'.repeat(tier)}${'☆'.repeat(3 - tier)}</span></div>`; }))}
+  <h3>分野の施設</h3>${grid(D.qa.categories.filter(k => F.catDeco[k.id]).map(k => { const tier = F.catTiers.filter(x => (cc[k.id] || 0) >= x).length; return `<div class="zi ${tier ? '' : 'off'}">${pic(F.catDeco[k.id][Math.max(0, tier - 1)], F.catEmoji[k.id], 'tiny')}<span>${esc(k.label)} ${'★'.repeat(tier)}${'☆'.repeat(3 - tier)}</span></div>`; }))}
   <h3>品種</h3>${grid(Object.entries(F.breeds).map(([k, b]) => `<div class="zi ${f.seen.breeds.includes(k) ? '' : 'off'}">${esc(b.label)}</div>`))}
   <h3>使った種雄牛</h3>${grid(F.sires.concat(f.sires).map(s => `<div class="zi ${f.seen.sires.includes(s.id) ? '' : 'off'}">${esc(s.name)}</div>`))}
   <h3>治した病気</h3>${grid(C.ailments.map(a => `<div class="zi ${f.seen.ails.includes(a.id) ? '' : 'off'}">${pic(a.img, '🩺', 'tiny')}${esc(a.name)}</div>`))}
