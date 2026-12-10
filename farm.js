@@ -1963,7 +1963,7 @@ function showStage() {
       ${R.ents.map(e => `<span class="rcow" data-no="${e.no}">${cowSvg(e, 'L')}${tag(e)}</span>`).join('')}</div>`
     : `<div class="ringv" id="ring"><video id="rv" src="${BASE}img/v/show-parade.mp4" poster="${BASE}img/v/show-parade.jpg" ${still0 ? '' : 'autoplay'} loop muted playsinline webkit-playsinline preload="auto"></video></div>
       <div class="jpick" style="pointer-events:none">${R.ents.map(e => `<span class="jp">${cowSvg(e, 'L')}${tag(e)}</span>`).join('')}</div>`}
-    <div class="card small">${asset('show-truck') ? `<span style="float:right;width:84px;margin:0 0 4px 8px">${pic('show-truck', '', 'sbj', '')}</span>会場に着きました。` : ''}出品牛が、リングの中をゆっくり歩いています。審査員は、歩く姿と立ち姿を見くらべて順位を決めます。<br>全${R.n}頭のうち、<b>${R.noVideo ? `ゼッケン${R.ents.map(e => e.no).join('・')}の5頭` : '上にならんだ5頭'}</b>${R.watch ? '' : `（${tag(E(R.sel))}が${esc(R.res.cow)}）`}をくわしく見て、順位を予想してみましょう。</div>
+    <div class="card small">${asset('show-truck') ? `<span style="float:right;width:84px;margin:0 0 4px 8px">${pic('show-truck', '', 'sbj', '')}</span>会場に着きました。` : ''}出品者が手綱で牛を引いて、リングの中をゆっくり歩き、決まった位置で止まって審査を待ちます。審査員は、歩く姿と立ち姿を見くらべて順位を決めます。<br>全${R.n}頭のうち、<b>${R.noVideo ? `ゼッケン${R.ents.map(e => e.no).join('・')}の5頭` : '上にならんだ5頭'}</b>${R.watch ? '' : `（${tag(E(R.sel))}が${esc(R.res.cow)}）`}をくわしく見て、順位を予想してみましょう。</div>
     <button class="btn pri block big-btn" id="nx">🔍 出品牛をくわしく見る</button>`;
     const rv = $('rv'); if (rv) { rv.onerror = () => { R.noVideo = true; showStage(); }; const pr = still0 ? null : rv.play(); if (pr && pr.catch) pr.catch(() => {}); }
     const ring = $('ring'); const cows = [...ring.querySelectorAll('.rcow')]; const t0 = performance.now();
