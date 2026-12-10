@@ -711,7 +711,7 @@ function giveItems(items) { Object.entries(items).forEach(([k, n]) => { f.items[
 function failN(key) { return (f.fails || {})[key] || 0; }
 function failWhy(key, count = true) { if (KIDS) return true; f.fails = f.fails || {}; if (count) f.fails[key] = (f.fails[key] || 0) + 1; return (f.fails[key] || 0) >= 3; }
 /* 集乳車：お世話のあとに毎回来て、今日の出荷乳量を見せる（評価は大人用だけ） */
-function truckTier() { const n = all().length; return n <= 10 ? 0 : n <= 30 ? 1 : 2; }
+function truckTier() { const n = all().length; return n <= 8 ? 0 : n <= 16 ? 1 : 2; }   // 飼える上限は大型フリーストール20頭＋法人の従業員3人×2頭＝26頭
 function truckKey() { return ['milk-truck', 'milk-truck-m', 'milk-truck-l'].slice(0, truckTier() + 1).reverse().find(k => asset(k)) || 'milk-truck'; }
 function truckCard(milkSum, mk, r) {
   const tier = truckTier(); const m = mon(fToday());
