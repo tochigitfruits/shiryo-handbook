@@ -550,10 +550,27 @@ R = [("cat-rakuno", "分野バッジ 酪農・乳牛", "a round badge with a mil
      ("cat-tokei", "分野バッジ 統計", "a round badge with a simple bar chart and a cow silhouette emblem (no numbers)"),
      ("cat-hourei", "分野バッジ 法令", "a round badge with a balance scale emblem"),
      ("cat-chiiki", "分野バッジ 農地・道路・近所", "a round badge with a small farmhouse, a road and a field emblem")]
-for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R):
+# S 補助金・預託・満床・肉質診断（追加）
+S = [("advisor-stop", "普及指導員（待ったをかける）", "a friendly but concerned Japanese agricultural extension advisor in a green work jacket and cap, holding one open palm forward in a gentle 'please wait' gesture, a clipboard tucked under the other arm, standing in front of a small dairy barn"),
+     ("calf-hold", "満床で入れない子牛", "a newborn Holstein calf with black-and-white patches standing outside the door of a small barn that is completely full of cows peeking out, the calf tilting its head, a small question mark floating above"),
+     ("calf-sold", "子牛を市場へ", "a small livestock truck carrying one Holstein calf with black-and-white patches, the calf looking back from the truck bed, a farmer waving goodbye"),
+     ("sub-survey", "要望調査", "a paper survey sheet with empty checkboxes on a wooden desk, a hand raised next to it, a small barn drawing on the sheet (no letters, use simple lines for text)"),
+     ("sub-apply", "補助金の申請書", "a neat stack of application papers with a pen and a round red name seal on a desk, a small calculator beside it (no letters, use simple lines for text)"),
+     ("sub-review", "審査中", "two Japanese office staff in plain shirts carefully checking a document with a magnifying glass at a desk, a wall clock behind them (no letters)"),
+     ("sub-grant", "交付決定", "a happy dairy farmer holding up an official notice paper with a big red circle mark, small sparkles around, a new barn in the background (no letters)"),
+     ("sub-reject", "不採択", "a dairy farmer looking down at a returned document with a blue cross mark, a small rain cloud above, gentle and not too sad (no letters)"),
+     ("sub-penalty", "要望のペナルティ", "a document with a yellow warning triangle card clipped to it and a small hourglass beside it on a desk (no letters)"),
+     ("sub-report", "実績報告", "a farmer taking a photo of a newly installed barn machine with a small camera, a report sheet on a clipboard in the other hand (no letters)"),
+     ("pasture-send", "公共牧場へ預ける", "a livestock truck carrying two young Holstein heifers with black-and-white patches driving up a winding road toward a green highland pasture with a wooden gate"),
+     ("pasture-life", "公共牧場の放牧", "several young Holstein heifers with black-and-white patches grazing on a wide green highland pasture with mountains behind and a wooden fence, a herdsman watching from afar"),
+     ("pasture-home", "預託から帰る", "a well-grown Holstein heifer with black-and-white patches stepping down a ramp from a livestock truck in front of the home barn, a farmer welcoming her with open arms"),
+     ("echo-scan", "肉質の超音波診断", "two Japanese technicians in blue coveralls examining a Japanese Black beef steer standing in a stall: one holds a small handheld probe on the steer's side just behind the shoulder, the other watches a simple grey monitor on a cart (no logos, no letters, the screen shows only abstract grey speckles)"),
+     ("kentei-adv", "牛群検定 上級バッジ", "a round gold badge with a milk-recording sheet, a pencil and a small crown emblem (no letters, no numbers)"),
+     ("show-handler", "出品者と牛", "a Japanese dairy exhibitor in plain all-white work coveralls and a white cap leading a groomed Holstein cow with black-and-white patches by a short halter rope, both standing proudly")]
+for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S):
     for k, ja, en in grp:
         add(k, ja, en)
 
 GROUPS = [("A 主役の牛の状態", 20), ("B 手当て・死亡・人物", len(B)), ("C 毎日のお世話", len(C)), ("D 体型・状態の違い", len(D)),
           ("E しぐさ", len(E)), ("F 群・品種・繁殖", len(F)), ("G 共進会", len(G)), ("H 施設", len(H)), ("I 圃場・飼料", len(I)),
-          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R))]
+          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S))]

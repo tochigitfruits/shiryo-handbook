@@ -2734,7 +2734,7 @@ function holdCard() {
   const L = holds(); if (!L.length) return ''; const room = all().length < cap(); const pasOk = holdPasOk();
   return L.map(h => { const c = h.cow; const offs = pasOffers(c); const price = holdPrice(c); const n = Math.max(1, h.due - f.careDays);
     const lpOk = o => f.lp >= o.cost && !f.debt;
-    return `<div class="card evcard evtop bad" data-hold="${c.id}"><b>🐮 ${h.why === 'birth' ? `子牛の${esc(c.name)}が生まれました` : `${esc(c.name || '牛')}が帰ってきました`}。牛舎がいっぱいです</b>
+    return `<div class="card evcard evtop bad" data-hold="${c.id}">${asset('calf-hold') ? `<span style="float:right;width:84px;margin:0 0 4px 8px">${pic('calf-hold', '', 'sbj', '')}</span>` : ''}<b>🐮 ${h.why === 'birth' ? `子牛の${esc(c.name)}が生まれました` : `${esc(c.name || '牛')}が帰ってきました`}。牛舎がいっぱいです</b>
     <div class="small">${KIDS ? `牛舎に入れません（${all().length}/${cap()}頭）。決めないと、お世話を${n}回したときに市場に売ります。` : `牛舎に空きがありません（${all().length}/${cap()}頭）。行き先を決めてください。決めないと、お世話を${n}回終えたときに市場へ出荷します。`}</div>
     <div class="row" style="margin-top:6px">${room ? `<button class="btn pri" data-hin="${c.id}">牛舎に入れる</button>` : ''}${pasOk ? offs.map(o => `<button class="btn" data-hpas="${c.id}:${o.p.id}" ${lpOk(o) ? '' : 'disabled'}>公共牧場に預ける：${esc(o.p.name)}（${o.cost}LP）</button>`).join('') : ''}<button class="btn" data-hsell="${c.id}">売る（+${price}LP）</button></div>
     ${pasOk && !offs.length ? `<div class="small muted">今、${c.age < F.pasture.minAge ? '生まれたばかりの子牛を' : 'この牛を'}受け入れている公共牧場はありません。</div>` : ''}${pasOk && offs.length && !offs.some(lpOk) ? `<div class="small muted">${f.debt ? 'つけがある間は預けられません。' : '預託料のLPが足りません。'}</div>` : ''}</div>`; }).join('');
@@ -2911,7 +2911,7 @@ function viewSubsidy() {
     return `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(x.img, x.emoji, 'spr md', x.label)}<div style="flex:1"><b>${esc(x.label)}</b><div class="small">${x.cost.toLocaleString()}LP → 補助 ${Math.round(x.cost * K.rate).toLocaleString()}LP（${k === 'cluster' ? '1/2' : '1/3'}）${inReq ? ' <span class="badge b-ok">要望済み</span>' : ''}</div>${why ? `<div class="small muted">${why}</div>` : ''}</div><button class="btn ${why ? '' : 'pri'}" data-ap="${x.id}" ${why ? 'disabled' : ''} style="white-space:nowrap">申請</button></div>`; };
   V().innerHTML = back() + `<h2>📝 補助金</h2>
   <div class="card small">設備の導入に、補助金を使えます。${esc(calLabel())}（${fyL(fy)}・年度は4月〜翌3月）<br>国の事業 ${bud('cluster')}　県・市町の事業 ${bud('local')}${banned ? '<br><b style="color:var(--red)">成果目標が未達だったため、改善指導中です</b>' : ''}${noReq ? '<br><b style="color:var(--red)" id="subpen">⚠️ 要望を出して申請しないことが続いたため、今年度の要望調査には出せません（申請も採択されにくくなっています）</b>' : down ? `<br><b style="color:var(--red)" id="subpen">⚠️ 前年度に要望を出した設備を申請しなかったため、今年度の申請は採択されにくくなっています${s.strike ? '（次も続くと、要望調査に出せなくなります）' : ''}</b>` : ''}</div>
-  ${adv ? `<div class="card" id="advcard" style="border-color:var(--red)"><b>🧑‍🌾 ${esc(C2.title)}</b><p class="small">${esc(C2.lead)}</p>
+  ${adv ? `<div class="card" id="advcard" style="border-color:var(--red)">${asset('advisor-stop') ? `<span style="float:right;width:84px;margin:0 0 4px 8px">${pic('advisor-stop', '', 'sbj', '普及指導員')}</span>` : ''}<b>🧑‍🌾 ${esc(C2.title)}</b><p class="small">${esc(C2.lead)}</p>
     <div class="small">${adv.ids.map(id => `<div>・<b>${esc(shopLabel(id))}</b>：${(adv.why[id] || []).map(esc).join('、')}</div>`).join('')}</div>
     <p class="small">あとお世話を${advLeft + 1}回終えるまでに取り下げれば、不利にはなりません。</p>
     <div class="row"><button class="btn pri" id="advoff">要望を取り下げる</button><button class="btn" id="advkeep">このまま出す</button></div></div>` : ''}
