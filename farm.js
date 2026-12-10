@@ -79,7 +79,7 @@ function fill() {
   f.loans = f.loans || [];
   f.ev.child = f.ev.child || { path: null, joined: false };
   f.honors = f.honors || {};
-  f.items = f.items || {};
+  f.items = f.items || {}; f.tools = f.tools || {}; f.mt = f.mt || {};
   f.away = f.away || []; f.memos = f.memos || {}; f.outbox = f.outbox || [];
   if (f.partners && f.partners.length) {      // カード時代の提携牧場 → 初回同期でオンラインの申し込みに（メモは引き継ぐ）
     f.partners.forEach(p => { if (p.memo && !f.memos[p.id]) f.memos[p.id] = p.memo; });
@@ -339,7 +339,7 @@ function view(h) {
   const sub = h[1] || '';
   if (f.dead && sub !== 'rec' && sub !== 'set' && sub !== 'move') return viewDead();
   const map = { honors: viewHonors, care: viewCare, treat: viewTreat, herd: viewHerd, cow: () => viewCowDetail(h[2]), breed: () => viewBreed(h[2]), shop: viewShop, field: () => viewField(h[2]), show: viewShow, swap: () => viewSwap(h[2], h[3]), gift: () => viewGift(h[2]),
-    report: viewReport, zukan: viewZukan, event: viewEvent, feed: viewFeed, corp: viewCorp, map: viewMap, move: viewMove, items: viewItems, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc };
+    maint: viewMaint, report: viewReport, zukan: viewZukan, event: viewEvent, feed: viewFeed, corp: viewCorp, map: viewMap, move: viewMove, items: viewItems, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc };
   (map[sub] || viewHome)();
 }
 const back = (href = '#farm', label = '農場へ') => `<a class="back" href="${href}">← ${label}</a>`;
@@ -417,6 +417,7 @@ function viewHome() {
     ${KIDS ? '' : `<a class="tile s" href="#farm/breed/herd"><b>🧬 種雄牛</b><span>交配と血統</span></a>
     <a class="tile s" href="#farm/feed"><b>🛒 飼料</b><span>${f.feedMode === 'manual' ? '自分で選ぶ' : '自動で購入'}</span></a>`}
     <a class="tile s" href="#farm/shop"><b>🏗️ 設備</b><span>買い物・拡張</span></a>
+    <a class="tile s" href="#farm/maint"><b>🔧 保守・修理</b><span>${(n => n ? `<b style="color:var(--red)">故障 ${n}件</b>` : '点検・修理')(Object.values(f.mt).filter(x => x.down).length)}</span></a>
     <a class="tile s" href="#farm/show"><b>🏆 共進会</b><span>${showOpen ? '<b style="color:var(--red)">開催中</b>' : '次回 ' + nextShow()}</span></a>
     ${(() => { const tt = tileText(); return `<a class="tile s" href="#farm/swap/p"><b>🤝 提携する</b><span id="tP">${tt.tP}</span></a>
     <a class="tile s" href="#farm/swap/lend"><b>🚚 預託放牧</b><span id="tL">${tt.tL}</span></a>
@@ -616,7 +617,7 @@ function finishCare() {
   if (f.cow.bcs >= 4.0 && !f.ail) { setAil('overfat', 1); log.push(`${f.cow.name}が太りすぎています（過肥）。手当てが必要です`); }
   else if ((f.stock.roughQ || 1) < 0.35 && rnd() < 0.3 && !f.ail) { setAil('spoiled', 1); log.push('品質の悪い粗飼料で食い止まりが起きました'); }
   f.lastDay = t; f.careDays++; f.cal.d += F.time.farmDays; f.xp += 2; careMark();
-  eventTick(log);
+  mtTick(log); eventTick(log);
   f.today = Object.assign(f.today, { d: t, happy: t, sum: milkSum > 0 ? `乳量 合計${r1(milkSum)}kg/日` : '' });
   monthRoll(); missionCheck(log);
   if (care.estrus && (care.signOK || f.fac.sensor) && canBreed(f.cow)) {
@@ -633,6 +634,55 @@ function finishCare() {
   <div class="row">${KIDS ? '<a class="btn pri" href="#farm/games">🎮 ゲームでポイントをかせぐ</a>' : '<a class="btn pri" href="#learn">クイズで学習ポイントを稼ぐ</a>'}<a class="btn" href="#farm">農場へ</a></div>`;
   void r; window.scrollTo(0, 0);
 }
+/* ---------- 保守点検と修理：点検しないと故障が増え、故障のたびに寿命が縮む。業者は時期で混み、年末年始は休み ---------- */
+const MT = { fan: 'cool', mist: 'cool', tunnel: 'cool', mixer: 'feed', autofeeder: 'feed', 'calf-feeder': 'feed', 'cow-brush': 'feed', 'robot-rake': 'feed', parlor: 'milk', robot: 'milk', 'robot-gift': 'milk',
+  sensor: 'elec', solar: 'elec', biogas: 'plant', 'compost-plant': 'plant', tractor: 'field', 'harvest-set': 'field', harvester: 'field', 'auto-tractor': 'field', 'field-rake': 'field', drone: 'field' };
+function mtRate(cat, m) { return cat === 'cool' ? (m >= 6 && m <= 9 ? 3.0 : 0.3) : cat === 'field' ? ([4, 5, 6, 8, 9, 10].includes(m) ? 2.0 : 0.4) : { milk: 1.6, feed: 1.4, elec: 0.8, plant: 1.2 }[cat]; }
+function mtLabel(id) { return (F.shop.find(x => x.id === id) || {}).label || id; }
+function mtQuote(id, kind) {
+  const s = F.shop.find(x => x.id === id) || {}; const price = s.cost || 1500; const cat = MT[id]; const t = fToday(); const m = mon(t); const md = t.slice(5);
+  let mult = 1, wait = 1; const notes = [];
+  if (cat === 'cool') { if (m === 7 || m === 8) { mult = 1.5; wait = 4; } else if (m === 6 || m === 9) { mult = 1.2; wait = 2; } else if (m >= 11 || m <= 3) mult = 0.8; }
+  if (cat === 'field') { if ([5, 6, 9, 10].includes(m)) { mult = 1.3; wait = 3; } else if (m === 12 || m <= 2) mult = 0.8; }
+  if (mult > 1) notes.push('繁忙期のため、割増料金・順番待ちです'); if (mult < 1) notes.push('閑散期の料金です');
+  if (md >= '12-28' || md <= '01-04') { const y = Number(t.slice(0, 4)) + (md >= '12-28' ? 1 : 0); wait += Math.max(1, Math.ceil(SH.daysBetween(t, `${y}-01-05`) / F.time.farmDays)); notes.push('年末年始は業者が休みのため、年明けの対応になります'); }
+  const base = kind === 'fix' ? Math.max(10, price * 0.15) : Math.max(3, price * 0.03);
+  return { cost: Math.round(base * mult), wait, notes };
+}
+function mtTick(log) {
+  const m = mon(fToday());
+  Object.keys(f.mt).forEach(id => { const st = f.mt[id]; if (st.job && st.job.due <= f.careDays) {
+    if (st.job.kind === 'fix') { f.fac[id] = st.down || today(); st.down = null; st.w = 20; log.push(`🔧 ${mtLabel(id)}の修理が終わり、また使えるようになりました`); }
+    else { st.w = 0; st.svc = f.careDays; log.push(`🔧 ${mtLabel(id)}の保守点検が終わりました`); }
+    st.job = null; } });
+  Object.keys(MT).forEach(id => { if (!f.fac[id]) return; const st = f.mt[id] = f.mt[id] || { w: 0, life: 100 };
+    st.w += mtRate(MT[id], m);
+    if (!(st.w >= 110 || (st.w > 60 && rnd() < (st.w - 60) / 40 * 0.1))) return;
+    st.down = f.fac[id]; delete f.fac[id]; st.life -= 25; if (st.job) st.job = null; const why = failWhy('mt');
+    if (st.life <= 0) { delete f.mt[id]; log.push(`⚠️ ${mtLabel(id)}が壊れました。傷みがひどく、もう修理できません（買い直しになります）。${why ? '点検をしないまま故障をくり返すと、寿命が大きく縮みます。' : ''}`); return; }
+    log.push(`⚠️ ${mtLabel(id)}が故障して、使えなくなりました。${why ? '保守点検をしないまま使い続けたためです。定期的な点検で、故障と寿命の縮みを防げます。' : ''}`); });
+}
+function viewMaint() {
+  const ids = Object.keys(MT).filter(id => f.fac[id] || (f.mt[id] && f.mt[id].down));
+  const row = id => { const st = f.mt[id] || { w: 0, life: 100 }; const s = F.shop.find(x => x.id === id) || {}; const down = !!st.down;
+    const q = mtQuote(id, down ? 'fix' : 'svc'); const job = st.job;
+    return `<div class="card row" style="align-items:center;flex-wrap:nowrap;${down ? 'border-color:var(--red)' : ''}">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b>${down ? ' <span class="badge b-prop">故障中</span>' : ''}
+      <div class="small muted">${down ? '使えません' : `前回の点検：${st.svc != null ? `お世話${f.careDays - st.svc}日前` : 'まだ一度もしていません'}`}${KIDS && !down ? `・調子：${st.w < 35 ? '😊 よい' : st.w < 60 ? '🙂 そろそろ点検' : '😟 あぶない'}` : ''}</div>
+      ${job ? `<div class="small">業者に依頼中（あとお世話${Math.max(1, job.due - f.careDays)}日）</div>` : `<div class="small">見積もり：<b>${q.cost}LP</b>・お世話${q.wait}日後${q.notes.length ? `<br><span style="color:var(--amber)">${q.notes.join('。')}</span>` : ''}</div>`}</div>
+      ${job ? '' : `<button class="btn ${down ? 'pri' : ''}" data-mt="${id}" data-k="${down ? 'fix' : 'svc'}" ${f.lp >= q.cost ? '' : 'disabled'}>${down ? '修理を頼む' : '点検を頼む'}</button>`}</div>`; };
+  const downs = ids.filter(id => f.mt[id] && f.mt[id].down), oks = ids.filter(id => !downs.includes(id));
+  V().innerHTML = back() + `<h2>🔧 保守・修理</h2><p class="small">機械や設備の点検と修理を、業者に頼みます。料金と待ち日数は、頼む時期によって変わります。</p>
+  ${downs.length ? `<h3>故障中</h3>${downs.map(row).join('')}` : ''}${oks.length ? `<h3>使っている設備</h3>${oks.map(row).join('')}` : ''}${ids.length ? '' : '<div class="card muted">点検が必要な機械や設備は、まだありません。</div>'}
+  <p class="muted small">ゲーム設定の目安です。</p>`;
+  V().querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { const id = b.dataset.mt, kind = b.dataset.k; const q = mtQuote(id, kind); const st = f.mt[id] = f.mt[id] || { w: 0, life: 100 };
+    spendF(q.cost, '保守・修理'); st.job = { kind, due: f.careDays + q.wait }; A.save(); keep(viewMaint); });
+}
+/* できごとのお礼・副賞（非売品）。できごとに関係のある物を、重みに合わせて */
+const EV_REWARD = { 'school-letter': { items: { 'thanks-letter': 1 } }, 'thanks-festival': { items: { 'helper-ticket': 1 } }, 'newfarmer-thanks': { items: { 'helper-ticket': 2 } }, 'student-thanks': { items: { 'helper-ticket': 1, 'field-tip': 1 } },
+  'vet-visit': { items: { 'vet-call': 1 } }, 'compost-swap': { items: { 'field-tip': 1 } }, 'helper-day': { items: { 'field-tip': 1 } }, 'furusato-thanks': { items: { 'feed-guard': 1 } }, tv: { items: { 'family-ticket': 1 }, p: 0.5 },
+  nogyoshi: { items: { 'ai-program': 2 } }, 'genki-shorei': { items: { 'field-tip': 2 } }, 'genki-sho': { items: { insurance: 1, 'feed-guard': 1 } }, 'award-tochigi': { items: { insurance: 2, 'welfare-pack': 1 } }, emperor: { items: { 'life-saver': 1, 'golden-brush': 2, 'show-pro': 2 } },
+  'mini-vet-round': { items: { 'vet-call': 1 }, p: 0.25 }, 'mini-ai-talk': { items: { 'ai-program': 1 }, p: 0.2 }, 'mini-trimmer': { items: { 'golden-brush': 1 }, p: 0.15 }, 'mini-visitor': { items: { 'helper-ticket': 1 }, p: 0.2 }, 'mini-kouhou': { items: { 'thanks-letter': 1 }, p: 0.3 } };
+function giveItems(items) { Object.entries(items).forEach(([k, n]) => { f.items[k] = (f.items[k] || 0) + n; }); return Object.entries(items).map(([k, n]) => `${itemDef(k).label}${n > 1 ? `×${n}` : ''}`).join('、'); }
 /* 失敗から学ぶ（大人用）：同じ失敗が3回目になってから、原因を伝える。2回目まではできごとだけ */
 function failN(key) { return (f.fails || {})[key] || 0; }
 function failWhy(key, count = true) { if (KIDS) return true; f.fails = f.fails || {}; if (count) f.fails[key] = (f.fails[key] || 0) + 1; return (f.fails[key] || 0) >= 3; }
@@ -892,13 +942,15 @@ function eventTick(log) {
   if (ev.pending) return;
   const due = ev.queue.findIndex(q => q.at <= f.careDays);
   if (due >= 0) { const q = ev.queue.splice(due, 1)[0]; ev.pending = { id: q.id, d: today() }; log.push('📣 牧場にできごとがありました。農場の画面で確認してください'); return; }
-  if (f.careDays < E.startAfter || f.careDays - ev.last < E.minGap || f.ail) return;
-  if (rnd() >= E.p) return;
-  const small = rnd() < (E.mini || 0);
-  const list = F.events.filter(e => (e.type === 'mini') === small).map(e => [e, evWeight(e)]).filter(([, w]) => w > 0);
+  // 始めたばかりは小さなできごとを多めに：最初の3日は毎日、その後1週間は2日に1回、あとは週2回ほど
+  const d = f.careDays; const intro = d <= 3 ? 1 : d <= 10 ? 2 : 0;
+  if (intro) { if (d - ev.last < intro) return; }
+  else { if (d < E.startAfter || d - ev.last < E.minGap || f.ail) return; if (rnd() >= E.p) return; }
+  const small = intro ? true : rnd() < (E.mini || 0); ev.seen = ev.seen || [];
+  const list = F.events.filter(e => (e.type === 'mini') === small).map(e => [e, evWeight(e) * (ev.seen.includes(e.id) ? 1 : 3)]).filter(([, w]) => w > 0);
   const tot = list.reduce((a, [, w]) => a + w, 0); if (!tot) return;
   let r = rnd() * tot; const pick = list.find(([, w]) => (r -= w) < 0) || list[0];
-  ev.pending = { id: pick[0].id, d: today() }; ev.last = f.careDays;
+  ev.pending = { id: pick[0].id, d: today() }; ev.last = f.careDays; if (!ev.seen.includes(pick[0].id)) ev.seen.push(pick[0].id);
   log.push('📣 牧場にできごとがありました。農場の画面で確認してください');
 }
 function applyEff(eff, k = 1) {
@@ -929,6 +981,7 @@ function gwLabel() { const g = f.ev.gw; return g >= 75 ? 'とても厚い' : g >
 function finishFor(e, head) {
   return (k, extra, effOverride) => {
     const out = applyEff(effOverride || e.eff, k);
+    const rw = EV_REWARD[e.id]; if (rw && (!rw.p || rnd() < rw.p)) out.push(`🎁 お礼に「${giveItems(rw.items)}」をもらいました（非売品）`);
     if (e.once) f.ev.done.push(e.id);
     if (e.id === 'nogyoshi') f.honors.nogyoshi = today();
     if (e.id === 'award-tochigi') f.honors.award = today();
@@ -1327,7 +1380,7 @@ function viewShop() {
   ${KIDS ? '' : '<!--'}<div class="card small"><b>規模と設備</b>：頭数が増えると、それに見合う設備が必要になります（堆肥の保管・搾乳・給餌・暑熱）。${iss.length ? `<br><span style="color:var(--red)">今足りないもの：${iss.map(r => esc(r.label)).join('、')}</span>` : '<br>今の規模に必要な設備はそろっています。'}<br><span class="muted">頭数の目安：10頭で堆肥舎（家畜排せつ物法）、搾乳牛6頭でパーラー、10頭でTMRミキサー、8頭で送風機、20頭で堆肥化施設</span></div>${KIDS ? '' : '-->'}<p class="small">💰 ${lpStr(f.lp)}${f.debt ? `（つけ ${lpStr(f.debt)}。返済が先です）` : ''}・牧場Lv${lv}</p>
   ${(() => { let lastGrp = null; return F.shop.filter(s => !s.gift || (s.kind === 'fac' && f.fac[s.id])).map(s => {
     if (s.gift) return `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}</div></div><span class="badge b-ok">非売品</span></div>`;
-    const owned = s.multi ? (f.fields.length - 1) >= s.multi : !!f.fac[s.id];
+    const isDown = !!(f.mt[s.id] && f.mt[s.id].down); const owned = isDown || (s.tool ? (f.tools[s.id] || 0) > 0 : s.multi ? (f.fields.length - 1) >= s.multi : !!f.fac[s.id]);
     const cost = shopCost(s);
     const reqOk = lv >= s.lv && (!s.req || f.fac[s.req]);
     const can = !owned && reqOk && f.lp >= cost && !f.debt;
@@ -1335,20 +1388,20 @@ function viewShop() {
     const head = s.grp !== lastGrp ? `<h3>${esc(s.grp || 'その他')}</h3>` : ''; lastGrp = s.grp;
     const needed = KIDS && scaleIssues().some(r => r.needAny[0] === s.id) && !owned;
     return head + `<div class="card row" style="align-items:center;flex-wrap:nowrap;${reqOk || owned ? '' : 'opacity:.55'}">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}</div>${needed ? '<div class="small" style="color:var(--red)">⚠️ 今の規模では必要な設備です</div>' : ''}<div class="small"><b>${cost.toLocaleString()}LP</b>・牧場Lv${s.lv}〜${s.req ? `・要「${esc(F.shop.find(x => x.id === s.req).label)}」` : ''}</div></div>
-    <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ${can ? 'pri' : ''}" data-b="${s.id}" ${can ? '' : 'disabled'}>${owned ? '導入済み' : '導入'}</button>${loan && !can ? `<button class="btn" data-loan="${s.id}">融資で導入</button>` : ''}</div></div>`;
+    <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ${can ? 'pri' : ''}" data-b="${s.id}" ${can ? '' : 'disabled'}>${isDown ? '故障中' : owned ? (s.tool ? '所持' : '導入済み') : s.tool ? '購入' : '導入'}</button>${loan && !can ? `<button class="btn" data-loan="${s.id}">融資で導入</button>` : ''}</div></div>`;
   }).join(''); })()}`;
   V().querySelectorAll('[data-loan]').forEach(b => b.onclick = () => {
     const s = F.shop.find(x => x.id === b.dataset.loan); const cost = shopCost(s);
     const down = Math.ceil(cost * 0.1); const rest = cost - down; const monthly = Math.ceil(rest * (1 + F.corp.loanRate) / F.corp.loanMonths);
     if (!confirm(`${s.label}を融資で導入します。\n頭金 ${down}LP、残りは毎月 ${monthly}LP × ${F.corp.loanMonths}か月で返済します。`)) return;
     spend(down, '設備'); f.loans.push({ id: s.id, label: s.label, monthly, left: F.corp.loanMonths });
-    if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else f.fac[s.id] = today();
+    if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else if (s.tool) f.tools[s.id] = s.dur; else { f.fac[s.id] = today(); if (MT[s.id]) f.mt[s.id] = { w: 0, life: 100 }; }
     f.msg.push(`${s.label}を融資で導入しました（毎月${monthly}LPを返済）`); A.save(); keep(viewShop);
   });
   V().querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
     const s = F.shop.find(x => x.id === b.dataset.b);
     spend(shopCost(s), '設備');
-    if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else f.fac[s.id] = today();
+    if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else if (s.tool) f.tools[s.id] = s.dur; else { f.fac[s.id] = today(); if (MT[s.id]) f.mt[s.id] = { w: 0, life: 100 }; }
     f.msg.push(`${s.label}を導入しました`); A.save(); keep(viewShop);
   });
 }
@@ -1558,20 +1611,30 @@ const PREP_ACTS = [
 function prepActs() { return PREP_ACTS.filter(a => !(KIDS && a.adult)); }
 /* 仕上げの点（−20〜+19）。順番・やりすぎ・やらない方がいいことで変わる */
 function prepScore(acts) {
-  let pt = 0; const n = {}; const flags = {};
+  let pt = 0; const n = {}; const flags = {}; const T = k => (f.tools[k] || 0) > 0;
+  const mB = T('tool-brush') ? 1.3 : 1, mC = T('tool-clipper') ? 1.3 : 1, mT = T('tool-blower') ? 1.3 : 1;
   acts.forEach(a => { const c = n[a.k] = (n[a.k] || 0) + 1; const acc = a.acc == null ? 1 : a.acc;
-    if (a.k === 'wash') { if (c === 1) pt += 4 * acc; else { pt -= 3; flags.over = 1; } if (acc < 0.6) flags.rough = 1; }
-    else if (a.k === 'clip') { if (c === 1) pt += 5 * acc * (n.wash ? 1 : 0.5); else { pt -= 4; flags.over = 1; } if (!n.wash) flags.order = 1; if (acc < 0.6) flags.clip = 1; }
-    else if (a.k === 'top') { if (c === 1) pt += 4 * acc * (n.clip ? 1 : 0.6); else { pt -= 2; flags.over = 1; } if (acc < 0.6) flags.top = 1; }
-    else if (a.k === 'brush') { if (c === 1) pt += 3 * acc; else if (c >= 3) { pt -= 1; flags.over = 1; } if (acc < 0.5) flags.rough = 1; }
-    else if (a.k === 'lead') { if (c === 1) pt += 2; else { pt -= 2; flags.tired = 1; } }
+    if (a.k === 'wash') { if (c === 1) pt += 4 * acc * (T('tool-brush') ? 1.15 : 1); else { pt -= 3; flags.over = 1; } if (acc < 0.6) flags.rough = 1; }
+    else if (a.k === 'clip') { if (c === 1) pt += 5 * acc * mC * (n.wash ? 1 : 0.5); else { pt -= 4; flags.over = 1; } if (!n.wash) flags.order = 1; if (acc < 0.6) flags.clip = 1; }
+    else if (a.k === 'top') { if (c === 1) pt += 4 * acc * mT * (n.clip ? 1 : 0.6); else { pt -= 2; flags.over = 1; } if (acc < 0.6) flags.top = 1; }
+    else if (a.k === 'brush') { if (c === 1) pt += 3 * acc * mB; else if (c >= 3) { pt -= 1; flags.over = 1; } if (acc < 0.5) flags.rough = 1; }
+    else if (a.k === 'lead') { if (c === 1) pt += 2 + (T('tool-halter') ? 1 : 0); else { pt -= 2; flags.tired = 1; } }
     else if (a.k === 'fill') { if (c > 1) { pt -= 3; flags.belly = 1; } else if (a.lv === 1) pt += 3; else if (a.lv === 0) pt += 1; else { pt -= 3; flags.belly = 1; } }
     else if (a.k === 'spray') { if (c === 1) pt += 1; else { pt -= 3; flags.over = 1; } }
     else if (a.k === 'trim') { pt -= 5; flags.gait = 1; }
     else if (a.k === 'conc') { pt -= 4; flags.belly = 1; } });
   if (acts.length > 6) { pt -= (acts.length - 6) * 2; flags.tired = 1; }
   if (!n.wash || !n.clip || !n.top) flags.miss = 1;
-  return { pt: clamp(pt, -20, 19), flags };
+  return { pt: clamp(pt, -20, 24), flags };
+}
+/* 道具の消耗：使った回数と使い方で傷み、壊れたら買い直し */
+function prepWear(acts) {
+  const n = k => acts.filter(a => a.k === k).length; const firstClip = acts.findIndex(a => a.k === 'clip'); const dirty = firstClip >= 0 && !acts.slice(0, firstClip).some(a => a.k === 'wash');
+  const ub = n('wash') + n('brush');
+  const wear = { 'tool-brush': ub + Math.max(0, ub - 2), 'tool-clipper': n('clip') + (dirty ? 2 : 0) + (n('clip') > 1 ? 1 : 0), 'tool-blower': n('top'), 'tool-halter': n('lead') };
+  const why = { 'tool-brush': '1回の仕上げで何度も使うと、毛が早くへたります。', 'tool-clipper': '洗わずに刈ると、汚れで刃が早く傷みます。重ね刈りも消耗を早めます。', 'tool-blower': '使った回数ぶんの寿命です。', 'tool-halter': '使った回数ぶんの寿命です。' };
+  Object.keys(wear).forEach(id => { if (!(f.tools[id] > 0) || !wear[id]) return; f.tools[id] -= wear[id];
+    if (f.tools[id] <= 0) { delete f.tools[id]; f.msg.push(`🔧 ${mtLabel(id)}が壊れました。次に使うには買い直しが必要です。${failWhy(id) ? why[id] : ''}`); } });
 }
 function prepJudge(k, strokes, sc) {   // なぞった線の出来ばえ（0〜1）。画面には出さない
   const inv = p => [160 + (p[0] - 160) / sc, 212 + (p[1] - 212) / sc];
@@ -1665,7 +1728,7 @@ function runShow(c, L) {
   spendF(L.fee, '共進会');
   const g = genScore(c); const mg = mgmtScore(c);
   const recent = Math.min(7, f.careLog.filter(d => SH.daysBetween(d, today()) <= 7).length);
-  const pro = useItem('show-pro'); const ps = prepScore(prep.acts || []);
+  const pro = useItem('show-pro'); const ps = prepScore(prep.acts || []); prepWear(prep.acts || []);
   const day = clamp(60 + recent * 3 + ps.pt + (pro ? 12 : 0), 0, 100); const nPrep = day >= 85 ? 3 : day >= 72 ? 2 : day >= 62 ? 1 : 0;
   const score = Math.round((g * 0.5 + mg.v * 0.3 + day * 0.2) * 10) / 10;
   const farms = A.shuffle(SHOW_FARMS.slice());
@@ -1685,6 +1748,8 @@ function runShow(c, L) {
   const cm = (p <= 1 ? '堂々とした出品でした。' : '') + weak.slice(0, 3).join('。') + '。';
   f.shows.push({ key: showKey(), lv: L.label, cls: c.parity ? '経産の部' : '未経産の部', cow: c.name, p, rank, n, score, cm });
   earnF(F.show.prizeLp[p], '共進会');
+  let giftTx = ''; { const gi = [{ 'sexed-free': 1, 'show-pro': 1 }, { 'sexed-free': 1 }, { 'show-pro': 1 }, { 'golden-brush': 1 }][p];
+    if (gi) giftTx = giveItems(gi); if (p === 0 && f.qual >= 1 && !f.fac['cow-brush'] && !(f.mt['cow-brush'] || {}).down) { f.fac['cow-brush'] = today(); giftTx += '、自動カウブラシ'; } }
   if (!c.prize || F.show.prizes.indexOf(c.prize) > p) c.prize = F.show.prizes[p];
   if (f.qual === 0 && p <= 2) { f.qual = 1; f.msg.push('次回から県共進会に出品できます'); }
   else if (f.qual === 1 && p <= 1) { f.qual = 2; f.msg.push('次回から全国共進会に出品できます'); }
@@ -1692,7 +1757,7 @@ function runShow(c, L) {
   const own = Object.assign(showEntrant(c, 0, nPrep + (pro ? 1 : 0)), { g, mg: mg.v, day, score });
   const idx = [...new Set([0, Math.floor((L.n - 1) / 3), Math.floor((L.n - 1) * 2 / 3), L.n - 1])];
   const ents = A.shuffle([own, ...idx.map(i => rivals[i])]); ents.forEach((e, i) => { e.no = i + 1; });
-  showRun = { step: 'parade', L: L.label, cls: c.parity ? '経産の部' : '未経産の部', n, ents, truth: ents.slice().sort((a, b) => b.score - a.score).map(e => e.no), pick: [], sel: ents.find(e => e.own).no, view: 'L', res: { p, rank, score, g, mg: mg.v, day, cm, cow: c.name } };
+  showRun = { step: 'parade', L: L.label, cls: c.parity ? '経産の部' : '未経産の部', n, ents, truth: ents.slice().sort((a, b) => b.score - a.score).map(e => e.no), pick: [], sel: ents.find(e => e.own).no, view: 'L', res: { p, rank, score, g, mg: mg.v, day, cm, cow: c.name, gift: giftTx } };
   A.save(); prep = null; showStage();
 }
 const SHOW_VIEWS = [['L', '左から'], ['F', '前から'], ['R', '右から'], ['B', '後ろから']];
@@ -1759,7 +1824,7 @@ function showStage() {
   const bonus = R.pick.length ? hits * 2 + (hits === R.ents.length ? 5 : 0) : 0;
   if (bonus && !R.paid) { earn(bonus, '審査の予想'); R.paid = true; A.save(); }
   V().innerHTML = back('#farm/show', '共進会へ') + `<h2>${esc(R.L)} 審査結果</h2>
-  <div class="card" style="text-align:center">${(k => asset(k) ? pic(k, '', 'sbres', '') : '')(r.p <= 1 ? 'show-champion' : r.p <= 3 ? 'show-photo' : 'show-sorry')}${pic(F.show.prizeImg[r.p], '🎀', 'spr lg', F.show.prizes[r.p])}<div class="big">${esc(F.show.prizes[r.p])}</div><div>${esc(r.cow)}・${r.rank}位 / ${R.n}頭・${r.score}点（+${F.show.prizeLp[r.p]}LP）</div></div>
+  <div class="card" style="text-align:center">${(k => asset(k) ? pic(k, '', 'sbres', '') : '')(r.p <= 1 ? 'show-champion' : r.p <= 3 ? 'show-photo' : 'show-sorry')}${pic(F.show.prizeImg[r.p], '🎀', 'spr lg', F.show.prizes[r.p])}<div class="big">${esc(F.show.prizes[r.p])}</div><div>${esc(r.cow)}・${r.rank}位 / ${R.n}頭・${r.score}点（+${F.show.prizeLp[r.p]}LP）</div>${r.gift ? `<div class="small" style="margin-top:4px">🎁 副賞：${esc(r.gift)}（非売品）</div>` : ''}</div>
   <div class="card small">${asset('show-judge-mic') ? `<span style="float:right;width:72px;margin:0 0 4px 8px">${pic('show-judge-mic', '', 'sbj', '')}</span>` : ''}<b>内訳</b><br>体型 ${Math.round(r.g)}・管理 ${Math.round(r.mg)}・当日の仕上げ ${Math.round(r.day)}<br><b>審査講評</b><br>${esc(r.cm)}</div>
   <h3>くわしく見た5頭の序列</h3>
   ${R.pick.length ? `<div class="card small">あなたの予想は <b>${hits}頭</b> の順位が当たりました${bonus ? `（+${bonus}LP）` : ''}。${hits === R.ents.length ? '完ぺきです。審査員と同じ目を持っています。' : hits >= 3 ? 'よく見えています。' : '講評を読んで、もう一度 絵を見くらべてみましょう。'}</div>` : ''}
@@ -2236,6 +2301,7 @@ function viewItems() {
   V().querySelectorAll('[data-use]').forEach(b => b.onclick = () => {
     const id = b.dataset.use; if (!useItem(id)) return;
     if (id === 'welfare-pack' && f.corp) { f.corp.morale = clamp(f.corp.morale + 30, 0, 100); A.toast('従業員のやる気が上がりました'); }
+    if (id === 'thanks-letter') { f.ev.fam = clamp(f.ev.fam + 8, 0, 100); f.ev.gw = clamp(f.ev.gw + 2, 0, 100); A.toast('家族みんなで読みました。家族のゆとりと地域の信頼が上がりました'); }
     if (id === 'golden-brush') { all().forEach(c => { c.coat = 100; }); A.toast('全頭の毛づやが満点になりました'); }
     A.save(); keep(viewItems);
   });
@@ -2256,7 +2322,7 @@ function viewMap() {
   const lot = id => { const s = F.shop.find(x => x.id === id); if (!s) return ''; const own = !!f.fac[id];
     return `<div class="lot ${own ? 'own' : ''}" title="${esc(s.label)}">${own ? pic(s.img, s.emoji, 'lotimg', s.label) : farmLv() >= s.lv ? '<span class="lotlock">＋<br>未設置</span>' : `<span class="lotlock">🔒<br>Lv${s.lv}</span>`}<span class="lotname">${esc(s.label)}</span></div>`; };
   const gifts = F.shop.filter(s => s.gift && s.kind === 'fac' && f.fac[s.id]);
-  const owned = F.shop.filter(s => !s.gift && !s.multi && f.fac[s.id]).length; const total = F.shop.filter(s => !s.gift && !s.multi).length;
+  const owned = F.shop.filter(s => !s.gift && !s.multi && !s.tool && f.fac[s.id]).length; const total = F.shop.filter(s => !s.gift && !s.multi && !s.tool).length;
   const herd = all().slice(0, 20).map(c => `<span class="mapcow">${cowPic(c, 'ok', 'mimg')}</span>`).join('');
   const sp = (id, cls, t) => { const it = F.shop.find(x => x.id === id); return it ? `<span class="ms ${cls || ''}" title="${esc(it.label)}">${pic(it.img, it.emoji, 'msi', it.label)}${t ? `<i>${t}</i>` : ''}</span>` : ''; };
   const raw = (key, emo, cls, label) => `<span class="ms ${cls || ''}" title="${esc(label || '')}">${pic(key, emo, 'msi', label || '')}</span>`;
