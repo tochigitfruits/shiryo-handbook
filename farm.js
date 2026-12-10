@@ -1772,7 +1772,7 @@ function runShow(c, L) {
   const idx = [...new Set([0, Math.floor((L.n - 1) / 3), Math.floor((L.n - 1) * 2 / 3), L.n - 1])];
   const ents = A.shuffle([own, ...idx.map(i => rivals[i])]); ents.forEach((e, i) => { e.no = i + 1; });
   showRun = { step: 'parade', L: L.label, cls: c.parity ? '経産の部' : '未経産の部', n, ents, truth: ents.slice().sort((a, b) => b.score - a.score).map(e => e.no), pick: [], sel: ents.find(e => e.own).no, view: 'L', res: { p, rank, score, g, mg: mg.v, day, cm, cow: c.name, gift: giftTx } };
-  A.save(); prep = null; showStage();
+  A.save(); prep = null; showStage(); window.scrollTo(0, 0);
 }
 const SHOW_VIEWS = [['L', '左から'], ['F', '前から'], ['R', '右から'], ['B', '後ろから']];
 const SHOW_TIPS = {
@@ -1795,12 +1795,16 @@ function showStage() {
   const R = showRun; const E = no => R.ents.find(e => e.no === no);
   const tag = e => `<b class="zk ${e.own ? 'own' : ''}">${e.no}</b>`;
   if (R.step === 'parade') {
+    const still0 = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
     V().innerHTML = `<h2>🏆 ${esc(R.L)} ${esc(R.cls)}</h2>
     ${asset('show-venue') ? `<div class="showban">${pic('show-venue', '', 'sbimg', '会場')}${asset(R.cls === '経産の部' ? 'show-walk' : 'show-walk-heifer') ? pic(R.cls === '経産の部' ? 'show-walk' : 'show-walk-heifer', '', 'sbwalk', '入場') : ''}</div>` : ''}
-    <div class="ring" id="ring">${pic('show-ring', '', 'ringbg', 'リング')}<span class="rjudge">${pic('judge', '🧑‍⚖️', 'rj', '審査員')}</span>
-      ${R.ents.map(e => `<span class="rcow" data-no="${e.no}">${cowSvg(e, 'L')}${tag(e)}</span>`).join('')}</div>
-    <div class="card small">${asset('show-truck') ? `<span style="float:right;width:84px;margin:0 0 4px 8px">${pic('show-truck', '', 'sbj', '')}</span>会場に着きました。` : ''}出品牛が、リングの中をゆっくり歩いています。審査員は、歩く姿と立ち姿を見くらべて順位を決めます。<br>全${R.n}頭のうち、<b>ゼッケン${R.ents.map(e => e.no).join('・')}の5頭</b>（${tag(E(R.sel))}が${esc(R.res.cow)}）をくわしく見て、順位を予想してみましょう。</div>
+    ${R.noVideo ? `<div class="ring" id="ring">${pic('show-ring', '', 'ringbg', 'リング')}<span class="rjudge">${pic('judge', '🧑‍⚖️', 'rj', '審査員')}</span>
+      ${R.ents.map(e => `<span class="rcow" data-no="${e.no}">${cowSvg(e, 'L')}${tag(e)}</span>`).join('')}</div>`
+    : `<div class="ringv" id="ring"><video id="rv" src="${BASE}img/v/show-parade.mp4" poster="${BASE}img/v/show-parade.jpg" ${still0 ? '' : 'autoplay'} loop muted playsinline webkit-playsinline preload="auto"></video></div>
+      <div class="jpick" style="pointer-events:none">${R.ents.map(e => `<span class="jp">${cowSvg(e, 'L')}${tag(e)}</span>`).join('')}</div>`}
+    <div class="card small">${asset('show-truck') ? `<span style="float:right;width:84px;margin:0 0 4px 8px">${pic('show-truck', '', 'sbj', '')}</span>会場に着きました。` : ''}出品牛が、リングの中をゆっくり歩いています。審査員は、歩く姿と立ち姿を見くらべて順位を決めます。<br>全${R.n}頭のうち、<b>${R.noVideo ? `ゼッケン${R.ents.map(e => e.no).join('・')}の5頭` : '上にならんだ5頭'}</b>（${tag(E(R.sel))}が${esc(R.res.cow)}）をくわしく見て、順位を予想してみましょう。</div>
     <button class="btn pri block big-btn" id="nx">🔍 出品牛をくわしく見る</button>`;
+    const rv = $('rv'); if (rv) { rv.onerror = () => { R.noVideo = true; showStage(); }; const pr = still0 ? null : rv.play(); if (pr && pr.catch) pr.catch(() => {}); }
     const ring = $('ring'); const cows = [...ring.querySelectorAll('.rcow')]; const t0 = performance.now();
     const still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
     const step = now => { if (!document.body.contains(ring)) return;
