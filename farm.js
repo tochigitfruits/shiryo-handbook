@@ -1691,6 +1691,7 @@ function viewShow() {
     ${prep.ask ? `<div class="card small" style="margin:6px 0"><b>${esc(PREP_ACTS.find(a => a.k === prep.ask).label)}</b>：どれくらい？<div class="row">${PREP_ACTS.find(a => a.k === prep.ask).lv.map((l, i) => `<button class="btn" data-lv="${i}">${l}</button>`).join('')}</div></div>` : ''}
     ${prep.acts.length ? `<p class="small">したこと：${prep.acts.map((a, i) => `${i + 1}.${esc(PREP_ACTS.find(q => q.k === a.k).label)}${a.lv != null ? `（${PREP_ACTS.find(q => q.k === a.k).lv[a.lv]}）` : ''}`).join(' → ')}　<a href="#" id="pclr">最初からやり直す</a></p>` : '<p class="small muted">まだ何もしていません。</p>'}
     ${hasItem('show-pro') ? '<p class="small">🎒 仕上げのアイテムを持っています。出品のときに使われます。</p>' : ''}
+    ${asset('show-ready') && ['wash', 'clip', 'top'].every(k => cnt(k)) ? `<div style="text-align:center">${pic('show-ready', '', 'sbres', '')}</div>` : ''}
     <button class="btn pri block" id="go" style="margin-top:8px" ${cand.length ? '' : 'disabled'}>🚚 会場へ出発する（出品）</button>${cand.length ? '' : '<p class="small">育成牛以上の雌牛が必要です。</p>'}</div>`
     : `<div class="card small">次回は${nextShow()}です。${f.shows.some(s => s.key === showKey()) ? '今回は出品済みです。' : ''}出品できるのは ${esc(L.label)} です。</div>`}
   ${hist.length ? `<h3>これまでの成績</h3>${hist.map(h => `<div class="card small">${pic(F.show.prizeImg[h.p], '🎀', 'tiny')} ${h.key} ${esc(h.lv)} ${esc(h.cls)}：<b>${esc(h.cow)}</b> ${esc(F.show.prizes[h.p])}（${h.rank}位/${h.n}頭・${h.score}点）<br><span class="muted">${esc(h.cm)}</span></div>`).join('')}` : ''}`;
@@ -1785,7 +1786,7 @@ function showStage() {
     ${asset('show-venue') ? `<div class="showban">${pic('show-venue', '', 'sbimg', '会場')}${asset(R.cls === '経産の部' ? 'show-walk' : 'show-walk-heifer') ? pic(R.cls === '経産の部' ? 'show-walk' : 'show-walk-heifer', '', 'sbwalk', '入場') : ''}</div>` : ''}
     <div class="ring" id="ring">${pic('show-ring', '', 'ringbg', 'リング')}<span class="rjudge">${pic('judge', '🧑‍⚖️', 'rj', '審査員')}</span>
       ${R.ents.map(e => `<span class="rcow" data-no="${e.no}">${cowSvg(e, 'L')}${tag(e)}</span>`).join('')}</div>
-    <div class="card small">出品牛が、リングの中をゆっくり歩いています。審査員は、歩く姿と立ち姿を見くらべて順位を決めます。<br>全${R.n}頭のうち、<b>ゼッケン${R.ents.map(e => e.no).join('・')}の5頭</b>（${tag(E(R.sel))}が${esc(R.res.cow)}）をくわしく見て、順位を予想してみましょう。</div>
+    <div class="card small">${asset('show-truck') ? `<span style="float:right;width:84px;margin:0 0 4px 8px">${pic('show-truck', '', 'sbj', '')}</span>会場に着きました。` : ''}出品牛が、リングの中をゆっくり歩いています。審査員は、歩く姿と立ち姿を見くらべて順位を決めます。<br>全${R.n}頭のうち、<b>ゼッケン${R.ents.map(e => e.no).join('・')}の5頭</b>（${tag(E(R.sel))}が${esc(R.res.cow)}）をくわしく見て、順位を予想してみましょう。</div>
     <button class="btn pri block big-btn" id="nx">🔍 出品牛をくわしく見る</button>`;
     const ring = $('ring'); const cows = [...ring.querySelectorAll('.rcow')]; const t0 = performance.now();
     const still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;

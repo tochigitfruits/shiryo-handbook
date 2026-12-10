@@ -2344,57 +2344,57 @@
   "milk-truck-m": {
    "no": "469",
    "ja": "集乳車（中型）",
-   "ready": false
+   "ready": true
   },
   "milk-truck-l": {
    "no": "470",
    "ja": "集乳車（大型）",
-   "ready": false
+   "ready": true
   },
   "show-venue": {
    "no": "471",
    "ja": "共進会の会場",
-   "ready": false
+   "ready": true
   },
   "show-walk": {
    "no": "472",
    "ja": "引き手と歩く出品牛",
-   "ready": false
+   "ready": true
   },
   "show-walk-heifer": {
    "no": "473",
    "ja": "引き手と歩く未経産牛",
-   "ready": false
+   "ready": true
   },
   "show-ready": {
    "no": "474",
    "ja": "仕上がった出品牛",
-   "ready": false
+   "ready": true
   },
   "show-truck": {
    "no": "475",
    "ja": "会場へ出発",
-   "ready": false
+   "ready": true
   },
   "show-champion": {
    "no": "476",
    "ja": "名誉賞の表彰",
-   "ready": false
+   "ready": true
   },
   "show-photo": {
    "no": "477",
    "ja": "入賞の記念撮影",
-   "ready": false
+   "ready": true
   },
   "show-sorry": {
    "no": "478",
    "ja": "次こそは",
-   "ready": false
+   "ready": true
   },
   "show-judge-mic": {
    "no": "479",
    "ja": "講評する審査員",
-   "ready": false
+   "ready": true
   }
  }
 }
