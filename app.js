@@ -413,6 +413,7 @@ function viewLearn() {
     <a class="tile" href="#learn/g/price" data-g><b>💴 単価あて</b><span>スライダーで交付単価を当てる</span></a>
     <a class="tile" href="#learn/g/sort" data-g><b>👉 仕分け</b><span>対象？対象外？スワイプで</span></a>
     <a class="tile" href="#learn/g/time" data-g><b>⏱ 適期あて60秒</b><span>収穫適期を早押し</span></a>
+    <a class="tile" href="#learn/g/echo" data-g><b>🥩 肉質の超音波診断</b><span>画像からBMSを推定</span></a>
   </div>
   <h3>分類を選ぶ</h3>
   <div class="grid2">${D.qa.categories.concat(D.qcats || []).filter(c => D.quiz.items.some(q => q.cat === c.id)).map(c => `<button class="btn" data-m="cat" data-c="${c.id}">${D.assets && (D.assets.items['cat-' + c.id] || {}).ready ? `<img src="img/a/cat-${c.id}.png" alt="" style="width:28px;height:28px;vertical-align:middle;object-fit:contain">` : c.icon} ${esc(c.label)}</button>`).join('')}</div>
@@ -555,7 +556,7 @@ function viewRec() {
   <h3>分類ごとの正答率（飼料設計表）</h3><div class="card">
   ${D.qa.categories.filter(c => !c.extra).map(c => { const a = acc[c.id]; const p = a.n ? Math.round(a.c / a.n * 100) : 0; return `<div class="meter"><span>${c.icon}${esc(c.label)}</span><div class="bar"><i style="width:${p}%"></i></div><span class="small">${a.n ? p + '%' : '－'}</span></div>`; }).join('')}</div>
   ${worst.length ? `<h3>苦手な問題</h3><div class="card">${worst.map(x => `<p class="small" style="margin:6px 0">${esc(x.q.q)}<br><span class="muted">${x.s.c}/${x.s.n}回正解</span></p>`).join('')}</div>` : ''}
-  ${S.games && Object.keys(S.games).length ? `<h3>ミニゲームの自己ベスト</h3><div class="card small">${[['price', '単価あて', '点'], ['sort', '仕分け', '問'], ['time', '適期あて60秒', '問']].filter(([k]) => S.games[k]).map(([k, l, u]) => `<div>${l}：<b>${S.games[k].best}${u}</b>（${S.games[k].plays}回）</div>`).join('')}</div>` : ''}
+  ${S.games && Object.keys(S.games).length ? `<h3>ミニゲームの自己ベスト</h3><div class="card small">${[['price', '単価あて', '点'], ['sort', '仕分け', '問'], ['time', '適期あて60秒', '問'], ['echo', '肉質の超音波診断', '点']].filter(([k]) => S.games[k]).map(([k, l, u]) => `<div>${l}：<b>${S.games[k].best}${u}</b>（${S.games[k].plays}回）</div>`).join('')}</div>` : ''}
   <h3>持ち帰り（宿題）</h3>
   ${S.take.length ? S.take.map((t, i) => `<div class="card"><p class="q">${t.done ? '✅ ' : ''}${esc(t.q)}</p><div class="muted small">${esc(t.d)}</div>
     <input type="text" data-memo="${i}" placeholder="メモ（誰に・何を調べる）" value="${esc(t.memo)}">
@@ -621,6 +622,7 @@ function viewGame(id) {
   if (id === 'price') return gamePrice(GD.price);
   if (id === 'sort') return gameSort(GD.sort);
   if (id === 'time') return gameTime(GD.timing);
+  if (id === 'echo' && window.ECHO_GAME) { const fresh = !G || G.id !== 'echo'; G = { id: 'echo' }; return ECHO_GAME.view({ fresh, esc, gameResult, games: () => S.games || {}, stat: o => { S.games.echo = Object.assign(S.games.echo || {}, o); save(); }, end: () => { G = null; } }); }
   location.hash = '#learn';
 }
 function gamePrice(items) {
