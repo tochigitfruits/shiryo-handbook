@@ -704,8 +704,7 @@ function viewAbout(gate) {
   <p class="muted small">版 ${esc(M.version)}。出典ごとの確認日は「資料」タブに表示しています。</p></div>
   <div class="card"><h3 style="margin-top:0">サーバーに送る情報</h3><ul class="dots">
     <li>農場の交流（提携・牛の預け合い・プレゼント）のため、牧場ID・牧場名・牧場Lv・称号を送ります。牧場名に本名や所属は入れないでください。</li>
-    <li>アプリの使われ方を運営者が知るため、開いた日数・お世話の日数・牧場Lv・学習ポイントとつけ・答えた問題の数と正解数（分野ごとの数を含む）・出会った問題の種類の数・クイズの回数・牛群検定の合格レベル数・ミニゲームの回数を、牧場IDごとに送ります（農場を開いたときと、お世話のあと）。</li>
-    <li>どの問題をまちがえたか、メモ、検索した言葉、名前や所属は送りません。子ども用のサイトからは、利用状況を送りません。</li></ul></div>
+    <li>サービスの向上とアプリの改善のため、利用状況の統計的なデータを、個人が特定できない形で送ります。</li></ul></div>
   ${gate ? '<button class="btn pri block" id="agree">内容を確認しました。使い始める</button>' : `<p class="muted small">同意日：${esc(S.agreed)}</p><p class="small"><a href="review.html">校閲用一覧</a>・<a href="admin.html">集計（専門員向け）</a></p>`}`;
   const a = document.getElementById('agree');
   if (a) a.onclick = () => { S.agreed = SH.today(); save(); if (!location.hash || location.hash === '#about') location.hash = '#farm'; else route(); };
