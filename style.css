@@ -270,7 +270,7 @@ table.sheet{border-collapse:collapse;width:100%;font-size:13px;font-variant-nume
 .fscene .rig .msi{height:100%;width:auto}
 .fscene .rig.r2{animation-duration:21s;animation-delay:-8s}
 @keyframes rigmove{0%{left:92%}100%{left:-18%}}
-.fscene .truck{left:104%;top:var(--t0);animation:truckmove 26s ease-in-out infinite}
+.fscene .truck{left:104%;top:var(--t0);animation:truckmove 26s ease-in-out infinite;pointer-events:none}
 @keyframes truckmove{0%{left:104%;top:var(--t0)}28%{left:var(--tl);top:var(--t0)}38%{left:var(--tl);top:var(--t1)}62%{left:var(--tl);top:var(--t1)}72%{left:var(--tl);top:var(--t0)}100%{left:-32%;top:var(--t0)}}
 .fscene .pc{animation:graze 6s ease-in-out infinite}
 @keyframes graze{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}

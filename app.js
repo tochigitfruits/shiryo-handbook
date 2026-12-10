@@ -415,7 +415,7 @@ function viewLearn() {
     <a class="tile" href="#learn/g/time" data-g><b>⏱ 適期あて60秒</b><span>収穫適期を早押し</span></a>
   </div>
   <h3>分類を選ぶ</h3>
-  <div class="grid2">${D.qa.categories.concat((D.qcats || []).filter(c => D.quiz.items.some(q => q.cat === c.id))).map(c => `<button class="btn" data-m="cat" data-c="${c.id}">${D.assets && (D.assets.items['cat-' + c.id] || {}).ready ? `<img src="img/a/cat-${c.id}.png" alt="" style="width:28px;height:28px;vertical-align:middle;object-fit:contain">` : c.icon} ${esc(c.label)}</button>`).join('')}</div>
+  <div class="grid2">${D.qa.categories.concat(D.qcats || []).filter(c => D.quiz.items.some(q => q.cat === c.id)).map(c => `<button class="btn" data-m="cat" data-c="${c.id}">${D.assets && (D.assets.items['cat-' + c.id] || {}).ready ? `<img src="img/a/cat-${c.id}.png" alt="" style="width:28px;height:28px;vertical-align:middle;object-fit:contain">` : c.icon} ${esc(c.label)}</button>`).join('')}</div>
   <p class="muted small" style="margin-top:12px">年度で変わる問題（交付金の単価など）は令和${esc(D.sub.currentFiscalYear.replace('R', ''))}年度の内容です。</p>`;
   $view.querySelectorAll('[data-g]').forEach(a => a.addEventListener('click', () => { G = null; }));
   $view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
@@ -553,7 +553,7 @@ function viewRec() {
   ${hint ? `<p class="muted small">${esc(hint)}</p>` : ''}
   ${S.lastMsg ? `<div class="say">${esc(S.lastMsg)}</div>` : '<div class="say">まなぶ タブで5分クイズをすると、牛が育ちます。</div>'}</div>
   <h3>分類ごとの正答率（飼料設計表）</h3><div class="card">
-  ${D.qa.categories.map(c => { const a = acc[c.id]; const p = a.n ? Math.round(a.c / a.n * 100) : 0; return `<div class="meter"><span>${c.icon}${esc(c.label)}</span><div class="bar"><i style="width:${p}%"></i></div><span class="small">${a.n ? p + '%' : '－'}</span></div>`; }).join('')}</div>
+  ${D.qa.categories.filter(c => !c.extra).map(c => { const a = acc[c.id]; const p = a.n ? Math.round(a.c / a.n * 100) : 0; return `<div class="meter"><span>${c.icon}${esc(c.label)}</span><div class="bar"><i style="width:${p}%"></i></div><span class="small">${a.n ? p + '%' : '－'}</span></div>`; }).join('')}</div>
   ${worst.length ? `<h3>苦手な問題</h3><div class="card">${worst.map(x => `<p class="small" style="margin:6px 0">${esc(x.q.q)}<br><span class="muted">${x.s.c}/${x.s.n}回正解</span></p>`).join('')}</div>` : ''}
   ${S.games && Object.keys(S.games).length ? `<h3>ミニゲームの自己ベスト</h3><div class="card small">${[['price', '単価あて', '点'], ['sort', '仕分け', '問'], ['time', '適期あて60秒', '問']].filter(([k]) => S.games[k]).map(([k, l, u]) => `<div>${l}：<b>${S.games[k].best}${u}</b>（${S.games[k].plays}回）</div>`).join('')}</div>` : ''}
   <h3>持ち帰り（宿題）</h3>
