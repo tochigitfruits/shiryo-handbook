@@ -10,7 +10,7 @@ const V = () => document.getElementById('view');
 const $ = id => document.getElementById(id);
 let A, ctx = null;
 const LVN = ['', '成績表の基本', '体細胞数の記号', '体細胞数の推移', '乳量の変化', '繁殖ステージ', '乳脂率', '乳蛋白質率', 'P/F比とMUN', '牛群の繁殖成績', '総合診断',
-  '乳成分の計算', '体細胞数の計算', '繁殖の計算', '牛群の数字', '成績表まるごと診断'];
+  '乳成分の計算', '体細胞数の計算', '繁殖の計算', '牛群の数字', '成績表丸ごと診断'];
 const LVD = ['', '並び順・太線・見る順番', '△▲と283千個・リニアスコア', '新規・慢性・改善', '▽▼と「病」マーク・減少率', '授精月日と分娩予定日', '粗飼料の食い込み・乳脂率の計算', 'エネルギーの過不足・蛋白質率の計算', '飼料バランスを読む（9マス）', '分娩間隔・空胎日数・搾乳牛率', '見る順番どおりに診断',
   '乳脂率・P/F比・4%補正乳量・前月比', 'リニアスコア・バルク乳の体細胞数', '分娩間隔・妊娠率・授精回数・乾乳日', '1頭当たり乳量・更新率・平均搾乳日数・305日乳量', '表を読んで計算・判断する'];
 /* farm.js が KENTEI_UI.effects を i=1〜10 で読む。上級の効果はここに入れない（牧場の効果は変えない） */
@@ -56,24 +56,24 @@ function tile(k, l, open) {
   const stt = p.n >= 2 ? '習得 ✔' : p.n === 1 ? (p.d === SH.today() ? '合格1回（明日以降にもう1回で習得）' : '合格1回（もう1回で習得）')
     : sc != null ? `最高 ${sc}/${NQ}` : (!adv && old != null) ? `旧形式の最高 ${old}/6` : '未挑戦';
   return `<button class="tile ${p.n >= 2 ? 'kclear' : ''} ${open ? '' : 'klock'}" data-lv="${l}" ${open ? '' : 'disabled'} style="text-align:left"><b style="display:block">Lv.${l}　${esc(LVN[l])}</b><span style="display:block">${esc(LVD[l])}</span>`
-    + (adv ? `<span style="display:block">🐄 経営：効果なし（腕だめし）</span>` : `<span style="display:block">🐄 経営：${esc(LVE[l])}</span>`)
+    + (adv ? `<span style="display:block">🐄 経営：効果なし（腕試し）</span>` : `<span style="display:block">🐄 経営：${esc(LVE[l])}</span>`)
     + `<span style="display:block">🎁 ${rewardLp(l)}LP${REWARD[l] ? '＋アイテム' : ''}</span><span style="display:block;color:var(--green);font-weight:700">${open ? stt : '🔒 Lv.1〜10にすべて1回合格で挑戦できます'}</span></button>`;
 }
 function home() {
   const k = st(); const w = weak().length; const cleared = Object.values(k.pass).filter(x => x.n >= 2).length, advC = Object.values(k.adv).filter(x => x.n >= 2).length, open = advOpen(k);
-  V().innerHTML = `<div class="row" style="gap:16px"><a class="back" href="#farm">← 農場へ</a><a class="back" href="#learn">← まなぶへ</a></div><h2>🐄 牛群検定マスター道場</h2>
-  <div class="card"><p>毎月届く<b>牛群検定成績表</b>の読み方を、問題を解きながら身につけます。成績表は毎回ちがう数値で出るので、暗記ではなく「読み方」が試されます。<b>計算問題は数字を入力</b>して答えます（電卓を使ってかまいません）。</p>
+  V().innerHTML = `<div class="row" style="gap:16px"><a class="back" href="#farm">← 農場へ</a><a class="back" href="#learn">← 学ぶへ</a></div><h2>🐄 牛群検定マスター道場</h2>
+  <div class="card"><p>毎月届く<b>牛群検定成績表</b>の読み方を、問題を解きながら身につけます。成績表は毎回違う数値で出るので、暗記ではなく「読み方」が試されます。<b>計算問題は数字を入力</b>して答えます（電卓を使ってかまいません）。</p>
   <p class="small muted">正解すると学習ポイントが入ります（今日あと ${lpLeft()}LP まで。上限のあとも練習はできます）。習得 ${cleared}/10・上級 ${advC}/5・道場の最高 ${k.best}問（${rankOf(k.best)}）</p>
-  <p class="small"><b>別の日に2回合格すると「習得」</b>です（まぐれ合格を防ぐため）。習得すると、ごほうび（学習ポイントとアイテム）がもらえ、Lv.1〜10は<b>牧場の経営にも効果</b>が出ます。</p></div>
-  <h3>レベル別けいこ（各${NQ}問・${passOf(1)}問正解で合格）</h3>
+  <p class="small"><b>別の日に2回合格すると「習得」</b>です（まぐれ合格を防ぐため）。習得すると、ご褒美（学習ポイントとアイテム）がもらえ、Lv.1〜10は<b>牧場の経営にも効果</b>が出ます。</p></div>
+  <h3>レベル別稽古（各${NQ}問・${passOf(1)}問正解で合格）</h3>
   <div class="grid2">${Array.from({ length: BASE }, (_, i) => tile(k, i + 1, true)).join('')}</div>
   <h3><img src="img/a/kentei-adv.png" alt="" style="height:1.6em;vertical-align:middle;margin-right:4px" onerror="this.style.display='none'">上級（各${NQ}問・${passOf(MAXLV)}問正解で合格）</h3>
   <div class="card small">${open ? '計算と、表を読んで判断する問題が中心です。式と丸め方は問題文に書いてあります。' : 'Lv.1〜10にすべて1回ずつ合格すると挑戦できます。計算と、表を読んで判断する問題が中心です。'}牧場の経営への効果はありません（習得すると学習ポイントがもらえます）。</div>
   <div class="grid2">${Array.from({ length: MAXLV - BASE }, (_, i) => tile(k, BASE + i + 1, open)).join('')}</div>
   <h3>道場モード</h3>
-  <div class="card"><p class="small">全レベルから一問一答で連続出題（正解が増えると上級の計算問題も混ざります）。<b>3回まちがえたら終了</b>。正解数で段位が決まります。</p><button class="btn pri block" id="dojo">⛩ 道場に入る</button></div>
+  <div class="card"><p class="small">全レベルから一問一答で連続出題（正解が増えると上級の計算問題も混ざります）。<b>3回間違えたら終了</b>。正解数で段位が決まります。</p><button class="btn pri block" id="dojo">⛩ 道場に入る</button></div>
   <h3>復習と資料</h3>
-  <div class="card"><p class="small">まちがえた問題の「肝（ポイント）」がたまります。${w ? `いま克服していない肝：<b>${w}こ</b>` : 'いまは苦手な肝はありません。'}</p>
+  <div class="card"><p class="small">間違えた問題の「肝（ポイント）」がたまります。${w ? `今克服していない肝：<b>${w}個</b>` : '今は苦手な肝はありません。'}</p>
   <div class="row"><a class="btn" href="#learn/k/note">📒 復習ノート</a><button class="btn" id="wk" ${w ? '' : 'disabled'}>苦手だけ出題</button></div>
   <div class="row" style="margin-top:8px"><a class="btn" href="#learn/k/keys">📖 肝の一覧（基礎資料）</a><a class="btn" href="#learn/k/src">出典・参考資料</a></div></div>
   <p class="muted small">成績表は学習用に自動生成した架空のデータです（実際の様式A を簡略化）。判定の目安は家畜改良事業団の解説記事などの公開資料によります。計算問題の単価・区切りの値は問題文で与えた仮の値です。実際の経営判断は、検定組合・獣医師・指導機関に相談してください。</p>`;
@@ -157,7 +157,7 @@ function answer(ok, typed) {
   A.save();
   const last = ctx.mode === 'dojo' ? ctx.lives <= 0 : ctx.i + 1 >= ctx.qs.length;
   const yours = q.type === 'n' ? `<div class="kyour">あなたの答え：<b>${esc(K.fx(typed, Math.max(q.dp, (String(typed).split('.')[1] || '').length)))}</b> ${esc(q.unit || '')}　正解：<b>${K.fx(q.ans, q.dp)}</b> ${esc(q.unit || '')}${q.tol ? `（±${K.fx(q.tol, q.dp)}まで正解）` : ''}</div>` : '';
-  $('kfb').innerHTML = `<div class="say" style="margin-top:10px">${ok ? `⭕ 正解 ${lpNote}` : '❌ ざんねん'}</div><div class="card">${yours}${q.type === 'n' ? `<div class="kwork"><b>解き方</b><br>${q.ex}</div>` : `<p>${q.ex}</p>`}${kimo(q.key)}</div>
+  $('kfb').innerHTML = `<div class="say" style="margin-top:10px">${ok ? `⭕ 正解 ${lpNote}` : '❌ 残念'}</div><div class="card">${yours}${q.type === 'n' ? `<div class="kwork"><b>解き方</b><br>${q.ex}</div>` : `<p>${q.ex}</p>`}${kimo(q.key)}</div>
   <button class="btn pri block" id="knx">${last ? '結果を見る' : '次の問題'}</button>`;
   $('knx').onclick = () => { if (last) return result(); if (ctx.mode === 'dojo') nextDojo(); else ctx.i++; ask(); };
   $('knx').scrollIntoView({ block: 'nearest' });
@@ -166,16 +166,16 @@ function result() {
   const k = st(); const c = ctx; let head, body, extra = '';
   if (c.mode === 'lv') { const P = passOf(c.lv), pass = c.ok >= P, adv = c.lv > BASE; if (k.sc[c.lv] == null || c.ok > k.sc[c.lv]) k.sc[c.lv] = c.ok;
     head = pass ? `Lv.${c.lv} 合格！` : `Lv.${c.lv} もう一歩`; body = `${c.ok} / ${NQ}問 正解（${P}問で合格）`;
-    if (!pass) extra = 'まちがえた問題の肝を復習してから、もう一度挑戦しましょう。次は別の問題・別の数値で出題されます。';
+    if (!pass) extra = '間違えた問題の肝を復習してから、もう一度挑戦しましょう。次は別の問題・別の数値で出題されます。';
     if (pass) {
       const rec = adv ? k.adv : k.pass;
       const p = rec[c.lv] = rec[c.lv] || { n: 0, d: '' }; const t0 = SH.today();
-      if (p.n === 0) { p.n = 1; p.d = t0; extra = '合格1回目。別の日にもう一度合格すると「習得」です' + (adv ? '（ごほうびがもらえます）。' : '（ごほうびと牧場への効果がつきます）。') + (c.lv === BASE && advOpen(k) ? ' 上級（Lv.11〜15）に挑戦できるようになりました。' : ''); }
+      if (p.n === 0) { p.n = 1; p.d = t0; extra = '合格1回目。別の日にもう一度合格すると「習得」です' + (adv ? '（ご褒美がもらえます）。' : '（ご褒美と牧場への効果が付きます）。') + (c.lv === BASE && advOpen(k) ? ' 上級（Lv.11〜15）に挑戦できるようになりました。' : ''); }
       else if (p.n === 1 && p.d !== t0) {
         p.n = 2; p.d = t0; head = `Lv.${c.lv} 習得！`;
         const items = REWARD[c.lv] || {}; if (window.FARM) FARM.grant(rewardLp(c.lv), items);
         const it = Object.entries(items).map(([id, n]) => `${window.FARM ? FARM.itemLabel(id) : id}×${n}`).join('、');
-        extra = `🎁 ごほうび：学習ポイント ${rewardLp(c.lv)}LP${it ? '・' + it : ''}。${c.lv > 1 && !adv ? `🐄 牧場への効果：${LVE[c.lv]}` : ''}`;
+        extra = `🎁 ご褒美：学習ポイント ${rewardLp(c.lv)}LP${it ? '・' + it : ''}。${c.lv > 1 && !adv ? `🐄 牧場への効果：${LVE[c.lv]}` : ''}`;
       } else if (p.n === 1) extra = '今日はすでに合格しています。習得には、明日以降にもう一度合格してください。';
     } }
   else if (c.mode === 'dojo') { const rec = c.ok > k.best; if (rec) k.best = c.ok; head = `道場の結果：${rankOf(c.ok)}`; body = `${c.ok}問 正解${rec ? '（最高記録を更新！）' : `（最高 ${k.best}問）`}`; }
@@ -194,8 +194,8 @@ function result() {
 }
 function notebook() {
   const k = st(); const keys = Object.keys(k.miss).filter(x => K.KEYS[x] && k.miss[x].n > 0).sort((a, b) => (k.miss[a].st || 0) - (k.miss[b].st || 0) || k.miss[b].n - k.miss[a].n);
-  V().innerHTML = back() + `<h2>📒 復習ノート</h2><p class="small">まちがえた問題の肝です。同じ肝に2回続けて正解すると「克服」になります。</p>
-  ${keys.length ? keys.map(x => { const m = k.miss[x]; const done = (m.st || 0) >= 2; return `<div class="card ${done ? 'kdone' : ''}"><div class="small" style="text-align:right;font-weight:700;color:${done ? 'var(--green)' : 'var(--red)'}">${done ? '克服 ✔' : `まちがい ${m.n}回`}</div>${kimo(x)}${done ? '' : `<button class="btn" data-key="${x}" style="margin-top:6px">この肝を練習</button>`}</div>`; }).join('') : '<div class="card muted">まだ記録はありません。</div>'}`;
+  V().innerHTML = back() + `<h2>📒 復習ノート</h2><p class="small">間違えた問題の肝です。同じ肝に2回続けて正解すると「克服」になります。</p>
+  ${keys.length ? keys.map(x => { const m = k.miss[x]; const done = (m.st || 0) >= 2; return `<div class="card ${done ? 'kdone' : ''}"><div class="small" style="text-align:right;font-weight:700;color:${done ? 'var(--green)' : 'var(--red)'}">${done ? '克服 ✔' : `間違い ${m.n}回`}</div>${kimo(x)}${done ? '' : `<button class="btn" data-key="${x}" style="margin-top:6px">この肝を練習</button>`}</div>`; }).join('') : '<div class="card muted">まだ記録はありません。</div>'}`;
   V().querySelectorAll('[data-key]').forEach(b => b.onclick = () => startKeys([b.dataset.key], '肝の練習'));
 }
 function keysList() {

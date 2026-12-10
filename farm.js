@@ -399,7 +399,7 @@ function viewHome() {
   if (rest) status += `・おやすみ届中（〜${rest.to}）`;
   const death = th[3] - g;
   V().innerHTML = `${ledgerPop()}
-  ${KIDS ? '' : `<div class="search" style="position:static"><form id="qf"><input type="search" id="qq" placeholder="きかれたことを検索（例：WCS 水分）" enterkeyhint="search"></form></div>`}
+  ${KIDS ? '' : `<div class="search" style="position:static"><form id="qf"><input type="search" id="qq" placeholder="聞かれたことを検索（例：WCS 水分）" enterkeyhint="search"></form></div>`}
   ${welcomeCard()}
   ${(f.net && f.net.gifts || []).length && apiBase() ? `<a class="card tap evcard evtop good major" href="#farm/gift"><div class="evhead">🎁 プレゼントが届きました！</div><div class="evbody"><span style="font-size:44px">🎁</span><div><div class="evtitle">${f.net.gifts.length}件 届いています</div><div class="small">${esc(f.net.gifts[0].m || '')}</div></div></div><div class="evgo">タップして受け取る →</div></a>` : ''}
   ${f.pendingBreed === today() && canBreed(f.cow) ? `<a class="card tap evcard evtop good" href="#farm/breed/main" style="display:block;text-decoration:none;color:inherit"><b>💕 ${KIDS ? 'お父さん牛をえらびましょう' : '発情を見つけました。種雄牛を選びます'}</b><div class="small muted">今日のうちに決めます →</div></a>` : ''}
@@ -446,12 +446,12 @@ function viewHome() {
     <a class="tile s" href="#farm/show"><b>🏆 共進会</b><span>${showOpen ? '<b style="color:var(--red)">開催中</b>' : '次回 ' + nextShow()}</span></a>
     ${(() => { const tt = tileText(); return `<a class="tile s" href="#farm/swap/p"><b>🤝 提携する</b><span id="tP">${tt.tP}</span></a>
     <a class="tile s" href="#farm/swap/lend"><b>🚚 預託放牧</b><span id="tL">${tt.tL}</span></a>
-    <a class="tile s" href="#farm/swap/give"><b>🐄 牛をゆずる</b><span id="tG">${tt.tG}</span></a>
+    <a class="tile s" href="#farm/swap/give"><b>🐄 牛を${KIDS ? 'ゆずる' : '譲る'}</b><span id="tG">${tt.tG}</span></a>
     <a class="tile s" href="#farm/swap/in"><b>📥 受け入れる</b><span id="tI">${tt.tI}</span></a>`; })()}
     ${KIDS || !F.pasture || !F.subsidy ? '' : `<a class="tile s" href="#farm/pasture"><b>🏞️ 公共牧場</b><span>${(n => n ? n + '頭 預け中' : '育成牛を預ける')((f.away || []).filter(a => a.pub).length)}</span></a>
     <a class="tile s" href="#farm/subsidy"><b>📝 補助金</b><span>${f.sub && f.sub.adv ? '<b style="color:var(--red)">普及指導員から連絡</b>' : (a => a ? { applied: '審査中', granted: '<b style="color:var(--red)">交付決定</b>', built: '<b style="color:var(--red)">実績報告を</b>' }[a.st] : subReqOpen() != null ? '<b style="color:var(--red)">要望調査が来ています</b>' : '要望調査・申請')(f.sub && f.sub.app)}</span></a>`}
     <a class="tile s" href="#farm/corp"><b>📈 経営</b><span>${f.corp ? '法人・従業員' : 'レポート・法人化'}</span></a>
-    <a class="tile s" href="#farm/map"><b>🗺️ 全体図</b><span>牧場を見わたす</span></a>
+    <a class="tile s" href="#farm/map"><b>🗺️ 全体図</b><span>牧場を${KIDS ? '見わたす' : '見渡す'}</span></a>
     ${Object.values(f.items).some(n => n > 0) ? `<a class="tile s" href="#farm/items"><b>🎒 持ち物</b><span>${Object.values(f.items).reduce((a, n) => a + n, 0)}個</span></a>` : ''}
     <a class="tile s" href="#farm/zukan"><b>📖 図鑑</b><span>集めた記録</span></a>
     <a class="tile s" href="#farm/card"><b>🖼️ 記念カード</b><span>画像で保存</span></a>
@@ -478,7 +478,7 @@ function ledgerPop() {
   <div class="lednet ${net >= 0 ? 'plus' : 'minus'}">${net >= 0 ? '+' : '−'}${Math.abs(net)}<small>LP</small></div>
   <div class="ledcols"><div><div class="lhead">入ったポイント　+${Math.round(i)}</div>${rows(L.in, '+') || '<div class="lrow muted"><span>なし</span></div>'}</div>
   <div><div class="lhead">出たポイント　−${Math.round(o)}</div>${rows(L.out, '−') || '<div class="lrow muted"><span>なし</span></div>'}</div></div>
-  <div class="small muted" style="margin-top:8px">えさの残り：粗飼料 約${dr}日分・配合 約${dc}日分${f.feedMode === 'manual' ? '' : '（足りない分は自動で購入し、えさ代として引かれます）'}<br>今のポイント：${lpStr(f.lp)}${f.debt ? `・つけ ${lpStr(f.debt)}` : ''}</div>
+  <div class="small muted" style="margin-top:8px">${KIDS ? 'えさ' : '餌'}の残り：粗飼料 約${dr}日分・配合 約${dc}日分${f.feedMode === 'manual' ? '' : `（足りない分は自動で購入し、${KIDS ? 'えさ' : '餌'}代として引かれます）`}<br>今のポイント：${lpStr(f.lp)}${f.debt ? `・つけ ${lpStr(f.debt)}` : ''}</div>
   <button class="btn pri block" id="ledok" style="margin-top:10px">とじる</button></div></div>`;
 }
 function bindLedger() { const b = $('ledok'); if (!b) return; b.onclick = () => { f.ledPrev.seen = true; A.save(); const o = $('ledov'); if (o) o.remove(); }; }
@@ -974,7 +974,7 @@ function eventTick(log) {
   const E = F.eventCfg; const ev = f.ev;
   if (ev.pending) return;
   const due = ev.queue.findIndex(q => q.at <= f.careDays);
-  if (due >= 0) { const q = ev.queue.splice(due, 1)[0]; ev.pending = { id: q.id, d: today() }; log.push('📣 牧場にできごとがありました。農場の画面で確認してください'); return; }
+  if (due >= 0) { const q = ev.queue.splice(due, 1)[0]; ev.pending = { id: q.id, d: today() }; log.push(`📣 牧場に${KIDS ? 'できごと' : '出来事'}がありました。農場の画面で確認してください`); return; }
   // 始めたばかりは小さなできごとを多めに：最初の3日は毎日、その後1週間は2日に1回、あとは週2回ほど
   const d = f.careDays; const intro = d <= 3 ? 1 : d <= 10 ? 2 : 0;
   if (intro) { if (d - ev.last < intro) return; }
@@ -984,7 +984,7 @@ function eventTick(log) {
   const tot = list.reduce((a, [, w]) => a + w, 0); if (!tot) return;
   let r = rnd() * tot; const pick = list.find(([, w]) => (r -= w) < 0) || list[0];
   ev.pending = { id: pick[0].id, d: today() }; ev.last = f.careDays; if (!ev.seen.includes(pick[0].id)) ev.seen.push(pick[0].id);
-  log.push('📣 牧場にできごとがありました。農場の画面で確認してください');
+  log.push(`📣 牧場に${KIDS ? 'できごと' : '出来事'}がありました。農場の画面で確認してください`);
 }
 function applyEff(eff, k = 1) {
   const out = [];
@@ -1084,13 +1084,13 @@ function eventCard() {
   const e = F.events.find(x => x.id === p.id); if (!e) { f.ev.pending = null; return ''; }
   const bad = ['neg', 'beast', 'social', 'family-neg', 'staff-neg'].includes(e.type); const mini = e.type === 'mini';
   return `<a class="card tap evcard evtop ${bad ? 'bad' : 'good'} ${mini ? 'mini' : 'major'}" href="#farm/event">
-    <div class="evhead">${mini ? '📣 小さなできごと' : bad ? '⚠️ できごと発生！' : '🎉 できごと発生！'}</div>
+    <div class="evhead">${mini ? '📣 小さな' + (KIDS ? 'できごと' : '出来事') : (bad ? '⚠️ ' : '🎉 ') + (KIDS ? 'できごと' : '出来事') + '発生！'}</div>
     <div class="evbody">${pic(e.img, e.emoji, mini ? 'spr md' : 'spr lg', e.title)}<div><div class="evtitle">${esc(e.title)}</div><div class="small">${esc(e.text)}</div></div></div>
     <div class="evgo">タップして開く →</div></a>`;
 }
 function evHead(e) {
   const bad = ['neg', 'beast', 'social', 'family-neg', 'staff-neg'].includes(e.type); const mini = e.type === 'mini';
-  return `<div class="card evtop evpage ${bad ? 'bad' : 'good'} ${mini ? 'mini' : 'major'}"><div class="evhead">${mini ? '📣 小さなできごと' : bad ? '⚠️ できごと発生！' : '🎉 できごと発生！'}</div>
+  return `<div class="card evtop evpage ${bad ? 'bad' : 'good'} ${mini ? 'mini' : 'major'}"><div class="evhead">${mini ? '📣 小さな' + (KIDS ? 'できごと' : '出来事') : (bad ? '⚠️ ' : '🎉 ') + (KIDS ? 'できごと' : '出来事') + '発生！'}</div>
   <div style="text-align:center;padding:10px 14px 12px">${pic(e.img, e.emoji, 'spr lg', e.title)}<div class="evtitle" style="font-size:22px;margin-top:6px">${esc(e.title)}</div><p style="margin:6px 0 0">${esc(e.text)}</p></div></div>`;
 }
 let evq = null;
@@ -1145,7 +1145,7 @@ function viewEventCore() {
     const nx = $('nx'); if (nx) nx.onclick = () => e.good ? finish(1, ok ? e.prepText : '要件の理解が不十分で、一部しか認められませんでした。', ok ? e.prepEff : e.eff) : finish(ok ? 0.5 : 1, ok ? e.prepText || '備えが功を奏しました。' : '備えが間に合わず、被害が出ました。');
     return;
   }
-  V().innerHTML = back() + head + `<button class="btn pri block" id="ok">${['pos', 'later'].includes(e.type) ? '受け取る' : e.type === 'mini' ? 'わかった' : '対応する'}</button>`;
+  V().innerHTML = back() + head + `<button class="btn pri block" id="ok">${['pos', 'later'].includes(e.type) ? '受け取る' : e.type === 'mini' ? (KIDS ? 'わかった' : '分かった') : '対応する'}</button>`;
   const mit = !!(e.mit && f.fac[e.mit]) || (e.mitAny || []).some(k => f.fac[k]);
   const sc = e.scale && (F.scale || []).find(r => r.kind === e.scale && scaleIssues().includes(r));
   $('ok').onclick = () => finish(1, sc ? !failWhy('sc-' + e.scale) ? '' : `原因：今の頭数に対して「${sc.label}」がありませんでした。${sc.why}` : e.mit && !mit && failWhy('mit-' + e.id) ? `「${F.shop.find(s => s.id === e.mit).label}」があれば被害を減らせます（設備から導入できます）。` : '');
@@ -1303,7 +1303,7 @@ function viewConsult() {
     ${it.img && asset(it.img) ? `<div style="text-align:center;margin-top:6px">${pic(it.img, '', 'spr lg', '')}</div>` : ''}
     ${it.full && it.full !== it.answer ? `<p class="small" style="margin:8px 0 0"><b>答え：</b>${esc(it.full)}</p>` : ''}
     ${it.legal && A.legalBox ? A.legalBox() : ''}${it.caution ? `<div class="notice small">⚠ ${esc(it.caution)}</div>` : ''}
-    ${it.why.length ? `<div class="card small" style="margin-top:8px"><b>${it.kind === 'calc' ? '計算の根拠' : 'くわしく'}</b><ul style="margin:4px 0;padding-left:1.2em">${it.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>${it.sim ? '<p class="muted" style="margin:0">単価は経営シミュレーションと同じ（令和8年度の公表値、令和9年度は案）。</p>' : ''}</div>` : ''}
+    ${it.why.length ? `<div class="card small" style="margin-top:8px"><b>${it.kind === 'calc' ? '計算の根拠' : '詳しく'}</b><ul style="margin:4px 0;padding-left:1.2em">${it.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>${it.sim ? '<p class="muted" style="margin:0">単価は経営シミュレーションと同じ（令和8年度の公表値、令和9年度は案）。</p>' : ''}</div>` : ''}
     ${simBtn}<a class="btn block" href="#ask/c/${it.card}">${it.kind === 'calc' ? '関連するカードを見る' : 'カードで確認する'}</a>
     <button class="btn pri block" id="more" style="margin-top:6px">📞 もう1件うける（練習・ポイントなし）</button>` : ''}</div>`;
   V().querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
@@ -1771,7 +1771,7 @@ function viewShow() {
     ${asset('show-ready') && ['wash', 'clip', 'top'].every(k => cnt(k)) ? `<div style="text-align:center">${pic('show-ready', '', 'sbres', '')}</div>` : ''}
     <button class="btn pri block" id="go" style="margin-top:8px" ${cand.length ? '' : 'disabled'}>🚚 会場へ出発する（出品）</button>${cand.length ? '' : '<p class="small">育成牛以上の雌牛が必要です。</p>'}</div>`
     : `<div class="card small">次回は${nextShow()}です。${f.shows.some(s => s.key === showKey()) ? '今回は出品済みです。' : ''}出品できるのは ${esc(L.label)} です。</div>`}
-  ${showTutOk() ? `<div class="card"><b>👀 はじめての共進会見学</b><div class="small">近くで地区共進会があります。未経産の部を見学して、牛の見方と順位の付け方を体験できます（はじめての1回・無料）。</div><button class="btn pri block" id="watchT" style="margin-top:6px">見学に行く</button></div>` : ''}
+  ${showTutOk() ? `<div class="card"><b>👀 ${KIDS ? 'はじめて' : '初めて'}の共進会見学</b><div class="small">近くで地区共進会があります。未経産の部を見学して、牛の見方と順位の付け方を体験できます（${KIDS ? 'はじめて' : '初めて'}の1回・無料）。</div><button class="btn pri block" id="watchT" style="margin-top:6px">見学に行く</button></div>` : ''}
   ${showWatchOk() ? `<div class="card"><b>👀 見学に行く</b><div class="small">出品しなくても、会場でほかの牧場の牛を見て、順位の予想ができます（開催ごとに1回・無料）。</div><button class="btn block" id="watch" style="margin-top:6px">見学して順位を予想する</button></div>` : ''}
   ${hist.length ? `<h3>これまでの成績</h3>${hist.map(h => `<div class="card small">${pic(F.show.prizeImg[h.p], '🎀', 'tiny')} ${h.key} ${esc(h.lv)} ${esc(h.cls)}：<b>${esc(h.cow)}</b> ${esc(F.show.prizes[h.p])}（${h.rank}位/${h.n}頭・${h.score}点）<br><span class="muted">${esc(h.cm)}</span></div>`).join('')}` : ''}`;
   const sc = $('sc'); if (sc) sc.onchange = () => { prep.cow = sc.value; keep(viewShow); };
@@ -1867,28 +1867,28 @@ function tourSteps() {
     ['a.tile[href="#farm/set"]', '設定', '牧場の名前をつけたり、おやすみ届を出したりします。この案内も、設定からもう一度見られます。'],
     [null, 'さあ、はじめましょう', 'まずは牧場に名前をつけて、今日のお世話をしてみましょう。上の「はじめての1日」が道案内をします。']];
   return [
-    [null, 'このアプリについて', '普及指導の現場で農家から聞かれることを、すぐ調べ、覚えるための道具です。農場のゲームは飾りではなく、学んだ量と毎日の管理が、牛の育ちと経営に表れるしくみです。画面の見かたを順に説明します。'],
-    ['#qq', '聞かれたことを調べる', '現場で聞かれた言葉をそのまま入れると、答えと根拠（出典・数値）のカードが出ます。下の「きかれた」からも、分野別に探せます。'],
-    ['.tabs a[data-tab="ask"]', 'きかれた', '農家からよく聞かれる質問と答えを、分野ごとにまとめています。雑草・施肥・品種・収穫・栄養・支援制度のほか、畜産の法令（家畜排せつ物法・水質汚濁防止法・悪臭防止法・肥料法など）も入っています。答えられなかった質問は「持ち帰り」に残せます。'],
+    [null, 'このアプリについて', '普及指導の現場で農家から聞かれることを、すぐ調べ、覚えるための道具です。農場のゲームは飾りではなく、学んだ量と毎日の管理が、牛の育ちと経営に表れる仕組みです。画面の見方を順に説明します。'],
+    ['#qq', '聞かれたことを調べる', '現場で聞かれた言葉をそのまま入れると、答えと根拠（出典・数値）のカードが出ます。下の「聞かれた」からも、分野別に探せます。'],
+    ['.tabs a[data-tab="ask"]', '聞かれた', '農家からよく聞かれる質問と答えを、分野ごとにまとめています。雑草・施肥・品種・収穫・栄養・支援制度のほか、畜産の法令（家畜排せつ物法・水質汚濁防止法・悪臭防止法・肥料法など）も入っています。答えられなかった質問は「持ち帰り」に残せます。'],
     ['.tabs a[data-tab="sub"]', '交付金', '水田活用の交付金などを、条件を入れて確認できます。'],
     ['.tabs a[data-tab="lib"]', '資料', '県の指針や国の資料など、根拠になる資料をまとめています。'],
-    ['a.tile[href="#learn"]', 'クイズ（学習の中心）', `全${nQ.toLocaleString()}問。県の指針・統計、国の資料、法令の条文から作った問題です。1回10問で、まちがえた問題は日をあけてくり返し出ます（正解が続くと間隔がのびます）。各問題に解説と出典があり、カードで根拠を確かめられます。正解すると学習ポイント（LP）が入り、その月の正解数が、設備の収入と乳代に効きます。学ばないと経営が回らないしくみです。`],
-    ['a.tile[href="#learn/k"]', '牛群検定（成績表を読む道場）', '牛群検定成績表の読み方を、10段階で身につけます。体細胞数、乳成分、繁殖成績、検定日乳量などを、実際の成績表の形で読み取ります。別の日に2回合格すると「習得」になり、農場にも効果が出ます（乳房炎に早く気づく、受胎率が上がる、えさのむだが減るなど）。'],
-    ['a.tile[href="#farm/consult"]', '農家からの相談', '1日1件、農家から相談が届きます。「きかれた」のカードからの質問と、交付金・補給金・マルキンの計算（面積や価格、年度を変えて出題）があります。正しく答えると信頼度が上がり、答えたあとは練習としてもう1件ずつ続けられます。計算の相談は、経営シミュレーションに条件を読み込んで確かめられます。'],
-    ['.scene', 'あなたの牧場', 'まん中が主役の牛です。子牛から育てて、分娩・搾乳へ進みます。育ち方は、毎日のお世話と学習の量で決まります。'],
+    ['a.tile[href="#learn"]', 'クイズ（学習の中心）', `全${nQ.toLocaleString()}問。県の指針・統計、国の資料、法令の条文から作った問題です。1回10問で、間違えた問題は日を空けて繰り返し出ます（正解が続くと間隔が延びます）。各問題に解説と出典があり、カードで根拠を確かめられます。正解すると学習ポイント（LP）が入り、その月の正解数が、設備の収入と乳代に効きます。学ばないと経営が回らない仕組みです。`],
+    ['a.tile[href="#learn/k"]', '牛群検定（成績表を読む道場）', '牛群検定成績表の読み方を、10段階で身につけます。体細胞数、乳成分、繁殖成績、検定日乳量などを、実際の成績表の形で読み取ります。別の日に2回合格すると「習得」になり、農場にも効果が出ます（乳房炎に早く気づく、受胎率が上がる、餌の無駄が減るなど）。'],
+    ['a.tile[href="#farm/consult"]', '農家からの相談', '1日1件、農家から相談が届きます。「聞かれた」のカードからの質問と、交付金・補給金・マルキンの計算（面積や価格、年度を変えて出題）があります。正しく答えると信頼度が上がり、答えたあとは練習としてもう1件ずつ続けられます。計算の相談は、経営シミュレーションに条件を読み込んで確かめられます。'],
+    ['.scene', 'あなたの牧場', '真ん中が主役の牛です。子牛から育てて、分娩・搾乳へ進みます。育ち方は、毎日のお世話と学習の量で決まります。'],
     ['a[href="#farm/care"].big-btn, .card.small', '毎日のお世話', '1日1回、見回り・給餌・搾乳・清掃をします。選んだ時点では正誤は出ません。結果は、牛の体調や乳量、集乳車の評価に表れます。'],
     ['a.tile[href="#farm/shop"]', '設備', '頭数に合わせて、牛舎や機械を整えます。何が必要かは案内しません。足りないと、あとで問題が起きます。'],
     ['a.tile[href="#farm/maint"]', '保守・修理', '機械や設備は、点検しないと故障し、寿命が縮みます。業者の料金と待ち日数は、時期で変わります。'],
     ['a.tile[href="#farm/show"]', '共進会', '年4回。出品前の世話を自分で組み立てて出品するほか、ほかの牧場の牛を前後左右から見て、順位を予想する練習ができます。'],
-    ['a.tile[href="#farm/swap/p"]', '提携・預託', '牧場IDで、ほかの人の牧場と提携できます。牛を預けたり、ゆずったりできます。'],
+    ['a.tile[href="#farm/swap/p"]', '提携・預託', '牧場IDで、ほかの人の牧場と提携できます。牛を預けたり、譲ったりできます。'],
     ['a.tile[href="#farm/set"]', '設定', '牧場名、おやすみ届（出張や休暇のとき）、記録の引っ越しはここです。この案内も、設定からもう一度見られます。'],
-    [null, 'はじめましょう', 'まずは牧場名の登録と、今日のお世話から。上の「はじめての1日」が順に案内します。']];
+    [null, '始めましょう', 'まずは牧場名の登録と、今日のお世話から。上の「初めての1日」が順に案内します。']];
 }
 let tourSt = null;
 function tourStart() {
   if (tourSt) tourEnd(); const steps = tourSteps().filter(x => !x[0] || document.querySelector(x[0]));
   const ov = document.createElement('div'); ov.className = 'tourov';
-  ov.innerHTML = '<div class="tourhole"></div><div class="tourfinger">👆</div><div class="tourbox"><b class="tt"></b><p class="tx"></p><div class="row"><button class="btn" data-t="skip">スキップ</button><span class="tn"></span><button class="btn" data-t="back">もどる</button><button class="btn pri" data-t="next">次へ</button></div></div>';
+  ov.innerHTML = '<div class="tourhole"></div><div class="tourfinger">👆</div><div class="tourbox"><b class="tt"></b><p class="tx"></p><div class="row"><button class="btn" data-t="skip">スキップ</button><span class="tn"></span><button class="btn" data-t="back">' + (KIDS ? 'もどる' : '戻る') + '</button><button class="btn pri" data-t="next">次へ</button></div></div>';
   document.body.appendChild(ov); tourSt = { ov, steps, i: 0 };
   ov.querySelector('[data-t="skip"]').onclick = tourEnd;
   ov.querySelector('[data-t="back"]').onclick = () => { if (tourSt.i > 0) { tourSt.i--; tourShow(); } };
@@ -1902,7 +1902,7 @@ function tourShow() {
   const T = tourSt; if (!T) return; const [sel, title, text] = T.steps[T.i]; const ov = T.ov;
   const hole = ov.querySelector('.tourhole'), fg = ov.querySelector('.tourfinger'), box = ov.querySelector('.tourbox');
   ov.querySelector('.tt').textContent = title; ov.querySelector('.tx').textContent = text; ov.querySelector('.tn').textContent = `${T.i + 1}/${T.steps.length}`;
-  ov.querySelector('[data-t="back"]').style.visibility = T.i ? '' : 'hidden'; ov.querySelector('[data-t="next"]').textContent = T.i >= T.steps.length - 1 ? 'はじめる' : '次へ';
+  ov.querySelector('[data-t="back"]').style.visibility = T.i ? '' : 'hidden'; ov.querySelector('[data-t="next"]').textContent = T.i >= T.steps.length - 1 ? (KIDS ? 'はじめる' : '始める') : '次へ';
   const el = sel && document.querySelector(sel);
   if (!el) { hole.style.cssText = 'left:50%;top:40%;width:0;height:0'; fg.style.display = 'none'; box.style.top = '50%'; box.style.bottom = ''; box.style.transform = 'translateY(-50%)'; return; }
   const fixed = !!el.closest('.tabs, .top'); if (!fixed) el.scrollIntoView({ block: 'center' });
@@ -1916,7 +1916,7 @@ function tourShow() {
 /* はじめての1日：操作の案内（何が正しいかは言わない）。3日目までに終えなければ自動で消える */
 function tutSteps() {
   const t = f.tut || {};
-  return [['name', '牧場の名前を登録する', '#farm/set', !!f.name], ['id', '自分の牧場IDを確認する', '#farm/set', !!t.id], ['care', '今日のお世話をする', '#farm/care', f.careDays >= 1], ['map', '全体図で牧場を見わたす', '#farm/map', !!t.map],
+  return [['name', '牧場の名前を登録する', '#farm/set', !!f.name], ['id', '自分の牧場IDを確認する', '#farm/set', !!t.id], ['care', '今日のお世話をする', '#farm/care', f.careDays >= 1], ['map', '全体図で牧場を' + (KIDS ? '見わたす' : '見渡す'), '#farm/map', !!t.map],
     ...(KIDS ? [] : [['feed', '飼料の画面で、在庫と買い方を見る', '#farm/feed', !!t.feed]]), ['show', '共進会を見学して、順位を予想する', '#farm/show', !!f.tutDone]];
 }
 function tutOn() { return !(f.tut && f.tut.done) && f.careDays <= 3 && !(f.tut && f.tut.skip); }
@@ -1925,8 +1925,8 @@ function tutCard() {
   if (!tutOn()) return '';
   const st = tutSteps(); const next = st.find(x => !x[3]);
   if (!next) { f.tut = Object.assign(f.tut || {}, { done: today() }); const got = giveItems({ 'helper-ticket': 1 }); A.save();
-    return `<div class="card tutcard"><b>🔰 はじめての1日が終わりました</b><div class="small">お祝いに「${esc(got)}」をもらいました（非売品）。これからは、毎日のお世話と学習で牧場を育てていきましょう。</div></div>`; }
-  return `<div class="card tutcard"><b>🔰 はじめての1日</b>　<span class="small muted">${st.filter(x => x[3]).length}/${st.length}</span>
+    return `<div class="card tutcard"><b>🔰 ${KIDS ? 'はじめて' : '初めて'}の1日が終わりました</b><div class="small">お祝いに「${esc(got)}」をもらいました（非売品）。これからは、毎日のお世話と学習で牧場を育てていきましょう。</div></div>`; }
+  return `<div class="card tutcard"><b>🔰 ${KIDS ? 'はじめて' : '初めて'}の1日</b>　<span class="small muted">${st.filter(x => x[3]).length}/${st.length}</span>
     ${st.map(x => `<a class="tutrow ${x[3] ? 'ok' : x === next ? 'next' : ''}" href="${x[2]}">${x[3] ? '✅' : x === next ? '👉' : '⬜'} ${x[1]}</a>`).join('')}
     <div class="small muted" style="margin-top:4px">${next[0] === 'show' && f.careDays < 1 ? '' : ''}順番どおりでなくてもかまいません。<a href="#" id="tutskip">案内を閉じる</a></div></div>`;
 }
@@ -1968,8 +1968,8 @@ function showStage() {
       ${R.ents.map(e => `<span class="rcow" data-no="${e.no}">${cowSvg(e, 'L')}${tag(e)}</span>`).join('')}</div>`
     : `<div class="ringv" id="ring"><video id="rv" src="${BASE}img/v/show-parade.mp4" poster="${BASE}img/v/show-parade.jpg" ${still0 ? '' : 'autoplay'} loop muted playsinline webkit-playsinline preload="auto"></video></div>
       <div class="jpick" style="pointer-events:none">${R.ents.map(e => `<span class="jp">${cowSvg(e, 'L')}${tag(e)}</span>`).join('')}</div>`}
-    <div class="card small">${asset('show-truck') ? `<span style="float:right;width:84px;margin:0 0 4px 8px">${pic('show-truck', '', 'sbj', '')}</span>会場に着きました。` : ''}出品者が手綱で牛を引いて、リングの中をゆっくり歩き、決まった位置で止まって審査を待ちます。審査員は、歩く姿と立ち姿を見くらべて順位を決めます。<br>全${R.n}頭のうち、<b>${R.noVideo ? `ゼッケン${R.ents.map(e => e.no).join('・')}の5頭` : '上にならんだ5頭'}</b>${R.watch ? '' : `（${tag(E(R.sel))}が${esc(R.res.cow)}）`}をくわしく見て、順位を予想してみましょう。</div>
-    <button class="btn pri block big-btn" id="nx">🔍 出品牛をくわしく見る</button>`;
+    <div class="card small">${asset('show-truck') ? `<span style="float:right;width:84px;margin:0 0 4px 8px">${pic('show-truck', '', 'sbj', '')}</span>会場に着きました。` : ''}出品者が手綱で牛を引いて、リングの中をゆっくり歩き、決まった位置で止まって審査を待ちます。審査員は、歩く姿と立ち姿を${KIDS ? '見くらべ' : '見比べ'}て順位を決めます。<br>全${R.n}頭のうち、<b>${R.noVideo ? `ゼッケン${R.ents.map(e => e.no).join('・')}の5頭` : '上にならんだ5頭'}</b>${R.watch ? '' : `（${tag(E(R.sel))}が${esc(R.res.cow)}）`}を${KIDS ? 'くわしく' : '詳しく'}見て、順位を予想してみましょう。</div>
+    <button class="btn pri block big-btn" id="nx">🔍 出品牛を${KIDS ? 'くわしく' : '詳しく'}見る</button>`;
     const rv = $('rv'); if (rv) { rv.onerror = () => { R.noVideo = true; showStage(); }; const pr = still0 ? null : rv.play(); if (pr && pr.catch) pr.catch(() => {}); }
     const ring = $('ring'); const cows = [...ring.querySelectorAll('.rcow')]; const t0 = performance.now();
     const still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -2009,13 +2009,13 @@ function showStage() {
   const bonus = R.pick.length && !R.tut ? hits * 2 + (hits === R.ents.length ? 5 : 0) : 0;
   if (bonus && !R.paid) { earn(bonus, '審査の予想'); R.paid = true; A.save(); }
   V().innerHTML = back('#farm/show', '共進会へ') + `<h2>${esc(R.L)} 審査結果${R.watch ? '（見学）' : ''}</h2>
-  ${R.watch ? `<div class="card small">${asset('show-judge-mic') ? `<span style="float:right;width:72px;margin:0 0 4px 8px">${pic('show-judge-mic', '', 'sbj', '')}</span>` : ''}見学した${esc(R.cls)}（全${R.n}頭）の審査が終わりました。審査員の序列と講評を、自分の予想と見くらべましょう。${R.tut ? '自分の牛が育成牛になると、未経産の部に出品できます。' : ''}</div>` : `<div class="card" style="text-align:center">${(k => asset(k) ? pic(k, '', 'sbres', '') : '')(r.p <= 1 ? 'show-champion' : r.p <= 3 ? 'show-photo' : 'show-sorry')}${pic(F.show.prizeImg[r.p], '🎀', 'spr lg', F.show.prizes[r.p])}<div class="big">${esc(F.show.prizes[r.p])}</div><div>${esc(r.cow)}・${r.rank}位 / ${R.n}頭・${r.score}点（+${F.show.prizeLp[r.p]}LP）</div>${r.gift ? `<div class="small" style="margin-top:4px">🎁 副賞：${esc(r.gift)}（非売品）</div>` : ''}</div>
+  ${R.watch ? `<div class="card small">${asset('show-judge-mic') ? `<span style="float:right;width:72px;margin:0 0 4px 8px">${pic('show-judge-mic', '', 'sbj', '')}</span>` : ''}見学した${esc(R.cls)}（全${R.n}頭）の審査が終わりました。審査員の序列と講評を、自分の予想と${KIDS ? '見くらべ' : '見比べ'}ましょう。${R.tut ? '自分の牛が育成牛になると、未経産の部に出品できます。' : ''}</div>` : `<div class="card" style="text-align:center">${(k => asset(k) ? pic(k, '', 'sbres', '') : '')(r.p <= 1 ? 'show-champion' : r.p <= 3 ? 'show-photo' : 'show-sorry')}${pic(F.show.prizeImg[r.p], '🎀', 'spr lg', F.show.prizes[r.p])}<div class="big">${esc(F.show.prizes[r.p])}</div><div>${esc(r.cow)}・${r.rank}位 / ${R.n}頭・${r.score}点（+${F.show.prizeLp[r.p]}LP）</div>${r.gift ? `<div class="small" style="margin-top:4px">🎁 副賞：${esc(r.gift)}（非売品）</div>` : ''}</div>
   <div class="card small">${asset('show-judge-mic') ? `<span style="float:right;width:72px;margin:0 0 4px 8px">${pic('show-judge-mic', '', 'sbj', '')}</span>` : ''}<b>内訳</b><br>体型 ${Math.round(r.g)}・管理 ${Math.round(r.mg)}・当日の仕上げ ${Math.round(r.day)}<br><b>審査講評</b><br>${esc(r.cm)}</div>`}
-  <h3>くわしく見た5頭の序列</h3>
-  ${R.pick.length ? `<div class="card small">あなたの予想は <b>${hits}頭</b> の順位が当たりました${bonus ? `（+${bonus}LP）` : ''}。${hits === R.ents.length ? '完ぺきです。審査員と同じ目を持っています。' : hits >= 3 ? 'よく見えています。' : '講評を読んで、もう一度 絵を見くらべてみましょう。'}</div>` : ''}
+  <h3>${KIDS ? 'くわしく' : '詳しく'}見た5頭の序列</h3>
+  ${R.pick.length ? `<div class="card small">あなたの予想は <b>${hits}頭</b> の順位が当たりました${bonus ? `（+${bonus}LP）` : ''}。${hits === R.ents.length ? '完ぺきです。審査員と同じ目を持っています。' : hits >= 3 ? 'よく見えています。' : (KIDS ? '講評を読んで、もう一度 絵を見くらべてみましょう。' : '講評を読んで、もう一度 絵を見比べてみましょう。')}</div>` : ''}
   ${R.truth.map((no, i) => { const e = E(no); const pk = R.pick.indexOf(no); return `<div class="card jres ${e.own ? 'own' : ''}"><div class="jrl">${cowSvg(e, 'L')}</div><div class="small" style="flex:1"><b>${i + 1}位</b> ${tag(e)} ${esc(e.name)}${e.own ? '（あなたの牛）' : ''}　<b>${e.score}点</b>${R.pick.length ? `　<span class="${pk === i ? 'hit' : 'miss'}">予想 ${pk + 1}位${pk === i ? ' ⭕' : ''}</span>` : ''}<br><span class="muted">体型 ${Math.round(e.g)}・管理 ${Math.round(e.mg)}・仕上げ ${Math.round(e.day)}</span><br>${esc(showComment(e))}</div></div>`; }).join('')}
   <div class="row"><button class="btn" id="again">🔍 もう一度 絵を見る</button>${R.watch ? '' : '<a class="btn" href="#farm/card">記念カードを作る</a>'}</div>
-  <a class="btn pri block" id="done" href="#farm">農場へもどる</a>`;
+  <a class="btn pri block" id="done" href="#farm">農場へ${KIDS ? 'もどる' : '戻る'}</a>`;
   $('again').onclick = () => { R.step = 'judge'; showStage(); };
   $('done').onclick = () => { showRun = null; };
 }
@@ -2216,7 +2216,7 @@ function apiBase() {
 }
 const NET = { data: null, at: 0, off: 0, busy: null };
 const ymd = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-function netDown() { const e = new Error('いまは通信できません。電波のよい所で、もう一度開いてください。'); e.code = 'net'; return e; }
+function netDown() { const e = new Error((KIDS ? 'いま' : '今') + 'は通信できません。電波のよい所で、もう一度開いてください。'); e.code = 'net'; return e; }
 async function api(path, body) {
   const base = apiBase(); if (!base) throw new Error('オンライン交流は準備中です');
   if (navigator.onLine === false) throw netDown();
@@ -2386,14 +2386,14 @@ let swapTok = 0;
 function viewSwap(sub, arg) {
   if (sub && /^SH|%/.test(sub)) return viewGift(sub);      // 以前のリンク（#farm/swap/<コード>）はプレゼントの読み込みへ
   sub = ['p', 'lend', 'give', 'in'].includes(sub) ? sub : '';
-  V().innerHTML = back() + `<h2>${{ p: '🤝 他の牧場と提携する', lend: '🚚 預託放牧に出す', give: '🐄 牛をゆずる', in: '📥 届いた牛を受け入れる' }[sub] || '🤝 交流（提携牧場）'}</h2>
+  V().innerHTML = back() + `<h2>${{ p: '🤝 他の牧場と提携する', lend: '🚚 預託放牧に出す', give: '🐄 牛を' + (KIDS ? 'ゆずる' : '譲る'), in: '📥 届いた牛を受け入れる' }[sub] || '🤝 交流（提携牧場）'}</h2>
   ${sub ? '<p class="small"><a href="#farm/swap">交流のすべての項目を見る</a></p>' : ''}
   <div id="sw"><div class="card small muted">通信中…</div></div>
   <a class="btn block" href="#farm/gift" style="margin-top:10px">🎁 プレゼント・研修会コードを読み込む</a>`;
-  if (!apiBase()) { $('sw').innerHTML = '<div class="card"><b>オンライン交流は準備中です</b><p class="small">準備ができると、牧場IDで提携して、牛を預けたり、ゆずったりできるようになります。</p></div>'; return; }
+  if (!apiBase()) { $('sw').innerHTML = '<div class="card"><b>オンライン交流は準備中です</b><p class="small">準備ができると、牧場IDで提携して、牛を預けたり、' + (KIDS ? 'ゆずった' : '譲った') + 'りできるようになります。</p></div>'; return; }
   const tok = ++swapTok; const st = { arg: String(arg || '').slice(0, 16) };
   const draw = () => sync(true).then(d => { if (tok === swapTok && $('sw')) { const y = window.scrollY; renderSwap(sub, d, st, draw); window.scrollTo(0, y); } })
-    .catch(e => { if (tok === swapTok && $('sw')) { $('sw').innerHTML = `<div class="card"><b>${e.code === 'net' ? 'いまは通信できません' : 'うまくいきませんでした'}</b><p class="small">${esc(e.message)}</p><button class="btn" id="retry">もう一度</button><p class="muted small">学習やお世話は、通信できなくてもそのまま使えます。</p></div>`; $('retry').onclick = () => { $('sw').innerHTML = '<div class="card small muted">通信中…</div>'; draw(); }; } });
+    .catch(e => { if (tok === swapTok && $('sw')) { $('sw').innerHTML = `<div class="card"><b>${e.code === 'net' ? (KIDS ? 'いまは通信できません' : '今は通信できません') : 'うまくいきませんでした'}</b><p class="small">${esc(e.message)}</p><button class="btn" id="retry">もう一度</button><p class="muted small">学習やお世話は、通信できなくてもそのまま使えます。</p></div>`; $('retry').onclick = () => { $('sw').innerHTML = '<div class="card small muted">通信中…</div>'; draw(); }; } });
   draw();
 }
 function renderSwap(sub, d, st, redraw) {
@@ -2402,7 +2402,7 @@ function renderSwap(sub, d, st, redraw) {
   const who = p => `<b>${esc(p.n || '（名前なし）')}</b> <span class="small muted">Lv${p.lv}・${esc(p.ti || '')}・ID ${esc(p.id)}</span>`;
   const h = [];
   if (show('inbox')) h.push(`<div class="card"><b>📥 届いている牛（${d.inbox.length}頭）</b>
-    ${d.inbox.length ? d.inbox.map((it, i) => `<div class="row" style="align-items:center;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><div style="flex:1;min-width:0" class="small"><b>${esc(it.cow.n)}</b>（${esc(it.fn || '提携牧場')}から・${it.m === 'give' ? 'ゆずる' : '預ける'}）<br><span class="muted">${ymd(it.exp)}まで受け取れます</span></div><button class="btn pri" data-see="${i}" style="flex:0 0 auto">見る</button></div>`).join('') : '<p class="small muted">いま届いている牛はいません。</p>'}
+    ${d.inbox.length ? d.inbox.map((it, i) => `<div class="row" style="align-items:center;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><div style="flex:1;min-width:0" class="small"><b>${esc(it.cow.n)}</b>（${esc(it.fn || '提携牧場')}から・${it.m === 'give' ? (KIDS ? 'ゆずる' : '譲る') : '預ける'}）<br><span class="muted">${ymd(it.exp)}まで受け取れます</span></div><button class="btn pri" data-see="${i}" style="flex:0 0 auto">見る</button></div>`).join('') : (KIDS ? '<p class="small muted">いま届いている牛はいません。</p>' : '<p class="small muted">今届いている牛はいません。</p>')}
     <div id="cowres"></div></div>`);
   if (show('rin') && (d.reqIn.length || sub === 'p')) h.push(`<div class="card"><b>📨 届いた申し込み（${d.reqIn.length}件）</b>
     ${d.reqIn.length ? d.reqIn.map(p => `<div style="border-top:1px solid var(--line);padding:6px 0">${pic('handshake', '🤝', 'tiny')} ${who(p)}<div class="row" style="margin-top:4px"><button class="btn pri" data-acc="${esc(p.id)}">承認する</button><button class="btn" data-dec="${esc(p.id)}">断る</button></div></div>`).join('') : '<p class="small muted">届いている申し込みはありません。</p>'}</div>`);
@@ -2417,14 +2417,14 @@ function renderSwap(sub, d, st, redraw) {
     ${P.length ? P.map(p => `<div class="row" style="align-items:center;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><div style="flex:1;min-width:0">${pic('handshake', '🤝', 'tiny')} ${who(p)}
       <div class="small muted">提携 ${ymd(p.d)}</div><div class="small">📝 ${f.memos[p.id] ? esc(f.memos[p.id]) : '<span class="muted">メモなし</span>'}</div></div>
       <div style="display:flex;flex-direction:column;gap:4px"><button class="btn" data-memo="${esc(p.id)}">メモ</button><button class="btn" data-unp="${esc(p.id)}">解除</button></div></div>`).join('') + '<p class="muted small">牧場名・Lv・称号は、相手がアプリを開くたびに最新になります。メモはこの端末だけに保存され、相手には送られません。</p>' : '<p class="small muted">まだ提携牧場はありません。</p>'}</div>`);
-  if (show('send')) h.push(`<div class="card"><b>🚚 牛を送る</b>（預ける・ゆずる）
+  if (show('send')) h.push(`<div class="card"><b>🚚 牛を送る</b>（預ける・${KIDS ? 'ゆずる' : '譲る'}）
     ${P.length ? `<br><label class="small">送り先</label><select id="sp">${P.map(p => `<option value="${esc(p.id)}">${esc(p.n)}${f.memos[p.id] ? `（${esc(f.memos[p.id])}）` : ''}</option>`).join('')}</select>
     ${sendable.length ? `<label class="small">送る牛（主役の牛は送れません）</label><select id="mc">${sendable.map(c => `<option value="${c.id}">${esc(c.name)}（${STN[stageOf(c)]}）</option>`).join('')}</select>
-    <label class="small">送り方</label><select id="sm"><option value="lend"${mode === 'lend' ? ' selected' : ''}>預ける（預託放牧。14日後に帰ってくる）</option><option value="give"${mode === 'give' ? ' selected' : ''}>ゆずる（相手の牧場の牛になる）</option></select>
+    <label class="small">送り方</label><select id="sm"><option value="lend"${mode === 'lend' ? ' selected' : ''}>預ける（預託放牧。14日後に帰ってくる）</option><option value="give"${mode === 'give' ? ' selected' : ''}>${KIDS ? 'ゆずる' : '譲る'}（相手の牧場の牛になる）</option></select>
     <button class="btn pri block" id="mkc" style="margin-top:6px">この牛を送る</button><div id="smsg" class="small"></div>` : '<p class="small muted">送れる牛がいません（群に雌牛が生まれると送れます）。</p>'}
-    <p class="muted small">送った時点で、牛はあなたの牧場を離れます（取り消せません）。預けた牛は、相手が受け取らなくても14日後に帰ってきます。ゆずった牛は、相手が断るか14日間受け取らないと戻ってきます。</p>` : '<p class="small muted">提携牧場ができると、牛を送れます。<a href="#farm/swap/p">提携する</a></p>'}
+    <p class="muted small">送った時点で、牛はあなたの牧場を離れます（取り消せません）。預けた牛は、相手が受け取らなくても14日後に帰ってきます。${KIDS ? 'ゆずった' : '譲った'}牛は、相手が断るか14日間受け取らないと戻ってきます。</p>` : '<p class="small muted">提携牧場ができると、牛を送れます。<a href="#farm/swap/p">提携する</a></p>'}
     ${f.away.length ? `<p class="small">預託に出している牛：${f.away.map(a => `${esc(a.cow.name)}（${esc(a.to)}${a.pub ? '' : '・' + a.until + 'まで'}）`).join('、')}</p>` : ''}
-    ${d.sent.length ? `<details class="small"${sub ? ' open' : ''}><summary>送った牛（${d.sent.length}頭）</summary>${d.sent.map(s => `<div style="margin-top:4px">${ymd(s.d)} ${esc(s.cn)} → ${esc(s.tn || s.to)}（${s.m === 'give' ? 'ゆずる' : '預ける'}）：<b>${esc(ST_LABEL(s))}</b></div>`).join('')}</details>` : ''}</div>`);
+    ${d.sent.length ? `<details class="small"${sub ? ' open' : ''}><summary>送った牛（${d.sent.length}頭）</summary>${d.sent.map(s => `<div style="margin-top:4px">${ymd(s.d)} ${esc(s.cn)} → ${esc(s.tn || s.to)}（${s.m === 'give' ? (KIDS ? 'ゆずる' : '譲る') : '預ける'}）：<b>${esc(ST_LABEL(s))}</b></div>`).join('')}</details>` : ''}</div>`);
   if (!sub) h.push('<p class="muted small">提携・交流した牧場が多いほど、生まれる子牛の能力に良い組合せが出やすくなります（上限あり）。</p>');
   $('sw').innerHTML = h.join('');
   const act = async (btn, fn, okMsg) => { btn.disabled = true; try { await fn(); if (okMsg) A.toast(okMsg); redraw(); } catch (e) { btn.disabled = false; A.toast(e.message); } };
@@ -2448,7 +2448,7 @@ function renderSwap(sub, d, st, redraw) {
   const mk = $('mkc'); if (mk) mk.onclick = async () => {
     const c = f.herd.find(x => x.id === $('mc').value); const p = P.find(x => x.id === $('sp').value); const m = $('sm').value;
     if (!c || !p) return;
-    if (!await askOk(m === 'give' ? `${c.name}を ${p.n} にゆずります。送った時点で牧場からいなくなり、取り消せません。よろしいですか？` : `${c.name}を ${p.n} に預けます。14日後に帰ってきます。送ると取り消せません。よろしいですか？`)) return;
+    if (!await askOk(m === 'give' ? `${c.name}を ${p.n} に${KIDS ? 'ゆずります' : '譲ります'}。送った時点で牧場からいなくなり、取り消せません。よろしいですか？` : `${c.name}を ${p.n} に預けます。14日後に帰ってきます。送ると取り消せません。よろしいですか？`)) return;
     mk.disabled = true; $('smsg').textContent = '送信中…';
     try { await sendCow(c, p, m); A.toast(m === 'give' ? `${c.name}を ${p.n} に送りました` : `${c.name}を ${p.n} に預けました`); redraw(); }
     catch (e) { mk.disabled = false; $('smsg').innerHTML = `<span style="color:var(--red)">${esc(e.message)}${e.code === 'net' ? '（牛は牧場に残っています）' : ''}</span>`; }
@@ -2466,7 +2466,7 @@ function showCow(it, redraw) {
   const gS = genScore(ghost); const mS = genScore(f.cow);
   el.innerHTML = `<div class="card" style="margin-top:8px"><div class="cow">${cowPic(ghost, 'ok', 'himg')}<div class="small"><b>${esc(c.n)}</b>（${esc(fromName)}から）<br>${esc((F.breeds[c.b] || F.breeds.hol).label)}・${STN[c.st] || ''}${c.p ? '・🏆' + esc(c.p) : ''}<br>あなたの牧場との相性：<b>${cl}</b></div></div>
   <div class="small">対抗審査（体型）：${esc(c.n)} ${Math.round(gS)}点 vs ${esc(f.cow.name)} ${Math.round(mS)}点 → ${gS > mS ? '相手の勝ち' : gS < mS ? 'あなたの勝ち' : '引き分け'}</div>
-  <p class="small">${give ? `<b>${esc(fromName)}から、ゆずってもらう牛です。</b>` : `<b>${esc(fromName)}から、14日間預かる牛です。</b>`}</p>
+  <p class="small">${give ? `<b>${esc(fromName)}から、${KIDS ? 'ゆずって' : '譲って'}もらう牛です。</b>` : `<b>${esc(fromName)}から、14日間預かる牛です。</b>`}</p>
   <p class="small muted">どれか1つを選びます（受け取れるのは1回だけです）。</p>
   <button class="btn pri block" id="gu" style="margin-top:6px" ${full ? 'disabled' : ''}>${give ? '牧場に迎える（群に加える）' : '預託放牧で預かる（14日）'}</button><div class="row" style="margin-top:6px"><button class="btn" id="si">血統を交配に使う</button><button class="btn" id="dn">断る</button></div>
   ${full ? `<p class="muted small">${give ? '牛舎がいっぱいで迎えられません（設備で牛舎を広げてください）。' : '預かり牛は2頭までです。'}</p>` : ''}<div id="acc"></div></div>`;
@@ -2731,7 +2731,7 @@ function pasYear(fy) {   // 年度が替わるとき：利用の少ない牧場�
   const weak = open().filter(p => s.use[p.id] < P.closeUse && s.last[p.id] !== s.fy && !(f.away || []).some(a => a.pub === p.id));
   if (weak.length && open().length > P.keepOpen && rnd() < 0.5) {
     const p = weak.sort((a, b) => s.use[a.id] - s.use[b.id])[0]; s.closed[p.id] = fy;
-    f.msg.push(`🏞️ ${p.name}が、預託頭数の減少で今年度から休止になりました（ゲーム内のできごと）。利用が減ると、公共牧場は維持がむずかしくなります`);
+    f.msg.push(`🏞️ ${p.name}が、預託頭数の減少で今年度から休止になりました（ゲーム内の出来事）。利用が減ると、公共牧場は維持が難しくなります`);
   }
   s.fy = fy;
 }
@@ -2827,7 +2827,7 @@ function viewPasture() {
   ${P.list.map(p => { const cl = s.closed[p.id]; const u = s.use[p.id];
     return `<label class="card row" style="align-items:center;flex-wrap:nowrap;${cl ? 'opacity:.5' : ''}"><input type="radio" name="pp" value="${p.id}" ${st.p === p.id && !cl ? 'checked' : ''} ${cl ? 'disabled' : ''}>
     <div style="flex:1"><b>${esc(p.name)}</b> <span class="small muted">${esc(p.city)}${p.op ? '・' + esc(p.op) : ''}</span>
-    <div class="small">${p.ext ? `輸送費 ${p.trans}LP・預託料 ${p.fee}LP/日・<b>いつでも預けられる</b>・<b>妊娠牛で帰ってくる</b>` : cl ? '<b style="color:var(--red)">休止中</b>（預託頭数の減少のため・ゲーム内のできごと）' : `利用率 ${u}%（${u < P.closeUse ? '<b style="color:var(--red)">利用が少なく、休止のおそれ</b>' : u >= 85 ? '混んでいます' : '空きあり'}）・運搬費 ${p.trans}LP${p.allYear ? '・<b>通年受け入れ</b>' : `・${(p.open || P.open)[0]}〜${(p.open || P.open)[1]}月に入牧`}・預託料 ${p.fee || P.fee}LP/日${p.ai ? '・<b>人工授精あり</b>' : ''}`}</div>
+    <div class="small">${p.ext ? `輸送費 ${p.trans}LP・預託料 ${p.fee}LP/日・<b>いつでも預けられる</b>・<b>妊娠牛で帰ってくる</b>` : cl ? '<b style="color:var(--red)">休止中</b>（預託頭数の減少のため・ゲーム内の出来事）' : `利用率 ${u}%（${u < P.closeUse ? '<b style="color:var(--red)">利用が少なく、休止のおそれ</b>' : u >= 85 ? '混んでいます' : '空きあり'}）・運搬費 ${p.trans}LP${p.allYear ? '・<b>通年受け入れ</b>' : `・${(p.open || P.open)[0]}〜${(p.open || P.open)[1]}月に入牧`}・預託料 ${p.fee || P.fee}LP/日${p.ai ? '・<b>人工授精あり</b>' : ''}`}</div>
     ${p.fact ? `<div class="small muted">${esc(p.fact)}</div>` : ''}</div></label>`; }).join('')}
   <h3>預ける牛を選ぶ</h3>
   ${!inSeason ? `<div class="card small">${pick ? esc(pick.name) + 'は、' : ''}今は入牧の時期ではありません（${op[0]}〜${op[1]}月に申し込めます）。冬は牧草が伸びないため、夏を中心に利用する牧場が多くなっています。通年受け入れの牧場なら、今でも預けられます。</div>`
@@ -3032,7 +3032,7 @@ function viewZukan() {
   <h3>使った種雄牛</h3>${grid(F.sires.concat(f.sires).map(s => `<div class="zi ${f.seen.sires.includes(s.id) ? '' : 'off'}">${esc(s.name)}</div>`))}
   <h3>治した病気</h3>${grid(C.ailments.map(a => `<div class="zi ${f.seen.ails.includes(a.id) ? '' : 'off'}">${pic(a.img, '🩺', 'tiny')}${esc(a.name)}</div>`))}
   <h3>共進会の賞</h3>${grid(F.show.prizes.map((p, i) => `<div class="zi ${f.shows.some(s => s.p === i) ? '' : 'off'}">${pic(F.show.prizeImg[i], '🎀', 'tiny')}${esc(p)}</div>`))}
-  <h3>最近のできごと</h3><div class="card small">${(f.ev.log || []).slice(0, 10).map(x => `${x.d} ${esc(x.t)}`).join('<br>') || '<span class="muted">まだありません</span>'}</div>
+  <h3>最近の${KIDS ? 'できごと' : '出来事'}</h3><div class="card small">${(f.ev.log || []).slice(0, 10).map(x => `${x.d} ${esc(x.t)}`).join('<br>') || '<span class="muted">まだありません</span>'}</div>
   <h3>いただいた贈り物</h3>${grid(F.shop.filter(s => s.gift && String(s.tier) !== '9').map(s => (f.gifts || []).some(g => g.id === s.id) || f.fac[s.id] ? `<div class="zi">${pic(s.img, s.emoji, 'tiny')}${esc(s.label)}</div>` : '<div class="zi off">🎁 ？？？（シークレット）</div>'))}
   <h3>交流</h3><div class="card small">交流した牧場 ${f.friends.length}軒・相談の信頼度 ${f.trust}・お世話 ${f.careDays}日・治療 ${f.cured}回</div>`;
 }
@@ -3067,7 +3067,7 @@ function viewSet() {
   const r = onRest(); const t = today();
   V().innerHTML = back() + `<h2>⚙️ 設定</h2>
   ${tutOn() ? `<div class="card small tutcard"><b>🔰 牧場の名前とID</b><br>牧場名を入れると、提携した相手や記念カードに表示されます（あとから変えられます）。その下の<b>牧場ID</b>は、ほかの牧場との提携やプレゼントの受け取りで使う、あなたの牧場の番号です。</div>` : ''}
-  <div class="card"><b>🔰 画面の案内</b><p class="small">はじめに出た画面の案内を、もう一度見られます。</p><div class="row"><button class="btn" id="tourBtn">チュートリアルを見る</button><a class="btn" href="#farm/news">📬 過去のお知らせ</a></div></div>
+  <div class="card"><b>🔰 画面の案内</b><p class="small">${KIDS ? 'はじめ' : '初め'}に出た画面の案内を、もう一度見られます。</p><div class="row"><button class="btn" id="tourBtn">チュートリアルを見る</button><a class="btn" href="#farm/news">📬 過去のお知らせ</a></div></div>
   <div class="card"><label class="small">牧場名（任意・本名や所属は入れない）</label><input type="text" id="fn" value="${esc(f.name)}" maxlength="20" placeholder="例：なかよし牧場"></div>
   ${giftBox()}
   <a class="btn block" href="#farm/gift" style="margin-bottom:10px">🎁 プレゼント・研修会コードを読み込む</a>
@@ -3131,7 +3131,7 @@ function viewMove() {
   const mine = saveSummary(S());
   V().innerHTML = back('#farm/set', '設定へ') + `<h2>📲 記録の引き継ぎ</h2>
   <p class="small">スマホとPCなど、別の端末に学習記録と牧場をまるごと移します。自動では同期されません。<b>最後に使った端末から、次に使う端末へ</b>その都度移してください。読み込むと、受け取った側の記録は上書きされます。</p>
-  <div class="card"><b>かんたん：合言葉で移す</b>
+  <div class="card"><b>${KIDS ? 'かんたん' : '簡単'}：合言葉で移す</b>
     <p class="small">送る側で合言葉を作り、受け取る側でその合言葉を入れるだけです（通信が必要・合言葉は10分間、1回だけ有効）。</p>
     <button class="btn pri block" id="pwMake">この端末の記録を送る（合言葉を作る）</button><div id="pwOut"></div>
     <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="pwIn" placeholder="合言葉（8文字）" autocapitalize="characters" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="pwGet">受け取る</button></div>

@@ -1,0 +1,72 @@
+/* 農業簿記道場（boki.js）の見た目。クラス名はすべて bk- で始める（ほかの画面とぶつからないように）。
+   色はハンドブック本体（style.css）の変数を使うので、ダークモードにもそのまま対応する。 */
+.bk-stat{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0}
+.bk-stat b{font-size:18px;color:var(--green)}
+.bk-foot{margin-top:14px}
+/* レベル一覧 */
+.bk-lvs{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:560px){.bk-lvs{grid-template-columns:1fr 1fr}}
+.bk-lv{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r,12px);padding:10px 12px;font:inherit;cursor:pointer;min-height:64px}
+.bk-lv.bk-done{background:var(--green2);border-color:var(--green)}
+.bk-lv.bk-lock{opacity:.55;cursor:not-allowed}
+.bk-no{flex:0 0 34px;height:34px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}
+@media (prefers-color-scheme:dark){.bk-no{color:#10160f}}
+.bk-lv.bk-lock .bk-no{background:var(--sub)}
+.bk-lvt{display:flex;flex-direction:column;min-width:0}
+.bk-lvt b{font-size:15px;line-height:1.35}
+.bk-lvt small{font-size:12px;color:var(--sub);line-height:1.4}
+.bk-lvt em{font-style:normal;font-size:12px;font-weight:700;color:var(--green);margin-top:2px}
+.bk-lv.bk-lock .bk-lvt em{color:var(--sub)}
+/* 肝 */
+.bk-kimo{margin-top:8px;background:#fffde7;border:2px dashed #f9a825;border-radius:10px;padding:8px 10px;color:#1d2420}
+.bk-kimo b{display:block;color:#b34700}
+.bk-kimo ul{margin:4px 0 0;padding-left:1.2em}
+.bk-kimo li{margin:2px 0}
+/* 問題 */
+.bk-top{align-items:center;justify-content:space-between}
+.bk-bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:2px 0 6px}
+.bk-bar i{display:block;height:100%;background:var(--green)}
+.bk-qc .q{font-weight:600;line-height:1.6}
+.bk-note{display:block;margin-top:6px;font-size:13px;font-weight:400;color:var(--sub)}
+.bk-case{display:inline-block;background:var(--blue2);color:var(--blue);border-radius:6px;font-size:12px;font-weight:700;padding:0 6px;margin-right:6px;vertical-align:1px}
+.bk-opts .opt{font-weight:600;line-height:1.45}
+.bk-num{display:flex;align-items:center;gap:8px;margin:10px 0 8px}
+.bk-num input{flex:1;min-width:0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.bk-num input:disabled{opacity:.8}
+.bk-unit{flex:0 0 auto;font-weight:700;max-width:40%}
+.bk-err{color:var(--red);min-height:1em}
+.bk-say{margin-top:10px}
+.bk-say.bk-ng{background:var(--red2)}
+.bk-your{margin-bottom:6px}
+.bk-work{background:var(--blue2);border-radius:10px;padding:8px 10px;margin:6px 0;word-break:break-word;overflow-wrap:anywhere;line-height:1.7}
+.bk-nx{margin-top:4px}
+.bk-nx .btn{flex:1}
+.bk-res{text-align:center}
+/* 表（360px 幅で横スクロールなしに収める） */
+.bk-sheet{margin-top:6px}
+.bk-tw{overflow-x:auto;margin:6px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table.bk-t{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.35}
+.bk-t caption{caption-side:top;text-align:left;font-weight:700;padding:4px 8px;font-size:12px;background:var(--bg)}
+.bk-t tr:first-of-type th{background:var(--green2);font-size:12px;text-align:center;font-weight:700}
+.bk-t th,.bk-t td{border:1px solid var(--line);padding:4px 7px}
+.bk-t th[scope=row]{text-align:left;font-weight:500;white-space:normal}
+.bk-t td{text-align:right;white-space:nowrap}
+.bk-t tr.bk-sec td{background:var(--bg);text-align:left;font-weight:700;font-size:12px;color:var(--sub);white-space:normal}
+.bk-t tr.bk-tot th,.bk-t tr.bk-tot td{font-weight:800;border-top:2px solid var(--ink)}
+.bk-t tr.bk-sub th{padding-left:14px;font-size:12px;color:var(--sub)}
+.bk-t tr.bk-sub td{font-size:12px;color:var(--sub)}
+.bk-t td.bk-ask{background:#ffe082;color:#1d2420;font-weight:800;text-align:center}
+.bk-j td.bk-side{text-align:center;font-weight:700;width:3em}
+.bk-j td.bk-acc{text-align:left;white-space:normal}
+/* 復習ノート・用語集・学習記録 */
+.bk-mk{text-align:right;font-weight:700}
+.bk-mk.bk-ok,.bk-rec .bk-ok{color:var(--green)}
+.bk-mk.bk-ng{color:var(--red)}
+.bk-ov{background:var(--green2)}
+.bk-q{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:4px 0 8px}
+.bk-gl{margin:0}
+.bk-gi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0}
+.bk-gi dt{font-weight:800;color:var(--green)}
+.bk-gi dd{margin:2px 0 0;font-size:14px}
+.bk-rec{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-variant-numeric:tabular-nums}
+.bk-rec .bk-ok{font-weight:700}

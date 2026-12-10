@@ -756,6 +756,168 @@
    "priority": 2,
    "checked": "2026-12-10",
    "readable": "text"
+  },
+  {
+   "id": "maff-anzen-shishin",
+   "org": "農林水産省（農研機構 農作業安全情報センター掲載）",
+   "title": "農作業安全のための指針（平成30年1月一部改正）",
+   "url": "https://www.naro.go.jp/org/brain/anzenweb/shishin/h30anzensisin.pdf",
+   "priority": 2,
+   "checked": "2026-12-11",
+   "readable": "text"
+  },
+  {
+   "id": "mhlw-kikai-jiko",
+   "org": "厚生労働省",
+   "title": "第7回 農業機械の安全対策に関する検討会 資料2「農業機械による事故・労働災害発生状況等」（2021年4月）",
+   "url": "https://www.mhlw.go.jp/content/11201250/001324616.pdf",
+   "priority": 2,
+   "checked": "2026-12-11",
+   "readable": "text"
+  },
+  {
+   "id": "naro-shiryo-anzen",
+   "org": "農研機構 農業機械研究部門（中国四国農政局掲載）",
+   "title": "飼料作における農作業安全について（令和5年度中国四国地域飼料増産推進研修会、2023年12月）",
+   "url": "https://www.maff.go.jp/chushi/seisan/chikusan/attach/pdf/zousan_R5-2.pdf",
+   "priority": 2,
+   "checked": "2026-12-11",
+   "readable": "text（スライド）"
+  },
+  {
+   "id": "ibaraki-anzen",
+   "org": "茨城県",
+   "title": "農作業安全の手引き（令和8年1月）",
+   "url": "https://www.pref.ibaraki.jp/nourinsuisan/sansin/shushi/documents/r7nousagyouannzennnotebiki.pdf",
+   "priority": 2,
+   "checked": "2026-12-11",
+   "readable": "text"
+  },
+  {
+   "id": "maff-anzen-chikusan",
+   "org": "農林水産省",
+   "title": "農作業安全 啓発資料（畜産作業の事故事例・飼料タンクやサイロでの作業の留意点）",
+   "url": "https://www.maff.go.jp/j/seisan/sien/sizai/s_kikaika/anzen/attach/pdf/siryo-141.pdf",
+   "priority": 2,
+   "checked": "2026-12-11",
+   "readable": "text"
+  },
+  {
+   "id": "yamanashi-kaho-anzen",
+   "org": "山梨県東部家畜保健衛生所",
+   "title": "家保たより 令和7年度第10号「農作業事故防止のために」（令和7年5月）",
+   "url": "https://www.pref.yamanashi.jp/documents/6101/2025toubukahono10.pdf",
+   "priority": 2,
+   "checked": "2026-12-11",
+   "readable": "text"
+  },
+  {
+   "id": "maff-kyushu-silage",
+   "org": "九州農政局（コントラクター研修会資料）",
+   "title": "サイレージの基礎～予乾、調製、保管～（2024年3月21日）",
+   "url": "https://www.maff.go.jp/kyusyu/seiryuu/chikusan/jikyuusiryou/attach/pdf/240321-5.pdf",
+   "priority": 2,
+   "checked": "2026-12-11",
+   "readable": "text（スライド番号）"
+  },
+  {
+   "id": "saitama-saibaikijun",
+   "org": "埼玉県",
+   "title": "飼料作物栽培基準（令和2年9月）",
+   "url": "https://www.pref.saitama.lg.jp/documents/2703/shiryousakumotusaibaikijun.pdf",
+   "priority": 2,
+   "checked": "2026-12-11",
+   "readable": "text"
+  },
+  {
+   "id": "iwate-gijutsu-r5-6",
+   "org": "岩手県",
+   "title": "農作物技術情報 第6号 畜産（令和5年8月29日）",
+   "url": "https://www.pref.iwate.jp/agri/_res/projects/project_agri/_page_/002/007/238/2023tikusan06.pdf",
+   "priority": 2,
+   "checked": "2026-12-11",
+   "readable": "text（節番号）"
+  },
+  {
+   "id": "iwate-chopbaler-h16",
+   "org": "岩手県 畜産研究所",
+   "title": "試験研究成果書（平成16年度）「改良ハンドラを取り入れた細断型ロールベーラ体系の作業能率の向上」",
+   "url": "https://www.pref.iwate.jp/agri/_res/projects/project_agri/_page_/002/004/223/h16shidou_52.pdf",
+   "priority": 2,
+   "checked": "2026-12-11",
+   "readable": "text"
+  },
+  {
+   "id": "gafsa-corn-ryutsu",
+   "org": "日本草地畜産種子協会",
+   "title": "トウモロコシサイレージの流通基準（平成23年2月）",
+   "url": "https://souchi.lin.gr.jp/skill/pdf/201102cone.pdf",
+   "priority": 2,
+   "checked": "2026-12-11",
+   "readable": "text"
+  },
+  {
+   "id": "hro-bulk",
+   "org": "北海道立根釧農業試験場",
+   "title": "バルク乳温監視装置の特性と利用方法（平成14年度 研究成果）",
+   "url": "https://www.hro.or.jp/upload/24945/H14_kenkyu_p19_nyuon.pdf",
+   "priority": 3,
+   "checked": "2026-12-11",
+   "readable": "text"
+  },
+  {
+   "id": "saitama-kaho-nyushitsu",
+   "org": "埼玉県（川越家畜保健衛生所）",
+   "title": "家畜保健衛生業績発表集録 第65報（令和5年度）「管内一酪農家における乳質指導について」",
+   "url": "https://www.pref.saitama.lg.jp/documents/60178/r5_002.pdf",
+   "priority": 2,
+   "checked": "2026-12-11",
+   "readable": "text"
+  },
+  {
+   "id": "ishikawa-sakunyu",
+   "org": "石川県南部家畜保健衛生所",
+   "title": "搾乳機器の管理（洗浄のポイント）（平成26年）",
+   "url": "https://www.pref.ishikawa.lg.jp/nanbukaho/documents/h26sakunyukikinokanri.pdf",
+   "priority": 3,
+   "checked": "2026-12-11",
+   "readable": "text"
+  },
+  {
+   "id": "nagasaki-haisui",
+   "org": "長崎県",
+   "title": "排水対策および機械除草の試験結果（基盤整備ほ場における排水能力改善技術）",
+   "url": "https://www.pref.nagasaki.jp/e-nourin/nougi/manual/haisuitaisaku2.pdf",
+   "priority": 3,
+   "checked": "2026-12-11",
+   "readable": "text"
+  },
+  {
+   "id": "akita-taihi",
+   "org": "秋田県",
+   "title": "堆肥化発酵のポイント（水分調整と切り返し作業）",
+   "url": "https://www.pref.akita.lg.jp/uploads/public/archive_0000001203_00/taihipoint.pdf",
+   "priority": 2,
+   "checked": "2026-12-11",
+   "readable": "text"
+  },
+  {
+   "id": "aomori-esayose",
+   "org": "青森県産業技術センター 畜産研究所",
+   "title": "フリーストール牛舎における多回餌寄せによる生乳生産量増加と省力化技術",
+   "url": "https://www.aomori-itc.or.jp/docs/2024030800025/files/smart_PT_esayose.pdf",
+   "priority": 3,
+   "checked": "2026-12-11",
+   "readable": "text"
+  },
+  {
+   "id": "naro-injector",
+   "org": "農研機構 農村工学研究部門",
+   "title": "メタン発酵消化液を土中に安定的に施用でき低コストで導入できるスラリーインジェクター（実用化技術情報）",
+   "url": "https://www.naro.go.jp/org/nire/jituyo/all/pdf/2-02_13.pdf",
+   "priority": 3,
+   "checked": "2026-12-11",
+   "readable": "text"
   }
  ]
 }

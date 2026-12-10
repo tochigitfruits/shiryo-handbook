@@ -167,7 +167,7 @@ function viewCard(id) {
     <p class="q">${esc(c.q)}</p>
     ${c.review !== 'checked' ? '<span class="badge b-draft">確認中</span>' : '<span class="badge b-ok">確認済</span>'}
     <p class="ans">${esc(c.answer)}</p>
-    ${c.detail && c.detail.length ? `<details><summary>くわしく（根拠・数値）</summary><ul class="dots">${c.detail.map(d => `<li>${esc(d)}</li>`).join('')}</ul></details>` : ''}
+    ${c.detail && c.detail.length ? `<details><summary>詳しく（根拠・数値）</summary><ul class="dots">${c.detail.map(d => `<li>${esc(d)}</li>`).join('')}</ul></details>` : ''}
     ${c.legal || c.cat === 'hourei' ? legalBox() : ''}
     ${c.caution ? `<div class="notice small">⚠ ${esc(c.caution)}</div>` : ''}
     ${srcLine(c.src)}
@@ -197,9 +197,9 @@ function viewSub() {
   const sb = D.sub; const sen = sb.programs.find(p => p.id === 'senryaku');
   $view.innerHTML = `
   <a class="notice tap" style="display:block;text-decoration:none;color:inherit" href="#sub/next"><b>⚠ ${esc(sb.transition.title)}</b><br><span class="small">何が変わるか見る →</span></a>
-  <div class="grid2"><a class="btn pri" href="#sub/diag">🧭 かんたん診断</a><a class="btn pri" href="#sub/sim">📊 経営シミュレーション</a></div>
+  <div class="grid2"><a class="btn pri" href="#sub/diag">🧭 簡単診断</a><a class="btn pri" href="#sub/sim">📊 経営シミュレーション</a></div>
   <h2>早見表 <span class="badge b-fy">${esc(sen.fy)}年度</span></h2>
-  <div class="card tw"><table><tr><th>作物（交付対象水田・基幹作）</th><th class="num">10aあたり</th></tr>
+  <div class="card tw"><table><tr><th>作物（交付対象水田・基幹作）</th><th class="num">10a当たり</th></tr>
   ${sen.rates.map(r => `<tr><td>${esc(r.crop)}${r.note ? `<div class="muted small">${esc(r.note)}</div>` : ''}</td><td class="num"><b>${r.amount ? SH.man(r.amount) : SH.man(r.amountMin) + '〜' + SH.man(r.amountMax)}</b>${r.standard ? `<div class="muted small">標準${SH.man(r.standard)}</div>` : ''}</td></tr>`).join('')}
   </table><p class="muted small">戦略作物助成（水田活用の直接支払交付金）。地域の産地交付金が上乗せされる場合があります。</p></div>
   <h2>制度の一覧</h2>
@@ -218,8 +218,8 @@ function viewProgram(id) {
     <p class="q" style="font-size:18px">${esc(p.name)}</p>
     <span class="badge b-fy">${esc(p.fy)}</span>${badgeStatus(p.status)}<span class="muted small">${esc(p.parent || '')}・${esc(p.type || '')}</span>
     <p class="ans">${esc(p.oneLine)}</p>`;
-  if (p.rates) html += `<h3>単価（10aあたり）</h3><div class="tw"><table>${p.rates.map(r => `<tr><td>${esc(r.crop)}${r.note ? `<div class="muted small">${esc(r.note)}</div>` : ''}</td><td class="num"><b>${r.amount ? SH.man(r.amount) : r.amountMin ? SH.man(r.amountMin) + '〜' + SH.man(r.amountMax) : '上限' + SH.man(r.amountMax)}</b></td></tr>`).join('')}</table></div>`;
-  html += list('要件', p.requirements) + list('メニュー', p.menus) + list('しくみ', p.mechanism) + list('落とし穴', p.pitfalls);
+  if (p.rates) html += `<h3>単価（10a当たり）</h3><div class="tw"><table>${p.rates.map(r => `<tr><td>${esc(r.crop)}${r.note ? `<div class="muted small">${esc(r.note)}</div>` : ''}</td><td class="num"><b>${r.amount ? SH.man(r.amount) : r.amountMin ? SH.man(r.amountMin) + '〜' + SH.man(r.amountMax) : '上限' + SH.man(r.amountMax)}</b></td></tr>`).join('')}</table></div>`;
+  html += list('要件', p.requirements) + list('メニュー', p.menus) + list('仕組み', p.mechanism) + list('落とし穴', p.pitfalls);
   if (p.window) html += `<h3>窓口</h3><p>${esc(p.window)}</p>`;
   const t = p.tochigiPrefecture;
   if (t) {
@@ -257,7 +257,7 @@ function viewDiag() {
   const qs = D.sub.diagnosis.questions;
   const res = diagResult();
   const answered = qs.filter(q => diag[q.id] !== undefined);
-  let html = `<a class="back" href="#sub">← 交付金へ</a><h2>かんたん診断 <span class="badge b-fy">${esc(D.sub.currentFiscalYear)}</span></h2>`;
+  let html = `<a class="back" href="#sub">← 交付金へ</a><h2>簡単診断 <span class="badge b-fy">${esc(D.sub.currentFiscalYear)}</span></h2>`;
   html += answered.map(q => `<div class="muted small">${esc(q.text)} → <b>${esc(q.options.find(o => o.v === diag[q.id]).label)}</b></div>`).join('');
   if (!res) {
     const next = qs.find(q => diag[q.id] === undefined && (!q.showIf || Object.entries(q.showIf).every(([k, v]) => diag[k] === v)));
@@ -322,7 +322,7 @@ function viewSehi() {
       return `<tr><td>${esc(r.label)}</td>${out.map(v => `<td class="num"><b>${v.toFixed(1)}</b></td>`).join('')}</tr>`;
     }).join('');
     calc = `<table><tr><th>基肥（化学肥料）</th><th class="num">N</th><th class="num">P₂O₅</th><th class="num">K₂O</th></tr>${calc}</table>
-    <p class="muted small">堆肥1tあたり N${per[0].toFixed(1)}・P₂O₅ ${per[1].toFixed(1)}・K₂O ${per[2].toFixed(1)}kg を差し引き（県基準の施用例から割り戻し）。窒素の代替は基肥窒素の30%までで頭打ち。追肥は変えない。土壌診断の結果で補正してください。</p>`;
+    <p class="muted small">堆肥1t当たり N${per[0].toFixed(1)}・P₂O₅ ${per[1].toFixed(1)}・K₂O ${per[2].toFixed(1)}kg を差し引き（県基準の施用例から割り戻し）。窒素の代替は基肥窒素の30%までで頭打ち。追肥は変えない。土壌診断の結果で補正してください。</p>`;
   }
   $view.innerHTML = `<a class="back" href="#lib">← 資料へ</a><h2>施肥基準（kg/10a）</h2>
   <select id="crop">${F.crops.map(x => `<option value="${x.id}" ${x.id === sehiCrop ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
@@ -401,19 +401,22 @@ function viewLearn() {
   $view.innerHTML = `<h2>5分クイズ</h2>
   <div class="card"><p>1回10問・約5分。間違えた問題は間隔をあけて繰り返し出ます。</p>
   <p class="muted small">今日の復習 ${due}問・まだ解いていない問題 ${fresh}問・全${D.quiz.items.length}問（正解した問題は、1日後→3日後→7日後→21日後に復習で出ます）</p>
-  <button class="btn pri block" data-m="auto">おまかせで始める</button></div>
+  <button class="btn pri block" data-m="auto">お任せで始める</button></div>
   <div class="grid2">
     <button class="btn" data-m="seido">💴 交付金だけ</button>
     <button class="btn" data-m="new">🔰 新任コース</button>
   </div>
   <h3>牛群検定</h3>
-  <a class="tile" href="#learn/k" style="display:block"><b>🐄 牛群検定マスター道場</b><span>成績表の読み方をLv.1〜10で。毎回ちがう数値で出題（正解で学習ポイント）</span></a>
+  <a class="tile" href="#learn/k" style="display:block"><b>🐄 牛群検定マスター道場</b><span>成績表の読み方をLv.1〜10で。毎回違う数値で出題（正解で学習ポイント）</span></a>
+  <h3>農業簿記</h3>
+  <a class="tile" href="#learn/b" style="display:block"><b>📒 農業簿記道場</b><span>言葉の基本からB/S・P/Lを読んで判断するまでLv.1〜12。毎回違う数値で出題</span></a>
   <h3>ミニゲーム</h3>
   <div class="grid2">
     <a class="tile" href="#learn/g/price" data-g><b>💴 単価あて</b><span>スライダーで交付単価を当てる</span></a>
     <a class="tile" href="#learn/g/sort" data-g><b>👉 仕分け</b><span>対象？対象外？スワイプで</span></a>
     <a class="tile" href="#learn/g/time" data-g><b>⏱ 適期あて60秒</b><span>収穫適期を早押し</span></a>
     <a class="tile" href="#learn/g/echo" data-g><b>🥩 肉質の超音波診断</b><span>画像からBMSを推定</span></a>
+    <a class="tile" href="#learn/g/machine" data-g><b>🚜 機械あてクイズ</b><span>名前・はたらき・使い方の注意</span></a>
   </div>
   <h3>分類を選ぶ</h3>
   <div class="grid2">${D.qa.categories.concat(D.qcats || []).filter(c => D.quiz.items.some(q => q.cat === c.id)).map(c => `<button class="btn" data-m="cat" data-c="${c.id}">${D.assets && (D.assets.items['cat-' + c.id] || {}).ready ? `<img src="img/a/cat-${c.id}.png" alt="" style="width:28px;height:28px;vertical-align:middle;object-fit:contain">` : c.icon} ${esc(c.label)}</button>`).join('')}</div>
@@ -435,7 +438,7 @@ function viewRun() {
   <div class="bar"><i style="width:${(run.i + (done ? 1 : 0)) / run.qs.length * 100}%"></i></div>
   <div class="card"><p class="q" style="font-size:17px">${esc(q.q)}</p>
   ${it.order.map((oi, k) => `<button class="btn opt ${done && k === it.answer ? 'ok' : ''} ${done && k === it.chosen && k !== it.answer ? 'ng' : ''}" data-k="${k}" ${done ? 'disabled' : ''}>${esc(q.c[oi])}</button>`).join('')}
-  ${done ? `<div class="say" style="margin-top:8px">${it.chosen === it.answer ? '⭕ 正解' : '❌ 正解は「' + esc(q.c[q.a]) + '」'}</div><p>${esc(q.ex)}</p>${q.cat === 'hourei' ? legalBox() : ''}${q.src ? `<p class="small muted">出典：${q.url ? `<a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.src)}</a>` : esc(q.src)}</p>` : ''}${q.qa ? `<a class="small" href="#ask/c/${q.qa}" target="_self">くわしく（カードを開く）</a>` : ''}` : ''}
+  ${done ? `<div class="say" style="margin-top:8px">${it.chosen === it.answer ? '⭕ 正解' : '❌ 正解は「' + esc(q.c[q.a]) + '」'}</div><p>${esc(q.ex)}</p>${q.cat === 'hourei' ? legalBox() : ''}${q.src ? `<p class="small muted">出典：${q.url ? `<a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.src)}</a>` : esc(q.src)}</p>` : ''}${q.qa ? `<a class="small" href="#ask/c/${q.qa}" target="_self">詳しく（カードを開く）</a>` : ''}` : ''}
   </div>
   ${done ? `<button class="btn pri block" id="next">${run.i + 1 < run.qs.length ? '次へ' : '結果を見る'}</button>` : `<button class="btn block" id="quit">やめる</button>`}`;
   $view.querySelectorAll('[data-k]').forEach(b => b.onclick = () => answer(Number(b.dataset.k)));
@@ -463,7 +466,7 @@ function answer(k) {
 
 /* ---------- 牛と声かけ ---------- */
 const MSG = {
-  first: ['はじめての給与です。これから一緒に育てましょう。'],
+  first: ['初めての給与です。これから一緒に育てましょう。'],
   done: ['今日も給与ありがとう。いい乳が出そうです。', 'おつかれさまでした。粗飼料、しっかり食べました。', '5分の積み重ねが、現場での一言になります。', '反すうしながら、今日の内容をかみしめています。'],
   perfect: ['全問正解。牛も満足そうです。', '満点です。これなら現場で聞かれても落ち着いて答えられます。'],
   back: ['{n}日ぶりですね。牛も顔を上げました。待ってたよ。', 'おかえりなさい。また一緒に育てましょう。'],
@@ -527,7 +530,7 @@ function finish() {
   $view.innerHTML = `<h2>おつかれさまでした</h2>
   <div class="card"><div class="cow">${cowSVG(S.stage)}<div><div class="big">${r.ok} / ${answered.length}</div><div class="muted small">学習ポイント +${r.ok}LP 以上</div></div></div>
   ${msgs.map(m => `<div class="say" style="margin-top:8px">${esc(m)}</div>`).join('')}</div>
-  ${answered.filter(x => x.chosen !== x.answer).length ? '<h3>まちがえた問題</h3>' + answered.filter(x => x.chosen !== x.answer).map(x => `<div class="card"><p class="q">${esc(x.q.q)}</p><div>正解：<b>${esc(x.q.c[x.q.a])}</b></div>${x.q.qa ? `<a class="small" href="#ask/c/${x.q.qa}">カードを開く</a>` : ''}</div>`).join('') : ''}
+  ${answered.filter(x => x.chosen !== x.answer).length ? '<h3>間違えた問題</h3>' + answered.filter(x => x.chosen !== x.answer).map(x => `<div class="card"><p class="q">${esc(x.q.q)}</p><div>正解：<b>${esc(x.q.c[x.q.a])}</b></div>${x.q.qa ? `<a class="small" href="#ask/c/${x.q.qa}">カードを開く</a>` : ''}</div>`).join('') : ''}
   <div class="row"><a class="btn pri" href="#learn">もう1回</a><a class="btn" href="#farm">農場へ</a></div>`;
 }
 function cowSVG(stage) {
@@ -549,14 +552,15 @@ function viewRec() {
     if (lack.length && st >= 1) hint += `${hint ? '。' : ''}${lack.map(c => c.label).join('・')}の飼料が足りません（バランスよく）`;
   }
   $view.innerHTML = `<a class="back" href="#farm">← 農場へ</a><h2>学習記録</h2><p class="small"><a href="#farm/move">📲 記録をPC・スマホ間で引き継ぐ</a></p>
-  <div class="card"><div class="cow">${cowSVG(st)}<div><div class="muted small">いまの段階</div><div class="big">${STAGES[st].name}</div>
+  <div class="card"><div class="cow">${cowSVG(st)}<div><div class="muted small">今の段階</div><div class="big">${STAGES[st].name}</div>
   <div class="small">累計正解 ${total}・連続給与 ${sk}日・学習 ${S.sessions.length}回</div></div></div>
   ${hint ? `<p class="muted small">${esc(hint)}</p>` : ''}
-  ${S.lastMsg ? `<div class="say">${esc(S.lastMsg)}</div>` : '<div class="say">まなぶ タブで5分クイズをすると、牛が育ちます。</div>'}</div>
+  ${S.lastMsg ? `<div class="say">${esc(S.lastMsg)}</div>` : '<div class="say">学ぶ タブで5分クイズをすると、牛が育ちます。</div>'}</div>
   <h3>分類ごとの正答率（飼料設計表）</h3><div class="card">
   ${D.qa.categories.filter(c => !c.extra).map(c => { const a = acc[c.id]; const p = a.n ? Math.round(a.c / a.n * 100) : 0; return `<div class="meter"><span>${c.icon}${esc(c.label)}</span><div class="bar"><i style="width:${p}%"></i></div><span class="small">${a.n ? p + '%' : '－'}</span></div>`; }).join('')}</div>
   ${worst.length ? `<h3>苦手な問題</h3><div class="card">${worst.map(x => `<p class="small" style="margin:6px 0">${esc(x.q.q)}<br><span class="muted">${x.s.c}/${x.s.n}回正解</span></p>`).join('')}</div>` : ''}
-  ${S.games && Object.keys(S.games).length ? `<h3>ミニゲームの自己ベスト</h3><div class="card small">${[['price', '単価あて', '点'], ['sort', '仕分け', '問'], ['time', '適期あて60秒', '問'], ['echo', '肉質の超音波診断', '点']].filter(([k]) => S.games[k]).map(([k, l, u]) => `<div>${l}：<b>${S.games[k].best}${u}</b>（${S.games[k].plays}回）</div>`).join('')}</div>` : ''}
+  ${S.games && Object.keys(S.games).length ? `<h3>ミニゲームの自己ベスト</h3><div class="card small">${[['price', '単価あて', '点'], ['sort', '仕分け', '問'], ['time', '適期あて60秒', '問'], ['echo', '肉質の超音波診断', '点'], ['mch_name', '機械あて（名前）', '点'], ['mch_work', '機械あて（はたらき）', '点'], ['mch_care', '機械あて（注意）', '点'], ['mch_mix', '機械あて（まとめて）', '点']].filter(([k]) => S.games[k]).map(([k, l, u]) => `<div>${l}：<b>${S.games[k].best}${u}</b>（${S.games[k].plays}回）</div>`).join('')}</div>` : ''}
+  ${window.BOKI_UI ? BOKI_UI.recHtml() : ''}
   <h3>持ち帰り（宿題）</h3>
   ${S.take.length ? S.take.map((t, i) => `<div class="card"><p class="q">${t.done ? '✅ ' : ''}${esc(t.q)}</p><div class="muted small">${esc(t.d)}</div>
     <input type="text" data-memo="${i}" placeholder="メモ（誰に・何を調べる）" value="${esc(t.memo)}">
@@ -614,7 +618,7 @@ function gameResult(title, id, score, max, correct, wrongs) {
   const msg = best ? '自己ベスト更新です。牛もうれしそうです。' : score >= max * 0.8 ? 'お見事です。現場でもすぐ答えられそうです。' : 'おつかれさまでした。もう一回で確実に覚えられます。';
   $view.innerHTML = `<h2>${esc(title)}</h2><div class="card"><div class="cow">${cowSVG(S.stage || 0)}<div><div class="big">${score}${max ? ' / ' + max : ''}</div><div class="muted small">自己ベスト ${S.games[id].best}・良質粗飼料 ${correct}個を給与</div></div></div><div class="say" style="margin-top:8px">${esc(msg)}</div></div>
   ${wrongs.length ? '<h3>おさらい</h3>' + wrongs.map(w => `<div class="card small">${w}</div>`).join('') : ''}
-  <div class="row"><a class="btn pri" href="#learn/g/${id}" id="again">もう1回</a><a class="btn" href="#learn">まなぶへ</a></div>`;
+  <div class="row"><a class="btn pri" href="#learn/g/${id}" id="again">もう1回</a><a class="btn" href="#learn">学ぶへ</a></div>`;
   document.getElementById('again').onclick = e => { e.preventDefault(); G = null; route(); };
 }
 function viewGame(id) {
@@ -623,6 +627,7 @@ function viewGame(id) {
   if (id === 'sort') return gameSort(GD.sort);
   if (id === 'time') return gameTime(GD.timing);
   if (id === 'echo' && window.ECHO_GAME) { const fresh = !G || G.id !== 'echo'; G = { id: 'echo' }; return ECHO_GAME.view({ fresh, esc, gameResult, games: () => S.games || {}, stat: o => { S.games.echo = Object.assign(S.games.echo || {}, o); save(); }, end: () => { G = null; } }); }
+  if (id === 'machine' && window.MACHINE_GAME) { const fresh = !G || G.id !== 'machine'; G = { id: 'machine' }; return MACHINE_GAME.view({ fresh, esc, gameResult, games: () => S.games || {}, data: () => D, end: () => { G = null; } }); }
   location.hash = '#learn';
 }
 function gamePrice(items) {
@@ -696,7 +701,7 @@ function gameTime(items) {
 function viewAbout(gate) {
   const M = D.meta;
   document.querySelectorAll('.tabs a').forEach(a => a.classList.remove('on'));
-  $view.innerHTML = `${gate ? '' : '<a class="back" href="#farm">← もどる</a>'}
+  $view.innerHTML = `${gate ? '' : '<a class="back" href="#farm">← 戻る</a>'}
   <h2>${gate ? 'ご利用の前に' : 'このアプリについて'}</h2>
   <div class="card"><h3 style="margin-top:0">免責事項</h3><ul class="dots">${M.disclaimer.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
   <div class="card"><h3 style="margin-top:0">情報の基準日：${esc(M.asOf)}</h3>
@@ -792,11 +797,11 @@ function viewSim() {
     ${l.crop === 'feedrice' ? `<label class="small" style="display:block"><input type="checkbox" data-c="lines.${i}.local" ${l.local ? 'checked' : ''}> 県内の実需者へ供給（地域内流通）</label>` : ''}
     ${l.crop === 'wcs' && sm.year === 'R9' ? `<label class="small" style="display:block"><input type="checkbox" data-c="lines.${i}.high" ${l.high ? 'checked' : ''}> 基準単収の1.5倍以上（案）</label>` : ''}
     ${ok.length ? `<div class="small" style="margin-top:6px">市町の上乗せ：${ok.map(it => `<label style="display:block"><input type="checkbox" data-m="${i}" value="${it.uid}" ${l.muni.includes(it.uid) ? 'checked' : ''}> ${esc(it.use)} ${yen0(it.amount)}円${it.mine ? '（端末入力）' : ''}</label>`).join('')}</div>` : ''}
-    <details><summary>販売額と経費（10aあたり・任意）</summary>
+    <details><summary>販売額と経費（10a当たり・任意）</summary>
       <div class="grid2"><div><label class="small">数量（${esc(ct.unit)}/10a）</label>${inp(`lines.${i}.qty`, l.qty, '例：20')}</div><div><label class="small">販売単価（円/${esc(ct.unit)}）</label>${inp(`lines.${i}.price`, l.price, '例：0')}</div></div>
       <div class="grid2" style="margin-top:6px">${COSTS.map(([k, lab]) => `<div><label class="small">${lab}（円/10a）</label>${inp(`lines.${i}.cost.${k}`, l.cost[k])}</div>`).join('')}</div>
     </details>
-    <div class="tw" style="margin-top:6px"><table class="small"><tr><th></th><th class="num">10aあたり</th><th class="num">この作付</th></tr>
+    <div class="tw" style="margin-top:6px"><table class="small"><tr><th></th><th class="num">10a当たり</th><th class="num">この作付</th></tr>
       <tr><td>戦略作物助成</td><td class="num">${yen0(r.per10.national)}</td><td class="num">${yen0(r.per10.national * r.f)}</td></tr>
       <tr><td>県の産地交付金</td><td class="num">${yen0(r.per10.pref)}</td><td class="num">${yen0(r.per10.pref * r.f)}</td></tr>
       <tr><td>市町の上乗せ</td><td class="num">${yen0(r.per10.muni)}</td><td class="num">${yen0(r.per10.muni * r.f)}</td></tr>
@@ -860,7 +865,7 @@ function route() {
   if (tab === 'ask') h[1] === 'c' ? viewCard(h[2]) : viewAsk();
   else if (tab === 'sub') h[1] === 'sim' ? viewSim() : h[1] === 'p' ? viewProgram(h[2]) : h[1] === 'diag' ? viewDiag() : h[1] === 'next' ? viewNext() : viewSub();
   else if (tab === 'lib') h[1] === 'var' ? viewVar() : h[1] === 'sehi' ? viewSehi() : h[1] === 's' ? viewLibSrc(h[2]) : viewLib();
-  else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2]) : h[1] === 'k' ? KENTEI_UI.view(h) : viewLearn();
+  else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2]) : h[1] === 'k' ? KENTEI_UI.view(h) : h[1] === 'b' ? BOKI_UI.view(h) : viewLearn();
   else if (tab === 'farm') FARM.view(h);
   else if (tab === 'about') viewAbout(false);
   else viewAsk();
@@ -885,7 +890,7 @@ async function init() {
     return;
   }
   buildIndex();
-  FARM.init(APP); KENTEI_UI.init(APP);
+  FARM.init(APP); KENTEI_UI.init(APP); BOKI_UI.init(APP);
   window.addEventListener('hashchange', route);
   window.addEventListener('online', () => { netState(); route(); });
   window.addEventListener('offline', () => { netState(); route(); });
