@@ -450,6 +450,312 @@
    "priority": 1,
    "checked": "2026-12-10",
    "readable": "docx（依頼者提供）"
+  },
+  {
+   "id": "tochigi-dayori15",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "栃木県畜産酪農研究センターだより 第15号（平成29年9月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/tayori15.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-dayori19",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "栃木県畜産酪農研究センターだより 第19号（令和元年7月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/tayori19gou.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-dayori29",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "栃木県畜産酪農研究センターだより 第29号（令和4年7月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayotii.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-dayori37",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "栃木県畜産酪農研究センターだより 第37号（令和6年1月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/20240109132113.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-dayori40",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "栃木県畜産酪農研究センターだより 第40号（令和6年7月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/20240709154536.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-dayori49",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "栃木県畜産酪農研究センターだより 第49号（令和8年1月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/20260121105737.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-dayori50",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "栃木県畜産酪農研究センターだより 第50号（令和8年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/20260311133457.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-irmanual",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "イタリアンライグラスの収量アップを目指しましょう！（平成31年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/irmanual.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "naro-shijitsu",
+   "org": "農研機構ほか",
+   "title": "子実トウモロコシ生産・利活用の手引き（都府県向け）第2版（令和7年3月）",
+   "url": "https://www.naro.go.jp/publicity_report/publication/files/0fb85579a6abdc1383c75e4ce45cfc7f.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "maff-noten",
+   "org": "農林水産省",
+   "title": "農業用施設等の設置に係る農地転用許可制度の取扱いについて",
+   "url": "https://www.maff.go.jp/j/nousin/noukei/totiriyo/attach/pdf/sonota_sanko-9.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "maff-noten-page",
+   "org": "農林水産省",
+   "title": "農地転用許可制度の参考資料（農業用施設の設置・借り受けた農地への設置）",
+   "url": "https://www.maff.go.jp/j/nousin/noukei/totiriyo/sonota_sanko.html",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "cao-noten",
+   "org": "内閣府 規制改革推進会議",
+   "title": "農地転用許可制度の概要（農林水産省提出資料）",
+   "url": "https://www8.cao.go.jp/kisei-kaikaku/kisei/meeting/wg/2310_05local/231215/local02_01.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "maff-kodosoko",
+   "org": "農林水産省",
+   "title": "農作業機を装着・けん引したトラクターの公道走行について",
+   "url": "https://www.maff.go.jp/j/seisan/sien/sizai/s_kikaika/kodosoko.html",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "maff-kinki-kodo",
+   "org": "農林水産省 近畿農政局",
+   "title": "作業機付きトラクターの公道走行について",
+   "url": "https://www.maff.go.jp/kinki/seisaku/seisan/anzen_taisaku/kodo_soko.html",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "hiroshima-kodo",
+   "org": "広島県",
+   "title": "作業機付きトラクタの公道走行について",
+   "url": "https://www.pref.hiroshima.lg.jp/soshiki/82/kodotractor.html",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "mlit-tokusya-tractor",
+   "org": "国土交通省 関東地方整備局",
+   "title": "特車申請マニュアル（農作業機を含む車幅2.5m超の農耕トラクタ）",
+   "url": "https://www.tokusya.ktr.mlit.go.jp/PR/download/AgriculturalTractor_application_manual_202203.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-jumoku",
+   "org": "栃木県",
+   "title": "道路沿いの樹木等の管理のお願い（道路法第43条）",
+   "url": "https://www.pref.tochigi.lg.jp:443/h05/documents/jumokukanri.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "egov-minpo",
+   "org": "e-Gov法令検索",
+   "title": "民法",
+   "url": "https://laws.e-gov.go.jp/law/129AC0000000089",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "env-akushu-jirei",
+   "org": "環境省",
+   "title": "悪臭苦情対応事例集 事例から見る良好な対策（畜産農業）",
+   "url": "https://www.env.go.jp/content/000060605.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "azumino-akushu",
+   "org": "安曇野市",
+   "title": "農政課が実施している畜産悪臭対策の概要",
+   "url": "https://www.city.azumino.nagano.jp/uploaded/life/100484_172766_misc.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "env-noyaki",
+   "org": "環境省",
+   "title": "農業等を営むためにやむを得ないものとして行われる廃棄物の焼却等に対する行政処分等の適用について（通知）",
+   "url": "https://www.env.go.jp/hourei/add/k107.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "nagano-zankei",
+   "org": "長野県",
+   "title": "農作物の残茎等の適正な処理について",
+   "url": "https://www.pref.nagano.lg.jp/shimochi/nosei-aec/documents/zankei_tekiseishori.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "jst-chikarashiba",
+   "org": "畜産技術（J-STAGE）",
+   "title": "畜産技術 2023年10月号「チカラシバの防除から考える」",
+   "url": "https://www.jstage.jst.go.jp/article/livestocktechnology/2023/821-Oct./2023_24/_article/-char/ja",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "jst-raimugi",
+   "org": "畜産技術（J-STAGE）",
+   "title": "畜産技術 2023年5月号「休耕期間に秋まきライムギを栽培してみませんか？」",
+   "url": "https://www.jstage.jst.go.jp/article/livestocktechnology/2023/816-May/2023_12/_article/-char/ja",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "jst-tsuiha",
+   "org": "畜産技術（J-STAGE）",
+   "title": "畜産技術 2022年8月号「オーチャードグラス経年草地の多年生ライグラス追播による湿害低減技術」",
+   "url": "https://www.jstage.jst.go.jp/article/livestocktechnology/2022/807-Aug./2022_23/_article/-char/ja",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "jst-sashibae",
+   "org": "畜産技術（J-STAGE）",
+   "title": "畜産技術 2023年6月号「TMRを利用したサシバエ成虫の発生防除」",
+   "url": "https://www.jstage.jst.go.jp/article/livestocktechnology/2023/817-Jun./2023_18/_article/-char/ja",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "jst-bouchou",
+   "org": "畜産技術（J-STAGE）",
+   "title": "畜産技術 2024年9月号「畜舎への鳥の侵入を防ぐための防鳥ネットや金網の設置」",
+   "url": "https://www.jstage.jst.go.jp/article/livestocktechnology/2024/832-Sep./2024_17/_article/-char/ja",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "jst-taihi",
+   "org": "畜産技術（J-STAGE）",
+   "title": "畜産技術 2022年10月号「誤って堆肥化前の水分調整に失敗したら？」",
+   "url": "https://www.jstage.jst.go.jp/article/livestocktechnology/2022/809-Oct./2022_13/_article/-char/ja",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "jst-injector",
+   "org": "畜産技術（J-STAGE）",
+   "title": "畜産技術 2024年12月号「低コストなスラリーインジェクターの開発」",
+   "url": "https://www.jstage.jst.go.jp/article/livestocktechnology/2024/835-Dec./2024_8/_article/-char/ja",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "jst-jiaensosan",
+   "org": "畜産技術（J-STAGE）",
+   "title": "畜産技術 2023年4月号「次亜塩素酸水噴霧による豚舎臭気の低減実証」",
+   "url": "https://www.jstage.jst.go.jp/article/livestocktechnology/2023/815-Apr./2023_16/_article/-char/ja",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "jst-tenboku",
+   "org": "畜産技術（J-STAGE）",
+   "title": "畜産技術 2025年3月号「放牧牛の移動距離の増加を目安とした転牧指標」",
+   "url": "https://www.jstage.jst.go.jp/article/livestocktechnology/2025/838-Mar./2025_15/_article/-char/ja",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "jst-koubai",
+   "org": "畜産技術（J-STAGE）",
+   "title": "畜産技術 2025年10月号「木本類に対応したフレールモア等による荒廃農地の整備」",
+   "url": "https://www.jstage.jst.go.jp/article/livestocktechnology/2025/845-Oct./2025_24/_article/-char/ja",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "jst-houki",
+   "org": "畜産技術（J-STAGE）",
+   "title": "畜産技術 2022年3月号「耕作放棄地における放牧の推進について」",
+   "url": "https://www.jstage.jst.go.jp/article/livestocktechnology/2022/802-Mar./2022_34/_article/-char/ja",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-dayori31",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "栃木県畜産酪農研究センターだより 第31号（令和5年1月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori31.pdf",
+   "priority": 2,
+   "checked": "2026-12-10",
+   "readable": "text"
   }
  ]
 }

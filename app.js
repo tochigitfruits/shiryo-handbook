@@ -34,6 +34,8 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const pick = (arr, avoid) => { const c = arr.filter(x => x !== avoid); const p = c.length ? c : arr; return p[Math.floor(Math.random() * p.length)]; };
 const srcById = id => D.sources.find(s => s.id === id);
 const cardById = id => D.qa.cards.find(c => c.id === id);
+const LEGAL_NOTE = '法令に関わる内容です。改正や個別の事情で扱いが変わります。原典（e-Gov法令検索・省令・通知）を確認し、迷うときは農業革新支援専門員や本庁の担当課に確認してください。';
+const legalBox = () => `<div class="notice small legal">⚖ ${LEGAL_NOTE}</div>`;
 const catLabel = id => (D.qa.categories.concat(D.qcats || []).find(c => c.id === id) || {}).label || id;
 const online = () => navigator.onLine !== false;
 async function copy(text) {
@@ -165,6 +167,7 @@ function viewCard(id) {
     ${c.review !== 'checked' ? '<span class="badge b-draft">確認中</span>' : '<span class="badge b-ok">確認済</span>'}
     <p class="ans">${esc(c.answer)}</p>
     ${c.detail && c.detail.length ? `<details><summary>くわしく（根拠・数値）</summary><ul class="dots">${c.detail.map(d => `<li>${esc(d)}</li>`).join('')}</ul></details>` : ''}
+    ${c.legal || c.cat === 'hourei' ? legalBox() : ''}
     ${c.caution ? `<div class="notice small">⚠ ${esc(c.caution)}</div>` : ''}
     ${srcLine(c.src)}
   </div>
@@ -430,7 +433,7 @@ function viewRun() {
   <div class="bar"><i style="width:${(run.i + (done ? 1 : 0)) / run.qs.length * 100}%"></i></div>
   <div class="card"><p class="q" style="font-size:17px">${esc(q.q)}</p>
   ${it.order.map((oi, k) => `<button class="btn opt ${done && k === it.answer ? 'ok' : ''} ${done && k === it.chosen && k !== it.answer ? 'ng' : ''}" data-k="${k}" ${done ? 'disabled' : ''}>${esc(q.c[oi])}</button>`).join('')}
-  ${done ? `<div class="say" style="margin-top:8px">${it.chosen === it.answer ? '⭕ 正解' : '❌ 正解は「' + esc(q.c[q.a]) + '」'}</div><p>${esc(q.ex)}</p>${q.src ? `<p class="small muted">出典：${q.url ? `<a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.src)}</a>` : esc(q.src)}</p>` : ''}${q.qa ? `<a class="small" href="#ask/c/${q.qa}" target="_self">くわしく（カードを開く）</a>` : ''}` : ''}
+  ${done ? `<div class="say" style="margin-top:8px">${it.chosen === it.answer ? '⭕ 正解' : '❌ 正解は「' + esc(q.c[q.a]) + '」'}</div><p>${esc(q.ex)}</p>${q.cat === 'hourei' ? legalBox() : ''}${q.src ? `<p class="small muted">出典：${q.url ? `<a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.src)}</a>` : esc(q.src)}</p>` : ''}${q.qa ? `<a class="small" href="#ask/c/${q.qa}" target="_self">くわしく（カードを開く）</a>` : ''}` : ''}
   </div>
   ${done ? `<button class="btn pri block" id="next">${run.i + 1 < run.qs.length ? '次へ' : '結果を見る'}</button>` : `<button class="btn block" id="quit">やめる</button>`}`;
   $view.querySelectorAll('[data-k]').forEach(b => b.onclick = () => answer(Number(b.dataset.k)));
@@ -860,7 +863,7 @@ function netState() { document.getElementById('net').hidden = online(); }
 
 /* 農場（farm.js）に渡す窓口 */
 const APP = {
-  D, S: () => S, save, toast, copy, shuffle, catLabel, catCorrect, record, viewRec,
+  D, S: () => S, save, toast, copy, shuffle, catLabel, legalBox, catCorrect, record, viewRec,
   setAsk(q) { askState.q = q; askState.cat = ''; askState.crop = ''; },
   startCat(cat) { const qs = buildSession('cat', cat); if (!qs.length) { toast('今日の分はすべて解きました'); location.hash = '#learn'; return; } run = { qs, i: 0, ok: 0, start: Date.now(), mode: 'cat' }; location.hash = '#learn/run'; }
 };

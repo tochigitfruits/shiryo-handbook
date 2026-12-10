@@ -1269,7 +1269,7 @@ function consultItem(seed) {
     const qb = bg(c.q + (c.ask || []).join('')); const sim = x => { const b = bg(x.q + (x.ask || []).join('')); let n = 0; b.forEach(k => { if (qb.has(k)) n++; }); return n / Math.sqrt(b.size * qb.size || 1); };
     wrong = D.qa.cards.filter(x => x.cat === c.cat && x.id !== c.id && x.answer !== c.answer).map(x => [sim(x), x]).sort((a, b) => b[0] - a[0]).slice(0, 2).map(p => p[1].answer);
   }
-  return { kind: 'card', q: (qt === c.q ? CONSULT_LEAD[Math.floor(hash(seed + 'lead') * CONSULT_LEAD.length)] : '') + qt, answer: c.short || c.answer, full: c.answer, wrong, why: c.detail || [], card: c.id, cat: c.cat, label: A.catLabel(c.cat), cq: c.q };
+  return { kind: 'card', q: (qt === c.q ? CONSULT_LEAD[Math.floor(hash(seed + 'lead') * CONSULT_LEAD.length)] : '') + qt, answer: c.short || c.answer, full: c.answer, wrong, why: c.detail || [], card: c.id, cat: c.cat, label: A.catLabel(c.cat), cq: c.q, legal: !!(c.legal || c.cat === 'hourei'), caution: c.caution || '' };
 }
 let cprac = null;   // 練習の相談（ポイントなし・保存しない）
 function viewConsult() {
@@ -1291,6 +1291,7 @@ function viewConsult() {
   ${st.order.map((o, i) => `<button class="btn opt ${done && o === it.answer ? 'ok' : ''} ${done && st.pick === i && o !== it.answer ? 'ng' : ''}" data-i="${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
   ${done ? `<div class="say">${st.ok ? `⭕ 「なるほど、助かったよ」${prac ? '' : `信頼度が上がりました（+${F.lp.consult}LP）`}` : '△ 「うーん、ちょっと調べてまた教えて」'}</div>
     ${it.full && it.full !== it.answer ? `<p class="small" style="margin:8px 0 0"><b>答え：</b>${esc(it.full)}</p>` : ''}
+    ${it.legal && A.legalBox ? A.legalBox() : ''}${it.caution ? `<div class="notice small">⚠ ${esc(it.caution)}</div>` : ''}
     ${it.why.length ? `<div class="card small" style="margin-top:8px"><b>${it.kind === 'calc' ? '計算の根拠' : 'くわしく'}</b><ul style="margin:4px 0;padding-left:1.2em">${it.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>${it.sim ? '<p class="muted" style="margin:0">単価は経営シミュレーションと同じ（令和8年度の公表値、令和9年度は案）。</p>' : ''}</div>` : ''}
     ${simBtn}<a class="btn block" href="#ask/c/${it.card}">${it.kind === 'calc' ? '関連するカードを見る' : 'カードで確認する'}</a>
     <button class="btn pri block" id="more" style="margin-top:6px">📞 もう1件うける（練習・ポイントなし）</button>` : ''}</div>`;
