@@ -1,5 +1,5 @@
 /* オフライン対応：アプリ本体とデータを端末に保存。データは通信できるときに裏で更新する。 */
-const CACHE = 'shiryo-v119';
+const CACHE = 'shiryo-v120';
 const ASSETS = ['./', 'index.html', 'style.css', 'common.js', 'consult_calc.js', 'farm.js', 'kentei_q.js', 'kentei.js', 'echo.js', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'favicon.ico', 'img/cow-1.png', 'img/cow-2.png', 'img/cow-3.png', 'img/cow-4.png', 'img/cow-5.png',
   'data/qa.json', 'data/subsidies.json', 'data/sources.json', 'data/varieties.json', 'data/quiz.json', 'data/quiz_gen.json', 'data/quiz_ext.json', 'data/fertilizer.json', 'data/meta.json', 'data/municipal.json', 'data/games.json', 'data/farm.json', 'data/care.json', 'data/assets.json', 'vendor/qrcode.js', 'vendor/jsQR.js',
   'admin.html', 'review.html'];

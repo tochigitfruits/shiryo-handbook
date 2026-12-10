@@ -1760,7 +1760,7 @@ function viewShow() {
   const cnt = k => prep.acts.filter(a => a.k === k).length;
   V().innerHTML = back() + `<h2>🏆 共進会</h2>
   <p class="small">年4回（${F.show.months.join('・')}月の1〜${F.show.lastDay}日）。審査は体型（体貌と骨格・肢蹄・乳用強健性・乳器）と、管理（BCS・毛づや・蹄・乳質）、当日の仕上げで決まります。</p>
-  ${open ? `<div class="card"><b>${esc(L.label)} 開催中</b>（出品料 ${L.fee}LP）
+  ${open ? `<div class="card">${asset('show-handler') ? `<span style="float:right;width:84px;margin:0 0 4px 8px">${pic('show-handler', '', 'sbj', '出品者と牛')}</span>` : ''}<b>${esc(L.label)} 開催中</b>（出品料 ${L.fee}LP）
     <label class="small">出品する牛</label><select id="sc">${cand.map(c => `<option value="${c.id}" ${prep.cow === c.id ? 'selected' : ''}>${esc(c.name)}（${c.parity ? '経産' : '未経産'}・${STN[stageOf(c)]}）</option>`).join('')}</select>
     ${pc ? `<div class="prepstage">${cowSvg(showEntrant(pc, 0, 0), 'L')}</div>` : ''}
     <p class="small" style="margin-top:8px"><b>出品までの世話</b>　${KIDS ? 'やることをえらんで、牛をきれいに仕上げましょう。' : '何を、どの順で、どれだけするかは自分で決めます。'}</p>
@@ -2775,7 +2775,7 @@ function holdCard() {
   const L = holds(); if (!L.length) return ''; const room = all().length < cap(); const pasOk = holdPasOk();
   return L.map(h => { const c = h.cow; const offs = pasOffers(c); const price = holdPrice(c); const n = Math.max(1, h.due - f.careDays);
     const lpOk = o => f.lp >= o.cost && !f.debt;
-    return `<div class="card evcard evtop bad" data-hold="${c.id}">${asset('calf-hold') ? `<span style="float:right;width:84px;margin:0 0 4px 8px">${pic('calf-hold', '', 'sbj', '')}</span>` : ''}<b>🐮 ${h.why === 'birth' ? `子牛の${esc(c.name)}が生まれました` : `${esc(c.name || '牛')}が帰ってきました`}。牛舎がいっぱいです</b>
+    return `<div class="card evcard evtop bad" data-hold="${c.id}">${(k => asset(k) ? `<span style="float:right;width:84px;margin:0 0 4px 8px">${pic(k, '', 'sbj', '')}</span>` : '')(h.why !== 'birth' && asset('pasture-home') ? 'pasture-home' : 'calf-hold')}<b>🐮 ${h.why === 'birth' ? `子牛の${esc(c.name)}が生まれました` : `${esc(c.name || '牛')}が帰ってきました`}。牛舎がいっぱいです</b>
     <div class="small">${KIDS ? `牛舎に入れません（${all().length}/${cap()}頭）。決めないと、お世話を${n}回したときに市場に売ります。` : `牛舎に空きがありません（${all().length}/${cap()}頭）。行き先を決めてください。決めないと、お世話を${n}回終えたときに市場へ出荷します。`}</div>
     <div class="row" style="margin-top:6px">${room ? `<button class="btn pri" data-hin="${c.id}">牛舎に入れる</button>` : ''}${pasOk ? offs.map(o => `<button class="btn" data-hpas="${c.id}:${o.p.id}" ${lpOk(o) ? '' : 'disabled'}>公共牧場に預ける：${esc(o.p.name)}（${o.cost}LP）</button>`).join('') : ''}<button class="btn" data-hsell="${c.id}">売る（+${price}LP）</button></div>
     ${pasOk && !offs.length ? `<div class="small muted">今、${c.age < F.pasture.minAge ? '生まれたばかりの子牛を' : 'この牛を'}受け入れている公共牧場はありません。</div>` : ''}${pasOk && offs.length && !offs.some(lpOk) ? `<div class="small muted">${f.debt ? 'つけがある間は預けられません。' : '預託料のLPが足りません。'}</div>` : ''}</div>`; }).join('');
@@ -2952,7 +2952,7 @@ function viewSubsidy() {
     const why = a ? '申請中の案件があります' : banned ? '改善指導中のため申請できません' : f.debt ? 'つけがある間は申請できません' : K.needReq && !inReq ? '前年度の要望調査に出していません' : iss.length ? '要件を満たしていません：' + iss.join('・') : b === 'none' ? '今年度の予算は終わりました' : '';
     return `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(x.img, x.emoji, 'spr md', x.label)}<div style="flex:1"><b>${esc(x.label)}</b><div class="small">${x.cost.toLocaleString()}LP → 補助 ${Math.round(x.cost * K.rate).toLocaleString()}LP（${k === 'cluster' ? '1/2' : '1/3'}）${inReq ? ' <span class="badge b-ok">要望済み</span>' : ''}</div>${why ? `<div class="small muted">${why}</div>` : ''}</div><button class="btn ${why ? '' : 'pri'}" data-ap="${x.id}" ${why ? 'disabled' : ''} style="white-space:nowrap">申請</button></div>`; };
   V().innerHTML = back() + `<h2>📝 補助金</h2>
-  ${(k => asset(k) ? `<span style="float:right;width:96px;margin:0 0 4px 8px">${pic(k, '', 'sbj', '')}</span>` : '')(a && a.st === 'applied' ? 'sub-review' : a && a.st === 'granted' ? 'sub-grant' : a && a.st === 'built' ? 'sub-report' : noReq || down ? 'sub-penalty' : ro != null ? 'sub-survey' : 'sub-apply')}
+  ${(k => asset(k) ? `<span style="float:right;width:96px;margin:0 0 4px 8px">${pic(k, '', 'sbj', '')}</span>` : '')(a && a.st === 'applied' ? 'sub-review' : a && a.st === 'granted' ? 'sub-grant' : a && a.st === 'built' ? 'sub-report' : noReq || down ? 'sub-penalty' : !a && s.done[0] && s.done[0].fy === fy && /^不採択/.test(s.done[0].res) ? 'sub-reject' : ro != null ? 'sub-survey' : 'sub-apply')}
   <div class="card small">設備の導入に、補助金を使えます。${esc(calLabel())}（${fyL(fy)}・年度は4月〜翌3月）<br>国の事業 ${bud('cluster')}　県・市町の事業 ${bud('local')}${banned ? '<br><b style="color:var(--red)">成果目標が未達だったため、改善指導中です</b>' : ''}${noReq ? '<br><b style="color:var(--red)" id="subpen">⚠️ 要望を出して申請しないことが続いたため、今年度の要望調査には出せません（申請も採択されにくくなっています）</b>' : down ? `<br><b style="color:var(--red)" id="subpen">⚠️ 前年度に要望を出した設備を申請しなかったため、今年度の申請は採択されにくくなっています${s.strike ? '（次も続くと、要望調査に出せなくなります）' : ''}</b>` : ''}</div>
   ${adv ? `<div class="card" id="advcard" style="border-color:var(--red)">${asset('advisor-stop') ? `<span style="float:right;width:84px;margin:0 0 4px 8px">${pic('advisor-stop', '', 'sbj', '普及指導員')}</span>` : ''}<b>🧑‍🌾 ${esc(C2.title)}</b><p class="small">${esc(C2.lead)}</p>
     <div class="small">${adv.ids.map(id => `<div>・<b>${esc(shopLabel(id))}</b>：${(adv.why[id] || []).map(esc).join('、')}</div>`).join('')}</div>

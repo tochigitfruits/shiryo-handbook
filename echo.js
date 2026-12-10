@@ -472,7 +472,7 @@ window.ECHO_GAME = (() => {
     const pv = G.echo || null, R = loadR();
     const best = id => G[id] && G[id].best != null ? `自己ベスト ${G[id].best}点` : '未挑戦';
     view().innerHTML = wrap(`<h2>🥩 ${TITLE}</h2>
-    <div class="card"><p style="margin-top:0">ロース部の超音波画像（の特徴を再現した模式図）を見て、脂肪交雑の<b>BMS No.</b>を推定します。最後に<b>推定の精度</b>（平均のずれ・±1以内の割合・等級の一致率・高め／低めの偏り）を表示します。</p>
+    <div class="card"><img src="img/a/echo-scan.png" alt="" style="float:right;max-width:120px;width:34%;margin:0 0 4px 8px" onerror="this.style.display='none'"><p style="margin-top:0">ロース部の超音波画像（の特徴を再現した模式図）を見て、脂肪交雑の<b>BMS No.</b>を推定します。最後に<b>推定の精度</b>（平均のずれ・±1以内の割合・等級の一致率・高め／低めの偏り）を表示します。</p>
     ${pv && pv.mae != null ? `<p class="small muted">前回（基本）の平均のずれ：BMS ${Number(pv.mae).toFixed(1)}</p>` : ''}
     <div class="echo-modes">${Object.entries(MODES).map(([k, m]) => `<button type="button" class="btn ${k === 'basic' ? 'pri' : ''} echo-mode" data-mode="${k}"><b>${k === 'hard' ? '<span class="badge b-draft">上級</span>' : ''}${m.name}</b><span>${m.desc}</span><span class="echo-best">${best(m.id)}</span></button>`).join('')}</div>
     <p class="small muted">画像は毎回あたらしい種から作り、最近出した「配置×BMS」の組み合わせは避けます（直近${R.recent.length}件を記録）。</p></div>

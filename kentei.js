@@ -67,7 +67,7 @@ function home() {
   <p class="small"><b>別の日に2回合格すると「習得」</b>です（まぐれ合格を防ぐため）。習得すると、ごほうび（学習ポイントとアイテム）がもらえ、Lv.1〜10は<b>牧場の経営にも効果</b>が出ます。</p></div>
   <h3>レベル別けいこ（各${NQ}問・${passOf(1)}問正解で合格）</h3>
   <div class="grid2">${Array.from({ length: BASE }, (_, i) => tile(k, i + 1, true)).join('')}</div>
-  <h3>上級（各${NQ}問・${passOf(MAXLV)}問正解で合格）</h3>
+  <h3><img src="img/a/kentei-adv.png" alt="" style="height:1.6em;vertical-align:middle;margin-right:4px" onerror="this.style.display='none'">上級（各${NQ}問・${passOf(MAXLV)}問正解で合格）</h3>
   <div class="card small">${open ? '計算と、表を読んで判断する問題が中心です。式と丸め方は問題文に書いてあります。' : 'Lv.1〜10にすべて1回ずつ合格すると挑戦できます。計算と、表を読んで判断する問題が中心です。'}牧場の経営への効果はありません（習得すると学習ポイントがもらえます）。</div>
   <div class="grid2">${Array.from({ length: MAXLV - BASE }, (_, i) => tile(k, BASE + i + 1, open)).join('')}</div>
   <h3>道場モード</h3>
