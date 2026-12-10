@@ -94,7 +94,7 @@ function fill() {
   f.ev.child = f.ev.child || { path: null, joined: false };
   f.honors = f.honors || {};
   f.items = f.items || {}; f.tools = f.tools || {}; f.mt = f.mt || {};
-  f.away = f.away || []; f.memos = f.memos || {}; f.outbox = f.outbox || [];
+  f.away = f.away || []; if (!KIDS && F.pasture && F.subsidy) { pasState(); subState(); } f.memos = f.memos || {}; f.outbox = f.outbox || [];
   if (f.partners && f.partners.length) {      // カード時代の提携牧場 → 初回同期でオンラインの申し込みに（メモは引き継ぐ）
     f.partners.forEach(p => { if (p.memo && !f.memos[p.id]) f.memos[p.id] = p.memo; });
     f.linkMig = { ids: f.partners.map(p => p.id).filter(id => id && id !== f.uid), until: SH.addDays(today(), 60) };
@@ -159,6 +159,7 @@ function level() {
 function tick() {
   if (!f || f.dead) return;
   ledRoll();
+  if (!KIDS && F.pasture && F.subsidy) { pasReturn(); subTick(); }
   const back = (f.away || []).filter(a => a.until < today());
   if (back.length) {
     back.forEach(a => { a.cow.age += 14; a.cow.coat = clamp((a.cow.coat || 60) + 10, 0, 100); f.herd.push(a.cow); f.msg.push(`🚚 ${a.cow.name}が、${a.to}での預託放牧から帰ってきました`); });
@@ -353,7 +354,7 @@ function view(h) {
   const sub = h[1] || '';
   if (f.dead && sub !== 'rec' && sub !== 'set' && sub !== 'move') return viewDead();
   const map = { honors: viewHonors, care: viewCare, treat: viewTreat, herd: viewHerd, cow: () => viewCowDetail(h[2]), breed: () => viewBreed(h[2]), shop: viewShop, field: () => viewField(h[2]), show: viewShow, swap: () => viewSwap(h[2], h[3]), gift: () => viewGift(h[2]),
-    maint: viewMaint, news: viewNews, report: viewReport, zukan: viewZukan, event: viewEvent, feed: viewFeed, corp: viewCorp, map: viewMap, move: viewMove, items: viewItems, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc };
+    maint: viewMaint, news: viewNews, report: viewReport, zukan: viewZukan, pasture: viewPasture, subsidy: viewSubsidy, event: viewEvent, feed: viewFeed, corp: viewCorp, map: viewMap, move: viewMove, items: viewItems, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc };
   (map[sub] || viewHome)();
 }
 const back = (href = '#farm', label = '農場へ') => `<a class="back" href="${href}">← ${label}</a>`;
@@ -441,6 +442,8 @@ function viewHome() {
     <a class="tile s" href="#farm/swap/lend"><b>🚚 預託放牧</b><span id="tL">${tt.tL}</span></a>
     <a class="tile s" href="#farm/swap/give"><b>🐄 牛をゆずる</b><span id="tG">${tt.tG}</span></a>
     <a class="tile s" href="#farm/swap/in"><b>📥 受け入れる</b><span id="tI">${tt.tI}</span></a>`; })()}
+    ${KIDS || !F.pasture || !F.subsidy ? '' : `<a class="tile s" href="#farm/pasture"><b>🏞️ 公共牧場</b><span>${(n => n ? n + '頭 預け中' : '夏の預託放牧')((f.away || []).filter(a => a.pub).length)}</span></a>
+    <a class="tile s" href="#farm/subsidy"><b>📝 補助金</b><span>${(a => a ? { applied: '審査中', granted: '<b style="color:var(--red)">交付決定</b>', built: '<b style="color:var(--red)">実績報告を</b>' }[a.st] : subReqOpen() != null ? '<b style="color:var(--red)">要望調査が来ています</b>' : '要望調査・申請')(f.sub && f.sub.app)}</span></a>`}
     <a class="tile s" href="#farm/corp"><b>📈 経営</b><span>${f.corp ? '法人・従業員' : 'レポート・法人化'}</span></a>
     <a class="tile s" href="#farm/map"><b>🗺️ 全体図</b><span>牧場を見わたす</span></a>
     ${Object.values(f.items).some(n => n > 0) ? `<a class="tile s" href="#farm/items"><b>🎒 持ち物</b><span>${Object.values(f.items).reduce((a, n) => a + n, 0)}個</span></a>` : ''}
@@ -862,6 +865,7 @@ function monthRoll() {
   f.reports = f.reports.slice(0, 24);
   f.msg.push(`📈 ${mo.m}の乳代ボーナス ${Math.round(bonus)}LP（出荷乳量 ${Math.round(mo.milk)}kg・乳質「${F.sccLabel[sccAvg]}」）`);
   f.month = { m, milk: 0, feedLp: 0, own: 0, all: 0, inLp: 0, outLp: 0, scc: [], calv: 0, fin: 0, fout: 0 };
+  if (!KIDS && F.pasture && F.subsidy) { subMonth(m); pasYear(fyOf(m + '-01')); }
   honorsMonth(m);
 }
 /* ---------- 認定・表彰（抽選ではなく、決まった時期に審査） ---------- */
@@ -1446,18 +1450,28 @@ function viewShop() {
     const head = s.grp !== lastGrp ? `<h3>${esc(s.grp || 'その他')}</h3>` : ''; lastGrp = s.grp;
     const needed = KIDS && scaleIssues().some(r => r.needAny[0] === s.id) && !owned;
     return head + `<div class="card row" style="align-items:center;flex-wrap:nowrap;${reqOk || owned ? '' : 'opacity:.55'}">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}</div>${needed ? '<div class="small" style="color:var(--red)">⚠️ 今の規模では必要な設備です</div>' : ''}<div class="small"><b>${cost.toLocaleString()}LP</b>・牧場Lv${s.lv}〜${s.req ? `・要「${esc(F.shop.find(x => x.id === s.req).label)}」` : ''}</div></div>
-    <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ${can ? 'pri' : ''}" data-b="${s.id}" ${can ? '' : 'disabled'}>${isDown ? '故障中' : owned ? (s.tool ? '所持' : '導入済み') : s.tool ? '購入' : '導入'}</button>${loan && !can ? `<button class="btn" data-loan="${s.id}">融資で導入</button>` : ''}</div></div>`;
+    <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ${can ? 'pri' : ''}" data-b="${s.id}" ${can ? '' : 'disabled'}>${isDown ? '故障中' : owned ? (s.tool ? '所持' : '導入済み') : s.tool ? '購入' : '導入'}</button>${loan && !can ? `<button class="btn" data-loan="${s.id}">融資で導入</button>` : ''}${!KIDS && F.subsidy && !owned && subGranted(s.id) ? `<button class="btn pri" data-subbuy="${s.id}" ${f.lp >= cost && !f.debt ? '' : 'disabled'}>補助で導入</button>` : ''}</div></div>`;
   }).join(''); })()}`;
   V().querySelectorAll('[data-loan]').forEach(b => b.onclick = async () => {
     const s = F.shop.find(x => x.id === b.dataset.loan); const cost = shopCost(s);
     const down = Math.ceil(cost * 0.1); const rest = cost - down; const monthly = Math.ceil(rest * (1 + F.corp.loanRate) / F.corp.loanMonths);
     if (!await askOk(`${s.label}を融資で導入します。\n頭金 ${down}LP、残りは毎月 ${monthly}LP × ${F.corp.loanMonths}か月で返済します。`)) return;
+    if (f.sub && f.sub.app && f.sub.app.id === s.id) { f.sub.done.unshift({ id: s.id, label: s.label, fy: f.sub.app.fy, res: '取り下げ（融資で導入）' }); f.sub.app = null; }
     spend(down, '設備'); f.loans.push({ id: s.id, label: s.label, monthly, left: F.corp.loanMonths });
     if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else if (s.tool) f.tools[s.id] = s.dur; else { f.fac[s.id] = today(); if (MT[s.id]) f.mt[s.id] = { w: 0, life: 100 }; }
     f.msg.push(`${s.label}を融資で導入しました（毎月${monthly}LPを返済）`); A.save(); keep(viewShop);
   });
-  V().querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
+  V().querySelectorAll('[data-subbuy]').forEach(b => b.onclick = async () => {
+    const s = F.shop.find(x => x.id === b.dataset.subbuy); const a = subGranted(s.id); if (!a) return;
+    if (!await askOk(`${s.label}を補助事業で導入します。\nいったん全額 ${a.cost.toLocaleString()}LP を支払い、実績報告のあとに ${a.amt.toLocaleString()}LP が入ります。`)) return;
+    spend(a.cost, '設備'); f.fac[s.id] = today(); if (MT[s.id]) f.mt[s.id] = { w: 0, life: 100 };
+    a.st = 'built'; f.msg.push(`${s.label}を補助事業で導入しました。補助金の画面で実績報告を出してください`); A.save(); location.hash = '#farm/subsidy';
+  });
+  V().querySelectorAll('[data-b]').forEach(b => b.onclick = async () => {
     const s = F.shop.find(x => x.id === b.dataset.b);
+    const sa = !KIDS && f.sub && f.sub.app && f.sub.app.id === s.id ? f.sub.app : null;
+    if (sa) { if (!await askOk(`${s.label}は補助金を${sa.st === 'applied' ? '申請中' : '交付決定済み'}です。\nこのボタンで導入すると、補助を使わない導入になり、申請は取り下げになります。${sa.st === 'applied' ? '（交付決定の前の導入は補助の対象外）' : '補助を使うなら「補助で導入」を押してください。'}`)) return;
+      f.sub.done.unshift({ id: sa.id, label: sa.label, fy: sa.fy, res: sa.st === 'applied' ? '取り下げ（交付決定前に導入）' : '取り下げ' }); f.sub.app = null; }
     spend(shopCost(s), '設備');
     if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else if (s.tool) f.tools[s.id] = s.dur; else { f.fac[s.id] = today(); if (MT[s.id]) f.mt[s.id] = { w: 0, life: 100 }; }
     f.msg.push(`${s.label}を導入しました`); A.save(); keep(viewShop);
@@ -2368,7 +2382,7 @@ function renderSwap(sub, d, st, redraw) {
     <label class="small">送り方</label><select id="sm"><option value="lend"${mode === 'lend' ? ' selected' : ''}>預ける（預託放牧。14日後に帰ってくる）</option><option value="give"${mode === 'give' ? ' selected' : ''}>ゆずる（相手の牧場の牛になる）</option></select>
     <button class="btn pri block" id="mkc" style="margin-top:6px">この牛を送る</button><div id="smsg" class="small"></div>` : '<p class="small muted">送れる牛がいません（群に雌牛が生まれると送れます）。</p>'}
     <p class="muted small">送った時点で、牛はあなたの牧場を離れます（取り消せません）。預けた牛は、相手が受け取らなくても14日後に帰ってきます。ゆずった牛は、相手が断るか14日間受け取らないと戻ってきます。</p>` : '<p class="small muted">提携牧場ができると、牛を送れます。<a href="#farm/swap/p">提携する</a></p>'}
-    ${f.away.length ? `<p class="small">預託に出している牛：${f.away.map(a => `${esc(a.cow.name)}（${esc(a.to)}・${a.until}まで）`).join('、')}</p>` : ''}
+    ${f.away.length ? `<p class="small">預託に出している牛：${f.away.map(a => `${esc(a.cow.name)}（${esc(a.to)}${a.pub ? '' : '・' + a.until + 'まで'}）`).join('、')}</p>` : ''}
     ${d.sent.length ? `<details class="small"${sub ? ' open' : ''}><summary>送った牛（${d.sent.length}頭）</summary>${d.sent.map(s => `<div style="margin-top:4px">${ymd(s.d)} ${esc(s.cn)} → ${esc(s.tn || s.to)}（${s.m === 'give' ? 'ゆずる' : '預ける'}）：<b>${esc(ST_LABEL(s))}</b></div>`).join('')}</details>` : ''}</div>`);
   if (!sub) h.push('<p class="muted small">提携・交流した牧場が多いほど、生まれる子牛の能力に良い組合せが出やすくなります（上限あり）。</p>');
   $('sw').innerHTML = h.join('');
@@ -2636,6 +2650,182 @@ function viewReport() {
   <div class="tw"><table><tr><th>月</th><th class="num">出荷乳量</th><th class="num">飼料費</th><th class="num">自給率</th><th>乳質</th><th class="num">分娩</th><th class="num">収入</th><th class="num">支出</th></tr>
   ${rows.map(r => `<tr><td>${esc(r.m)}</td><td class="num">${r.milk}kg</td><td class="num">${r.feed}</td><td class="num">${r.self}%</td><td>${F.sccLabel[r.scc]}</td><td class="num">${r.calv}</td><td class="num">${r.inLp}</td><td class="num">${r.outLp}</td></tr>`).join('')}</table></div>
   <p class="muted small">ゲーム設定：お世話1日＝牛の時間で約10日。乳量・金額は学習のための目安で、実際の経営指標ではありません。収入・支出の単位はLP。</p>`;
+}
+
+/* ---------- 公共牧場への預託（夏の放牧） ---------- */
+const fyOf = t => Number(t.slice(0, 4)) - (Number(t.slice(5, 7)) < 4 ? 1 : 0);   // 年度（4月始まり）
+function pasState() {
+  const P = F.pasture; f.pas = f.pas || { use: {}, closed: {}, last: {}, fy: fyOf(fToday()) };
+  P.list.forEach(p => { if (f.pas.use[p.id] == null) f.pas.use[p.id] = p.use; });
+  return f.pas;
+}
+function pasReturn() {   // 退牧（暦が放牧期間の終わりを過ぎたら帰ってくる）
+  const P = F.pasture; const t = fToday();
+  const back = (f.away || []).filter(a => a.pub && a.untilF < t);
+  if (!back.length) return;
+  back.forEach(a => pasHome(a, false));
+  f.away = f.away.filter(a => !(a.pub && a.untilF < t)); A.save();
+}
+function pasHome(a, early) {
+  const P = F.pasture; const c = a.cow; const days = Math.max(0, f.careDays - a.fromD);
+  c.age += days; c.gp = (c.gp || 0) + Math.round(days / 2);
+  if (c.preg > 0) { if (c.bred && !c.bred.ok) { c.preg = 0; c.cyc = 0; c.bred = null; } else { if (c.bred) c.bred.checked = true; c.preg = Math.min(c.preg + days, F.time.gestation - 2); } }
+  const full = days >= 10;
+  if (full) { c.hoof = clamp((c.hoof || 85) + 15, 0, 100); c.coat = clamp((c.coat || 60) + 10, 0, 100); c.bcs = clamp(c.bcs, 3, 3.5); c.grazed = (c.grazed || 0) + 1; }
+  f.herd.push(c);
+  let note = full ? '足腰がしっかりしました（蹄の状態・毛づや↑）' : '預けた期間が短く、放牧の効果は出ませんでした';
+  if (full && rnd() < P.sick) { spend(P.sickCost, '放牧中の治療費'); note += `。放牧中に体調を崩し、治療費${P.sickCost}LPがかかりました`; }
+  f.msg.push(`🏞️ ${c.name || '牛'}が${a.to}から${early ? '早めに' : ''}帰ってきました。${note}`);
+}
+function pasYear(fy) {   // 年度が替わるとき：利用の少ない牧場は休止することがある（ゲーム設定）
+  const P = F.pasture; const s = pasState(); if (s.fy === fy) return; 
+  const open = () => P.list.filter(p => !s.closed[p.id]);
+  P.list.forEach(p => { if (s.closed[p.id]) return;
+    s.use[p.id] = clamp(s.use[p.id] + (s.last[p.id] === s.fy ? 6 : -(2 + Math.floor(rnd() * 4))), 15, 95); });
+  const weak = open().filter(p => s.use[p.id] < P.closeUse && s.last[p.id] !== s.fy && !(f.away || []).some(a => a.pub === p.id));
+  if (weak.length && open().length > P.keepOpen && rnd() < 0.5) {
+    const p = weak.sort((a, b) => s.use[a.id] - s.use[b.id])[0]; s.closed[p.id] = fy;
+    f.msg.push(`🏞️ ${p.name}が、預託頭数の減少で今年度から休止になりました（ゲーム内のできごと）。利用が減ると、公共牧場は維持がむずかしくなります`);
+  }
+  s.fy = fy;
+}
+function viewPasture() {
+  if (KIDS || !F.pasture) return viewHome();
+  const P = F.pasture; const s = pasState(); const t = fToday(); const m = mon(t);
+  const inSeason = m >= P.open[0] && m <= P.open[1];
+  const untilF = `${t.slice(0, 4)}-${String(P.endMonth).padStart(2, '0')}-31`;
+  const careLeft = Math.max(1, Math.ceil((new Date(untilF) - new Date(t)) / 864e5 / F.time.farmDays));
+  const cand = f.herd.filter(c => c.parity === 0 && c.age >= P.minAge && !lactating(c));
+  const mine = (f.away || []).filter(a => a.pub);
+  const st = viewPasture.st = viewPasture.st || { p: '', cows: {} };
+  const pick = P.list.find(p => p.id === st.p && !s.closed[p.id]);
+  const ids = Object.keys(st.cows).filter(id => st.cows[id] && cand.some(c => c.id === id));
+  const cost = pick ? Math.round(ids.length * (careLeft * P.fee + P.check) + (ids.length ? pick.trans : 0)) : 0;
+  V().innerHTML = back() + `<h2>🏞️ 公共牧場に預ける</h2>
+  <div class="card small">県内の公共牧場に、育成牛（まだお産をしていない牛）を夏のあいだ預けられます。預けている間は<b>牛舎の枠が空き</b>、えさ代と世話がかかりません。${P.endMonth}月の終わりに帰ってきます。<br><span class="muted">${esc(calLabel())}・入牧できるのは${P.open[0]}〜${P.open[1]}月</span></div>
+  ${mine.length ? `<div class="card"><b>預けている牛</b>${mine.map(a => `<div class="row" style="align-items:center;margin-top:6px"><span style="flex:1" class="small">${esc(a.cow.name || '牛')}（${esc(a.to)}）</span><button class="btn" data-back="${a.cow.id}">早めに連れて帰る</button></div>`).join('')}<p class="muted small">早めに連れて帰っても、預託料は戻りません。</p></div>` : ''}
+  <h3>牧場を選ぶ</h3>
+  ${P.list.map(p => { const cl = s.closed[p.id]; const u = s.use[p.id];
+    return `<label class="card row" style="align-items:center;flex-wrap:nowrap;${cl ? 'opacity:.5' : ''}"><input type="radio" name="pp" value="${p.id}" ${st.p === p.id && !cl ? 'checked' : ''} ${cl ? 'disabled' : ''}>
+    <div style="flex:1"><b>${esc(p.name)}</b> <span class="small muted">${esc(p.city)}${p.op ? '・' + esc(p.op) : ''}</span>
+    <div class="small">${cl ? '<b style="color:var(--red)">休止中</b>（預託頭数の減少のため・ゲーム内のできごと）' : `利用率 ${u}%（${u < P.closeUse ? '<b style="color:var(--red)">利用が少なく、休止のおそれ</b>' : u >= 85 ? '混んでいます' : '空きあり'}）・運搬費 ${p.trans}LP`}</div>
+    ${p.fact ? `<div class="small muted">${esc(p.fact)}</div>` : ''}</div></label>`; }).join('')}
+  <h3>預ける牛を選ぶ</h3>
+  ${!inSeason ? `<div class="card small">今は入牧の時期ではありません（${P.open[0]}〜${P.open[1]}月に申し込めます）。冬は牧草が伸びないため、夏を中心に利用する牧場が多くなっています。</div>`
+    : !cand.length ? '<div class="card small">預けられる育成牛がいません（お産前の牛が対象です。主役の牛は預けられません）。</div>'
+    : `<div class="card">${cand.map(c => `<label class="row small" style="align-items:center;margin:4px 0"><input type="checkbox" data-pc="${c.id}" ${st.cows[c.id] ? 'checked' : ''}> ${esc(c.name || '牛')}（${STN[herdStage(c)]}${c.preg > 0 ? '・妊娠中' : ''}）</label>`).join('')}
+      <p class="small">${pick ? `${esc(pick.name)}に${ids.length}頭：<b>${cost}LP</b>（預託料 ${P.fee}LP×約${careLeft}日×頭数、衛生検査・ワクチン ${P.check}LP×頭数、運搬費 ${pick.trans}LP）` : '牧場を選んでください'}</p>
+      <button class="btn pri block" id="pgo" ${pick && ids.length && f.lp >= cost && !f.debt ? '' : 'disabled'}>入牧を申し込む</button>
+      ${pick && s.use[pick.id] >= 85 ? '<p class="muted small">混んでいる牧場は、受け入れを断られることがあります。</p>' : ''}</div>`}
+  <h3>公共牧場のいま</h3><div class="card small">${P.facts.map(x => `・${esc(x)}`).join('<br>')}<br><span class="muted">出典：${P.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('／')}</span></div>
+  <p class="muted small">${esc(P.note)}</p>`;
+  V().querySelectorAll('[name="pp"]').forEach(r => r.onchange = () => { st.p = r.value; keep(viewPasture); });
+  V().querySelectorAll('[data-pc]').forEach(b => b.onchange = () => { st.cows[b.dataset.pc] = b.checked; keep(viewPasture); });
+  V().querySelectorAll('[data-back]').forEach(b => b.onclick = async () => {
+    const a = f.away.find(x => x.pub && x.cow.id === b.dataset.back); if (!a) return;
+    if (all().length >= cap()) { A.toast('牛舎がいっぱいで、連れて帰れません'); return; }
+    if (!await askOk(`${a.cow.name || '牛'}を早めに連れて帰ります。預託料は戻りません。`)) return;
+    pasHome(a, true); f.away = f.away.filter(x => x !== a); A.save(); keep(viewPasture);
+  });
+  const go = $('pgo'); if (go) go.onclick = async () => {
+    if (s.use[pick.id] >= 85 && rnd() < 0.4) { A.toast(`${pick.name}は今年は満員で、受け入れてもらえませんでした。ほかの牧場を選んでください`); return; }
+    if (!await askOk(`${pick.name}に${ids.length}頭を預けます（${cost}LP）。${P.endMonth}月の終わりに帰ってきます。`)) return;
+    spendF(cost, '公共牧場の預託料');
+    ids.forEach(id => { const c = f.herd.find(x => x.id === id); f.herd = f.herd.filter(x => x.id !== id); f.away.push({ cow: c, until: '9999-12-31', untilF, fromD: f.careDays, to: pick.name, pub: pick.id }); });
+    s.last[pick.id] = fyOf(t); s.use[pick.id] = clamp(s.use[pick.id] + ids.length, 15, 95);
+    f.msg.push(`🏞️ ${pick.name}に${ids.length}頭を預けました`); st.cows = {}; A.save(); keep(viewPasture);
+  };
+}
+
+/* ---------- 補助金（要望調査→申請→交付決定→導入→実績報告） ---------- */
+function subState() { f.sub = f.sub || { req: {}, app: null, done: [], ban: 0 }; return f.sub; }
+function subKind(s) { const K = F.subsidy.kinds; if (s.gift || s.tool || s.multi) return null; return s.cost >= K.cluster.min ? 'cluster' : s.cost >= K.local.min ? 'local' : null; }
+function subBudget(kind, t = fToday()) { const b = F.subsidy.budget[kind]; const m = mon(t); return b.ok.includes(m) ? 'ok' : b.few.includes(m) ? 'few' : 'none'; }
+function subReqOpen(t = fToday()) {   // 受付中の要望調査が対象にする年度（なければ null）
+  const U = F.subsidy; const m = mon(t); const fy = fyOf(t);
+  if (U.reqMonths.includes(m)) return fy + 1;
+  if (U.addMonths.includes(m) && hash('subadd' + fy + f.cal.base) < U.addChance) return fy;
+  return null;
+}
+function subGranted(id) { const a = subState().app; return a && a.id === id && a.st === 'granted' ? a : null; }
+function subTick() {
+  const s = subState(); const a = s.app; const t = fToday(); if (!a) return;
+  if (a.st === 'applied' && f.careDays >= a.due) {
+    const few = a.bud === 'few' && hash('subfew' + a.fy + a.id + a.at) >= F.subsidy.fewChance;
+    if (few) { f.msg.push(`📝 補助金：${a.label}は、予算の残りが足りず不採択になりました。年度の早い時期に申請すると通りやすくなります`); s.done.unshift({ id: a.id, label: a.label, fy: a.fy, res: '不採択（予算超過）' }); s.app = null; }
+    else { a.st = 'granted'; f.msg.push(`📝 補助金：${a.label}の交付決定が出ました。設備の画面から「補助で導入」できます（年度内に導入と実績報告まで終えてください）`); }
+    A.save();
+  }
+  if (s.app && fyOf(t) > s.app.fy) {
+    const a2 = s.app; f.msg.push(`📝 補助金：${a2.label}は、年度内に${a2.st === 'built' ? '実績報告' : '導入'}が終わらず、取り消しになりました`);
+    s.done.unshift({ id: a2.id, label: a2.label, fy: a2.fy, res: '取り消し（年度内に完了せず）' }); s.app = null; A.save();
+  }
+}
+function subMonth(m) {   // 月の締め：成果目標の確認
+  const s = subState(); const U = F.subsidy;
+  s.done.forEach(d => { if (!d.goal || d.checked || m < d.checkM) return; d.checked = true;
+    const ok = d.goal === 'milk10' ? Math.max(...f.reports.slice(0, 3).map(r => r.milk || 0)) >= d.base * 1.1 : all().length + (f.away || []).length >= Math.ceil(d.base * 1.1);
+    d.res = ok ? '成果目標を達成' : '成果目標が未達（改善指導）';
+    if (ok) f.msg.push(`📝 補助金：${d.label}の成果目標（${U.goals.find(g => g.id === d.goal).label}）を達成しました`);
+    else { s.ban = fyOf(fToday()) + 1; f.msg.push(`📝 補助金：${d.label}の成果目標が未達でした。改善の指導を受け、次の年度が終わるまで新しい申請ができません（ゲーム設定）`); } });
+  s.done = s.done.slice(0, 12);
+}
+function viewSubsidy() {
+  if (KIDS || !F.subsidy) return viewHome();
+  const U = F.subsidy; const s = subState(); const t = fToday(); const fy = fyOf(t); const m = mon(t);
+  const fyL = y => `${y - fyOf(f.cal.base) + 1}年度目`;
+  const items = F.shop.filter(x => subKind(x) && !f.fac[x.id] && farmLv() >= x.lv && (!x.req || f.fac[x.req]) && !(x.cap && cap() >= x.cap));
+  const ro = subReqOpen(t); const a = s.app; const banned = s.ban >= fy;
+  const bud = k => ({ ok: '<span class="badge b-ok">予算あり</span>', few: '<span class="badge">残りわずか</span>', none: '<span class="badge" style="background:#fde2e2">今年度は終了</span>' })[subBudget(k, t)];
+  const st = viewSubsidy.st = viewSubsidy.st || { form: '', req: {} };
+  const formIt = F.shop.find(x => x.id === st.form);
+  const row = x => { const k = subKind(x); const K = U.kinds[k]; const inReq = (s.req[fy] || []).includes(x.id); const b = subBudget(k, t);
+    const why = a ? '申請中の案件があります' : banned ? '改善指導中のため申請できません' : f.debt ? 'つけがある間は申請できません' : K.needReq && !inReq ? '前年度の要望調査に出していません' : b === 'none' ? '今年度の予算は終わりました' : '';
+    return `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(x.img, x.emoji, 'spr md', x.label)}<div style="flex:1"><b>${esc(x.label)}</b><div class="small">${x.cost.toLocaleString()}LP → 補助 ${Math.round(x.cost * K.rate).toLocaleString()}LP（${k === 'cluster' ? '1/2' : '1/3'}）${inReq ? ' <span class="badge b-ok">要望済み</span>' : ''}</div>${why ? `<div class="small muted">${why}</div>` : ''}</div><button class="btn ${why ? '' : 'pri'}" data-ap="${x.id}" ${why ? 'disabled' : ''} style="white-space:nowrap">申請</button></div>`; };
+  V().innerHTML = back() + `<h2>📝 補助金</h2>
+  <div class="card small">設備の導入に、補助金を使えます。${esc(calLabel())}（${fyL(fy)}・年度は4月〜翌3月）<br>国の事業 ${bud('cluster')}　県・市町の事業 ${bud('local')}${banned ? '<br><b style="color:var(--red)">成果目標が未達だったため、改善指導中です</b>' : ''}</div>
+  ${a ? `<div class="card"><b>進行中：${esc(a.label)}</b><p class="small">${{ applied: `審査中です（あと${Math.max(0, a.due - f.careDays)}日ほど）。<b>交付決定の前に導入すると、補助の対象外になります。</b>`, granted: `交付決定済み。設備の画面で「補助で導入」を押してください（いったん全額${a.cost.toLocaleString()}LPを支払い、あとで${a.amt.toLocaleString()}LPが入ります）。年度内（3月まで）に導入と実績報告を終えます。`, built: '導入が終わりました。実績報告を出すと、補助金が支払われます。' }[a.st]}</p>
+    ${a.st === 'granted' ? '<a class="btn pri" href="#farm/shop">設備の画面へ</a>' : a.st === 'built' ? `<button class="btn pri" id="rep">実績報告を出す（${a.amt.toLocaleString()}LPを受け取る）</button>` : ''}</div>` : ''}
+  <h3>① 要望調査（前の年度に答える）</h3>
+  ${ro == null ? `<div class="card small">今は要望調査の時期ではありません。来年度に向けた調査は<b>${U.reqMonths[0]}月〜翌${U.reqMonths[U.reqMonths.length - 1]}月</b>に行われます。${(s.req[fy + 1] || []).length ? `<br>来年度分に出した設備：${s.req[fy + 1].map(id => esc(F.shop.find(x => x.id === id).label)).join('、')}` : ''}<br><span class="muted">年度の途中に、追加の要望調査が行われることもあります。</span></div>`
+    : `<div class="card"><p class="small"><b>${ro === fy ? '追加の要望調査（今年度分）' : `来年度（${fyL(ro)}）に向けた要望調査`}が来ています。</b>導入したい設備を${U.reqMax}つまで選んで出します。出していない設備は、その年度の国の補助に申請できません。</p>
+      ${F.shop.filter(x => subKind(x) === 'cluster' && !f.fac[x.id]).map(x => `<label class="row small" style="align-items:center;margin:3px 0"><input type="checkbox" data-rq="${x.id}" ${(st.req[x.id] ?? (s.req[ro] || []).includes(x.id)) ? 'checked' : ''}> ${esc(x.label)}（${x.cost.toLocaleString()}LP${farmLv() < x.lv ? `・牧場Lv${x.lv}から` : ''}）</label>`).join('')}
+      <button class="btn pri block" id="rqgo" style="margin-top:6px">要望調査に答える</button></div>`}
+  <h3>② 申請（今年度）</h3>
+  ${formIt && !a ? (() => { const k = subKind(formIt); const K = U.kinds[k]; return `<div class="card"><b>申請書：${esc(formIt.label)}</b>
+    <p class="small">事業費 ${formIt.cost.toLocaleString()}LP・補助金 ${Math.round(formIt.cost * K.rate).toLocaleString()}LP・自己負担 ${(formIt.cost - Math.round(formIt.cost * K.rate)).toLocaleString()}LP<br><span class="muted">${esc(K.label)}</span></p>
+    <label class="small">成果目標</label><select id="fg"><option value="">選んでください</option>${U.goals.map(g => `<option value="${g.id}">${esc(g.label)}</option>`).join('')}</select>
+    <label class="small">見積書</label><select id="fq"><option value="">選んでください</option><option value="y">業者から取って添付する</option><option value="n">金額はだいたいで書く</option></select>
+    <label class="small">発注・着工の時期</label><select id="fs"><option value="">選んでください</option><option value="after">交付決定を受けてから</option><option value="now">急ぐので申請と同時に</option></select>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="fgo">申請する</button><button class="btn" id="fno">やめる</button></div><p class="small" id="fmsg" style="color:var(--red)"></p></div>`; })() : ''}
+  ${items.length ? items.map(row).join('') : '<div class="card small">今、補助の対象になる未導入の設備はありません（牧場Lvが上がると増えます）。</div>'}
+  ${s.done.length ? `<h3>これまでの申請</h3><div class="card small">${s.done.map(d => `${fyL(d.fy)}　${esc(d.label)}：${esc(d.res)}`).join('<br>')}</div>` : ''}
+  <h3>補助金のしくみ</h3><div class="card small">${U.facts.map(x => `・${esc(x)}`).join('<br>')}<br><span class="muted">出典：${U.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('／')}</span></div>
+  <p class="muted small">${esc(U.note)}</p>`;
+  V().querySelectorAll('[data-rq]').forEach(b => b.onchange = () => { st.req[b.dataset.rq] = b.checked; });
+  const rq = $('rqgo'); if (rq) rq.onclick = () => {
+    const ids = [...V().querySelectorAll('[data-rq]')].filter(b => b.checked).map(b => b.dataset.rq);
+    if (ids.length > U.reqMax) { A.toast(`選べるのは${U.reqMax}つまでです`); return; }
+    s.req[ro] = ids; st.req = {}; A.save(); A.toast(ids.length ? '要望調査に答えました' : '要望なしで答えました'); keep(viewSubsidy);
+  };
+  V().querySelectorAll('[data-ap]').forEach(b => b.onclick = () => { st.form = b.dataset.ap; viewSubsidy(); window.scrollTo(0, 0); const el = $('fg'); if (el) el.scrollIntoView({ block: 'center' }); });
+  const fno = $('fno'); if (fno) fno.onclick = () => { st.form = ''; keep(viewSubsidy); };
+  const fgo = $('fgo'); if (fgo) fgo.onclick = () => {
+    const g = $('fg').value, q = $('fq').value, w = $('fs').value; const msg = $('fmsg');
+    if (!g || !q || !w) { msg.textContent = '3つとも選んでください。'; return; }
+    if (g === 'none') { msg.textContent = '差し戻し：成果目標のない計画は認められません。導入でどう良くなるかを数字で示します。'; return; }
+    if (q === 'n') { msg.textContent = '差し戻し：事業費の根拠として、業者の見積書が必要です。'; return; }
+    if (w === 'now') { msg.textContent = '差し戻し：交付決定の前に発注・着工した分は、補助の対象になりません。'; return; }
+    const k = subKind(formIt); const K = U.kinds[k];
+    s.app = { id: formIt.id, label: formIt.label, kind: k, cost: formIt.cost, amt: Math.round(formIt.cost * K.rate), goal: g, fy, st: 'applied', at: f.careDays, due: f.careDays + U.review, bud: subBudget(k, t),
+      base: g === 'milk10' ? Math.max(1, ...f.reports.slice(0, 3).map(r => r.milk || 0)) : all().length + (f.away || []).length };
+    st.form = ''; f.msg.push(`📝 補助金：${formIt.label}の申請書を出しました。審査の結果を待ちます`); A.save(); keep(viewSubsidy);
+  };
+  const rep = $('rep'); if (rep) rep.onclick = () => {
+    earnF(a.amt, '補助金'); const d = new Date(t); d.setMonth(d.getMonth() + U.goalMonths);
+    s.done.unshift({ id: a.id, label: a.label, fy: a.fy, res: `補助金 ${a.amt.toLocaleString()}LP を受け取り（成果目標の確認待ち）`, goal: a.goal, base: a.base, checkM: d.toISOString().slice(0, 7) });
+    s.app = null; f.msg.push(`📝 補助金：実績報告が受理され、${a.amt.toLocaleString()}LPが支払われました。1年後に成果目標の達成を確認されます`); A.save(); keep(viewSubsidy);
+  };
 }
 
 /* ---------- 図鑑 ---------- */
