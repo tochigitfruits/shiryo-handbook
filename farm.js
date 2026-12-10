@@ -428,7 +428,7 @@ function viewHome() {
     ${KIDS ? `<a class="tile s" href="#farm/games"><b>🎮 ゲーム</b><span>ポイントをかせぐ</span></a>
     <a class="tile s" href="#farm/roulette"><b>🎡 ルーレット</b><span>${((S().kids || {}).rou || {}).d === t ? '今日は回したよ' : '1日1回まわせる'}</span></a>` : `<a class="tile s" href="#learn"><b>✏️ クイズ</b><span>学習ポイントを稼ぐ</span></a>
     <a class="tile s" href="#learn/k"><b>🐄 牛群検定</b><span>${(() => { const k = S().kentei; const c = k ? Object.values(k.pass || {}).filter(x => x.n >= 2).length : 0; return c ? `習得 ${c}/10` : '成績表を読む道場'; })()}</span></a>
-    <a class="tile s" href="#farm/consult"><b>📞 相談</b><span>${f.consult.d === t ? '回答済み' : '1件届いています'}</span></a>`}
+    <a class="tile s" href="#farm/consult"><b>📞 相談</b><span>${f.consult.d === t && f.consult.ok !== null && f.consult.ok !== undefined ? '回答済み・練習もできます' : '1件届いています'}</span></a>`}
     <a class="tile s" href="#farm/field"><b>🌱 圃場</b><span>${fieldTodo ? `作業${fieldTodo}件` : '今月の作業なし'}</span></a>
     <a class="tile s" href="#farm/herd"><b>📒 牛台帳</b><span>${all().length}頭</span></a>
     ${KIDS ? '' : `<a class="tile s" href="#farm/breed/herd"><b>🧬 種雄牛</b><span>交配と血統</span></a>
@@ -1252,33 +1252,59 @@ function viewTreatKids(a) {
 }
 
 /* ---------- 相談（1日1件） ---------- */
+/* ---------- 農家からの相談 ----------
+   ・カード型：「きかれた」のカードから。質問は農家の言い方（asks2）で、誤答はカードごとの「よくある勘違い」（wrong）
+   ・計算型：交付金・補給金・マルキンなどを、面積や価格を変えて出題（consult_calc.js。経営シミュレーションと同じ単価） */
+const CONSULT_LEAD = ['ちょっと教えてほしいんだけど。', '前から気になっていたことがあってね。', '近所でも話が出ていてね。', 'うちのことで相談なんだけど。', '今度のことで、聞いておきたくてね。'];
+function consultItem(seed) {
+  const r = hash(seed + 'k'); const CC = window.CONSULT_CALC;
+  if (CC && r < 0.45) { const o = CC.gen(seed); if (o) return { kind: 'calc', q: o.lead + o.q, answer: o.ans, wrong: o.wrong, why: o.why, card: o.card, sim: o.sim, cat: 'seido', label: '交付金・補給金の計算' }; }
+  const cards = D.qa.cards.filter(c => c.ask && c.ask.length);
+  const c = cards[Math.floor(hash(seed) * cards.length)];
+  const qs = [c.q, ...(c.asks2 || [])]; const qt = qs[Math.floor(hash(seed + 'q') * qs.length)];
+  let wrong;
+  if (c.wrong && c.wrong.length >= 2) { const w = c.wrong.slice(); const i = Math.floor(hash(seed + 'w') * w.length); w.splice(i, 1); wrong = w.slice(0, 2); }
+  else {   // 誤答がまだないカード：同じ分野で質問が近いカードの答え
+    const bg = t => { const o = new Set(); const u = t.replace(/[、。？?（）・\s]/g, ''); for (let i = 0; i < u.length - 1; i++) o.add(u.slice(i, i + 2)); return o; };
+    const qb = bg(c.q + (c.ask || []).join('')); const sim = x => { const b = bg(x.q + (x.ask || []).join('')); let n = 0; b.forEach(k => { if (qb.has(k)) n++; }); return n / Math.sqrt(b.size * qb.size || 1); };
+    wrong = D.qa.cards.filter(x => x.cat === c.cat && x.id !== c.id && x.answer !== c.answer).map(x => [sim(x), x]).sort((a, b) => b[0] - a[0]).slice(0, 2).map(p => p[1].answer);
+  }
+  return { kind: 'card', q: (qt === c.q ? CONSULT_LEAD[Math.floor(hash(seed + 'lead') * CONSULT_LEAD.length)] : '') + qt, answer: c.answer, wrong, why: c.detail || [], card: c.id, cat: c.cat, label: A.catLabel(c.cat), cq: c.q };
+}
+let cprac = null;   // 練習の相談（ポイントなし・保存しない）
 function viewConsult() {
   if (KIDS) { location.hash = '#farm'; return; }
   const t = today();
-  const cards = D.qa.cards.filter(c => c.ask && c.ask.length);
-  if (f.consult.d !== t) { f.consult = { d: t, id: cards[Math.floor(hash(t + f.uid) * cards.length)].id, ok: null, order: null }; A.save(); }
-  const c = cards.find(x => x.id === f.consult.id) || cards[0];
-  if (!f.consult.order) {
-    // まちがいの選択肢は、同じ分野で質問が近いカードの答えから選ぶ（話がかみ合う選択肢にする）
-    const bg = t => { const o = new Set(); const u = t.replace(/[、。？?（）・\s]/g, ''); for (let i = 0; i < u.length - 1; i++) o.add(u.slice(i, i + 2)); return o; };
-    const qb = bg(c.q + (c.ask || []).join('')); const sim = x => { const b = bg(x.q + (x.ask || []).join('')); let n = 0; b.forEach(k => { if (qb.has(k)) n++; }); return n / Math.sqrt(b.size * qb.size || 1); };
-    const pool = D.qa.cards.filter(x => x.cat === c.cat && x.id !== c.id && x.answer !== c.answer).map(x => [sim(x), x]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(p => p[1]);
-    const others = A.shuffle(pool).slice(0, 2).map(x => x.answer);
-    f.consult.order = A.shuffle([c.answer, ...others]); A.save();
+  if (f.consult.d !== t || f.consult.v !== 2) {
+    const was = f.consult.d === t ? f.consult.ok : null;
+    f.consult = { v: 2, d: t, seed: t + f.uid, ok: was, order: null }; A.save();
   }
-  const who = ['farmer-m', 'farmer-f', 'farmer-old'][Math.floor(hash(t) * 3)];
-  const done = f.consult.ok !== null;
-  V().innerHTML = back() + `<h2>📞 農家からの相談</h2>
-  <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center">${pic(who, '🧑‍🌾', 'spr md', '農家')}<p class="q" style="margin:0">「${['ちょっと教えてほしいんだけど。', '前から気になっていたことがあってね。', '近所でも話が出ていてね。', 'うちのことで相談なんだけど。', '今度のことで、聞いておきたくてね。'][Math.floor(hash(t + 'lead') * 5)]}${esc(c.q)}」</p></div>
-  <p class="small muted">${esc(A.catLabel(c.cat))}・どう答える？（信頼度 ${f.trust}）</p>
-  ${f.consult.order.map((o, i) => `<button class="btn opt ${done && o === c.answer ? 'ok' : ''} ${done && f.consult.pick === i && o !== c.answer ? 'ng' : ''}" data-i="${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
-  ${done ? `<div class="say">${f.consult.ok ? `⭕ 「なるほど、助かったよ」信頼度が上がりました（+${F.lp.consult}LP）` : '△ 「うーん、ちょっと調べてまた教えて」'}</div><a class="btn block" href="#ask/c/${c.id}">カードで確認する</a>` : ''}</div>`;
+  const prac = cprac && f.consult.ok !== null ? cprac : null;
+  const st = prac || f.consult; const it = consultItem(st.seed);
+  if (!st.order) { st.order = A.shuffle([it.answer, ...it.wrong]); if (!prac) A.save(); }
+  const who = ['farmer-m', 'farmer-f', 'farmer-old'][Math.floor(hash(st.seed) * 3)];
+  const done = st.ok !== null && st.ok !== undefined;
+  const simBtn = done && it.sim && window.APP_SIM ? '<button class="btn block" id="toSim">📊 経営シミュレーションで確かめる</button>' : '';
+  V().innerHTML = back() + `<h2>📞 農家からの相談${prac ? '（練習）' : ''}</h2>
+  <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center">${pic(who, '🧑‍🌾', 'spr md', '農家')}<p class="q" style="margin:0">「${esc(it.q)}」</p></div>
+  <p class="small muted">${esc(it.label)}・どう答える？${prac ? '（練習なので、ポイントと信頼度は変わりません）' : `（信頼度 ${f.trust}）`}</p>
+  ${st.order.map((o, i) => `<button class="btn opt ${done && o === it.answer ? 'ok' : ''} ${done && st.pick === i && o !== it.answer ? 'ng' : ''}" data-i="${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+  ${done ? `<div class="say">${st.ok ? `⭕ 「なるほど、助かったよ」${prac ? '' : `信頼度が上がりました（+${F.lp.consult}LP）`}` : '△ 「うーん、ちょっと調べてまた教えて」'}</div>
+    ${it.why.length ? `<div class="card small" style="margin-top:8px"><b>${it.kind === 'calc' ? '計算の根拠' : 'くわしく'}</b><ul style="margin:4px 0;padding-left:1.2em">${it.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>${it.sim ? '<p class="muted" style="margin:0">単価は経営シミュレーションと同じ（令和8年度の公表値、令和9年度は案）。</p>' : ''}</div>` : ''}
+    ${simBtn}<a class="btn block" href="#ask/c/${it.card}">${it.kind === 'calc' ? '関連するカードを見る' : 'カードで確認する'}</a>
+    <button class="btn pri block" id="more" style="margin-top:6px">📞 もう1件うける（練習・ポイントなし）</button>` : ''}</div>`;
   V().querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
-    const i = Number(b.dataset.i); const ok = f.consult.order[i] === c.answer;
-    f.consult.pick = i; f.consult.ok = ok;
-    if (ok) { earn(F.lp.consult, '相談'); f.trust++; } else if (!S().take.some(x => x.id === c.id)) S().take.push({ id: c.id, q: c.q, d: today(), memo: '相談で答えられなかった', done: false });
-    missionCheck(); A.save(); viewConsult();
+    const i = Number(b.dataset.i); const ok = st.order[i] === it.answer;
+    st.pick = i; st.ok = ok;
+    if (!prac) {
+      if (ok) { earn(F.lp.consult, '相談'); f.trust++; }
+      else if (!S().take.some(x => x.id === it.card)) S().take.push({ id: it.card, q: it.cq || D.qa.cards.find(x => x.id === it.card).q, d: today(), memo: it.kind === 'calc' ? `相談（計算）で答えられなかった：${it.q.slice(0, 40)}` : '相談で答えられなかった', done: false });
+      missionCheck(); A.save();
+    }
+    viewConsult();
   });
+  const mo = $('more'); if (mo) mo.onclick = () => { cprac = { seed: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6), ok: null, order: null }; window.scrollTo(0, 0); viewConsult(); };
+  const ts = $('toSim'); if (ts) ts.onclick = () => window.APP_SIM(it.sim, it.q);
 }
 
 /* ---------- 牛台帳・個体 ---------- */
@@ -1825,7 +1851,7 @@ function tourSteps() {
     ['.tabs a[data-tab="lib"]', '資料', '県の指針や国の資料など、根拠になる資料をまとめています。'],
     ['a.tile[href="#learn"]', 'クイズ（学習の中心）', `全${nQ.toLocaleString()}問。県の指針・統計、国の資料、法令の条文から作った問題です。1回10問で、まちがえた問題は日をあけてくり返し出ます（正解が続くと間隔がのびます）。各問題に解説と出典があり、カードで根拠を確かめられます。正解すると学習ポイント（LP）が入り、その月の正解数が、設備の収入と乳代に効きます。学ばないと経営が回らないしくみです。`],
     ['a.tile[href="#learn/k"]', '牛群検定（成績表を読む道場）', '牛群検定成績表の読み方を、10段階で身につけます。体細胞数、乳成分、繁殖成績、検定日乳量などを、実際の成績表の形で読み取ります。別の日に2回合格すると「習得」になり、農場にも効果が出ます（乳房炎に早く気づく、受胎率が上がる、えさのむだが減るなど）。'],
-    ['a.tile[href="#farm/consult"]', '農家からの相談', '1日1件、農家から相談が届きます。「きかれた」のカードから出題され、正しく答えると信頼度が上がります。答えられなかった相談は、持ち帰りに入ります。'],
+    ['a.tile[href="#farm/consult"]', '農家からの相談', '1日1件、農家から相談が届きます。「きかれた」のカードからの質問と、交付金・補給金・マルキンの計算（面積や価格、年度を変えて出題）があります。正しく答えると信頼度が上がり、答えたあとは練習としてもう1件ずつ続けられます。計算の相談は、経営シミュレーションに条件を読み込んで確かめられます。'],
     ['.scene', 'あなたの牧場', 'まん中が主役の牛です。子牛から育てて、分娩・搾乳へ進みます。育ち方は、毎日のお世話と学習の量で決まります。'],
     ['a[href="#farm/care"].big-btn, .card.small', '毎日のお世話', '1日1回、見回り・給餌・搾乳・清掃をします。選んだ時点では正誤は出ません。結果は、牛の体調や乳量、集乳車の評価に表れます。'],
     ['a.tile[href="#farm/shop"]', '設備', '頭数に合わせて、牛舎や機械を整えます。何が必要かは案内しません。足りないと、あとで問題が起きます。'],

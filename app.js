@@ -756,6 +756,7 @@ function viewSim() {
   const area = sm.lines.reduce((a, l) => a + (Number(l.area) || 0), 0);
   const inp = (path, v, ph = '', w = '') => `<input type="text" inputmode="decimal" data-p="${path}" value="${esc(v ?? '')}" placeholder="${esc(ph)}" ${w ? `style="width:${w}"` : ''}>`;
   $view.innerHTML = `<a class="back" href="#sub">← 交付金へ</a><h2>経営シミュレーション</h2>
+  ${S.simFrom ? `<div class="card small" style="border:2px solid var(--amber)"><b>📞 相談の条件を読み込みました</b><br>「${esc(S.simFrom.q)}」${S.simFrom.note ? `<br>${esc(S.simFrom.note)}` : ''}<div class="row" style="margin-top:6px"><button class="btn" id="simBack">元の入力に戻す</button><button class="btn" id="simKeep">このまま使う</button></div></div>` : ''}
   <div class="notice small">交付対象水田での作付を前提にした試算です。単価は<b>仮置き</b>（${esc(RATE_NOTE[sm.year])}）で、下の「単価の設定」で変えられます。結果は収支を保証するものではありません。</div>
   <div class="card">
     <label class="small">単価の基準</label>
@@ -813,6 +814,8 @@ function viewSim() {
   $view.querySelectorAll('[data-rate]').forEach(el => el.onchange = () => { const v = Number(el.value.replace(/[^\d.]/g, '')); sm.rates[sm.year] = sm.rates[sm.year] || {}; if (!isNaN(v)) sm.rates[sm.year][el.dataset.rate] = v; save(); keepScroll(viewSim); });
   $view.querySelectorAll('[data-mdel]').forEach(b => b.onclick = () => { S.myMuni[city].splice(+b.dataset.mdel, 1); sm.lines.forEach(l => { l.muni = []; }); save(); keepScroll(viewSim); });
   document.getElementById('city').onchange = e => { sm.city = e.target.value; sm.lines.forEach(l => { l.muni = []; }); save(); keepScroll(viewSim); };
+  const sb = document.getElementById('simBack'); if (sb) sb.onclick = () => { S.sim = S.simPrev || null; delete S.simPrev; delete S.simFrom; save(); viewSim(); };
+  const sk = document.getElementById('simKeep'); if (sk) sk.onclick = () => { delete S.simPrev; delete S.simFrom; save(); viewSim(); };
   document.getElementById('addLine').onclick = () => { sm.lines.push(simLine('corn')); save(); keepScroll(viewSim); };
   document.getElementById('rreset').onclick = () => { sm.rates[sm.year] = {}; save(); keepScroll(viewSim); };
   const add = document.getElementById('mu-add');
@@ -827,6 +830,12 @@ function viewSim() {
     copy(`【経営シミュレーション（試算）】${city ? city + '・' : ''}${RATE_NOTE[sm.year]}\n${lines.join('\n')}\n合計 差引${yen0(T.net)}円（交付金${yen0(T.sub)}円）\n※仮置き単価による試算。${D.meta.asOf}時点の情報。交付の可否は地域農業再生協議会が判断します。`);
   };
 }
+/* 農家からの相談（計算型）の条件を、シミュレーションに読み込む。元の入力は控えておき、戻せるようにする */
+window.APP_SIM = (sim, q) => {
+  if (!S.simFrom) S.simPrev = S.sim ? JSON.parse(JSON.stringify(S.sim)) : null;
+  S.sim = { year: sim.year || 'R8', city: '', rates: {}, lines: sim.lines.map(l => Object.assign(simLine(l.crop), l, { cost: Object.assign({}, l.cost || {}), muni: [], qty: l.qty ?? '', price: l.price ?? '' })) };
+  S.simFrom = { q: String(q || '').slice(0, 120), note: sim.note || '', d: SH.today() }; save(); location.hash = '#sub/sim';
+};
 const SIM_KEYLABEL = { any: '飼料作物すべて', wcs: 'WCS用稲', corn: '青刈りとうもろこし', annual: 'イタリアン・ソルガム等', perennial: '多年生牧草', feedrice: '飼料用米' };
 function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
 
