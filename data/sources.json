@@ -441,6 +441,15 @@
    "priority": 2,
    "checked": "2026-12-09",
    "readable": "text"
+  },
+  {
+   "id": "hosoku-02",
+   "org": "提供資料",
+   "title": "畜舎に係る悪臭・水質・家畜排せつ物規制の数値的補足資料（栃木県の運用を含む）",
+   "url": "",
+   "priority": 1,
+   "checked": "2026-12-10",
+   "readable": "docx（依頼者提供）"
   }
  ]
 }

@@ -54,6 +54,7 @@ function srcLine(list) {
   return '<div class="src">出典：' + list.map(x => {
     const id = typeof x === 'string' ? x : x.id; const p = typeof x === 'string' ? '' : x.p;
     const s = srcById(id); if (!s) return esc(id);
+    if (!s.url) return `${esc(s.org)}「${esc(s.title)}」${p ? ' p.' + esc(p) : ''}`;
     return `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.org)}「${esc(s.title)}」</a>${p ? ' p.' + esc(p) : ''}${online() ? '' : '（要通信）'}`;
   }).join('<br>') + '</div>';
 }
@@ -276,7 +277,7 @@ function viewLib() {
     <a class="tile" href="#lib/sehi"><b>🧪 施肥基準</b><span>県基準の表と堆肥の差引計算</span></a></div>
   ${groups.map(([pr, lab]) => `<h2>${lab}</h2>` + D.sources.filter(s => s.priority === pr).map(s => {
     const n = D.qa.cards.filter(c => (c.src || []).some(x => x.id === s.id)).length;
-    return `<div class="card"><a href="${esc(s.url)}" target="_blank" rel="noopener"><b>${esc(s.title)}</b></a>${online() ? '' : ' <span class="muted small">（要通信）</span>'}
+    return `<div class="card">${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener"><b>${esc(s.title)}</b></a>${online() ? '' : ' <span class="muted small">（要通信）</span>'}` : `<b>${esc(s.title)}</b> <span class="muted small">（提供資料）</span>`}
       <div class="muted small">${esc(s.org)}${s.checked ? '・確認 ' + esc(s.checked) : ''}${s.readable ? '・' + esc(s.readable) : ''}</div>
       ${n ? `<a class="small" href="#lib/s/${s.id}">この資料に基づくカード ${n}件 →</a>` : ''}</div>`;
   }).join('')).join('')}`;
