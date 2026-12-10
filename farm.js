@@ -2841,7 +2841,7 @@ function viewSubsidy() {
 /* ---------- 図鑑 ---------- */
 function viewZukan() {
   const cc = A.catCorrect();
-  const grid = (arr) => `<div class="zk">${arr.join('')}</div>`;
+  const grid = (arr) => `<div class="zkgrid">${arr.join('')}</div>`;
   V().innerHTML = back() + `<h2>📖 図鑑</h2>
   <h3>称号・メダル</h3><div class="card">称号：<b>${title()}</b>・牧場Lv${farmLv()}<br>${F.streakMedals.map(m => `<span class="zi ${f.medals.includes('s' + m) ? '' : 'off'}">${pic('streak-' + m, '🏅', 'tiny')}${m}日</span>`).join('')}</div>
   <h3>分野の施設</h3>${grid(D.qa.categories.filter(k => F.catDeco[k.id]).map(k => { const tier = F.catTiers.filter(x => (cc[k.id] || 0) >= x).length; return `<div class="zi ${tier ? '' : 'off'}">${pic(F.catDeco[k.id][Math.max(0, tier - 1)], F.catEmoji[k.id], 'tiny')}<span>${esc(k.label)} ${'★'.repeat(tier)}${'☆'.repeat(3 - tier)}</span></div>`; }))}

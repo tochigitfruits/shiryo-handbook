@@ -128,7 +128,7 @@ details.card>summary{margin:-4px 0}
 .mis.ok{color:var(--sub);text-decoration:line-through}
 .seq{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .card.sel{border-color:var(--green);border-width:2px}
-.zk{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.zkgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .zi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}
 .zi.off{opacity:.35}
 span.zi{display:inline-block;margin:2px}
