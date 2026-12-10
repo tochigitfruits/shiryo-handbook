@@ -2499,42 +2499,42 @@
   "cow-calf-sunbathe": {
    "no": "500",
    "ja": "主役・日なたぼっこ（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-sunbathe": {
    "no": "501",
    "ja": "主役・日なたぼっこ（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-sunbathe": {
    "no": "502",
    "ja": "主役・日なたぼっこ（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-sunbathe": {
    "no": "503",
    "ja": "主役・日なたぼっこ（初妊牛）",
-   "ready": false
+   "ready": true
   },
   "cow-elite-sunbathe": {
    "no": "504",
    "ja": "主役・日なたぼっこ（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-yawn": {
    "no": "505",
    "ja": "主役・大あくび（子牛）",
-   "ready": false
+   "ready": true
   },
   "cow-heifer-yawn": {
    "no": "506",
    "ja": "主役・大あくび（育成牛）",
-   "ready": false
+   "ready": true
   },
   "cow-milker-yawn": {
    "no": "507",
    "ja": "主役・大あくび（搾乳牛）",
-   "ready": false
+   "ready": true
   },
   "cow-preg-yawn": {
    "no": "508",
@@ -2544,7 +2544,7 @@
   "cow-elite-yawn": {
    "no": "509",
    "ja": "主役・大あくび（高能力牛）",
-   "ready": false
+   "ready": true
   },
   "cow-calf-lick": {
    "no": "510",
