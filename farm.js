@@ -70,8 +70,10 @@ function cowPic(c, mood, cls = 'cowimg') {
 /* ---------- 準備 ---------- */
 function init(app) {
   A = app; D = app.D; F = D.farmCfg; C = D.care;
-  ensure(); tick();
+  ensure(); loginTick(); tick();
 }
+/* 開いた日数：日が変わって最初に開いたときに1つ増える（古いセーブは fill() で、お世話の日数かクイズをした日数の多いほうから始める） */
+function loginTick() { const t = today(); if (f.lastOpen !== t) { f.loginDays = (f.loginDays || 0) + 1; f.lastOpen = t; A.save(); } }
 function totalCorrect() { return Object.values(A.catCorrect()).reduce((a, b) => a + b, 0); }
 function heiferPreg(name, daysLeft) {      // 初妊牛（妊娠中の育成牛）
   const used = new Set(all ? all().filter(Boolean).map(c => c.name) : []);
@@ -102,6 +104,7 @@ function fill() {
   ['partners', 'cardsUsed', 'sent', 'sentLog'].forEach(k => { delete f[k]; });
   if (f.corp && f.corp.morale == null) f.corp.morale = 50;
   if (f.corp === undefined) f.corp = null;
+  if (f.loginDays == null) { f.loginDays = Math.max(1, f.careDays || 0, new Set((S().sessions || []).map(x => x.date)).size); f.lastOpen = today(); }
   if (!f.cal) {
     const k = 10 / F.time.farmDays;
     all().filter(Boolean).forEach(c => { c.age = Math.round(c.age * k); c.dim = Math.round((c.dim || 0) * k); if (c.preg > 0) c.preg = Math.min(F.time.gestation - 1, Math.round(c.preg * k)); c.cyc = 0; });
@@ -350,7 +353,7 @@ function missions() {
 
 /* ================= 画面 ================= */
 function view(h) {
-  ensure(); tick();
+  ensure(); loginTick(); tick();
   const sub = h[1] || '';
   if (f.dead && sub !== 'rec' && sub !== 'set' && sub !== 'move') return viewDead();
   const map = { honors: viewHonors, care: viewCare, treat: viewTreat, herd: viewHerd, cow: () => viewCowDetail(h[2]), breed: () => viewBreed(h[2]), shop: viewShop, field: () => viewField(h[2]), show: viewShow, swap: () => viewSwap(h[2], h[3]), gift: () => viewGift(h[2]),
@@ -397,6 +400,7 @@ function viewHome() {
   const death = th[3] - g;
   V().innerHTML = `${ledgerPop()}
   ${KIDS ? '' : `<div class="search" style="position:static"><form id="qf"><input type="search" id="qq" placeholder="きかれたことを検索（例：WCS 水分）" enterkeyhint="search"></form></div>`}
+  ${welcomeCard()}
   ${(f.net && f.net.gifts || []).length && apiBase() ? `<a class="card tap evcard evtop good major" href="#farm/gift"><div class="evhead">🎁 プレゼントが届きました！</div><div class="evbody"><span style="font-size:44px">🎁</span><div><div class="evtitle">${f.net.gifts.length}件 届いています</div><div class="small">${esc(f.net.gifts[0].m || '')}</div></div></div><div class="evgo">タップして受け取る →</div></a>` : ''}
   ${f.pendingBreed === today() && canBreed(f.cow) ? `<a class="card tap evcard evtop good" href="#farm/breed/main" style="display:block;text-decoration:none;color:inherit"><b>💕 ${KIDS ? 'お父さん牛をえらびましょう' : '発情を見つけました。種雄牛を選びます'}</b><div class="small muted">今日のうちに決めます →</div></a>` : ''}
   ${(() => { const tut = showTutOk(); if (!tut && !(showOpen && f.showWatch !== showKey())) return ''; const img = asset('show-venue');
@@ -455,7 +459,7 @@ function viewHome() {
   </div>
   ${KIDS ? '' : '<a class="btn block" href="#farm/rec" style="margin-top:10px">📊 学習記録・集計コード・専門員の方へ</a>'}`;
   V().querySelectorAll('[data-trail]').forEach(b => b.onclick = () => { $('trailMsg').textContent = b.dataset.trail; });
-  bindNewYear(); bindLedger(); bindHold(); homeSync();
+  bindNewYear(); bindLedger(); bindHold(); bindWelcome(); homeSync();
   const tourGo = () => { if (tourSt || !document.querySelector('.grid3')) return; if (document.getElementById('agree')) { setTimeout(tourGo, 600); return; } tourStart(); };
   if (f.tourAgain) { f.tourAgain = 0; setTimeout(tourGo, 350); } else if (!f.tour && f.careDays === 0 && !f.needSucc) setTimeout(tourGo, 350);
   const tsk = $('tutskip'); if (tsk) tsk.onclick = ev => { ev.preventDefault(); f.tut = Object.assign(f.tut || {}, { skip: 1 }); A.save(); viewHome(); };
@@ -653,6 +657,7 @@ function finishCare() {
   }
   A.save();
   newsAdd(log); A.save();
+  if (!KIDS && apiBase()) { const go = () => sync(true).catch(() => {}); if (NET.busy) NET.busy.then(go, go); else go(); }     // その日のお世話のあとの数値を届ける（1日1回。同期の途中なら終わってから）
   const r = care; care = null;
   V().innerHTML = back() + `<h2>お世話完了</h2>
   ${milkSum > 0 ? truckCard(milkSum, mk, r) : ''}
@@ -2064,6 +2069,30 @@ async function readImage(file) {
     readCode(r.data);
   } catch (e) { $('res').innerHTML = `<p class="small" style="color:var(--red)">${esc(e.message)}</p>`; }
 }
+/* 飼料・学習ポイントのプレゼント（プレゼントコードの stock と、はじめてのプレゼントで共通） */
+function grantStock(g) {
+  if (g.rough) { f.stock.roughQ = (f.stock.roughQ * f.stock.rough + (g.q || 0.8) * g.rough) / (f.stock.rough + g.rough); f.stock.rough += g.rough; }
+  if (g.conc) f.stock.conc += g.conc;
+  if (g.coat || g.hoof) all().forEach(c => { c.coat = clamp(c.coat + (g.coat || 0), 0, 100); c.hoof = clamp(c.hoof + (g.hoof || 0), 0, 100); });
+  if (g.lp) earn(g.lp, 'プレゼント・景品');
+}
+/* はじめてのプレゼント（運営ファームから・1牧場1回・サーバーなし）。最初のお世話が済んでから農場トップに出す（はじめの案内の邪魔をしない） */
+function welcomeOn() { return !!(F.welcome && !f.welcome && f.careDays >= 1 && !f.dead); }
+function welcomeCard() {
+  if (!welcomeOn()) return '';
+  const w = F.welcome; const it = KIDS ? [w.lp ? `ポイント ${w.lp}` : '', w.rough || w.conc ? 'えさ' : ''].filter(Boolean).join(' と ')
+    : [w.lp ? `学習ポイント ${w.lp}LP` : '', w.rough ? `粗飼料 ${w.rough}` : '', w.conc ? `配合飼料 ${w.conc}` : ''].filter(Boolean).join('・');
+  return `<div class="card evcard evtop good major" id="welcome"><div class="evhead">${KIDS ? '🎁 プレゼントが とどいたよ！' : '🎁 プレゼントが届きました！'}</div><div class="evbody"><span style="font-size:44px">🎁</span><div><div class="evtitle">${esc(w.from || '運営ファーム')}${KIDS ? ' から' : 'より'}</div><div class="small">${esc(KIDS ? w.kidsMsg || w.msg || '' : w.msg || '')}</div><div class="small muted">${esc(it)}</div></div></div><div class="evgo"><button class="btn pri" id="welTake">${KIDS ? 'うけとる' : '受け取る'}</button></div></div>`;
+}
+function bindWelcome() {
+  const b = $('welTake'); if (!b) return;
+  b.onclick = () => {
+    if (!welcomeOn()) return;
+    const w = F.welcome; f.welcome = today();
+    grantStock({ lp: w.lp || 0, rough: w.rough || 0, conc: w.conc || 0, q: w.q || 0.8 });
+    f.msg.push(KIDS ? `🎁 ${w.from || '運営ファーム'}から、プレゼントを うけとりました` : `🎁 ${w.from || '運営ファーム'}からのプレゼントを受け取りました`); A.save(); viewHome();
+  };
+}
 let swapIn = null;
 function viewGift(code) {
   V().innerHTML = back() + `<h2>🎁 プレゼント・研修会コード</h2>
@@ -2125,7 +2154,7 @@ async function showIn() {
     const bad = !ok ? 'このコードは正しくありません（発行用キーで作られたものではないか、書き換えられています）'
       : (F.revokedGifts || []).includes(obj.id) ? 'このコードは使えなくなりました（贈った人に新しいコードを頼んでください）'
       : obj.exp && today() > obj.exp ? `受け取り期限（${obj.exp}）を過ぎています`
-      : obj.to && obj.to !== f.uid ? 'このプレゼントは別の牧場あてです（牧場IDが違います）'
+      : obj.to && obj.to !== '*' && obj.to !== f.uid ? 'このプレゼントは別の牧場あてです（牧場IDが違います）'
       : (f.giftIds || []).includes(obj.id) ? 'このプレゼントは受け取り済みです' : '';
     if (bad) { el.innerHTML = `<div class="card small" style="color:var(--red)">${esc(bad)}</div>`; return; }
     const have = gift.kind === 'fac' && !!f.fac[gift.id];
@@ -2136,13 +2165,8 @@ async function showIn() {
     const ap = $('ap'); if (ap) ap.onclick = async () => {
       if (swapIn.srv) { ap.disabled = true; try { await api('/v1/gift/take', { id: obj.id }); } catch (e) { ap.disabled = false; A.toast(e.message || '受け取れませんでした'); return; } f.net.gifts = (f.net.gifts || []).filter(g => g.id !== obj.id); NET.at = 0; }
       f.giftIds = (f.giftIds || []).concat(obj.id || '');
-      if (gift.kind === 'stock') {
-        const g = gift.grant || {};
-        if (g.rough) { f.stock.roughQ = (f.stock.roughQ * f.stock.rough + (g.q || 0.8) * g.rough) / (f.stock.rough + g.rough); f.stock.rough += g.rough; }
-        if (g.conc) f.stock.conc += g.conc;
-        if (g.coat || g.hoof) all().forEach(c => { c.coat = clamp(c.coat + (g.coat || 0), 0, 100); c.hoof = clamp(c.hoof + (g.hoof || 0), 0, 100); });
-        if (g.lp) earn(g.lp, 'プレゼント・景品');
-      } else if (gift.kind === 'item') {
+      if (gift.kind === 'stock') grantStock(gift.grant || {});
+      else if (gift.kind === 'item') {
         Object.entries(gift.items || {}).forEach(([k, n]) => { f.items[k] = (f.items[k] || 0) + n; });
         if (gift.grantLp) earn(gift.grantLp, 'プレゼント・景品');
       } else if (gift.kind === 'grant') {
@@ -2212,6 +2236,23 @@ async function api(path, body) {
   throw new Error('端末の時刻を確かめてください');
 }
 const profile = k => ({ n: (f.name || 'わたしの牧場').slice(0, 20), lv: farmLv(), ti: title().slice(0, 20), x: k.x, y: k.y });
+/* 利用状況（運営者がアプリの使われ方を知るため。牧場IDごと・回数と数値だけ）。
+   送らないもの：牧場名・どの問題をまちがえたか・問題のID・メモ・検索で見つからなかった質問・所属などの自由記述。子ども用では送らない */
+function usage() {
+  const s = S(); const byId = {}; (D.quiz && D.quiz.items || []).forEach(x => { byId[x.id] = x.cat; });
+  let qn = 0, qc = 0, qd = 0; const cat = {};
+  Object.entries(s.quiz || {}).forEach(([id, r]) => {
+    if (!r) return; const n = Math.max(0, Math.floor(r.n || 0)), c = Math.min(n, Math.max(0, Math.floor(r.c || 0))); if (!n) return;
+    qn += n; qc += c; qd++;
+    const k = byId[id]; if (k && /^[a-z]{2,16}$/.test(k)) { const a = cat[k] || (cat[k] = [0, 0]); a[0] += n; a[1] += c; }
+  });
+  const k = s.kentei || {}; const g = {};
+  Object.entries(s.games || {}).forEach(([id, x]) => { if (/^[a-z]{2,12}$/.test(id) && x && Object.keys(g).length < 8) g[id] = Math.max(0, Math.floor(x.plays || 0)); });
+  return { d: today(), ld: Math.floor(f.loginDays || 1), cd: Math.floor(f.careDays || 0), lv: farmLv(), lp: Math.max(0, Math.round(f.lp || 0)), db: Math.max(0, Math.round(f.debt || 0)),
+    qn, qc, qd, ss: (s.sessions || []).length, cat: Object.fromEntries(Object.entries(cat).slice(0, 24)), g,
+    kl: Math.min(10, Object.values(k.pass || {}).filter(x => x && x.n >= 2).length), ka: Math.min(5, Object.values(k.adv || {}).filter(x => x && x.n >= 1).length) };
+}
+const syncBody = k => KIDS ? { p: profile(k) } : { p: profile(k), u: usage() };
 /* 牛のデータは必要な項目だけ送る */
 const cowCard = c => ({ id: c.id, n: String(c.name || '').slice(0, 20), b: c.breed, t: c.t, a: c.anc || {}, st: stageOf(c), p: String(c.prize || '').slice(0, 30), pa: c.parity || 0, lk: c.look || 0, ag: Math.round(c.age || 0), f: c.F || 0, bc: c.bcs, sr: typeof c.sire === 'string' ? c.sire : '', dm: typeof c.dam === 'string' ? c.dam : '' });
 function cowFromCard(c, fromName) {
@@ -2227,11 +2268,11 @@ function sync(force) {
   NET.busy = (async () => {
     try {
       const k = await ensureKey(); let d;
-      try { d = await api('/v1/sync', { p: profile(k) }); }
+      try { d = await api('/v1/sync', syncBody(k)); }
       catch (e) {
         if (e.code !== 'taken' || f.reg) throw e;
         f.uid = uid() + uid().slice(0, 2); A.save();      // まだ登録前で、IDがほかの牧場と重なったときだけ作り直す
-        d = await api('/v1/sync', { p: profile(k) });
+        d = await api('/v1/sync', syncBody(k));
       }
       f.reg = 1;
       if (f.linkMig && f.linkMig.ids.length) d = await migrateLinks(d);

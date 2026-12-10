@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="googlebot" content="noindex,nofollow">
-<title>プレゼントの発行｜飼料作物 現場ハンドブック</title>
+<title>プレゼントの発行・利用状況｜飼料作物 現場ハンドブック</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -13,22 +13,31 @@
 <style>body{padding-bottom:24px}main{max-width:960px}</style>
 </head>
 <body>
-<header class="top"><h1>プレゼントの発行</h1></header>
+<header class="top"><h1>プレゼントの発行・利用状況</h1></header>
 <main>
-    <div class="card no-print"><p class="small">寄付のお礼などに、非売品の設備を贈るコードです。発行には<b>発行用キー</b>が必要です（ページを開けても、キーがなければ作れません）。サーバーがないため「全体で1回だけ」にはできません。複製を防ぐには<b>相手の牧場ID</b>を入れてください（相手のアプリの「農場 → 設定」に出ている6文字）。IDを入れたコードは、その牧場でしか受け取れません。期限も付けられます。</p>
+    <div class="card no-print"><p class="small">寄付のお礼などに、非売品の設備を贈るコードです。発行には<b>発行用キー</b>が必要です（ページを開けても、キーがなければ作れません）。サーバーがないため「全体で1回だけ」にはできません。複製を防ぐには<b>相手の牧場ID</b>を入れてください（相手のアプリの「農場 → 設定」に出ている6文字）。IDを入れたコードは、その牧場でしか受け取れません。期限も付けられます。<b>全員あて</b>を選ぶと、1つのプレゼントを、期限までにアプリを開いたすべての牧場が1回ずつ受け取れます（直接届けるときだけ）。</p>
   <label class="small">発行用キー（贈る人だけが持つキー。キーがないと発行できません）</label><input type="password" id="gk" placeholder="SHKEY1.…" autocomplete="off">
   <label class="small row" style="align-items:center"><input type="checkbox" id="gks"> この端末にキーを保存する（自分専用の端末だけ）</label>
   <div id="form" hidden>
   <label class="small">贈る品（支援の金額に合わせて選ぶ。目安は自由に変えてよい）</label><select id="gg"></select><p class="muted small" id="gd"></p>
   <label class="small">メッセージ</label><input type="text" id="gm" maxlength="60" value="ご寄付ありがとうございました。お礼にお贈りします。">
-  <label class="small">相手の牧場ID（届いたLINEのメッセージをまるごと貼り付けてもOK）</label><input type="text" id="gt" placeholder="例：K3X9QA" style="text-transform:uppercase">
-  <label class="small">受け取り期限（任意）</label><input type="date" id="ge">
+  <label class="small">宛先</label>
+  <div class="row" style="align-items:center"><label class="small"><input type="radio" name="gw" id="gw1" value="one" checked> 一つの牧場に（牧場ID）</label><label class="small"><input type="radio" name="gw" id="gwa" value="all"> 全員あて</label></div>
+  <div id="gtBox"><label class="small">相手の牧場ID（届いたLINEのメッセージをまるごと貼り付けてもOK）</label><input type="text" id="gt" placeholder="例：K3X9QA" style="text-transform:uppercase"></div>
+  <p class="small" id="gaInfo" hidden></p>
+  <label class="small" id="geLab">受け取り期限（任意）</label><input type="date" id="ge">
   <button class="btn pri block" id="gs" style="margin-top:8px">🚀 直接届ける（相手がアプリを開くと届く）</button>
   <button class="btn block" id="gb" style="margin-top:6px">コードを作る（QR・LINEで渡す）</button><div id="go2"></div></div>
+<div class="card"><b>全員あてのプレゼント</b><div id="gall" class="small muted">発行用キーを入れると表示されます。</div></div>
 <div class="card"><b>送った人の一覧</b> <button class="btn" id="gl2">更新</button>
   <p class="muted small">牧場IDごとに、これまで送ったものと状況が出ます。メモ（だれの牧場か）はこの端末だけに保存され、サーバーにも相手にも送られません。</p>
   <div id="glist" class="small muted">発行用キーを入れると表示されます。</div></div>
   <button class="btn block" id="unlock" style="margin-top:8px">キーを確認して開く</button></div>
+  <div class="card" id="usage" hidden><b>利用状況</b>
+    <p class="muted small">アプリの同期で届く、牧場IDごとの1日1行の数値です（その日の最後の同期の値）。牧場名は取得しません。子ども用サイトからは届きません。「最後の日のLP」はその日の最後の同期の時点の学習ポイント、「期間に増えた回答」は期間の最初と最後の記録の差です。</p>
+    <div class="row" style="align-items:flex-end"><label class="small">開始日<input type="date" id="uf"></label><label class="small">終了日<input type="date" id="ut"></label><button class="btn pri" id="ug">取得</button><button class="btn" id="ucsv" disabled>CSVで保存</button></div>
+    <div class="row small" style="margin-top:4px"><button class="btn" data-up="7">直近7日</button><button class="btn" data-up="30">直近30日</button><button class="btn" data-up="90">直近90日</button><button class="btn" data-up="365">直近1年</button></div>
+    <div id="uout" class="small" style="margin-top:8px"></div></div>
   <div class="card small muted">流れ：もらう人がアプリの「農場 → 設定（または交流）」から牧場IDをLINEで送る → そのメッセージをコピーして、このページの牧場ID欄に貼る → 「コードを作る」→「LINEで送る」。このページのURLは人に教えないでください（開発者用）。</div>
   <p class="small"><a href="index.html">ハンドブックへ戻る</a></p>
 </main>
@@ -49,7 +58,7 @@ const esc = SH.esc;
   try { const k = localStorage.getItem('shiryo.giftkey'); if (k) { document.getElementById('gk').value = k; document.getElementById('gks').checked = true; } } catch (e) {}
   const form = document.getElementById('form');
   async function tryUnlock(k, quiet) {
-    try { const t = { g: 'x', m: 'x', id: 'x' }; t.s2 = await SH.giftSign(t, k); if (await SH.giftVerify(t, farmCfg.giftPub)) { form.hidden = false; document.getElementById('unlock').hidden = true; setTimeout(() => loadList(), 0); return true; } } catch (e) {}
+    try { const t = { g: 'x', m: 'x', id: 'x' }; t.s2 = await SH.giftSign(t, k); if (await SH.giftVerify(t, farmCfg.giftPub)) { form.hidden = false; document.getElementById('usage').hidden = false; document.getElementById('unlock').hidden = true; setTimeout(() => loadList(), 0); return true; } } catch (e) {}
     if (!quiet) alert('発行用キーが正しくありません'); return false;
   }
   document.getElementById('unlock').onclick = () => tryUnlock(document.getElementById('gk').value.trim());
@@ -59,15 +68,18 @@ const esc = SH.esc;
   const post = async (path, o) => { const r = await fetch(apiBase + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ o }), cache: 'no-store' }); return r.json(); };
   /* 送った記録：サーバーの記録（直接届けた分）＋この端末の記録（コードで渡した分）。メモはこの端末だけ */
   const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-  let srvList = []; const memos = LS.get('shiryo.giftmemo') || {}; const localLog = LS.get('shiryo.giftlog') || [];
+  let srvList = [], farmsN = null; const memos = LS.get('shiryo.giftmemo') || {}; const localLog = LS.get('shiryo.giftlog') || [];
   const ONCE = ['fac', 'grant', 'sire'];      // 一度届けば二つは入らないもの
   const gname = id => (gifts.find(g => g.id === id) || {}).label || id;
-  const allSent = () => srvList.map(x => ({ to: x.to, n: x.n, g: x.g, st: x.st, at: x.at, via: '直接' })).concat(localLog.map(x => ({ to: x.to, n: '', g: x.g, st: 'code', at: x.at, via: 'コード' })));
+  const allSent = () => srvList.filter(x => x.to !== '*').map(x => ({ to: x.to, n: x.n, g: x.g, st: x.st, at: x.at, via: '直接' })).concat(localLog.map(x => ({ to: x.to, n: '', g: x.g, st: 'code', at: x.at, via: 'コード' })));
   const sentBefore = (to, gid) => allSent().find(x => x.to === to && x.g === gid && x.st !== 'exp');
   const blockMsg = (to, g) => { if (!g || !ONCE.includes(g.kind)) return ''; const b = sentBefore(to, g.id); return b ? `牧場ID ${to}${memos[to] ? `（${memos[to]}）` : ''} には、「${g.label}」を ${new Date(b.at).toLocaleDateString('ja-JP')} に送っています（${b.st === 'done' ? '受け取り済み' : b.st === 'wait' ? '受け取り待ち' : 'コードで発行'}）。設備などは2つ入らないので、送れません。` : ''; };
   const render = () => {
     const el = document.getElementById('glist'); const rows = allSent(); const ids = [...new Set(rows.map(x => x.to).concat(Object.keys(memos)))];
     const lab = { wait: '⏳待ち', done: '✅済み', exp: '⌛期限切れ', code: '📄コード' };
+    const ga = document.getElementById('gall'); const bl = srvList.filter(x => x.to === '*');
+    const stL = { wait: '⏳受け取り受付中', exp: '⌛期限切れ' };
+    ga.innerHTML = (farmsN != null ? `<p>登録されている牧場：<b>${farmsN}</b>軒</p>` : '') + (bl.length ? '<div class="tw"><table><tr><th>送った日</th><th>品</th><th>期限</th><th>状況</th><th>受け取った牧場</th></tr>' + bl.map(x => `<tr><td>${new Date(x.at).toLocaleDateString('ja-JP')}</td><td>${esc(gname(x.g))}</td><td>${new Date(x.exp).toLocaleDateString('ja-JP')}</td><td>${stL[x.st] || esc(x.st)}</td><td><b>${x.tk}</b>${farmsN ? ` / ${farmsN}軒` : '軒'}</td></tr>`).join('') + '</table></div>' : '<p>まだありません。</p>');
     if (!ids.length) { el.textContent = 'まだありません。'; return; }
     ids.sort((a, b) => Math.max(0, ...rows.filter(x => x.to === b).map(x => x.at)) - Math.max(0, ...rows.filter(x => x.to === a).map(x => x.at)));
     el.innerHTML = '<div class="tw"><table><tr><th>牧場ID・牧場名</th><th>メモ（だれの牧場か）</th><th>送ったもの</th><th></th></tr>' + ids.map(id => { const rs = rows.filter(x => x.to === id).sort((a, b) => b.at - a.at); const nm = (rs.find(x => x.n) || {}).n || '';
@@ -78,27 +90,34 @@ const esc = SH.esc;
   const loadList = async () => {
     const keyText = document.getElementById('gk').value.trim();
     try { if (!apiBase) throw new Error('x'); const o = { g: '__list', m: String(Date.now()), id: Math.random().toString(36).slice(2, 10) }; o.s2 = await SH.giftSign(o, keyText); const j = await post('/v1/gift/list', o);
-      if (!j.ok) throw new Error(j.msg || '取得できませんでした'); srvList = j.list; render(); return true;
+      if (!j.ok) throw new Error(j.msg || '取得できませんでした'); srvList = j.list; farmsN = typeof j.farms === 'number' ? j.farms : null; render(); allInfo(); return true;
     } catch (e) { render(); const el = document.getElementById('glist'); el.insertAdjacentHTML('afterbegin', '<p style="color:#b00">サーバーの記録を取得できませんでした（通信を確かめてください）。下は、この端末の記録だけです。</p>'); return false; }
   };
   document.getElementById('gl2').onclick = loadList;
+  /* 宛先：一つの牧場／全員あて */
+  const isAll = () => document.getElementById('gwa').checked;
+  const allInfo = () => { const on = isAll(); document.getElementById('gtBox').hidden = on; document.getElementById('gb').style.display = on ? 'none' : ''; document.getElementById('geLab').textContent = on ? '受け取り期限（全員あてでは必須）' : '受け取り期限（任意）';
+    const el = document.getElementById('gaInfo'); el.hidden = !on; el.innerHTML = on ? `登録されている牧場：<b>${farmsN != null ? farmsN + '軒' : '（取得できませんでした）'}</b>。期限までにアプリを開いた牧場が、1回ずつ受け取れます。期限より後に登録した牧場には届きません。` : ''; };
+  document.querySelectorAll('[name="gw"]').forEach(r => r.onchange = () => { if (isAll() && !document.getElementById('ge').value) { const d = new Date(); d.setDate(d.getDate() + 14); document.getElementById('ge').value = d.toISOString().slice(0, 10); } allInfo(); });
   document.getElementById('gs').onclick = async () => {
     const keyText = document.getElementById('gk').value.trim(); const out = document.getElementById('go2');
-    const to = document.getElementById('gt').value.trim().toUpperCase();
-    if (!/^[A-Z0-9]{6}$/.test(to)) { alert('相手の牧場ID（6文字）を入れてください'); return; }
+    const all = isAll(); const to = all ? '*' : document.getElementById('gt').value.trim().toUpperCase();
+    if (!all && !/^[A-Z0-9]{6}$/.test(to)) { alert('相手の牧場ID（6文字）を入れてください'); return; }
+    if (all && !document.getElementById('ge').value) { alert('全員あてには受け取り期限を入れてください'); return; }
     if (!apiBase) { alert('サーバーが設定されていません'); return; }
     const obj = { t: 'train', n: 'プレゼント', g: document.getElementById('gg').value, m: document.getElementById('gm').value.trim(), id: Math.random().toString(36).slice(2, 10), to };
     const exp = document.getElementById('ge').value; if (exp) obj.exp = exp;
     try { obj.s2 = await SH.giftSign(obj, keyText); } catch (e) { alert('発行用キーが正しくありません'); return; }
     const g = gifts.find(x => x.id === obj.g);
-    await loadList(); const bm = blockMsg(to, g); if (bm) { alert(bm); return; }
-    if (!confirm(`牧場ID ${to} に「${g ? g.label : obj.g}」を届けます。よろしいですか？`)) return;
+    await loadList(); const bm = all ? '' : blockMsg(to, g); if (bm) { alert(bm); return; }
+    if (!confirm(all ? `全員あてに「${g ? g.label : obj.g}」を届けます（登録されている牧場 ${farmsN != null ? farmsN + '軒' : '数は不明'}、期限 ${exp}）。取り消しはできません。よろしいですか？` : `牧場ID ${to} に「${g ? g.label : obj.g}」を届けます。よろしいですか？`)) return;
     try { const j = await post('/v1/gift/send', obj); if (!j.ok) throw new Error(j.msg || '届けられませんでした');
-      out.innerHTML = `<div class="say" style="margin-top:8px">✅ 届けました。${j.known ? `宛先：${esc(j.n || to)}（${esc(to)}）。相手がアプリを開くと、農場のいちばん上に出ます。` : `<b style="color:#b00">牧場ID ${esc(to)} は、まだサーバーに登録がありません。</b>IDの打ち間違いでなければ、相手がアプリの「🤝 提携する」を一度開くと登録され、届きます。`}${exp ? `受け取り期限 ${esc(exp)}。` : '期限は30日です。'}</div>`;
+      out.innerHTML = `<div class="say" style="margin-top:8px">✅ 届けました。${j.all ? `全員あて（いま登録されている牧場 ${j.farms}軒）。それぞれの牧場がアプリを開くと、農場のいちばん上に出ます。` : j.known ? `宛先：${esc(j.n || to)}（${esc(to)}）。相手がアプリを開くと、農場のいちばん上に出ます。` : `<b style="color:#b00">牧場ID ${esc(to)} は、まだサーバーに登録がありません。</b>IDの打ち間違いでなければ、相手がアプリの「🤝 提携する」を一度開くと登録され、届きます。`}${exp ? `受け取り期限 ${esc(exp)}。` : '期限は30日です。'}</div>`;
       loadList();
     } catch (e) { out.innerHTML = `<p class="small" style="color:#b00">${esc(e.message || '届けられませんでした（通信を確かめてください）')}</p>`; }
   };
   document.getElementById('gb').onclick = async () => {
+    if (isAll()) { alert('全員あては「直接届ける」でだけ送れます'); return; }
     const keyText = document.getElementById('gk').value.trim();
     if (!keyText) { alert('発行用キーを入れてください'); return; }
     try { if (document.getElementById('gks').checked) localStorage.setItem('shiryo.giftkey', keyText); else localStorage.removeItem('shiryo.giftkey'); } catch (e) {}
@@ -120,6 +139,73 @@ const esc = SH.esc;
       <p class="muted small">${to ? `牧場ID ${esc(to)} だけが受け取れます。` : '牧場IDなし：コードを知っている人は誰でも受け取れます（1端末1回）。'}${exp ? `期限 ${esc(exp)}。` : ''}スマホのカメラで読むか、リンクを開くとアプリが開きます。</p>`;
     document.getElementById('gl').onclick = () => { const u = 'https://line.me/R/share?text=' + encodeURIComponent(msg); const w = window.open(u, '_blank'); if (!w) location.href = u; };
     document.getElementById('gc').onclick = () => navigator.clipboard.writeText(url).then(() => alert('コピーしました')).catch(() => {});
+  };
+
+  /* ---------- 利用状況（牧場IDと数値だけ。牧場名は取得しない） ---------- */
+  const CAT = { zasso: '雑草対策', sehi: '施肥', hinshu: '品種', shukaku: '収穫・調製', eiyo: '栄養・給与', seido: '支援制度', rakuno: '酪農', niku: '肉用牛', kankyo: '堆肥・環境', smart: 'スマート畜産', tokei: '統計', hourei: '法令' };
+  const GAME = { price: '単価あて', sort: '仕分け', time: '適期あて', echo: '超音波診断' };
+  const ymdL = d => SH.today(d);
+  const U = { rows: [], farms: {}, total: 0, from: '', to: '', sort: 'last', desc: true, open: '' };
+  const setRange = n => { const t = new Date(); document.getElementById('ut').value = ymdL(t); document.getElementById('uf').value = SH.addDays(ymdL(t), -(n - 1)); };
+  setRange(30);
+  document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { setRange(+b.dataset.up); fetchUsage(); });
+  const pct = (c, n) => n ? Math.round(c * 100 / n) + '%' : '—';
+  const perFarm = () => {
+    const m = {}; U.rows.forEach(r => { (m[r.id] = m[r.id] || []).push(r); });
+    return Object.entries(m).map(([id, rs]) => { rs.sort((a, b) => a.d < b.d ? -1 : 1); const L = rs[rs.length - 1], F0 = rs[0]; const fm = U.farms[id] || {};
+      return { id, rs, days: rs.length, last: L.d, ld: L.ld, cd: L.cd, lv: L.lv, lp: L.lp, db: L.db, qn: L.qn, qc: L.qc, rate: L.qn ? L.qc / L.qn : -1, dq: L.qn - F0.qn, kl: L.kl, ka: L.ka, first: fm.first || '', seen: fm.last || '' }; });
+  };
+  const COLS = [['id', '牧場ID'], ['days', '期間に開いた日'], ['last', '最後の日'], ['ld', '開いた日数'], ['cd', 'お世話日数'], ['lv', 'Lv'], ['lp', '最後の日のLP'], ['qn', '回答数'], ['rate', '正答率'], ['dq', '期間に増えた回答'], ['kl', '牛群検定'], ['first', '登録日']];
+  const cell = (r, k) => k === 'rate' ? pct(r.qc, r.qn) : k === 'kl' ? `${r.kl}/10${r.ka ? `＋上級${r.ka}` : ''}` : k === 'lp' ? `${r.lp}${r.db ? `<span class="muted">（つけ${r.db}）</span>` : ''}` : k === 'id' ? `<a href="#" data-uid="${esc(r.id)}"><b>${esc(r.id)}</b></a>` : esc(r[k]);
+  function renderUsage() {
+    const el = document.getElementById('uout'); const fs = perFarm();
+    if (!U.rows.length) { el.innerHTML = `<p>${esc(U.from)}〜${esc(U.to)} の記録はありません（登録されている牧場 ${U.total}軒）。</p>`; return; }
+    const k = U.sort; fs.sort((a, b) => { const x = a[k], y = b[k]; const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y)); return U.desc ? -c : c; });
+    // 日ごとの合計（その日に同期した牧場の数）
+    const days = []; for (let d = U.from; d <= U.to; d = SH.addDays(d, 1)) days.push(d);
+    const per = {}; U.rows.forEach(r => { per[r.d] = (per[r.d] || 0) + 1; }); const mx = Math.max(1, ...Object.values(per));
+    const sumQ = fs.reduce((a, r) => a + Math.max(0, r.dq), 0);
+    el.innerHTML = `<p>${esc(U.from)}〜${esc(U.to)}：開いた牧場 <b>${fs.length}</b>軒（登録 ${U.total}軒）・期間に増えた回答 ${sumQ}問・平均 ${r1(fs.reduce((a, r) => a + r.days, 0) / fs.length)}日</p>
+      <details><summary>日ごとの開いた牧場の数</summary><div class="tw" style="max-height:260px;overflow-y:auto"><table id="udays"><tr><th>日付</th><th>牧場</th><th></th></tr>${days.slice().reverse().map(d => `<tr><td>${d}</td><td>${per[d] || 0}</td><td style="width:60%"><div style="height:10px;background:var(--green);border-radius:3px;width:${Math.round((per[d] || 0) * 100 / mx)}%"></div></td></tr>`).join('')}</table></div></details>
+      <p class="muted">見出しを押すと並べ替えます。牧場IDを押すと日ごとの記録が出ます。</p>
+      <div class="tw"><table id="utab"><tr>${COLS.map(([c, l]) => `<th data-us="${c}" style="cursor:pointer;white-space:nowrap">${l}${U.sort === c ? (U.desc ? ' ▼' : ' ▲') : ''}</th>`).join('')}</tr>
+      ${fs.map(r => `<tr>${COLS.map(([c]) => `<td>${cell(r, c)}</td>`).join('')}</tr>${U.open === r.id ? `<tr><td colspan="${COLS.length}">${detail(r)}</td></tr>` : ''}`).join('')}</table></div>`;
+    el.querySelectorAll('[data-us]').forEach(th => th.onclick = () => { const c = th.dataset.us; if (U.sort === c) U.desc = !U.desc; else { U.sort = c; U.desc = c !== 'id' && c !== 'first'; } renderUsage(); });
+    el.querySelectorAll('[data-uid]').forEach(a => a.onclick = ev => { ev.preventDefault(); U.open = U.open === a.dataset.uid ? '' : a.dataset.uid; renderUsage(); });
+  }
+  const r1 = x => Math.round(x * 10) / 10;
+  function detail(f) {
+    const L = f.rs[f.rs.length - 1];
+    const cats = Object.entries(L.cat || {}).sort((a, b) => b[1][0] - a[1][0]).map(([k, [n, c]]) => `${esc(CAT[k] || k)} ${n}問（${pct(c, n)}）`).join('・') || 'なし';
+    const gs = Object.entries(L.g || {}).map(([k, n]) => `${esc(GAME[k] || k)} ${n}回`).join('・') || 'なし';
+    return `<div id="udetail"><b>${esc(f.id)}</b>（登録 ${esc(f.first || '—')}・最終同期 ${esc(f.seen || '—')}）<br>分野ごとの回答：${cats}<br>ミニゲーム：${gs}
+      <div class="tw"><table><tr><th>日付</th><th>開いた日数</th><th>お世話</th><th>Lv</th><th>LP</th><th>つけ</th><th>回答</th><th>正解</th><th>問題の種類</th><th>クイズ回数</th><th>検定</th></tr>
+      ${f.rs.slice().reverse().map(r => `<tr><td>${r.d}</td><td>${r.ld}</td><td>${r.cd}</td><td>${r.lv}</td><td>${r.lp}</td><td>${r.db}</td><td>${r.qn}</td><td>${r.qc}</td><td>${r.qd}</td><td>${r.ss}</td><td>${r.kl}${r.ka ? '+' + r.ka : ''}</td></tr>`).join('')}</table></div></div>`;
+  }
+  async function fetchUsage() {
+    const out = document.getElementById('uout'); const keyText = document.getElementById('gk').value.trim();
+    const from = document.getElementById('uf').value, to = document.getElementById('ut').value;
+    if (!apiBase) { out.innerHTML = '<p style="color:#b00">サーバーが設定されていません</p>'; return; }
+    if (!from || !to || from > to) { alert('期間を正しく入れてください'); return; }
+    out.textContent = '取得しています…'; document.getElementById('ucsv').disabled = true;
+    try {
+      let off = 0, rows = [], farms = {}, total = 0;
+      for (let i = 0; i < 30; i++) {
+        const o = { g: '__usage', m: `${Date.now()}|${from}|${to}|${off}`, id: Math.random().toString(36).slice(2, 10) }; o.s2 = await SH.giftSign(o, keyText);
+        const j = await post('/v1/usage/list', o); if (!j.ok) throw new Error(j.msg || '取得できませんでした');
+        rows = rows.concat(j.rows); Object.assign(farms, j.farms); total = j.total; if (!j.more) break; off = j.next;
+      }
+      Object.assign(U, { rows, farms, total, from, to, open: '' }); renderUsage(); document.getElementById('ucsv').disabled = !rows.length;
+    } catch (e) { out.innerHTML = `<p style="color:#b00">${esc(e.message || '取得できませんでした（通信を確かめてください）')}</p>`; }
+  }
+  document.getElementById('ug').onclick = fetchUsage;
+  document.getElementById('ucsv').onclick = () => {
+    const ck = [...new Set(U.rows.flatMap(r => Object.keys(r.cat || {})))].sort(); const gk = [...new Set(U.rows.flatMap(r => Object.keys(r.g || {})))].sort();
+    const head = ['牧場ID', '日付', '開いた日数', 'お世話日数', 'Lv', 'LP', 'つけ', '回答数', '正解数', '問題の種類', 'クイズ回数', '牛群検定習得', '牛群検定上級', '登録日', '最終同期日']
+      .concat(ck.flatMap(k => [`${CAT[k] || k}_回答`, `${CAT[k] || k}_正解`]), gk.map(k => `${GAME[k] || k}_回数`));
+    const rows = U.rows.slice().sort((a, b) => a.id === b.id ? (a.d < b.d ? -1 : 1) : a.id < b.id ? -1 : 1).map(r => { const fm = U.farms[r.id] || {};
+      return [r.id, r.d, r.ld, r.cd, r.lv, r.lp, r.db, r.qn, r.qc, r.qd, r.ss, r.kl, r.ka, fm.first || '', fm.last || ''].concat(ck.flatMap(k => (r.cat || {})[k] || ['', '']), gk.map(k => (r.g || {})[k] ?? '')); });
+    SH.download(`usage_${U.from}_${U.to}.csv`, SH.csv([head].concat(rows)));
   };
 })();
 </script>

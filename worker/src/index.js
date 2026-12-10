@@ -3,7 +3,8 @@
      ヘッダー X-Farm-Id（牧場ID）・X-Farm-Time（UNIXミリ秒）・X-Farm-Sig（base64url の署名 r||s）。
      署名する文字列は `${メソッド}\n${パス}\n${時刻}\n${本文}`。時刻のずれは ±5分まで。
    - 牧場IDと公開鍵は初回登録で結び付け、以後は登録済みの公開鍵でしか通らない。
-   - サーバーに置くのは、牧場ID・牧場名・Lv・称号・公開鍵・提携関係・移動中の牛データだけ。 */
+   - サーバーに置くのは、牧場ID・牧場名・Lv・称号・公開鍵・提携関係・移動中の牛データ・プレゼント、
+     それに牧場IDごとの利用状況（1日1行の回数・数値だけ。名前・まちがえた問題・メモ・自由記述は受け取らない）。 */
 
 const ORIGINS = ['https://tochigitfruits.github.io'];
 const DEV_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
@@ -33,7 +34,10 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS transfers_upd ON transfers (st, updated)`,
   `CREATE TABLE IF NOT EXISTS moves (id TEXT PRIMARY KEY, data TEXT NOT NULL, exp INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS gifts (id TEXT PRIMARY KEY, to_id TEXT NOT NULL, data TEXT NOT NULL, st TEXT NOT NULL, exp INTEGER NOT NULL, created INTEGER NOT NULL, updated INTEGER NOT NULL)`,
-  `CREATE INDEX IF NOT EXISTS gifts_to ON gifts (to_id, st)`
+  `CREATE INDEX IF NOT EXISTS gifts_to ON gifts (to_id, st)`,
+  `CREATE TABLE IF NOT EXISTS gift_takes (gift_id TEXT NOT NULL, farm_id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (gift_id, farm_id))`,
+  `CREATE TABLE IF NOT EXISTS usage (id TEXT NOT NULL, d TEXT NOT NULL, ld INTEGER NOT NULL, cd INTEGER NOT NULL, lv INTEGER NOT NULL, lp INTEGER NOT NULL, db INTEGER NOT NULL, qn INTEGER NOT NULL, qc INTEGER NOT NULL, qd INTEGER NOT NULL, ss INTEGER NOT NULL, kl INTEGER NOT NULL, ka INTEGER NOT NULL, cat TEXT NOT NULL, g TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (id, d))`,
+  `CREATE INDEX IF NOT EXISTS usage_d ON usage (d)`
 ];
 let schemaReady = false;    // 同じ実行環境では1回だけ（テーブルが無ければ作る）
 
@@ -149,7 +153,10 @@ async function syncData(env, me) {
       FROM transfers t LEFT JOIN farms f ON f.id = t.to_id
       WHERE t.fr = ? AND t.created > ? ORDER BY t.created DESC LIMIT 30`).bind(me.id, now - 60 * DAY)
   ]);
-  const gf = await db.prepare("SELECT data FROM gifts WHERE to_id = ? AND st = 'wait' AND exp > ? ORDER BY created LIMIT 10").bind(me.id, now).all();
+  // 自分あてのプレゼント＋全員あて（まだ受け取っていない・期限内）のプレゼント
+  const gf = await db.prepare(`SELECT g.data FROM gifts g WHERE g.st = 'wait' AND g.exp > ?2 AND (g.to_id = ?1
+      OR (g.to_id = '*' AND NOT EXISTS (SELECT 1 FROM gift_takes t WHERE t.gift_id = g.id AND t.farm_id = ?1)))
+    ORDER BY g.created LIMIT 10`).bind(me.id, now).all();
   const gifts = gf.results.map(x => { try { return JSON.parse(x.data); } catch (e) { return null; } }).filter(Boolean);
   const partners = [], reqIn = [], reqOut = [];
   lk.results.forEach(r => {
@@ -213,6 +220,7 @@ async function handle(req, env, ctx, path) {
   if (req.method !== 'POST') throw new Err(405, 'method', 'このメソッドは使えません');
   if (path === '/v1/move/put' || path === '/v1/move/get') return moveHandle(req, env, path);
   if (path === '/v1/gift/send' || path === '/v1/gift/list') return giftAdmin(req, env, path);
+  if (path === '/v1/usage/list') return usageAdmin(req, env);
   const len = Number(req.headers.get('Content-Length') || 0);
   if (len > MAX_BODY) throw new Err(413, 'size', '送るデータが大きすぎます');
   const text = await req.text();
@@ -227,7 +235,10 @@ async function handle(req, env, ctx, path) {
     const me = await auth(req, env, path, text, p);
     if (p) await upsertFarm(env, me, p); else if (!me.row) throw new Err(401, 'unknown', 'この牧場はまだ登録されていません');
     if (Math.random() < 0.02) ctx.waitUntil(cleanup(env).catch(() => {}));
-    return path === '/v1/farm' ? { ok: true } : Object.assign({ ok: true }, await syncData(env, me));
+    if (path === '/v1/farm') return { ok: true };
+    let us;     // 利用状況：正しくなければ記録しないだけで、同期は続ける
+    if (body.u !== undefined) { const u = readUsage(body.u, now); us = u ? 'ok' : 'bad'; if (u) await saveUsage(env, me.id, u, now); }
+    return Object.assign({ ok: true }, us ? { us } : {}, await syncData(env, me));
   }
 
   const me = await auth(req, env, path, text, null);
@@ -247,7 +258,11 @@ async function handle(req, env, ctx, path) {
     case '/v1/gift/take': {
       const id = String(body.id || '');
       const r = await db.prepare("UPDATE gifts SET st = 'done', updated = ? WHERE id = ? AND to_id = ? AND st = 'wait' AND exp > ?").bind(now, id, me.id, now).run();
-      if (!r.meta.changes) throw new Err(409, 'gone', 'このプレゼントは受け取り済みか、期限が切れています');
+      if (r.meta.changes) return { ok: true };
+      // 全員あて：牧場ごとに1回だけ（条件付きの追加。2回目は主キーが重なって追加されない）
+      const r2 = await db.prepare(`INSERT INTO gift_takes (gift_id, farm_id, at) SELECT ?1, ?2, ?3
+        WHERE EXISTS (SELECT 1 FROM gifts WHERE id = ?1 AND to_id = '*' AND st = 'wait' AND exp > ?3) ON CONFLICT(gift_id, farm_id) DO NOTHING`).bind(id, me.id, now).run();
+      if (!r2.meta.changes) throw new Err(409, 'gone', 'このプレゼントは受け取り済みか、期限が切れています');
       return { ok: true };
     }
     case '/v1/link/accept': {
@@ -324,26 +339,100 @@ const GIFT_PUB = { kty: 'EC', crv: 'P-256', x: 'gEiiodlfa-PMgerykAnjboc8mS-hjzBg
 const GIFT_LIVE = 500;
 const giftText = o => ['shiryo-gift-v2', o.g || '', o.m || '', o.exp || '', o.to || '', o.id || ''].join('|');
 async function giftSigOk(o) { return !!o && typeof o.s2 === 'string' && o.s2.length < 200 && await verifySig(GIFT_PUB.x, GIFT_PUB.y, o.s2, giftText(o)); }
-async function giftAdmin(req, env, path) {
+/* 発行用キーで署名された管理用リクエスト（本文 { o }）。署名が正しくなければ 403 */
+async function issuerBody(req) {
   const text = await req.text(); if (text.length > 3000) throw new Err(413, 'size', '送るデータが大きすぎます');
   let body; try { body = JSON.parse(text); } catch (e) { throw bad('JSONが正しくありません'); }
-  const o = body && body.o; const db = env.DB; const now = Date.now();
+  const o = body && body.o;
   if (!o || typeof o !== 'object' || !(await giftSigOk(o))) throw new Err(403, 'sig', '発行用キーの署名が正しくありません');
+  return o;
+}
+const timeOk = (o, g, now) => o.g === g && Math.abs(now - Number(String(o.m || '').split('|')[0])) <= 5 * 60 * 1000;
+async function giftAdmin(req, env, path) {
+  const o = await issuerBody(req); const db = env.DB; const now = Date.now();
   if (path === '/v1/gift/list') {
-    if (o.g !== '__list' || Math.abs(now - Number(o.m)) > 5 * 60 * 1000) throw new Err(403, 'time', '時刻がずれています。もう一度お試しください');
-    const r = await db.prepare(`SELECT g.id, g.to_id, g.st, g.exp, g.created, g.updated, json_extract(g.data, '$.g') AS g, f.n FROM gifts g LEFT JOIN farms f ON f.id = g.to_id ORDER BY g.created DESC LIMIT 400`).all();
-    return { ok: true, now, list: r.results.map(x => ({ id: x.id, to: x.to_id, n: x.n || '', g: x.g, st: x.st === 'wait' && x.exp <= now ? 'exp' : x.st, exp: x.exp, at: x.created, done: x.st === 'done' ? x.updated : 0 })) };
+    if (!timeOk(o, '__list', now)) throw new Err(403, 'time', '時刻がずれています。もう一度お試しください');
+    const [r, fc] = await db.batch([
+      db.prepare(`SELECT g.id, g.to_id, g.st, g.exp, g.created, g.updated, json_extract(g.data, '$.g') AS g, f.n,
+        CASE WHEN g.to_id = '*' THEN (SELECT COUNT(*) FROM gift_takes t WHERE t.gift_id = g.id) ELSE 0 END AS tk
+        FROM gifts g LEFT JOIN farms f ON f.id = g.to_id ORDER BY g.created DESC LIMIT 400`),
+      db.prepare('SELECT COUNT(*) AS n FROM farms')
+    ]);
+    return { ok: true, now, farms: (fc.results[0] || {}).n || 0, list: r.results.map(x => ({ id: x.id, to: x.to_id, n: x.to_id === '*' ? '' : x.n || '', g: x.g, st: x.st === 'wait' && x.exp <= now ? 'exp' : x.st, exp: x.exp, at: x.created, done: x.st === 'done' ? x.updated : 0, tk: x.tk || 0 })) };
   }
-  const to = farmId(o.to); const id = String(o.id || ''); if (!/^[a-z0-9]{6,12}$/.test(id) || typeof o.g !== 'string' || !/^[a-z0-9-]{2,40}$/.test(o.g) || String(o.m || '').length > 200) throw bad('プレゼントの内容が正しくありません');
+  const all = o.to === '*';      // 全員あて（署名の対象に to が入っているので、宛先を書き換えると署名が合わない）
+  const to = all ? '*' : farmId(o.to); const id = String(o.id || ''); if (!/^[a-z0-9]{6,12}$/.test(id) || typeof o.g !== 'string' || !/^[a-z0-9-]{2,40}$/.test(o.g) || String(o.m || '').length > 200) throw bad('プレゼントの内容が正しくありません');
   let exp = now + 30 * DAY;
   if (o.exp) { if (!/^\d{4}-\d{2}-\d{2}$/.test(o.exp)) throw bad('期限の形式が正しくありません'); exp = Date.parse(o.exp + 'T23:59:59+09:00'); if (!(exp > now)) throw bad('期限が過ぎています'); }
   await db.prepare("DELETE FROM gifts WHERE (st = 'wait' AND exp < ?) OR (st = 'done' AND updated < ?)").bind(now - 30 * DAY, now - 1100 * DAY).run();
   const c = await db.prepare("SELECT COUNT(*) AS n FROM gifts WHERE st = 'wait'").first(); if (c && c.n >= GIFT_LIVE) throw new Err(503, 'busy', '受け取り待ちのプレゼントが多すぎます');
-  const farm = await db.prepare('SELECT n FROM farms WHERE id = ?').bind(to).first();
+  if (all && !o.exp) throw bad('全員あてのプレゼントには受け取り期限を付けてください');
+  const farm = all ? null : await db.prepare('SELECT n FROM farms WHERE id = ?').bind(to).first();
   const data = JSON.stringify({ t: 'train', n: 'プレゼント', g: o.g, m: String(o.m || ''), id, to, exp: o.exp || undefined, s2: o.s2 });
   const r = await db.prepare("INSERT OR IGNORE INTO gifts (id, to_id, data, st, exp, created, updated) VALUES (?, ?, ?, 'wait', ?, ?, ?)").bind(id, to, data, exp, now, now).run();
   if (!r.meta.changes) throw new Err(409, 'dup', 'このプレゼントはすでに届けてあります');
+  if (all) { const fc = await db.prepare('SELECT COUNT(*) AS n FROM farms').first(); return { ok: true, all: true, farms: fc ? fc.n : 0 }; }
   return { ok: true, known: !!farm, n: farm ? farm.n : '' };
+}
+
+/* 利用状況（運営者だけが見る）
+   アプリは同期のときに u を付けて送る。牧場IDごとに1日1行（その日の最後の同期が残る）。
+   受け取るのは決まった項目の整数だけ。名前・まちがえた問題・問題のID・メモ・自由記述は受け取らない。 */
+const U_INT = { ld: 100000, cd: 100000, lv: 99, lp: 1e9, db: 1e9, qn: 1e7, qc: 1e7, qd: 1e6, ss: 1e6, kl: 10, ka: 5 };
+const U_KEYS = new Set(['d', 'cat', 'g', ...Object.keys(U_INT)]);
+const U_CAT_MAX = 24, U_G_MAX = 8, U_KEEP = 400;
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const cl = (v, hi) => Math.max(0, Math.min(hi, v));
+const ymdUtc = ms => new Date(ms).toISOString().slice(0, 10);
+const ymdJst = ms => ymdUtc(ms + 9 * 3600000);
+function readUsage(u, now) {
+  if (!isObj(u)) return null;
+  const ks = Object.keys(u); if (ks.some(k => !U_KEYS.has(k))) return null;
+  if (typeof u.d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(u.d)) return null;
+  const dm = Date.parse(u.d + 'T00:00:00Z'); if (!Number.isFinite(dm) || ymdUtc(dm) !== u.d || Math.abs(dm - now) > 2 * DAY) return null;
+  const o = { d: u.d };
+  for (const [k, hi] of Object.entries(U_INT)) { const v = u[k] === undefined ? 0 : u[k]; if (!Number.isInteger(v)) return null; o[k] = cl(v, hi); }
+  o.qc = Math.min(o.qc, o.qn);
+  const cat = {};
+  if (u.cat !== undefined) {
+    if (!isObj(u.cat)) return null; const e = Object.entries(u.cat); if (e.length > U_CAT_MAX) return null;
+    for (const [k, v] of e) { if (!/^[a-z]{2,16}$/.test(k) || !Array.isArray(v) || v.length !== 2 || !v.every(Number.isInteger)) return null; const n = cl(v[0], 1e7); cat[k] = [n, Math.min(n, cl(v[1], 1e7))]; }
+  }
+  const g = {};
+  if (u.g !== undefined) {
+    if (!isObj(u.g)) return null; const e = Object.entries(u.g); if (e.length > U_G_MAX) return null;
+    for (const [k, v] of e) { if (!/^[a-z]{2,12}$/.test(k) || !Number.isInteger(v)) return null; g[k] = cl(v, 1e6); }
+  }
+  o.cat = JSON.stringify(cat); o.g = JSON.stringify(g);
+  return o;
+}
+async function saveUsage(env, id, u, now) {
+  await env.DB.prepare(`INSERT INTO usage (id, d, ld, cd, lv, lp, db, qn, qc, qd, ss, kl, ka, cat, g, at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)
+    ON CONFLICT(id, d) DO UPDATE SET ld = excluded.ld, cd = excluded.cd, lv = excluded.lv, lp = excluded.lp, db = excluded.db, qn = excluded.qn, qc = excluded.qc,
+      qd = excluded.qd, ss = excluded.ss, kl = excluded.kl, ka = excluded.ka, cat = excluded.cat, g = excluded.g, at = excluded.at`)
+    .bind(id, u.d, u.ld, u.cd, u.lv, u.lp, u.db, u.qn, u.qc, u.qd, u.ss, u.kl, u.ka, u.cat, u.g, now).run();
+}
+const USAGE_PAGE = 3000;
+/* 発行用キーで署名した一覧の取得。o.m = "時刻|開始日|終了日|何件目から"（すべて署名の対象）。
+   返すのは牧場IDと数値・日付だけ（牧場名は返さない。farms とは日付のためだけに突き合わせる） */
+async function usageAdmin(req, env) {
+  const o = await issuerBody(req); const db = env.DB; const now = Date.now();
+  if (!timeOk(o, '__usage', now)) throw new Err(403, 'time', '時刻がずれています。もう一度お試しください');
+  const [, a, b, off] = String(o.m).split('|');
+  const to = /^\d{4}-\d{2}-\d{2}$/.test(b || '') ? b : ymdJst(now);
+  const from = /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : ymdUtc(Date.parse(to + 'T00:00:00Z') - 29 * DAY);
+  if (from > to || Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z') > U_KEEP * DAY) throw bad('期間が正しくありません（400日まで）');
+  const skip = Math.max(0, Math.min(1e6, parseInt(off || '0', 10) || 0));
+  const [r, fs, fc] = await db.batch([
+    db.prepare(`SELECT id, d, ld, cd, lv, lp, db, qn, qc, qd, ss, kl, ka, cat, g FROM usage WHERE d >= ? AND d <= ? ORDER BY id, d LIMIT ? OFFSET ?`).bind(from, to, USAGE_PAGE + 1, skip),
+    db.prepare(`SELECT id, created, seen FROM farms WHERE id IN (SELECT DISTINCT id FROM usage WHERE d >= ? AND d <= ?)`).bind(from, to),
+    db.prepare('SELECT COUNT(*) AS n FROM farms')
+  ]);
+  const more = r.results.length > USAGE_PAGE;
+  const rows = r.results.slice(0, USAGE_PAGE).map(x => { let cat = {}, g = {}; try { cat = JSON.parse(x.cat); g = JSON.parse(x.g); } catch (e) { /* なし */ }
+    return { id: x.id, d: x.d, ld: x.ld, cd: x.cd, lv: x.lv, lp: x.lp, db: x.db, qn: x.qn, qc: x.qc, qd: x.qd, ss: x.ss, kl: x.kl, ka: x.ka, cat, g }; });
+  const farms = {}; fs.results.forEach(x => { farms[x.id] = { first: ymdJst(x.created), last: ymdJst(x.seen) }; });
+  return { ok: true, from, to, rows, farms, total: (fc.results[0] || {}).n || 0, more, next: more ? skip + USAGE_PAGE : 0 };
 }
 
 /* 記録の引き継ぎ（合言葉方式）
@@ -383,7 +472,9 @@ async function cleanup(env) {
     db.prepare("DELETE FROM transfers WHERE m = 'give' AND st IN ('no', 'wait') AND updated < ?").bind(now - 365 * DAY),
     db.prepare("DELETE FROM links WHERE st = 'req' AND updated < ?").bind(now - 90 * DAY),
     db.prepare("DELETE FROM links WHERE lo IN (SELECT id FROM farms WHERE seen < ?1) OR hi IN (SELECT id FROM farms WHERE seen < ?1)").bind(now - 400 * DAY),
-    db.prepare('DELETE FROM farms WHERE seen < ?').bind(now - 400 * DAY)
+    db.prepare('DELETE FROM farms WHERE seen < ?').bind(now - 400 * DAY),
+    db.prepare('DELETE FROM usage WHERE d < ?').bind(ymdUtc(now - U_KEEP * DAY)),
+    db.prepare('DELETE FROM gift_takes WHERE gift_id NOT IN (SELECT id FROM gifts)')
   ]);
 }
 
