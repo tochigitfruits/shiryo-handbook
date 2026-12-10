@@ -1433,80 +1433,114 @@ function mgmtScore(c) {
   const parts = { bcs: clamp(100 - 60 * Math.abs(c.bcs - tgt), 0, 100), coat: c.coat, hoof: c.hoof, scc: c.parity ? 100 - c.scc * 15 : 100, health: f.ail && c.main ? 60 : 100 };
   return { v: (parts.bcs * 0.35 + parts.coat * 0.2 + parts.hoof * 0.2 + parts.scc * 0.15 + parts.health * 0.1), parts };
 }
-/* ---------- 共進会：審査用の牛の絵（体型の特徴を形で描き分ける） ---------- */
-const SV = { O: '#4a3426', W: '#fffdf8', G: '#e6e1d8', B: '#2e2a28', P: '#f3a7b4', PD: '#e58a9b', H: '#6b5a4c' };
-const svTube = (d, w, fill) => `<path d="${d}" fill="none" stroke="${SV.O}" stroke-width="${w + 5}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+/* ---------- 共進会：審査用の牛の絵（教本の線画ふう。体型の特徴を形で描き分ける） ---------- */
+const SV = { O: '#33291f', W: '#fbf8f2', G: '#d9d2c6', B: '#26221f', P: '#eeb0b4', PD: '#d98890', H: '#4a3d33', HL: '#2a1c12' };
 const svE = q => clamp((1 - q) * 1.5, 0, 1);   // 欠点の強さ（0＝理想、1＝はっきりした欠点）
+const svN = v => Math.round(v * 10) / 10;
+function svSpl(p, closed) {   // 点列をなめらかな曲線に（Catmull-Rom）
+  const n = p.length; const g = i => closed ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))];
+  let d = `M${svN(p[0][0])},${svN(p[0][1])}`;
+  for (let i = 0; i < (closed ? n : n - 1); i++) { const a = g(i - 1), b = g(i), c = g(i + 1), e = g(i + 2); const k = 6.5;
+    d += `C${svN(b[0] + (c[0] - a[0]) / k)},${svN(b[1] + (c[1] - a[1]) / k)} ${svN(c[0] - (e[0] - b[0]) / k)},${svN(c[1] - (e[1] - b[1]) / k)} ${svN(c[0])},${svN(c[1])}`; }
+  return d + (closed ? 'Z' : '');
+}
+function svBlob(cx, cy, rx, ry, seed) { const pts = []; for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; const r = 0.72 + 0.5 * hash(seed + 'b' + i); pts.push([cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r]); } return svSpl(pts, true); }
 function cowSvg(e, view) {
-  const x = e.x; const fat = clamp((e.bcs - 3.4) / 0.8, 0, 1); const thin = clamp((3.0 - e.bcs) / 0.5, 0, 1);
-  const sc = 0.9 + x.st * 0.13; const S = SV; const cid = 'cp' + e.no + view;
-  const dirt = e.coat < 55 ? (n => n.map(([a, b, r]) => `<ellipse cx="${a}" cy="${b}" rx="${r}" ry="${r * 0.7}" fill="#b08a5a" opacity=".55"/>`).join('')) : () => '';
-  const pat = (list) => list.map(([a, b, rx, ry, rot]) => `<ellipse cx="${a}" cy="${b}" rx="${rx}" ry="${ry}" transform="rotate(${rot || 0} ${a} ${b})" fill="${S.B}"/>`).join('');
-  const hoofL = 7 + (e.hoof < 60 ? (60 - e.hoof) / 60 * 7 : 0);
+  const x = e.x; const S = SV; const id = 'c' + e.no + view + Math.floor(hash(e.name + e.no) * 1e5);
+  const fat = clamp((e.bcs - 3.45) / 0.8, 0, 1); const thin = clamp((3.0 - e.bcs) / 0.5, 0, 1);
+  const sc = 0.9 + x.st * 0.12; const sd = 'L' + e.look; const dirty = e.coat < 55; const long = e.hoof < 60 ? (60 - e.hoof) / 60 * 7 : 0;
+  const P = d => `<path d="${d}"/>`;
+  const outline = (d, w) => `<path d="${d}" fill="none" stroke="${S.O}" stroke-width="${w || 2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const hint = (d, o) => `<path d="${d}" fill="none" stroke="${S.O}" stroke-width="1.2" stroke-linecap="round" opacity="${o || 0.35}"/>`;
+  const wrap = (w, cx, inner, flip) => `<svg viewBox="0 0 ${w} 230" class="jsvg"><ellipse cx="${cx}" cy="213" rx="${w * 0.36}" ry="5" fill="#000" opacity=".09"/><g transform="${flip ? `translate(${w} 0) scale(-1 1) ` : ''}translate(${cx} 212) scale(${sc}) translate(${-cx} -212)">${inner}</g></svg>`;
   if (view === 'L' || view === 'R') {
-    const sag = svE(x.tl) * 11; const slope = 5 - svE(x.rp) * 11; const dp = x.dp;
-    const by = 147 + dp * 9 + fat * 5; const cy = 144 + dp * 5 + fat * 3; const neck = svE(x.ag);
-    const body = `M52,62 Q74,${62 - neck * 7} 94,78 Q146,${78 + sag * 2} 198,77 L243,${77 + slope} C253,${98 + slope} 250,126 236,141 L214,141 Q160,${by + 4} 108,${cy} Q${84 - fat * 4},${cy + 3 + fat * 4} ${77 - fat * 3},128 Q${62 - neck * 3},${110 + neck * 9} 50,92 Z`;
-    const ls = x.ls; const hkx = 240 + ls * 5, hky = 168 - ls * 2, ftx = 233 - ls * 8 + (ls < 0 ? -ls * 2 : 0);
-    const rear = dx => `M${232 + dx},132 L${hkx + dx},${hky} L${ftx + dx},203`;
-    const hoof = (fx, far) => `<path d="M${fx - hoofL - 2},210 Q${fx - hoofL - 2},202 ${fx - 2},201 L${fx + 7},201 L${fx + 8},210 Z" fill="${far ? '#57483c' : S.H}" stroke="${S.O}" stroke-width="2.5" stroke-linejoin="round"/>`;
-    const ub = 159 + svE(x.ud) * 19; const fa = svE(x.fa); const fx0 = 164 + fa * 24;
-    const udder = e.parity ? `<path d="M${fx0},${143 + fa * 2} Q${fx0 - 4 + fa * 2},${ub + 3 - (1 - fa) * 10} ${fx0 + 22},${ub} L226,${ub} Q241,${ub - 3} 238,138 Z" fill="${S.P}" stroke="${S.O}" stroke-width="3" stroke-linejoin="round"/>${[fx0 + 20, 222].map(tx => `<path d="M${tx},${ub - 1} l${-1 - svE(x.tp) * 3},8" stroke="${S.O}" stroke-width="7" stroke-linecap="round"/><path d="M${tx},${ub - 1} l${-1 - svE(x.tp) * 3},8" stroke="${S.PD}" stroke-width="3.5" stroke-linecap="round"/>`).join('')}`
-      : `<path d="M206,141 Q214,150 228,141 Z" fill="${S.P}" stroke="${S.O}" stroke-width="2.5"/>`;
-    const pt = [[[128, 96, 30, 20, -8], [192, 112, 26, 24, 10], [232, 88, 16, 13, 0], [74, 92, 13, 17, 20]], [[150, 88, 40, 16, 4], [108, 128, 18, 14, 0], [226, 118, 18, 22, -10], [70, 84, 12, 14, 10]], [[112, 100, 22, 26, 0], [176, 90, 24, 14, -6], [214, 124, 22, 16, 8], [236, 86, 10, 10, 0]]][e.look % 3];
-    const ribs = thin ? [150, 164, 178].map(rx => `<path d="M${rx},100 q-5,18 -2,34" fill="none" stroke="${S.O}" stroke-width="1.6" opacity="${0.35 + thin * 0.4}"/>`).join('') + `<path d="M192,84 q8,-3 12,4" fill="none" stroke="${S.O}" stroke-width="1.8" opacity=".7"/>` : '';
-    const g = `<g transform="translate(150 212) scale(${sc}) translate(-150 -212)">
-      ${svTube(`M119,138 L121,203`, 10, S.G)}${hoof(121, 1)}${svTube(rear(-15), 11, S.G)}${hoof(ftx - 15, 1)}
-      ${svTube(`M245,${80 + slope} C256,${104 + slope} 252,128 254,150`, 3, S.W)}<ellipse cx="254" cy="156" rx="5" ry="9" fill="${S.B}" stroke="${S.O}" stroke-width="2"/>
-      ${udder}
-      <clipPath id="${cid}"><path d="${body}"/></clipPath><path d="${body}" fill="${S.W}"/><g clip-path="url(#${cid})">${pat(pt)}${dirt([[224, 122, 12], [170, 140, 10], [130, 138, 8]])}</g>${ribs}<path d="${body}" fill="none" stroke="${S.O}" stroke-width="4" stroke-linejoin="round"/>
-      ${fat > 0.3 ? `<path d="M232,${80 + slope} q8,-5 12,2" fill="none" stroke="${S.O}" stroke-width="2"/>` : ''}
-      ${svTube(`M104,136 L104,203`, 11, S.W)}${hoof(104)}${svTube(rear(0), 12, S.W)}${hoof(ftx)}
-      ${e.coat < 55 ? `<ellipse cx="${hkx - 2}" cy="${hky + 8}" rx="5" ry="8" fill="#b08a5a" opacity=".6"/>` : ''}
-      <ellipse cx="60" cy="56" rx="11" ry="6" transform="rotate(-25 60 56)" fill="${S.B}" stroke="${S.O}" stroke-width="3"/>
-      <path d="M44,47 q2,-9 8,-6" fill="none" stroke="${S.O}" stroke-width="6" stroke-linecap="round"/><path d="M44,47 q2,-9 8,-6" fill="none" stroke="#e9dcc0" stroke-width="3" stroke-linecap="round"/>
-      <rect x="20" y="50" width="42" height="42" rx="13" fill="${S.W}" stroke="${S.O}" stroke-width="4"/><path d="M40,52 h10 a11,11 0 0 1 11,11 v10 q-12,4 -21,-6 z" fill="${S.B}"/>
-      <rect x="12" y="76" width="30" height="21" rx="9" fill="${S.P}" stroke="${S.O}" stroke-width="3.5"/><circle cx="19" cy="85" r="1.8" fill="${S.O}"/><circle cx="26" cy="85" r="1.8" fill="${S.O}"/><circle cx="44" cy="68" r="3" fill="${S.W}"/><circle cx="44" cy="68" r="2.2" fill="#1b1b1b"/>
-    </g>`;
-    return `<svg viewBox="0 0 300 226" class="jsvg">${view === 'R' ? `<g transform="translate(300 0) scale(-1 1)">${g}</g>` : g}</svg>`;
+    const sag = svE(x.tl) * 11; const sl = 4 - svE(x.rp) * 10; const nk = svE(x.ag); const dp = x.dp;
+    const by = 134 + dp * 7 + fat * 5 - thin * 2, cy = 134 + dp * 5 + fat * 3;
+    const torso = svSpl([[72, 46 - nk * 2], [88, 50 - nk * 5], [108, 58], [130, 59 + sag * 0.6], [152, 60 + sag], [188, 60 + sag * 0.7], [210, 59], [232, 60 + sl * 0.5], [250, 62 + sl], [258, 70 + sl], [262, 94 + sl * 0.5], [258, 120], [248, 136], [224, 130 + fat * 2], [176, by + 4], [128, cy + 2], [98 - fat * 3, 138 + fat * 4], [82 - nk * 2, 120 + nk * 7], [72 - nk * 2, 96 + nk * 5], [68, 76]], true);
+    const ls = x.ls; const hx = ls * 3.5, fx = -ls * 9 + (ls < 0 ? -ls * 3 : 0);
+    const rleg = dx => svSpl([[226 + dx, 110], [226 + dx, 128], [236 + dx + hx * 0.5, 146], [243 + dx + hx, 158], [240 + dx + hx * 0.6 + fx * 0.3, 176], [238 + dx + fx * 0.8, 194], [234 + dx + fx, 203], [250 + dx + fx, 203], [251 + dx + fx * 0.8, 192], [253 + dx + hx * 0.6 + fx * 0.3, 174], [259 + dx + hx, 156], [258 + dx + hx * 0.4, 138], [262 + dx, 112], [250 + dx, 100]], true);
+    const fleg = dx => svSpl([[100 + dx, 108], [101 + dx, 138], [103 + dx, 160], [101 + dx, 170], [104 + dx, 180], [104 + dx, 195], [101 + dx, 203], [117 + dx, 203], [116 + dx, 194], [116 + dx, 180], [118 + dx, 169], [117 + dx, 158], [124 + dx, 138], [124 + dx, 110]], true);
+    const hoof = (tx, hx2, far) => `<path d="M${tx - 3 - long},211 Q${tx - 3 - long * 0.6},204 ${tx + 1},202.5 L${hx2},202.5 L${hx2 + 2},211 Z" fill="${far ? '#3a2f27' : S.H}" stroke="${S.O}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${hx2 + 1}" cy="199" r="1.6" fill="${S.H}"/>`;
+    const ub = 151 + svE(x.ud) * 20; const fa = svE(x.fa); const f0 = 172 + fa * 22;
+    const udder = e.parity ? `<path d="${svSpl([[f0 - 6, 134 + fa], [f0 - 2 + fa * 2, 140 + fa * (ub - 146)], [f0 + 12, ub - 2 + fa * 2], [206, ub], [226, ub + 1], [244, ub - 3], [254, ub - 14], [258, 130], [240, 120], [200, 128]], true)}" fill="url(#u${id})" stroke="${S.O}" stroke-width="2.2" stroke-linejoin="round"/>
+      ${hint(`M${f0 + 10},${ub - 14} q10,-8 26,-6`, 0.3)}${[[f0 + 16, 0], [228, 1]].map(([tx, k]) => { const o = -1 - svE(x.tp) * 3.5 * (k ? -0.4 : 1); return `<path d="M${tx - 2.6},${ub - 1} q${o * 0.5},7 ${o},10 q2.6,2 5,-0.4 q0.6,-5 0.4,-10 Z" fill="${S.PD}" stroke="${S.O}" stroke-width="1.6" stroke-linejoin="round"/>`; }).join('')}`
+      : `<path d="${svSpl([[226, 130], [228, 138], [238, 140], [248, 134], [242, 126]], true)}" fill="url(#u${id})" stroke="${S.O}" stroke-width="2"/>`;
+    const head = svSpl([[74, 42], [62, 44], [53, 56], [45, 72], [37, 88], [33, 98], [36, 106], [46, 108], [57, 102], [68, 92], [77, 80], [82, 62]], true);
+    const pts = [[[132, 92, 30, 22], [196, 104, 26, 24], [240, 84, 18, 16], [84, 84, 13, 22], [108, 150, 9, 16]], [[158, 82, 40, 17], [112, 118, 18, 16], [236, 112, 20, 24], [80, 78, 12, 16], [246, 160, 8, 14]], [[118, 96, 22, 28], [180, 84, 26, 15], [216, 120, 22, 18], [244, 80, 12, 11], [84, 96, 10, 14]]][e.look % 3];
+    const far = `<g>${[[rleg(-13), 221 + fx, 237 + fx], [fleg(11), 112, 128]].map(([d, a, b]) => `<path d="${d}" fill="${S.G}" stroke="${S.O}" stroke-width="2"/>${hoof(a + 1, b, 1)}`).join('')}</g>`;
+    const tail = `<path d="${svSpl([[251, 62 + sl], [262, 74 + sl], [266, 100], [265, 130], [267, 150]])}" fill="none" stroke="${S.O}" stroke-width="6.4" stroke-linecap="round"/><path d="${svSpl([[251, 62 + sl], [262, 74 + sl], [266, 100], [265, 130], [267, 150]])}" fill="none" stroke="${S.W}" stroke-width="3" stroke-linecap="round"/><path d="${svSpl([[264, 148], [262, 162], [266, 178], [272, 166], [271, 150]], true)}" fill="${S.B}" stroke="${S.O}" stroke-width="1.6"/>`;
+    const inner = `<defs><linearGradient id="u${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c5c6"/><stop offset="1" stop-color="${S.P}"/></linearGradient>
+      <clipPath id="k${id}">${P(torso)}${P(rleg(0))}${P(fleg(0))}</clipPath><clipPath id="h${id}">${P(head)}</clipPath>
+      <mask id="mt${id}"><rect width="320" height="230" fill="#fff"/><g fill="#000">${P(rleg(0))}${P(fleg(0))}</g></mask><mask id="ml${id}"><rect width="320" height="230" fill="#fff"/><g fill="#000">${P(torso)}</g></mask></defs>
+      ${far}${tail}${udder}
+      <g fill="${S.W}">${P(torso)}${P(rleg(0))}${P(fleg(0))}</g>
+      <g clip-path="url(#k${id})"><g fill="${S.B}">${pts.map((p, i) => P(svBlob(p[0], p[1], p[2], p[3], sd + i))).join('')}</g>
+        ${dirty ? `<g fill="#9c7a4c" opacity=".55">${P(svBlob(246, 128, 12, 14, 'd1'))}${P(svBlob(180, by - 6, 16, 7, 'd2'))}${P(svBlob(250 + hx, 162, 6, 10, 'd3'))}</g>` : ''}
+        <path d="M96,${cy + 6} Q170,${by - 14} 250,138 L250,160 L96,160 Z" fill="#5a4636" opacity=".13"/><path d="M226,108 q10,40 22,96 l12,0 q-2,-60 2,-96 Z" fill="#5a4636" opacity=".07"/></g>
+      <g mask="url(#mt${id})">${outline(torso)}</g><g mask="url(#ml${id})">${outline(rleg(0))}${outline(fleg(0))}</g>
+      ${hoof(232 + fx, 250 + fx)}${hoof(99, 117)}
+      ${hint(`M106,62 q-10,26 -2,52`)}${hint(`M212,62 q-6,10 -2,22 M226,112 q4,-18 20,-26`)}${hint(`M222,${131 + fat * 2} q8,-12 6,-26`, 0.3)}
+      ${thin ? [150, 164, 178, 192].map(rx => hint(`M${rx},${84 + sag} q-6,20 -3,${36}`, 0.25 + thin * 0.35)).join('') + hint(`M204,64 q8,-4 14,3 M244,${66 + sl} q8,0 12,8`, 0.7) : ''}
+      ${fat > 0.3 ? hint(`M236,${61 + sl * 0.6} q8,-6 14,2`, 0.6) + hint(`M92,${134 + fat * 3} q6,8 16,6`, 0.5) : ''}
+      ${e.prep >= 3 ? `<path d="M112,57 L208,58" stroke="${S.O}" stroke-width="1" stroke-dasharray="1 3" opacity=".6"/>` : ''}
+      <path d="${svSpl([[72, 44], [84, 33], [97, 36], [90, 47], [78, 51]], true)}" fill="${S.B}" stroke="${S.O}" stroke-width="2"/><path d="M80,45 q7,-6 12,-6" fill="none" stroke="#7a5d55" stroke-width="1.4"/>
+      <path d="${head}" fill="${S.W}"/><g clip-path="url(#h${id})"><path d="${svSpl([[86, 40], [60, 40], [54, 58], [58, 80], [72, 96], [90, 80]], true)}" fill="${S.B}"/><path d="${svSpl([[30, 92], [40, 90], [47, 98], [44, 110], [30, 108]], true)}" fill="#e7a9ac"/></g>
+      ${outline(head, 2.2)}
+      <path d="M36,103 q6,1.5 11,-1" fill="none" stroke="${S.O}" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="37.5" cy="95.5" rx="1.9" ry="1.3" transform="rotate(-30 37.5 95.5)" fill="${S.O}"/>
+      <path d="M57,61 q4,-3.4 8,0 q-4,3 -8,0 Z" fill="#17120f"/><circle cx="62" cy="60.3" r="0.9" fill="#fff"/><path d="M56,59.5 q5,-4.6 10,-0.5" fill="none" stroke="${S.O}" stroke-width="1"/>
+      <path d="M46,74 L60,101 M53,88 L77,52 M50,105 q-6,8 -2,16" fill="none" stroke="${S.HL}" stroke-width="1.7" stroke-linecap="round"/>`;
+    return wrap(320, 160, inner, view === 'R');
   }
+  const C = 110;
   if (view === 'B') {
-    const bw = 56 + x.dp * 8 + fat * 7 - thin * 4; const hw = 38 + x.rw * 5 + fat * 3; const hi = svE(x.hk) * 13;
-    const leg = s => `M${100 + s * 35},134 L${100 + s * (35 - hi)},172 L${100 + s * (35 + hi * 0.5)},203`;
-    const uy = 108 + svE(x.rh) * 26; const uw = 12 + x.rw * 12; const ub = 161 + svE(x.ud) * 19; const cl = 1 - svE(x.cl); const tw = 9 + svE(x.tp) * 9;
-    const rump = `M${100 - hw},74 Q100,50 ${100 + hw},74 C${100 + hw + 8},100 147,124 142,142 L58,142 C53,124 ${100 - hw - 8},100 ${100 - hw},74 Z`;
-    const udder = e.parity ? `<path d="M${100 - uw},${uy} C${100 - uw - 14},${(uy + ub) / 2} 70,${ub} 86,${ub} Q97,${ub} 100,${ub - cl * 10} Q103,${ub} 114,${ub} C130,${ub} ${100 + uw + 14},${(uy + ub) / 2} ${100 + uw},${uy} Z" fill="${S.P}" stroke="${S.O}" stroke-width="3" stroke-linejoin="round"/><path d="M100,${uy + 8} L100,${ub - cl * 10}" stroke="${S.PD}" stroke-width="${1 + cl * 2.5}" opacity="${0.25 + cl * 0.75}" stroke-linecap="round"/>${[-1, 1].map(s => `<path d="M${100 + s * tw},${ub - 1} l${s * svE(x.tp) * 4},8" stroke="${S.O}" stroke-width="7" stroke-linecap="round"/><path d="M${100 + s * tw},${ub - 1} l${s * svE(x.tp) * 4},8" stroke="${S.PD}" stroke-width="3.5" stroke-linecap="round"/>`).join('')}`
-      : `<path d="M90,140 Q100,152 110,140 Z" fill="${S.P}" stroke="${S.O}" stroke-width="2.5"/>`;
-    const hoof = s => { const fx = 100 + s * (35 + hi * 0.5); return `<path d="M${fx - 9},210 Q${fx - 9},201 ${fx},200 Q${fx + 9},201 ${fx + 9},210 Z" transform="rotate(${s * hi * 1.6} ${fx} 205)" fill="${S.H}" stroke="${S.O}" stroke-width="2.5"/>`; };
-    const pt = [[[72, 96, 20, 26, 10], [128, 120, 16, 18, 0]], [[122, 92, 22, 20, -10], [70, 126, 14, 14, 0]], [[100, 70, 26, 12, 0], [136, 112, 12, 20, 0]]][e.look % 3];
-    return `<svg viewBox="0 0 200 226" class="jsvg"><g transform="translate(100 212) scale(${sc}) translate(-100 -212)">
-      <ellipse cx="100" cy="104" rx="${bw}" ry="44" fill="${S.G}" stroke="${S.O}" stroke-width="4"/>
+    const bw = 50 + x.dp * 7 + fat * 7 - thin * 4; const hw = 34 + x.rw * 4 + fat * 2; const hi = svE(x.hk) * 11; const pw = 13 + x.rw * 3;
+    const torso = svSpl([[C, 54], [C + pw, 57 - thin * 2], [C + hw, 64 - thin], [C + bw, 92], [C + bw - 1, 118], [C + 47, 126], [C + 36, 135], [C, 137], [C - 36, 135], [C - 47, 126], [C - bw + 1, 118], [C - bw, 92], [C - hw, 64 - thin], [C - pw, 57 - thin * 2]], true);
+    const leg = s => svSpl([[C + s * 46, 116], [C + s * 47, 138], [C + s * (41 - hi * 0.6), 152], [C + s * (41 - hi), 162], [C + s * (37 - hi * 0.6), 178], [C + s * (37 + hi * 0.2), 194], [C + s * (39 + hi * 0.5), 203], [C + s * (24 + hi * 0.5), 203], [C + s * (26 + hi * 0.2), 194], [C + s * (27 - hi * 0.6), 178], [C + s * (25 - hi), 162], [C + s * (25 - hi * 0.6), 150], [C + s * 19, 136], [C + s * 18, 116]], true);
+    const hoof = s => { const a = C + s * (40 + hi * 0.5), b = C + s * (23 + hi * 0.5), m = (a + b) / 2; return `<g transform="rotate(${s * hi * 1.3} ${m} 206)"><path d="M${a},211 Q${a},203 ${m},202.5 Q${b},203 ${b},211 Z" fill="${S.H}" stroke="${S.O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M${m},203 L${m},211" stroke="${S.O}" stroke-width="1.1"/><circle cx="${m - 4}" cy="198.5" r="1.7" fill="${S.H}"/><circle cx="${m + 4}" cy="198.5" r="1.7" fill="${S.H}"/></g>`; };
+    const uy = 104 + svE(x.rh) * 26; const uw = 12 + x.rw * 11; const ub = 151 + svE(x.ud) * 20; const cl = 1 - svE(x.cl); const tw = 9 + svE(x.tp) * 9;
+    const udder = e.parity ? `<path d="${svSpl([[C - uw, uy], [C - uw - 8, uy + (ub - uy) * 0.45], [C - 26, ub - 8], [C - 14, ub], [C - 4, ub - 1 - cl * 2], [C, ub - cl * 10], [C + 4, ub - 1 - cl * 2], [C + 14, ub], [C + 26, ub - 8], [C + uw + 8, uy + (ub - uy) * 0.45], [C + uw, uy], [C, uy - 4]], true)}" fill="url(#u${id})" stroke="${S.O}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M${C},${uy + 6} L${C},${ub - cl * 10}" stroke="${S.PD}" stroke-width="${0.8 + cl * 2.6}" opacity="${0.2 + cl * 0.8}" stroke-linecap="round"/>${hint(`M${C - uw + 2},${uy + 8} q-6,14 -2,${(ub - uy) * 0.5} M${C + uw - 2},${uy + 8} q6,14 2,${(ub - uy) * 0.5}`, 0.25)}
+      ${[-1, 1].map(s => { const o = s * svE(x.tp) * 4; return `<path d="M${C + s * tw - 2.6},${ub - 2} q${o * 0.5},7 ${o},10 q2.6,2 5.2,0 q${-o * 0.4},-5 0,-10 Z" fill="${S.PD}" stroke="${S.O}" stroke-width="1.6" stroke-linejoin="round"/>`; }).join('')}`
+      : `<path d="${svSpl([[C - 12, 138], [C - 9, 150], [C, 153], [C + 9, 150], [C + 12, 138]], true)}" fill="url(#u${id})" stroke="${S.O}" stroke-width="2"/>`;
+    const pts = [[[C - 30, 92, 20, 26], [C + 34, 124, 14, 18]], [[C + 26, 88, 22, 22], [C - 34, 130, 13, 14]], [[C + 6, 66, 28, 12], [C + 40, 112, 10, 20], [C - 30, 176, 8, 12]]][e.look % 3];
+    const blobs = pts.map((p, i) => P(svBlob(p[0], p[1], p[2], p[3], sd + 'r' + i))).join('');
+    const tp = [[C, 55], [C + 10, 60], [C + 30, 80], [C + 52, 112], [C + 56, 140], [C + 56, 152]];
+    const inner = `<defs><linearGradient id="u${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c5c6"/><stop offset="1" stop-color="${S.P}"/></linearGradient>
+      <clipPath id="k${id}">${P(torso)}${P(leg(-1))}${P(leg(1))}</clipPath>
+      <mask id="mt${id}"><rect width="220" height="230" fill="#fff"/><g fill="#000">${P(leg(-1))}${P(leg(1))}</g></mask><mask id="ml${id}"><rect width="220" height="230" fill="#fff"/><g fill="#000">${P(torso)}</g></mask></defs>
+      <clipPath id="kt${id}">${P(torso)}</clipPath><clipPath id="kl${id}">${P(leg(-1))}${P(leg(1))}</clipPath>
+      <path d="${torso}" fill="${S.W}"/><g clip-path="url(#kt${id})"><g fill="${S.B}">${blobs}</g><path d="M${C - 60},112 Q${C},140 ${C + 60},112 L${C + 60},160 L${C - 60},160 Z" fill="#5a4636" opacity=".12"/></g>
+      <g mask="url(#mt${id})">${outline(torso)}</g>
       ${udder}
-      <clipPath id="${cid}"><path d="${rump}"/></clipPath><path d="${rump}" fill="${S.W}"/><g clip-path="url(#${cid})">${pat(pt)}${dirt([[78, 128, 11], [126, 132, 9]])}</g><path d="${rump}" fill="none" stroke="${S.O}" stroke-width="4" stroke-linejoin="round"/>
-      ${thin ? `<path d="M${100 - hw + 4},78 q6,6 14,4 M${100 + hw - 4},78 q-6,6 -14,4" fill="none" stroke="${S.O}" stroke-width="1.8" opacity=".7"/>` : ''}
-      ${e.parity ? `<path d="M${100 - uw},${uy} Q100,${uy - 5} ${100 + uw},${uy}" fill="none" stroke="${S.O}" stroke-width="2.5"/>` : ''}
-      ${svTube(leg(-1), 13, S.W)}${svTube(leg(1), 13, S.W)}${hoof(-1)}${hoof(1)}
-      ${e.coat < 55 ? `<ellipse cx="${100 - 35 + hi}" cy="178" rx="5" ry="8" fill="#b08a5a" opacity=".6"/>` : ''}
-      ${svTube(`M100,58 C120,62 150,84 154,132`, 2, S.W)}<ellipse cx="154" cy="139" rx="4.5" ry="8" fill="${S.B}" stroke="${S.O}" stroke-width="2"/>
-    </g></svg>`;
+      <g fill="${S.W}">${P(leg(-1))}${P(leg(1))}</g><g clip-path="url(#kl${id})"><g fill="${S.B}">${blobs}</g>${dirty ? `<g fill="#9c7a4c" opacity=".55">${P(svBlob(C - 36, 140, 10, 12, 'd4'))}${P(svBlob(C + 34 - hi, 168, 6, 10, 'd5'))}</g>` : ''}</g>
+      <g mask="url(#ml${id})">${outline(leg(-1))}${outline(leg(1))}</g>
+      ${hoof(-1)}${hoof(1)}
+      ${hint(`M${C - hw + 3},68 q4,8 12,8 M${C + hw - 3},68 q-4,8 -12,8`, 0.3 + thin * 0.4)}${hint(`M${C - pw},60 q3,6 8,6 M${C + pw},60 q-3,6 -8,6`, 0.3 + thin * 0.4)}${hint(`M${C - 3},66 q3,6 0,12 M${C + 3},66 q-3,6 0,12`, 0.4)}
+      <path d="${svSpl(tp)}" fill="none" stroke="${S.O}" stroke-width="6" stroke-linecap="round"/><path d="${svSpl(tp)}" fill="none" stroke="${S.W}" stroke-width="2.8" stroke-linecap="round"/><path d="${svSpl([[C + 53, 150], [C + 51, 164], [C + 56, 180], [C + 62, 166], [C + 60, 151]], true)}" fill="${S.B}" stroke="${S.O}" stroke-width="1.6"/>`;
+    return wrap(220, C, inner);
   }
   // 前から
-  const bw = 48 + x.dp * 7 + fat * 7 - thin * 4; const cw = 15 + x.cw * 13 + fat * 2; const ki = svE(x.ff) * 7; const neck = svE(x.ag);
-  const leg = s => `M${100 + s * cw},140 L${100 + s * (cw - ki)},174 L${100 + s * (cw + ki * 0.6)},203`;
-  const hoof = s => { const fx = 100 + s * (cw + ki * 0.6); return `<path d="M${fx - 9},210 Q${fx - 9},201 ${fx},200 Q${fx + 9},201 ${fx + 9},210 Z" transform="rotate(${s * ki * 2.2} ${fx} 205)" fill="${S.H}" stroke="${S.O}" stroke-width="2.5"/>`; };
-  const chest = `M${100 - cw - 12},108 Q100,${92 - neck * 4} ${100 + cw + 12},108 L${100 + cw + 9},146 Q100,${160 + fat * 8} ${100 - cw - 9},146 Z`;
-  const pt = [[[100 - cw, 124, 12, 14, 0]], [[100 + cw, 120, 13, 16, 0]], [[100 - cw - 4, 112, 10, 10, 0], [100 + cw, 136, 9, 9, 0]]][e.look % 3];
-  return `<svg viewBox="0 0 200 226" class="jsvg"><g transform="translate(100 212) scale(${sc}) translate(-100 -212)">
-    <ellipse cx="100" cy="112" rx="${bw}" ry="44" fill="${S.G}" stroke="${S.O}" stroke-width="4"/>
-    ${svTube(leg(-1), 13, S.W)}${svTube(leg(1), 13, S.W)}${hoof(-1)}${hoof(1)}
-    <clipPath id="${cid}"><path d="${chest}"/></clipPath><path d="${chest}" fill="${S.W}"/><g clip-path="url(#${cid})">${pat(pt)}</g><path d="${chest}" fill="none" stroke="${S.O}" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M${100 - 17 - neck * 5},78 L${100 - 20 - neck * 6},112 M${100 + 17 + neck * 5},78 L${100 + 20 + neck * 6},112" stroke="${S.O}" stroke-width="3" fill="none"/>
-    ${[-1, 1].map(s => `<ellipse cx="${100 + s * 34}" cy="50" rx="12" ry="6.5" transform="rotate(${s * -18} ${100 + s * 34} 50)" fill="${S.B}" stroke="${S.O}" stroke-width="3"/><path d="M${100 + s * 17},33 q${s * 3},-9 ${s * 8},-7" fill="none" stroke="${S.O}" stroke-width="6" stroke-linecap="round"/><path d="M${100 + s * 17},33 q${s * 3},-9 ${s * 8},-7" fill="none" stroke="#e9dcc0" stroke-width="3" stroke-linecap="round"/>`).join('')}
-    <rect x="73" y="32" width="54" height="50" rx="15" fill="${S.W}" stroke="${S.O}" stroke-width="4"/>
-    <path d="M75,48 a13,13 0 0 1 13,-14 h4 q4,22 -6,34 q-8,2 -11,-4 z M125,48 a13,13 0 0 0 -13,-14 h-4 q-4,22 6,34 q8,2 11,-4 z" fill="${S.B}"/>
-    <rect x="80" y="66" width="40" height="25" rx="11" fill="${S.P}" stroke="${S.O}" stroke-width="3.5"/><circle cx="93" cy="78" r="2" fill="${S.O}"/><circle cx="107" cy="78" r="2" fill="${S.O}"/>
-    <circle cx="86" cy="54" r="3.2" fill="${S.W}"/><circle cx="86" cy="54" r="2.4" fill="#1b1b1b"/><circle cx="114" cy="54" r="3.2" fill="${S.W}"/><circle cx="114" cy="54" r="2.4" fill="#1b1b1b"/>
-  </g></svg>`;
+  const bw = 48 + x.dp * 7 + fat * 7 - thin * 4; const cw = 15 + x.cw * 12 + fat * 2; const ki = svE(x.ff) * 6; const nk = svE(x.ag);
+  const chest = svSpl([[C, 84], [C + 16 + nk * 4, 88], [C + cw + 15, 100], [C + cw + 19, 122], [C + cw + 12, 142], [C + cw - 4, 150], [C, 152 + fat * 7], [C - cw + 4, 150], [C - cw - 12, 142], [C - cw - 19, 122], [C - cw - 15, 100], [C - 16 - nk * 4, 88]], true);
+  const leg = s => svSpl([[C + s * (cw + 15), 118], [C + s * (cw + 14), 140], [C + s * (cw + 10 - ki * 0.5), 160], [C + s * (cw + 10 - ki), 170], [C + s * (cw + 8 - ki * 0.6), 182], [C + s * (cw + 8 + ki * 0.2), 195], [C + s * (cw + 10 + ki * 0.6), 203], [C + s * (cw - 6 + ki * 0.6), 203], [C + s * (cw - 4 + ki * 0.2), 195], [C + s * (cw - 4 - ki * 0.6), 182], [C + s * (cw - 6 - ki), 170], [C + s * (cw - 5 - ki * 0.5), 158], [C + s * (cw - 7), 140], [C + s * (cw - 8), 118]], true);
+  const hoof = s => { const a = C + s * (cw + 11 + ki * 0.6), b = C + s * (cw - 7 + ki * 0.6), m = (a + b) / 2; return `<g transform="rotate(${s * ki * 2.4} ${m} 206)"><path d="M${a},211 Q${a},203 ${m},202 Q${b},203 ${b},211 Z" fill="${S.H}" stroke="${S.O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M${m},202.5 L${m},211" stroke="${S.O}" stroke-width="1.3"/></g>`; };
+  const head = svSpl([[C - 15, 30], [C + 15, 30], [C + 22, 44], [C + 19, 62], [C + 14, 80], [C + 13, 92], [C, 98], [C - 13, 92], [C - 14, 80], [C - 19, 62], [C - 22, 44]], true);
+  const ear = s => svSpl([[C + s * 19, 36], [C + s * 34, 28], [C + s * 48, 34], [C + s * 38, 43], [C + s * 21, 45]], true);
+  const pts = [[[C - cw - 4, 124, 13, 16]], [[C + cw + 4, 118, 14, 18]], [[C - cw - 6, 108, 10, 11], [C + cw + 2, 138, 10, 10]]][e.look % 3];
+  const inner = `<defs><clipPath id="k${id}">${P(chest)}${P(leg(-1))}${P(leg(1))}</clipPath><clipPath id="h${id}">${P(head)}</clipPath>
+    <mask id="mt${id}"><rect width="220" height="230" fill="#fff"/><g fill="#000">${P(leg(-1))}${P(leg(1))}</g></mask><mask id="ml${id}"><rect width="220" height="230" fill="#fff"/><g fill="#000">${P(chest)}</g></mask></defs>
+    <ellipse cx="${C}" cy="110" rx="${bw}" ry="42" fill="${S.G}" stroke="${S.O}" stroke-width="2.2"/>
+    <g fill="${S.W}">${P(chest)}${P(leg(-1))}${P(leg(1))}</g>
+    <g clip-path="url(#k${id})"><g fill="${S.B}">${pts.map((p, i) => P(svBlob(p[0], p[1], p[2], p[3], sd + 'f' + i))).join('')}</g><path d="M${C - 60},128 Q${C},160 ${C + 60},128 L${C + 60},166 L${C - 60},166 Z" fill="#5a4636" opacity=".12"/></g>
+    <g mask="url(#mt${id})">${outline(chest)}</g><g mask="url(#ml${id})">${outline(leg(-1))}${outline(leg(1))}</g>
+    ${hoof(-1)}${hoof(1)}${hint(`M${C},${150 + fat * 7} L${C},128`, 0.3)}${hint(`M${C - cw - 2},168 q3,3 6,0 M${C + cw + 2},168 q-3,3 -6,0`, 0.5)}
+    <g transform="translate(${C} 70) scale(1.16) translate(${-C} -70)">${[-1, 1].map(s => `<path d="${ear(s)}" fill="${S.B}" stroke="${S.O}" stroke-width="2"/><path d="M${C + s * 24},39 q${s * 10},-5 ${s * 18},-3" fill="none" stroke="#7a5d55" stroke-width="1.4"/>`).join('')}
+    <path d="${head}" fill="${S.W}"/><g clip-path="url(#h${id})">${[-1, 1].map(s => `<path d="${svSpl([[C + s * 5, 26], [C + s * 26, 28], [C + s * 26, 60], [C + s * 17, 76], [C + s * 7, 62], [C + s * 4, 44]], true)}" fill="${S.B}"/>`).join('')}<path d="${svSpl([[C - 15, 84], [C, 80], [C + 15, 84], [C + 14, 100], [C - 14, 100]], true)}" fill="#e7a9ac"/></g>
+    ${outline(head, 2.2)}
+    ${[-1, 1].map(s => `<path d="M${C + s * 11},50 q${s * 4},-3.2 ${s * 8},0.4 q${s * -4},3 ${s * -8},-0.4 Z" fill="#17120f"/><circle cx="${C + s * 14}" cy="49.6" r="0.9" fill="#fff"/><ellipse cx="${C + s * 6}" cy="88" rx="2.2" ry="1.5" transform="rotate(${s * 25} ${C + s * 6} 88)" fill="${S.O}"/>`).join('')}
+    <path d="M${C - 7},94 q7,2.4 14,0" fill="none" stroke="${S.O}" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M${C - 16},74 Q${C},70 ${C + 16},74 M${C - 15},76 L${C - 21},40 M${C + 15},76 L${C + 21},40" fill="none" stroke="${S.HL}" stroke-width="1.7" stroke-linecap="round"/></g>`;
+  return wrap(220, C, inner);
 }
 let prep = null; let showRun = null;
 function viewShow() {
