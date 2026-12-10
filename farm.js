@@ -2729,7 +2729,7 @@ function viewPasture() {
       <p class="small">${pick ? `${esc(pick.name)}に${ids.length}頭：<b>${cost}LP</b>（預託料 ${fee}LP×${long ? '牛ごとの日数（' + (sel.map(c => '約' + need(c) + '日').join('・') || '—') + '）' : `約${careLeft}日×頭数`}、衛生検査・ワクチン ${P.check}LP×頭数、運搬費 ${pick.trans}LP）` : '牧場を選んでください'}</p>
       <button class="btn pri block" id="pgo" ${pick && ids.length && f.lp >= cost && !f.debt ? '' : 'disabled'}>入牧を申し込む</button>
       ${pick && s.use[pick.id] >= 85 ? '<p class="muted small">混んでいる牧場は、受け入れを断られることがあります。</p>' : ''}</div>`}
-  <p class="muted small">${esc(P.note)}<br>出典：${P.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('／')}</p>`;
+  <details class="small"><summary>出典等</summary><p class="muted small">${esc(P.note)}<br>出典：${P.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('／')}</p></details>`;
   V().querySelectorAll('[name="pp"]').forEach(r => r.onchange = () => { st.p = r.value; keep(viewPasture); });
   V().querySelectorAll('[data-pc]').forEach(b => b.onchange = () => { st.cows[b.dataset.pc] = b.checked; keep(viewPasture); });
   V().querySelectorAll('[data-back]').forEach(b => b.onclick = async () => {
@@ -2811,7 +2811,7 @@ function viewSubsidy() {
     <div class="row" style="margin-top:8px"><button class="btn pri" id="fgo">申請する</button><button class="btn" id="fno">やめる</button></div><p class="small" id="fmsg" style="color:var(--red)"></p></div>`; })() : ''}
   ${items.length ? items.map(row).join('') : '<div class="card small">今、補助の対象になる未導入の設備はありません（牧場Lvが上がると増えます）。</div>'}
   ${s.done.length ? `<h3>これまでの申請</h3><div class="card small">${s.done.map(d => `${fyL(d.fy)}　${esc(d.label)}：${esc(d.res)}`).join('<br>')}</div>` : ''}
-  <p class="muted small">${esc(U.note)}<br>出典：${U.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('／')}</p>`;
+  <details class="small"><summary>出典等</summary><p class="muted small">${esc(U.note)}<br>出典：${U.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('／')}</p></details>`;
   V().querySelectorAll('[data-rq]').forEach(b => b.onchange = () => { st.req[b.dataset.rq] = b.checked; });
   const rq = $('rqgo'); if (rq) rq.onclick = () => {
     const ids = [...V().querySelectorAll('[data-rq]')].filter(b => b.checked).map(b => b.dataset.rq);
