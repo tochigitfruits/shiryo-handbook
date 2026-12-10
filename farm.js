@@ -442,7 +442,7 @@ function viewHome() {
     <a class="tile s" href="#farm/swap/lend"><b>🚚 預託放牧</b><span id="tL">${tt.tL}</span></a>
     <a class="tile s" href="#farm/swap/give"><b>🐄 牛をゆずる</b><span id="tG">${tt.tG}</span></a>
     <a class="tile s" href="#farm/swap/in"><b>📥 受け入れる</b><span id="tI">${tt.tI}</span></a>`; })()}
-    ${KIDS || !F.pasture || !F.subsidy ? '' : `<a class="tile s" href="#farm/pasture"><b>🏞️ 公共牧場</b><span>${(n => n ? n + '頭 預け中' : '夏の預託放牧')((f.away || []).filter(a => a.pub).length)}</span></a>
+    ${KIDS || !F.pasture || !F.subsidy ? '' : `<a class="tile s" href="#farm/pasture"><b>🏞️ 公共牧場</b><span>${(n => n ? n + '頭 預け中' : '育成牛を預ける')((f.away || []).filter(a => a.pub).length)}</span></a>
     <a class="tile s" href="#farm/subsidy"><b>📝 補助金</b><span>${(a => a ? { applied: '審査中', granted: '<b style="color:var(--red)">交付決定</b>', built: '<b style="color:var(--red)">実績報告を</b>' }[a.st] : subReqOpen() != null ? '<b style="color:var(--red)">要望調査が来ています</b>' : '要望調査・申請')(f.sub && f.sub.app)}</span></a>`}
     <a class="tile s" href="#farm/corp"><b>📈 経営</b><span>${f.corp ? '法人・従業員' : 'レポート・法人化'}</span></a>
     <a class="tile s" href="#farm/map"><b>🗺️ 全体図</b><span>牧場を見わたす</span></a>
@@ -2667,20 +2667,25 @@ function pasReturn() {   // 退牧（暦が放牧期間の終わりを過ぎた�
   f.away = f.away.filter(a => !(a.pub && a.untilF < t)); A.save();
 }
 function pasHome(a, early) {
-  const P = F.pasture; const c = a.cow; const days = Math.max(0, f.careDays - a.fromD);
+  const P = F.pasture; const c = a.cow; const days = Math.max(0, f.careDays - a.fromD); let aiNote = '';
   c.age += days; c.gp = (c.gp || 0) + Math.round(days / 2);
   if (c.preg > 0) { if (c.bred && !c.bred.ok) { c.preg = 0; c.cyc = 0; c.bred = null; } else { if (c.bred) c.bred.checked = true; c.preg = Math.min(c.preg + days, F.time.gestation - 2); } }
   const full = days >= 10;
+  if (a.long && !early) { const sr = sireById(f.sire) || F.sires[0]; if (!(c.preg > 0)) breed(c, sr, f.sexed && !sr.beef, true); if (c.bred) { c.bred.ok = true; c.bred.checked = true; } c.preg = F.time.gestation - (F.pasture.longBefore || 10); aiNote = '。種付けも済み、お産が近い妊娠牛になっています'; }
+  else if (full && a.ai && !(c.preg > 0) && c.parity === 0 && c.age >= F.time.breedAge) {   // 人工授精のある牧場：適期の牛は授精してもらえる
+    const sr = sireById(f.sire) || F.sires[0]; breed(c, sr, f.sexed && !sr.beef, true);
+    if (c.bred && c.bred.ok) { c.bred.checked = true; c.preg = clamp(days - 5, 1, F.time.gestation - 2); aiNote = '。牧場で人工授精をしてもらい、受胎して帰ってきました'; } else { c.preg = 0; c.cyc = 0; c.bred = null; }
+  }
   if (full) { c.hoof = clamp((c.hoof || 85) + 15, 0, 100); c.coat = clamp((c.coat || 60) + 10, 0, 100); c.bcs = clamp(c.bcs, 3, 3.5); c.grazed = (c.grazed || 0) + 1; }
   f.herd.push(c);
   let note = full ? '足腰がしっかりしました（蹄の状態・毛づや↑）' : '預けた期間が短く、放牧の効果は出ませんでした';
   if (full && rnd() < P.sick) { spend(P.sickCost, '放牧中の治療費'); note += `。放牧中に体調を崩し、治療費${P.sickCost}LPがかかりました`; }
-  f.msg.push(`🏞️ ${c.name || '牛'}が${a.to}から${early ? '早めに' : ''}帰ってきました。${note}`);
+  f.msg.push(`🏞️ ${c.name || '牛'}が${a.to}から${early ? '早めに' : ''}帰ってきました。${note}${aiNote}`);
 }
 function pasYear(fy) {   // 年度が替わるとき：利用の少ない牧場は休止することがある（ゲーム設定）
   const P = F.pasture; const s = pasState(); if (s.fy === fy) return; 
-  const open = () => P.list.filter(p => !s.closed[p.id]);
-  P.list.forEach(p => { if (s.closed[p.id]) return;
+  const open = () => P.list.filter(p => !s.closed[p.id] && !p.ext);
+  P.list.forEach(p => { if (s.closed[p.id] || p.ext) return;
     s.use[p.id] = clamp(s.use[p.id] + (s.last[p.id] === s.fy ? 6 : -(2 + Math.floor(rnd() * 4))), 15, 95); });
   const weak = open().filter(p => s.use[p.id] < P.closeUse && s.last[p.id] !== s.fy && !(f.away || []).some(a => a.pub === p.id));
   if (weak.length && open().length > P.keepOpen && rnd() < 0.5) {
@@ -2697,30 +2702,34 @@ function viewPasture() {
   const st = viewPasture.st = viewPasture.st || { p: '', cows: {} };
   const pick = P.list.find(p => p.id === st.p && !s.closed[p.id]);
   const yr = !!(pick && pick.allYear);
-  const inSeason = yr || (m >= P.open[0] && m <= P.open[1]);
-  const untilF = yr ? SH.addDays(t, P.yearDays || 180) : `${t.slice(0, 4)}-${String(P.endMonth).padStart(2, '0')}-31`;
-  const endL = yr ? '約半年後' : `${P.endMonth}月の終わり`;
+  const op = (pick && pick.open) || P.open; const end = (pick && pick.end) || `${String(P.endMonth).padStart(2, '0')}-31`; const fee = (pick && pick.fee) || P.fee;
+  const inSeason = yr || (m >= op[0] && m <= op[1]);
+  const untilF = yr ? SH.addDays(t, P.yearDays || 180) : `${t.slice(0, 4)}-${end}`;
+  const endL = yr ? '約半年後' : `${Number(end.slice(0, 2))}月${Number(end.slice(3))}日ごろ`;
   const careLeft = Math.max(1, Math.ceil((new Date(untilF) - new Date(t)) / 864e5 / F.time.farmDays));
   const ids = Object.keys(st.cows).filter(id => st.cows[id] && cand.some(c => c.id === id));
-  const cost = pick ? Math.round(ids.length * (careLeft * P.fee + P.check) + (ids.length ? pick.trans : 0)) : 0;
+  const long = !!(pick && pick.long); const T = F.time;
+  const need = c => Math.max(5, Math.max(0, T.breedAge - c.age) + (T.gestation - (P.longBefore || 10)) - (c.preg > 0 ? c.preg : 0));   // 県外：お産が近くなるまでの日数
+  const days = c => long ? need(c) : careLeft;
+  const sel = cand.filter(c => ids.includes(c.id));
+  const cost = pick ? Math.round(sel.reduce((a, c) => a + days(c) * fee + P.check, 0) + (ids.length ? pick.trans : 0)) : 0;
   V().innerHTML = back() + `<h2>🏞️ 公共牧場に預ける</h2>
-  <div class="card small">県内の公共牧場に、育成牛（まだお産をしていない牛）を夏のあいだ預けられます。預けている間は<b>牛舎の枠が空き</b>、えさ代と世話がかかりません。夏の放牧は${P.open[0]}〜${P.open[1]}月に入牧して${P.endMonth}月の終わりに帰ります。<b>通年</b>の牧場は、いつでも預けられます（約半年）。<br><span class="muted">${esc(calLabel())}</span></div>
+  <div class="card small">公共牧場に、育成牛（まだお産をしていない牛）を預けられます。預けている間は<b>牛舎の枠が空き</b>、えさ代と世話がかかりません。夏の放牧は、牧場ごとの期間に入牧して秋に帰ります。<b>通年</b>の牧場は、いつでも預けられます（約半年）。<b>県外の預託育成牧場</b>は、種付けまで任せて、お産が近くなるまで長く預けます。<br><span class="muted">${esc(calLabel())}</span></div>
   ${mine.length ? `<div class="card"><b>預けている牛</b>${mine.map(a => `<div class="row" style="align-items:center;margin-top:6px"><span style="flex:1" class="small">${esc(a.cow.name || '牛')}（${esc(a.to)}）</span><button class="btn" data-back="${a.cow.id}">早めに連れて帰る</button></div>`).join('')}<p class="muted small">早めに連れて帰っても、預託料は戻りません。</p></div>` : ''}
   <h3>牧場を選ぶ</h3>
   ${P.list.map(p => { const cl = s.closed[p.id]; const u = s.use[p.id];
     return `<label class="card row" style="align-items:center;flex-wrap:nowrap;${cl ? 'opacity:.5' : ''}"><input type="radio" name="pp" value="${p.id}" ${st.p === p.id && !cl ? 'checked' : ''} ${cl ? 'disabled' : ''}>
     <div style="flex:1"><b>${esc(p.name)}</b> <span class="small muted">${esc(p.city)}${p.op ? '・' + esc(p.op) : ''}</span>
-    <div class="small">${cl ? '<b style="color:var(--red)">休止中</b>（預託頭数の減少のため・ゲーム内のできごと）' : `利用率 ${u}%（${u < P.closeUse ? '<b style="color:var(--red)">利用が少なく、休止のおそれ</b>' : u >= 85 ? '混んでいます' : '空きあり'}）・運搬費 ${p.trans}LP${p.allYear ? '・<b>通年受け入れ</b>' : `・${P.open[0]}〜${P.open[1]}月に入牧`}`}</div>
+    <div class="small">${p.ext ? `輸送費 ${p.trans}LP・預託料 ${p.fee}LP/日・<b>いつでも預けられる</b>・<b>妊娠牛で帰ってくる</b>` : cl ? '<b style="color:var(--red)">休止中</b>（預託頭数の減少のため・ゲーム内のできごと）' : `利用率 ${u}%（${u < P.closeUse ? '<b style="color:var(--red)">利用が少なく、休止のおそれ</b>' : u >= 85 ? '混んでいます' : '空きあり'}）・運搬費 ${p.trans}LP${p.allYear ? '・<b>通年受け入れ</b>' : `・${(p.open || P.open)[0]}〜${(p.open || P.open)[1]}月に入牧`}・預託料 ${p.fee || P.fee}LP/日${p.ai ? '・<b>人工授精あり</b>' : ''}`}</div>
     ${p.fact ? `<div class="small muted">${esc(p.fact)}</div>` : ''}</div></label>`; }).join('')}
   <h3>預ける牛を選ぶ</h3>
-  ${!inSeason ? `<div class="card small">${pick ? esc(pick.name) + 'は、' : ''}今は入牧の時期ではありません（${P.open[0]}〜${P.open[1]}月に申し込めます）。冬は牧草が伸びないため、夏を中心に利用する牧場が多くなっています。通年受け入れの牧場なら、今でも預けられます。</div>`
-    : !cand.length ? '<div class="card small">預けられる育成牛がいません（お産前の牛が対象です。主役の牛は預けられません）。</div>'
+  ${!inSeason ? `<div class="card small">${pick ? esc(pick.name) + 'は、' : ''}今は入牧の時期ではありません（${op[0]}〜${op[1]}月に申し込めます）。冬は牧草が伸びないため、夏を中心に利用する牧場が多くなっています。通年受け入れの牧場なら、今でも預けられます。</div>`
+    : !cand.length ? '<div class="card small">預けられる育成牛がいません（お産をしていない牛が対象です。主役の牛は預けられません）。</div>'
     : `<div class="card">${cand.map(c => `<label class="row small" style="align-items:center;margin:4px 0"><input type="checkbox" data-pc="${c.id}" ${st.cows[c.id] ? 'checked' : ''}> ${esc(c.name || '牛')}（${STN[herdStage(c)]}${c.preg > 0 ? '・妊娠中' : ''}）</label>`).join('')}
-      <p class="small">${pick ? `${esc(pick.name)}に${ids.length}頭：<b>${cost}LP</b>（預託料 ${P.fee}LP×約${careLeft}日×頭数、衛生検査・ワクチン ${P.check}LP×頭数、運搬費 ${pick.trans}LP）` : '牧場を選んでください'}</p>
+      <p class="small">${pick ? `${esc(pick.name)}に${ids.length}頭：<b>${cost}LP</b>（預託料 ${fee}LP×${long ? '牛ごとの日数（' + (sel.map(c => '約' + need(c) + '日').join('・') || '—') + '）' : `約${careLeft}日×頭数`}、衛生検査・ワクチン ${P.check}LP×頭数、運搬費 ${pick.trans}LP）` : '牧場を選んでください'}</p>
       <button class="btn pri block" id="pgo" ${pick && ids.length && f.lp >= cost && !f.debt ? '' : 'disabled'}>入牧を申し込む</button>
       ${pick && s.use[pick.id] >= 85 ? '<p class="muted small">混んでいる牧場は、受け入れを断られることがあります。</p>' : ''}</div>`}
-  <h3>公共牧場のいま</h3><div class="card small">${P.facts.map(x => `・${esc(x)}`).join('<br>')}<br><span class="muted">出典：${P.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('／')}</span></div>
-  <p class="muted small">${esc(P.note)}</p>`;
+  <p class="muted small">${esc(P.note)}<br>出典：${P.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('／')}</p>`;
   V().querySelectorAll('[name="pp"]').forEach(r => r.onchange = () => { st.p = r.value; keep(viewPasture); });
   V().querySelectorAll('[data-pc]').forEach(b => b.onchange = () => { st.cows[b.dataset.pc] = b.checked; keep(viewPasture); });
   V().querySelectorAll('[data-back]').forEach(b => b.onclick = async () => {
@@ -2731,10 +2740,10 @@ function viewPasture() {
   });
   const go = $('pgo'); if (go) go.onclick = async () => {
     if (s.use[pick.id] >= 85 && rnd() < 0.4) { A.toast(`${pick.name}は今年は満員で、受け入れてもらえませんでした。ほかの牧場を選んでください`); return; }
-    if (!await askOk(`${pick.name}に${ids.length}頭を預けます（${cost}LP）。${endL}に帰ってきます。`)) return;
+    if (!await askOk(`${pick.name}に${ids.length}頭を預けます（${cost}LP）。${long ? 'お産が近い妊娠牛になって' : endL + 'に'}帰ってきます。`)) return;
     spendF(cost, '公共牧場の預託料');
-    ids.forEach(id => { const c = f.herd.find(x => x.id === id); f.herd = f.herd.filter(x => x.id !== id); f.away.push({ cow: c, until: '9999-12-31', untilF, fromD: f.careDays, to: pick.name, pub: pick.id }); });
-    s.last[pick.id] = fyOf(t); s.use[pick.id] = clamp(s.use[pick.id] + ids.length, 15, 95);
+    ids.forEach(id => { const c = f.herd.find(x => x.id === id); f.herd = f.herd.filter(x => x.id !== id); f.away.push({ cow: c, until: '9999-12-31', untilF: long ? SH.addDays(t, need(c) * T.farmDays) : untilF, long, fromD: f.careDays, to: pick.name, pub: pick.id, ai: !!pick.ai }); });
+    if (!pick.ext) { s.last[pick.id] = fyOf(t); s.use[pick.id] = clamp(s.use[pick.id] + ids.length, 15, 95); }
     f.msg.push(`🏞️ ${pick.name}に${ids.length}頭を預けました`); st.cows = {}; A.save(); keep(viewPasture);
   };
 }
@@ -2802,8 +2811,7 @@ function viewSubsidy() {
     <div class="row" style="margin-top:8px"><button class="btn pri" id="fgo">申請する</button><button class="btn" id="fno">やめる</button></div><p class="small" id="fmsg" style="color:var(--red)"></p></div>`; })() : ''}
   ${items.length ? items.map(row).join('') : '<div class="card small">今、補助の対象になる未導入の設備はありません（牧場Lvが上がると増えます）。</div>'}
   ${s.done.length ? `<h3>これまでの申請</h3><div class="card small">${s.done.map(d => `${fyL(d.fy)}　${esc(d.label)}：${esc(d.res)}`).join('<br>')}</div>` : ''}
-  <h3>補助金のしくみ</h3><div class="card small">${U.facts.map(x => `・${esc(x)}`).join('<br>')}<br><span class="muted">出典：${U.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('／')}</span></div>
-  <p class="muted small">${esc(U.note)}</p>`;
+  <p class="muted small">${esc(U.note)}<br>出典：${U.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('／')}</p>`;
   V().querySelectorAll('[data-rq]').forEach(b => b.onchange = () => { st.req[b.dataset.rq] = b.checked; });
   const rq = $('rqgo'); if (rq) rq.onclick = () => {
     const ids = [...V().querySelectorAll('[data-rq]')].filter(b => b.checked).map(b => b.dataset.rq);
