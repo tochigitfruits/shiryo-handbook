@@ -397,7 +397,8 @@ function viewHome() {
   ${KIDS ? '' : `<div class="search" style="position:static"><form id="qf"><input type="search" id="qq" placeholder="きかれたことを検索（例：WCS 水分）" enterkeyhint="search"></form></div>`}
   ${(f.net && f.net.gifts || []).length && apiBase() ? `<a class="card tap evcard evtop good major" href="#farm/gift"><div class="evhead">🎁 プレゼントが届きました！</div><div class="evbody"><span style="font-size:44px">🎁</span><div><div class="evtitle">${f.net.gifts.length}件 届いています</div><div class="small">${esc(f.net.gifts[0].m || '')}</div></div></div><div class="evgo">タップして受け取る →</div></a>` : ''}
   ${f.pendingBreed === today() && canBreed(f.cow) ? `<a class="card tap evcard evtop good" href="#farm/breed/main" style="display:block;text-decoration:none;color:inherit"><b>💕 ${KIDS ? 'お父さん牛をえらびましょう' : '発情を見つけました。種雄牛を選びます'}</b><div class="small muted">今日のうちに決めます →</div></a>` : ''}
-  ${showTutOk() ? `<a class="card tap evcard evtop good" href="#farm/show" style="display:block;text-decoration:none;color:inherit"><b>🏆 今日は共進会の見学ができます</b><div class="small muted">ほかの牧場の牛を見て、順位を予想してみましょう（今日だけ）→</div></a>` : ''}
+  ${(() => { const tut = showTutOk(); if (!tut && !showOpen) return ''; const img = asset('show-venue');
+    return `<a class="showtop" href="#farm/show">${img ? `<img src="${img}" alt="">` : ''}<span class="st-in"><b>🏆 共進会が開催されます</b><span>${tut ? '今日だけ見学できます。牛を見て、順位を予想してみましょう →' : `${esc(F.show.levels[f.qual].label)}・${mon(fToday())}月${F.show.lastDay}日まで。出品も見学もできます →`}</span></span></a>`; })()}
   ${eventCard()}
   ${scene()}
   <div class="card stat">
@@ -1782,7 +1783,11 @@ function runShow(c, L) {
 /* 見学：出品しなくても、会場で順位の予想だけできる（開催ごとに1回） */
 function showWatchOk() { const t = fToday(); return F.show.months.includes(mon(t)) && Number(t.slice(8, 10)) <= F.show.lastDay && f.showWatch !== showKey(); }
 /* はじめての人向け：お世話3日目だけ、共進会を見学できる（未経産の部・ポイントなし） */
-function showTutOk() { return !f.tutShow && ((f.careDays === 2 && f.lastDay !== today()) || (f.careDays === 3 && f.lastDay === today())); }
+function showTutOk() {   // 3日目の朝に1日だけ。すでに先まで進めている人にも、次に開いた日に1回だけ出す
+  if (f.tutShow) return false;
+  if (!f.tutDay && ((f.careDays === 2 && f.lastDay !== today()) || f.careDays >= 3)) { f.tutDay = today(); A.save(); }
+  return f.tutDay === today();
+}
 function runWatch(L, tut) {
   const parity = tut ? 0 : rnd() < 0.6 ? 1 : 0; const n = L.n + 1; const farms = A.shuffle(SHOW_FARMS.slice());
   const all2 = Array.from({ length: n }, (_, i) => Object.assign(showRival(L.mu + gauss() * L.sd, parity, i), { farm: farms[i % farms.length] })).sort((a, b) => b.score - a.score);
