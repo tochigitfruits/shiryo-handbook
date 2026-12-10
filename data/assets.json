@@ -2789,82 +2789,82 @@
   "advisor-stop": {
    "no": "558",
    "ja": "普及指導員（待ったをかける）",
-   "ready": false
+   "ready": true
   },
   "calf-hold": {
    "no": "559",
    "ja": "満床で入れない子牛",
-   "ready": false
+   "ready": true
   },
   "calf-sold": {
    "no": "560",
    "ja": "子牛を市場へ",
-   "ready": false
+   "ready": true
   },
   "sub-survey": {
    "no": "561",
    "ja": "要望調査",
-   "ready": false
+   "ready": true
   },
   "sub-apply": {
    "no": "562",
    "ja": "補助金の申請書",
-   "ready": false
+   "ready": true
   },
   "sub-review": {
    "no": "563",
    "ja": "審査中",
-   "ready": false
+   "ready": true
   },
   "sub-grant": {
    "no": "564",
    "ja": "交付決定",
-   "ready": false
+   "ready": true
   },
   "sub-reject": {
    "no": "565",
    "ja": "不採択",
-   "ready": false
+   "ready": true
   },
   "sub-penalty": {
    "no": "566",
    "ja": "要望のペナルティ",
-   "ready": false
+   "ready": true
   },
   "sub-report": {
    "no": "567",
    "ja": "実績報告",
-   "ready": false
+   "ready": true
   },
   "pasture-send": {
    "no": "568",
    "ja": "公共牧場へ預ける",
-   "ready": false
+   "ready": true
   },
   "pasture-life": {
    "no": "569",
    "ja": "公共牧場の放牧",
-   "ready": false
+   "ready": true
   },
   "pasture-home": {
    "no": "570",
    "ja": "預託から帰る",
-   "ready": false
+   "ready": true
   },
   "echo-scan": {
    "no": "571",
    "ja": "肉質の超音波診断",
-   "ready": false
+   "ready": true
   },
   "kentei-adv": {
    "no": "572",
    "ja": "牛群検定 上級バッジ",
-   "ready": false
+   "ready": true
   },
   "show-handler": {
    "no": "573",
    "ja": "出品者と牛",
-   "ready": false
+   "ready": true
   }
  }
 }

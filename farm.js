@@ -2820,6 +2820,7 @@ function viewPasture() {
   const sel = cand.filter(c => ids.includes(c.id));
   const cost = pick ? Math.round(sel.reduce((a, c) => a + days(c) * fee + P.check, 0) + (ids.length ? pick.trans : 0)) : 0;
   V().innerHTML = back() + `<h2>🏞️ 公共牧場に預ける</h2>
+  ${(k => asset(k) ? `<span style="float:right;width:96px;margin:0 0 4px 8px">${pic(k, '', 'sbj', '')}</span>` : '')(mine.length ? 'pasture-life' : 'pasture-send')}
   <div class="card small">公共牧場に、育成牛（まだお産をしていない牛）を預けられます。預けている間は<b>牛舎の枠が空き</b>、えさ代と世話がかかりません。夏の放牧は、牧場ごとの期間に入牧して秋に帰ります。<b>通年</b>の牧場は、いつでも預けられます（約半年）。<b>県外の預託育成牧場</b>は、種付けまで任せて、お産が近くなるまで長く預けます。<br><span class="muted">${esc(calLabel())}</span></div>
   ${mine.length ? `<div class="card"><b>預けている牛</b>${mine.map(a => `<div class="row" style="align-items:center;margin-top:6px"><span style="flex:1" class="small">${esc(a.cow.name || '牛')}（${esc(a.to)}）</span><button class="btn" data-back="${a.cow.id}">早めに連れて帰る</button></div>`).join('')}<p class="muted small">早めに連れて帰っても、預託料は戻りません。</p></div>` : ''}
   <h3>牧場を選ぶ</h3>
@@ -2951,6 +2952,7 @@ function viewSubsidy() {
     const why = a ? '申請中の案件があります' : banned ? '改善指導中のため申請できません' : f.debt ? 'つけがある間は申請できません' : K.needReq && !inReq ? '前年度の要望調査に出していません' : iss.length ? '要件を満たしていません：' + iss.join('・') : b === 'none' ? '今年度の予算は終わりました' : '';
     return `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(x.img, x.emoji, 'spr md', x.label)}<div style="flex:1"><b>${esc(x.label)}</b><div class="small">${x.cost.toLocaleString()}LP → 補助 ${Math.round(x.cost * K.rate).toLocaleString()}LP（${k === 'cluster' ? '1/2' : '1/3'}）${inReq ? ' <span class="badge b-ok">要望済み</span>' : ''}</div>${why ? `<div class="small muted">${why}</div>` : ''}</div><button class="btn ${why ? '' : 'pri'}" data-ap="${x.id}" ${why ? 'disabled' : ''} style="white-space:nowrap">申請</button></div>`; };
   V().innerHTML = back() + `<h2>📝 補助金</h2>
+  ${(k => asset(k) ? `<span style="float:right;width:96px;margin:0 0 4px 8px">${pic(k, '', 'sbj', '')}</span>` : '')(a && a.st === 'applied' ? 'sub-review' : a && a.st === 'granted' ? 'sub-grant' : a && a.st === 'built' ? 'sub-report' : noReq || down ? 'sub-penalty' : ro != null ? 'sub-survey' : 'sub-apply')}
   <div class="card small">設備の導入に、補助金を使えます。${esc(calLabel())}（${fyL(fy)}・年度は4月〜翌3月）<br>国の事業 ${bud('cluster')}　県・市町の事業 ${bud('local')}${banned ? '<br><b style="color:var(--red)">成果目標が未達だったため、改善指導中です</b>' : ''}${noReq ? '<br><b style="color:var(--red)" id="subpen">⚠️ 要望を出して申請しないことが続いたため、今年度の要望調査には出せません（申請も採択されにくくなっています）</b>' : down ? `<br><b style="color:var(--red)" id="subpen">⚠️ 前年度に要望を出した設備を申請しなかったため、今年度の申請は採択されにくくなっています${s.strike ? '（次も続くと、要望調査に出せなくなります）' : ''}</b>` : ''}</div>
   ${adv ? `<div class="card" id="advcard" style="border-color:var(--red)">${asset('advisor-stop') ? `<span style="float:right;width:84px;margin:0 0 4px 8px">${pic('advisor-stop', '', 'sbj', '普及指導員')}</span>` : ''}<b>🧑‍🌾 ${esc(C2.title)}</b><p class="small">${esc(C2.lead)}</p>
     <div class="small">${adv.ids.map(id => `<div>・<b>${esc(shopLabel(id))}</b>：${(adv.why[id] || []).map(esc).join('、')}</div>`).join('')}</div>
