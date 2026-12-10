@@ -1543,27 +1543,99 @@ function cowSvg(e, view) {
   return wrap(220, C, inner);
 }
 let prep = null; let showRun = null;
+/* 出品前の世話：何を、どの順で、どれだけするかは自分で決める。なぞる作業は出来ばえを見えないところで判定する */
+const PREP_ACTS = [
+  { k: 'wash', label: '洗う', img: 'washing', emoji: '🫧', trace: 1, col: 'rgba(120,190,240,.45)', w: 26, kid: '体ぜんたいを、ごしごし なぞって洗います。' },
+  { k: 'clip', label: '毛刈り', img: 'clipping', emoji: '✂️', trace: 1, col: 'rgba(150,150,150,.4)', w: 16, kid: '体の毛を、バリカンでなぞって刈ります。背中の線の毛は のこします。' },
+  { k: 'top', label: 'トップラインを整える', img: 'topline', emoji: '📏', trace: 1, col: 'rgba(240,170,60,.7)', w: 6, kid: '背中の線を、首のうしろから おしりまで、まっすぐ なぞります。' },
+  { k: 'brush', label: 'ブラッシング', img: 'brush', emoji: '🪮', trace: 1, col: 'rgba(250,225,150,.5)', w: 18, kid: '頭のほうから おしりのほうへ、毛の流れにそって なぞります。' },
+  { k: 'lead', label: '引き運動と立ち姿の練習', img: 'showman', emoji: '🚶' },
+  { k: 'fill', label: '乾草と水を与える', img: 'hay', emoji: '🌾', lv: ['少しだけ', 'ほどよく', '腹いっぱい'] },
+  { k: 'spray', label: 'つや出しスプレー', img: '', emoji: '✨' },
+  { k: 'trim', label: '削蹄する', img: 'hoof-trim', emoji: '🦶', adult: 1 },
+  { k: 'conc', label: '濃厚飼料を多めに与える', img: '', emoji: '🥣', adult: 1 }
+];
+function prepActs() { return PREP_ACTS.filter(a => !(KIDS && a.adult)); }
+/* 仕上げの点（−20〜+19）。順番・やりすぎ・やらない方がいいことで変わる */
+function prepScore(acts) {
+  let pt = 0; const n = {}; const flags = {};
+  acts.forEach(a => { const c = n[a.k] = (n[a.k] || 0) + 1; const acc = a.acc == null ? 1 : a.acc;
+    if (a.k === 'wash') { if (c === 1) pt += 4 * acc; else { pt -= 3; flags.over = 1; } if (acc < 0.6) flags.rough = 1; }
+    else if (a.k === 'clip') { if (c === 1) pt += 5 * acc * (n.wash ? 1 : 0.5); else { pt -= 4; flags.over = 1; } if (!n.wash) flags.order = 1; if (acc < 0.6) flags.clip = 1; }
+    else if (a.k === 'top') { if (c === 1) pt += 4 * acc * (n.clip ? 1 : 0.6); else { pt -= 2; flags.over = 1; } if (acc < 0.6) flags.top = 1; }
+    else if (a.k === 'brush') { if (c === 1) pt += 3 * acc; else if (c >= 3) { pt -= 1; flags.over = 1; } if (acc < 0.5) flags.rough = 1; }
+    else if (a.k === 'lead') { if (c === 1) pt += 2; else { pt -= 2; flags.tired = 1; } }
+    else if (a.k === 'fill') { if (c > 1) { pt -= 3; flags.belly = 1; } else if (a.lv === 1) pt += 3; else if (a.lv === 0) pt += 1; else { pt -= 3; flags.belly = 1; } }
+    else if (a.k === 'spray') { if (c === 1) pt += 1; else { pt -= 3; flags.over = 1; } }
+    else if (a.k === 'trim') { pt -= 5; flags.gait = 1; }
+    else if (a.k === 'conc') { pt -= 4; flags.belly = 1; } });
+  if (acts.length > 6) { pt -= (acts.length - 6) * 2; flags.tired = 1; }
+  if (!n.wash || !n.clip || !n.top) flags.miss = 1;
+  return { pt: clamp(pt, -20, 19), flags };
+}
+function prepJudge(k, strokes, sc) {   // なぞった線の出来ばえ（0〜1）。画面には出さない
+  const inv = p => [160 + (p[0] - 160) / sc, 212 + (p[1] - 212) / sc];
+  const S2 = strokes.map(st => st.map(inv)).filter(st => st.length > 1);
+  if (!S2.length) return 0;
+  const X0 = 100, X1 = 258, Y0 = 62, Y1 = 138; const gx = 8, gy = 4; const cell = new Set(); let len = 0, fwd = 0, back = 0, topIn = 0, inBody = 0;
+  S2.forEach(st => { for (let i = 1; i < st.length; i++) { const [x0, y0] = st[i - 1], [x1, y1] = st[i]; const d = Math.hypot(x1 - x0, y1 - y0); len += d;
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    if (mx > X0 && mx < X1 && my > Y0 - 8 && my < Y1) { inBody += d; if (x1 > x0) fwd += Math.abs(x1 - x0); else back += Math.abs(x1 - x0); if (my < 72) topIn += d;
+      if (my > Y0) cell.add(Math.floor((mx - X0) / (X1 - X0) * gx) + ':' + Math.floor((my - Y0) / (Y1 - Y0) * gy)); } } });
+  const cov = cell.size / (gx * gy);
+  if (k === 'wash') return clamp(cov / 0.85, 0, 1);
+  if (k === 'brush') return clamp(cov / 0.7, 0, 1) * (fwd + back ? fwd / (fwd + back) : 0);
+  if (k === 'clip') return clamp(clamp(cov / 0.75, 0, 1) * (0.7 + 0.3 * (fwd + back ? back / (fwd + back) : 0)) - 1.5 * (inBody ? topIn / inBody : 0), 0, 1);
+  // トップライン：背の線にそって、水平にまっすぐ
+  const pts = S2.flat().filter(p => p[0] > 108 && p[0] < 252 && p[1] > 40 && p[1] < 84); if (pts.length < 4) return 0;
+  const xs = pts.map(p => p[0]); const span = (Math.max(...xs) - Math.min(...xs)) / 144; const my = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+  const sd = Math.sqrt(pts.reduce((a, p) => a + (p[1] - my) ** 2, 0) / pts.length);
+  return clamp(span / 0.85, 0, 1) * clamp(1 - sd / 7, 0, 1) * clamp(1 - Math.abs(my - 58) / 16, 0, 1) * (len > 260 ? 0.7 : 1);
+}
+function viewPrepTrace() {
+  const T = prep.trace; const A2 = PREP_ACTS.find(a => a.k === T.k); const c = all().find(x => x.id === prep.cow) || f.cow; const e = showEntrant(c, 0, 0);
+  V().innerHTML = `<h2>${A2.emoji} ${esc(A2.label)}</h2><p class="small">${KIDS ? A2.kid : '画面をなぞって作業します。終わったら「作業を終える」を押します。'}</p>
+  <div class="trace" id="trc">${cowSvg(e, 'L')}<canvas id="tcv"></canvas></div>
+  <div class="row"><button class="btn" id="tclr">やり直す</button><button class="btn pri" id="tok">作業を終える</button></div><button class="btn block" id="tcan" style="margin-top:6px">やめる（何もしない）</button>`;
+  const box = $('trc'), cv = $('tcv'); const r = box.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1;
+  cv.width = r.width * dpr; cv.height = r.height * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = A2.col; g.lineWidth = A2.w * r.width / 320;
+  let cur = null; const pos = ev => { const b = cv.getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top]; };
+  cv.onpointerdown = ev => { ev.preventDefault(); cv.setPointerCapture(ev.pointerId); const p = pos(ev); cur = { px: [p], vb: [[p[0] / r.width * 320, p[1] / r.height * 230]] }; T.strokes.push(cur.vb); };
+  cv.onpointermove = ev => { if (!cur) return; const p = pos(ev); const q = cur.px[cur.px.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 3) return;
+    g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(p[0], p[1]); g.stroke(); cur.px.push(p); cur.vb.push([p[0] / r.width * 320, p[1] / r.height * 230]); };
+  cv.onpointerup = cv.onpointercancel = () => { cur = null; };
+  $('tclr').onclick = () => { T.strokes = []; g.clearRect(0, 0, r.width, r.height); };
+  $('tok').onclick = () => { prep.acts.push({ k: T.k, acc: prepJudge(T.k, T.strokes, 0.9 + e.x.st * 0.12) }); prep.trace = null; viewShow(); };
+  $('tcan').onclick = () => { prep.trace = null; viewShow(); };
+}
 function viewShow() {
   if (showRun && showRun.done) showRun = null;
   if (showRun) return showStage();
   const open = showWindow(); const L = F.show.levels[f.qual];
-  if (!prep || prep.key !== showKey()) prep = { key: showKey(), done: {}, cow: f.cow.id };
+  if (!prep || prep.key !== showKey()) prep = { key: showKey(), acts: [], cow: f.cow.id, order: A.shuffle(prepActs().map(a => a.k)) };
+  if (open && prep.trace) return viewPrepTrace();
   const cand = all().filter(c => c.sex === 'F' && c.breed !== 'f1' && stageOf(c) >= 1);
   if (cand.length && !cand.some(c => c.id === prep.cow)) prep.cow = cand[0].id;
-  const hist = f.shows.slice(-8).reverse(); const nDone = Object.keys(prep.done).length; const pc = cand.find(c => c.id === prep.cow);
+  const hist = f.shows.slice(-8).reverse(); const pc = cand.find(c => c.id === prep.cow);
+  const cnt = k => prep.acts.filter(a => a.k === k).length;
   V().innerHTML = back() + `<h2>🏆 共進会</h2>
   <p class="small">年4回（${F.show.months.join('・')}月の1〜${F.show.lastDay}日）。審査は体型（体貌と骨格・肢蹄・乳用強健性・乳器）と、管理（BCS・毛づや・蹄・乳質）、当日の仕上げで決まります。</p>
   ${open ? `<div class="card"><b>${esc(L.label)} 開催中</b>（出品料 ${L.fee}LP）
     <label class="small">出品する牛</label><select id="sc">${cand.map(c => `<option value="${c.id}" ${prep.cow === c.id ? 'selected' : ''}>${esc(c.name)}（${c.parity ? '経産' : '未経産'}・${STN[stageOf(c)]}）</option>`).join('')}</select>
-    ${pc ? `<div class="prepstage ${nDone >= F.show.prep.length ? 'ready' : ''}">${cowSvg(showEntrant(pc, 0, nDone), 'L')}${nDone >= F.show.prep.length ? '<i>✨</i><i>✨</i><i>✨</i>' : ''}</div>` : ''}
-    <p class="small" style="margin-top:8px">出品前の仕上げ（${nDone}/${F.show.prep.length}）</p><div class="row">${F.show.prep.map(([k, l, d]) => `<button class="btn ${prep.done[k] ? 'pri' : ''}" data-p="${k}" title="${esc(d)}">${pic(k, '✨', 'tiny')} ${esc(l)}${prep.done[k] ? ' ✓' : ''}</button>`).join('')}</div>
+    ${pc ? `<div class="prepstage">${cowSvg(showEntrant(pc, 0, 0), 'L')}</div>` : ''}
+    <p class="small" style="margin-top:8px"><b>出品までの世話</b>　${KIDS ? 'やることをえらんで、牛をきれいに仕上げましょう。' : '何を、どの順で、どれだけするかは自分で決めます。'}</p>
+    <div class="prepacts">${prep.order.map(k => { const a = PREP_ACTS.find(q => q.k === k); return `<button class="btn" data-pa="${k}">${a.img ? pic(a.img, a.emoji, 'tiny') : a.emoji} ${esc(a.label)}${cnt(k) ? `<em>${cnt(k)}</em>` : ''}</button>`; }).join('')}</div>
+    ${prep.ask ? `<div class="card small" style="margin:6px 0"><b>${esc(PREP_ACTS.find(a => a.k === prep.ask).label)}</b>：どれくらい？<div class="row">${PREP_ACTS.find(a => a.k === prep.ask).lv.map((l, i) => `<button class="btn" data-lv="${i}">${l}</button>`).join('')}</div></div>` : ''}
+    ${prep.acts.length ? `<p class="small">したこと：${prep.acts.map((a, i) => `${i + 1}.${esc(PREP_ACTS.find(q => q.k === a.k).label)}${a.lv != null ? `（${PREP_ACTS.find(q => q.k === a.k).lv[a.lv]}）` : ''}`).join(' → ')}　<a href="#" id="pclr">最初からやり直す</a></p>` : '<p class="small muted">まだ何もしていません。</p>'}
     ${hasItem('show-pro') ? '<p class="small">🎒 仕上げのアイテムを持っています。出品のときに使われます。</p>' : ''}
-    <p class="small ${nDone >= F.show.prep.length ? '' : 'muted'}">${nDone >= F.show.prep.length ? '✨ 準備が整いました。' : '仕上げをすると、当日の印象が上がります。'}</p>
     <button class="btn pri block" id="go" style="margin-top:8px" ${cand.length ? '' : 'disabled'}>🚚 会場へ出発する（出品）</button>${cand.length ? '' : '<p class="small">育成牛以上の雌牛が必要です。</p>'}</div>`
     : `<div class="card small">次回は${nextShow()}です。${f.shows.some(s => s.key === showKey()) ? '今回は出品済みです。' : ''}出品できるのは ${esc(L.label)} です。</div>`}
   ${hist.length ? `<h3>これまでの成績</h3>${hist.map(h => `<div class="card small">${pic(F.show.prizeImg[h.p], '🎀', 'tiny')} ${h.key} ${esc(h.lv)} ${esc(h.cls)}：<b>${esc(h.cow)}</b> ${esc(F.show.prizes[h.p])}（${h.rank}位/${h.n}頭・${h.score}点）<br><span class="muted">${esc(h.cm)}</span></div>`).join('')}` : ''}`;
   const sc = $('sc'); if (sc) sc.onchange = () => { prep.cow = sc.value; keep(viewShow); };
-  V().querySelectorAll('[data-p]').forEach(b => b.onclick = () => { prep.done[b.dataset.p] = 1; keep(viewShow); });
+  V().querySelectorAll('[data-pa]').forEach(b => b.onclick = () => { const a = PREP_ACTS.find(q => q.k === b.dataset.pa); prep.ask = null;
+    if (a.trace) { prep.trace = { k: a.k, strokes: [] }; window.scrollTo(0, 0); viewShow(); } else if (a.lv) { prep.ask = a.k; keep(viewShow); } else { prep.acts.push({ k: a.k }); keep(viewShow); } });
+  V().querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { prep.acts.push({ k: prep.ask, lv: Number(b.dataset.lv) }); prep.ask = null; keep(viewShow); });
+  const pc2 = $('pclr'); if (pc2) pc2.onclick = ev => { ev.preventDefault(); prep.acts = []; prep.ask = null; keep(viewShow); };
   const go = $('go'); if (go) go.onclick = () => runShow(all().find(c => c.id === prep.cow) || f.cow, L);
 }
 /* 出品牛：体型の4区分（遺伝的な力）から、目で見える特徴を作る。x の各値は 1＝理想、0＝欠点が強い */
@@ -1593,8 +1665,8 @@ function runShow(c, L) {
   spendF(L.fee, '共進会');
   const g = genScore(c); const mg = mgmtScore(c);
   const recent = Math.min(7, f.careLog.filter(d => SH.daysBetween(d, today()) <= 7).length);
-  const pro = useItem('show-pro'); const nPrep = Object.keys(prep.done).length;
-  const day = clamp(55 + recent * 4 + nPrep * 5 + (pro ? 15 : 0), 0, 100);
+  const pro = useItem('show-pro'); const ps = prepScore(prep.acts || []);
+  const day = clamp(60 + recent * 3 + ps.pt + (pro ? 12 : 0), 0, 100); const nPrep = day >= 85 ? 3 : day >= 72 ? 2 : day >= 62 ? 1 : 0;
   const score = Math.round((g * 0.5 + mg.v * 0.3 + day * 0.2) * 10) / 10;
   const farms = A.shuffle(SHOW_FARMS.slice());
   const rivals = Array.from({ length: L.n }, (_, i) => Object.assign(showRival(L.mu + gauss() * L.sd, c.parity ? 1 : 0, i), { farm: farms[i % farms.length] })).sort((a, b) => b.score - a.score);
@@ -1605,8 +1677,12 @@ function runShow(c, L) {
   weak.push(`体型では${tr[1]}が課題。交配する種雄牛で改良を`);
   const mp = Object.entries(mg.parts).sort((a, b) => a[1] - b[1])[0];
   weak.push({ bcs: `BCS ${c.bcs.toFixed(2)}。${c.parity ? '経産は3.25〜3.5' : '未経産は3.0〜3.25'}を目安に給与を調整`, coat: '毛づやが不足。毎日のブラッシングと清潔な牛床を', hoof: '肢蹄の状態が不十分。定期的な削蹄を', scc: '乳質（体細胞）を下げる搾乳手順を', health: '体調を整えてから出品を' }[mp[0]]);
-  if (nPrep < 3) weak.push('当日の仕上げ（洗い・毛刈り・トップライン）で印象が変わります');
-  const cm = (p <= 1 ? '堂々とした出品でした。' : '') + weak.slice(0, 2).join('。') + '。';
+  const fl = ps.flags; const fin = [];   // 講評は様子だけ（何が原因かは言わない）
+  if (fl.gait) fin.push('歩様に硬さが見られました'); if (fl.belly) fin.push('腹まわりの状態が整っていませんでした'); if (fl.tired) fin.push('牛に疲れが見えました');
+  if (fl.clip || fl.order) fin.push('毛刈りにむらがありました'); if (fl.top) fin.push('背線の仕上げが乱れていました'); if (fl.rough) fin.push('被毛の汚れが残っていました');
+  if (fl.over && !fin.length) fin.push('手を入れすぎた印象がありました'); if (fl.miss && !fin.length) fin.push('当日の仕上げに物足りなさがありました');
+  if (fin.length) weak.unshift(fin.slice(0, 2).join('。')); else if (ps.pt >= 15) weak.unshift('仕上げが行き届いていました');
+  const cm = (p <= 1 ? '堂々とした出品でした。' : '') + weak.slice(0, 3).join('。') + '。';
   f.shows.push({ key: showKey(), lv: L.label, cls: c.parity ? '経産の部' : '未経産の部', cow: c.name, p, rank, n, score, cm });
   earnF(F.show.prizeLp[p], '共進会');
   if (!c.prize || F.show.prizes.indexOf(c.prize) > p) c.prize = F.show.prizes[p];
@@ -1641,6 +1717,7 @@ function showStage() {
   const tag = e => `<b class="zk ${e.own ? 'own' : ''}">${e.no}</b>`;
   if (R.step === 'parade') {
     V().innerHTML = `<h2>🏆 ${esc(R.L)} ${esc(R.cls)}</h2>
+    ${asset('show-venue') ? `<div class="showban">${pic('show-venue', '', 'sbimg', '会場')}${asset(R.cls === '経産の部' ? 'show-walk' : 'show-walk-heifer') ? pic(R.cls === '経産の部' ? 'show-walk' : 'show-walk-heifer', '', 'sbwalk', '入場') : ''}</div>` : ''}
     <div class="ring" id="ring">${pic('show-ring', '', 'ringbg', 'リング')}<span class="rjudge">${pic('judge', '🧑‍⚖️', 'rj', '審査員')}</span>
       ${R.ents.map(e => `<span class="rcow" data-no="${e.no}">${cowSvg(e, 'L')}${tag(e)}</span>`).join('')}</div>
     <div class="card small">出品牛が、リングの中をゆっくり歩いています。審査員は、歩く姿と立ち姿を見くらべて順位を決めます。<br>全${R.n}頭のうち、<b>ゼッケン${R.ents.map(e => e.no).join('・')}の5頭</b>（${tag(E(R.sel))}が${esc(R.res.cow)}）をくわしく見て、順位を予想してみましょう。</div>
@@ -1682,8 +1759,8 @@ function showStage() {
   const bonus = R.pick.length ? hits * 2 + (hits === R.ents.length ? 5 : 0) : 0;
   if (bonus && !R.paid) { earn(bonus, '審査の予想'); R.paid = true; A.save(); }
   V().innerHTML = back('#farm/show', '共進会へ') + `<h2>${esc(R.L)} 審査結果</h2>
-  <div class="card" style="text-align:center">${pic(F.show.prizeImg[r.p], '🎀', 'spr lg', F.show.prizes[r.p])}<div class="big">${esc(F.show.prizes[r.p])}</div><div>${esc(r.cow)}・${r.rank}位 / ${R.n}頭・${r.score}点（+${F.show.prizeLp[r.p]}LP）</div></div>
-  <div class="card small"><b>内訳</b><br>体型 ${Math.round(r.g)}・管理 ${Math.round(r.mg)}・当日の仕上げ ${Math.round(r.day)}<br><b>審査講評</b><br>${esc(r.cm)}</div>
+  <div class="card" style="text-align:center">${(k => asset(k) ? pic(k, '', 'sbres', '') : '')(r.p <= 1 ? 'show-champion' : r.p <= 3 ? 'show-photo' : 'show-sorry')}${pic(F.show.prizeImg[r.p], '🎀', 'spr lg', F.show.prizes[r.p])}<div class="big">${esc(F.show.prizes[r.p])}</div><div>${esc(r.cow)}・${r.rank}位 / ${R.n}頭・${r.score}点（+${F.show.prizeLp[r.p]}LP）</div></div>
+  <div class="card small">${asset('show-judge-mic') ? `<span style="float:right;width:72px;margin:0 0 4px 8px">${pic('show-judge-mic', '', 'sbj', '')}</span>` : ''}<b>内訳</b><br>体型 ${Math.round(r.g)}・管理 ${Math.round(r.mg)}・当日の仕上げ ${Math.round(r.day)}<br><b>審査講評</b><br>${esc(r.cm)}</div>
   <h3>くわしく見た5頭の序列</h3>
   ${R.pick.length ? `<div class="card small">あなたの予想は <b>${hits}頭</b> の順位が当たりました${bonus ? `（+${bonus}LP）` : ''}。${hits === R.ents.length ? '完ぺきです。審査員と同じ目を持っています。' : hits >= 3 ? 'よく見えています。' : '講評を読んで、もう一度 絵を見くらべてみましょう。'}</div>` : ''}
   ${R.truth.map((no, i) => { const e = E(no); const pk = R.pick.indexOf(no); return `<div class="card jres ${e.own ? 'own' : ''}"><div class="jrl">${cowSvg(e, 'L')}</div><div class="small" style="flex:1"><b>${i + 1}位</b> ${tag(e)} ${esc(e.name)}${e.own ? '（あなたの牛）' : ''}　<b>${e.score}点</b>${R.pick.length ? `　<span class="${pk === i ? 'hit' : 'miss'}">予想 ${pk + 1}位${pk === i ? ' ⭕' : ''}</span>` : ''}<br><span class="muted">体型 ${Math.round(e.g)}・管理 ${Math.round(e.mg)}・仕上げ ${Math.round(e.day)}</span><br>${esc(showComment(e))}</div></div>`; }).join('')}
@@ -2559,7 +2636,7 @@ function devSimDay(o) {
   }
   if (showWindow()) {
     const cand = all().filter(x => x.sex === 'F' && x.breed !== 'f1' && stageOf(x) >= 1).sort((a, b) => genScore(b) - genScore(a))[0];
-    if (cand) { prep = { cow: cand.id, done: { washing: 1, clipping: 1, topline: 1 } }; runShow(cand, F.show.levels[f.qual]); out.show = f.shows[f.shows.length - 1].p; }
+    if (cand) { prep = { cow: cand.id, acts: [{ k: 'wash', acc: 0.9 }, { k: 'clip', acc: 0.9 }, { k: 'top', acc: 0.9 }] }; runShow(cand, F.show.levels[f.qual]); out.show = f.shows[f.shows.length - 1].p; }
   }
   const keep = o.keep || 60;
   for (const id of o.buy) {
@@ -2571,6 +2648,6 @@ function devSimDay(o) {
   }
   return out;
 }
-if (LOCALHOST) window.FARM_DEV = { get f() { return f; }, day: devSimDay, incomeYear: () => incomeYear(), lv: () => farmLv(), cal: () => calLabel(), all: () => all(), genki: () => genkiScore() };
+if (LOCALHOST) window.FARM_DEV = { get f() { return f; }, get prep() { return prep; }, get showRun() { return showRun; }, day: devSimDay, incomeYear: () => incomeYear(), lv: () => farmLv(), cal: () => calLabel(), all: () => all(), genki: () => genkiScore() };
 return { init, view, onAnswer, onSession, onGame, kidsEarn, badName, summary, level, tick, grant, itemLabel };
 })();

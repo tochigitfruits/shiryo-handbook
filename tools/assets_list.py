@@ -498,6 +498,15 @@ N = [
  ("kids-prize", "あたり", "an open gift box with a golden star popping out, ribbons and confetti, a small cow face sticker on the box"),
  ("milk-truck-m", "集乳車（中型）", "a medium-size milk collection tanker truck with a longer stainless tank and two rear axles, side view facing left, Japanese style, no text"),
  ("milk-truck-l", "集乳車（大型）", "a large milk collection tanker lorry, a tractor unit pulling a long stainless tank semi-trailer, side view facing left, Japanese style, no text"),
+ ("show-venue", "共進会の会場", "a lively Japanese dairy cattle show venue outdoors: white tents, colorful banners without text, a fenced sawdust judging ring, spectators, Holstein cows waiting, bright sky. A full scene is OK for this one"),
+ ("show-walk", "引き手と歩く出品牛", "a Japanese exhibitor in white shirt and white trousers leading a well-groomed Holstein dairy cow by a leather show halter, walking, side view facing left, the cow has four legs"),
+ ("show-walk-heifer", "引き手と歩く未経産牛", "a Japanese exhibitor in white shirt and white trousers leading a young Holstein heifer (no udder) by a show halter, walking, side view facing left, the heifer has four legs"),
+ ("show-ready", "仕上がった出品牛", "a freshly washed and clipped Holstein dairy cow standing proudly in a wash rack with a straight topline, sparkles, a bucket and brush beside her, side view, four legs"),
+ ("show-truck", "会場へ出発", "a livestock transport truck with a happy Holstein cow looking out from the back, leaving a farm gate, side view"),
+ ("show-champion", "名誉賞の表彰", "a Holstein dairy cow wearing a large purple and gold champion rosette ribbon, a golden trophy beside her, a proud Japanese exhibitor in white standing next to her, confetti"),
+ ("show-photo", "入賞の記念撮影", "a Holstein dairy cow with a red prize rosette standing beside a smiling Japanese farm family for a commemorative photo, a small prize banner without text"),
+ ("show-sorry", "次こそは", "a Japanese exhibitor gently patting a Holstein cow on the neck after the show, both looking a little tired but determined, sunset colors, no ribbon"),
+ ("show-judge-mic", "講評する審査員", "a Japanese cattle show judge in a suit holding a microphone and gesturing toward a Holstein cow while giving his reasons"),
 ]
 for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N):
     for k, ja, en in grp:
