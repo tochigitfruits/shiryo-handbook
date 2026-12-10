@@ -520,7 +520,7 @@ _POSE = [("lie", "寝そべって反すう", "lying down on straw with legs fold
          ("scratch", "柱で体をかく", "happily rubbing the neck against a wooden post, eyes closed with pleasure"),
          ("sunbathe", "日なたぼっこ", "lying in warm sunshine with eyes half closed, a small sun icon above, peaceful"),
          ("yawn", "大あくび", "standing and giving a big yawn with mouth wide open and eyes squeezed shut"),
-         ("lick", "鼻をなめる", "licking its own nose with a long pink tongue, playful face")]
+         ("lick", "鼻をなめる", "licking its own nostril: the tip of a short pink tongue curls up and touches the nose (not sticking the tongue out forward), mouth closed around it, content face")]
 P = [(f"cow-{sk}-{pk}", f"主役・{pj}（{sj}）", f"{se}, {pe}") for pk, pj, pe in _POSE for sk, sj, se in _STG]
 
 # Q 群の牛の柄（追加）13–24：群の牛の半分ほどが、できた柄から順に使う
