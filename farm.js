@@ -1794,7 +1794,7 @@ function showWatchOk() { const t = fToday(); return F.show.months.includes(mon(t
 /* はじめての1日：操作の案内（何が正しいかは言わない）。3日目までに終えなければ自動で消える */
 function tutSteps() {
   const t = f.tut || {};
-  return [['care', '今日のお世話をする', '#farm/care', f.careDays >= 1], ['map', '全体図で牧場を見わたす', '#farm/map', !!t.map],
+  return [['name', '牧場の名前を登録する', '#farm/set', !!f.name], ['id', '自分の牧場IDを確認する', '#farm/set', !!t.id], ['care', '今日のお世話をする', '#farm/care', f.careDays >= 1], ['map', '全体図で牧場を見わたす', '#farm/map', !!t.map],
     ...(KIDS ? [] : [['feed', '飼料の画面で、在庫と買い方を見る', '#farm/feed', !!t.feed]]), ['show', '共進会を見学して、順位を予想する', '#farm/show', !!f.tutDone]];
 }
 function tutOn() { return !(f.tut && f.tut.done) && f.careDays <= 3 && !(f.tut && f.tut.skip); }
@@ -2577,8 +2577,10 @@ function viewCard() {
 
 /* ---------- 設定・おやすみ届 ---------- */
 function viewSet() {
+  tutMark('id');
   const r = onRest(); const t = today();
   V().innerHTML = back() + `<h2>⚙️ 設定</h2>
+  ${tutOn() ? `<div class="card small tutcard"><b>🔰 牧場の名前とID</b><br>牧場名を入れると、提携した相手や記念カードに表示されます（あとから変えられます）。その下の<b>牧場ID</b>は、ほかの牧場との提携やプレゼントの受け取りで使う、あなたの牧場の番号です。</div>` : ''}
   <div class="card"><label class="small">牧場名（任意・本名や所属は入れない）</label><input type="text" id="fn" value="${esc(f.name)}" maxlength="20" placeholder="例：なかよし牧場"></div>
   ${giftBox()}
   <a class="btn block" href="#farm/gift" style="margin-bottom:10px">🎁 プレゼント・研修会コードを読み込む</a>
