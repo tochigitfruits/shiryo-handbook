@@ -352,7 +352,7 @@ function view(h) {
   const sub = h[1] || '';
   if (f.dead && sub !== 'rec' && sub !== 'set' && sub !== 'move') return viewDead();
   const map = { honors: viewHonors, care: viewCare, treat: viewTreat, herd: viewHerd, cow: () => viewCowDetail(h[2]), breed: () => viewBreed(h[2]), shop: viewShop, field: () => viewField(h[2]), show: viewShow, swap: () => viewSwap(h[2], h[3]), gift: () => viewGift(h[2]),
-    maint: viewMaint, report: viewReport, zukan: viewZukan, event: viewEvent, feed: viewFeed, corp: viewCorp, map: viewMap, move: viewMove, items: viewItems, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc };
+    maint: viewMaint, news: viewNews, report: viewReport, zukan: viewZukan, event: viewEvent, feed: viewFeed, corp: viewCorp, map: viewMap, move: viewMove, items: viewItems, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc };
   (map[sub] || viewHome)();
 }
 const back = (href = '#farm', label = '農場へ') => `<a class="back" href="${href}">← ${label}</a>`;
@@ -386,7 +386,7 @@ function viewHome() {
   const lv = level(); const th = thresholds(); const g = gap(); const c = f.cow; const st = mainStage(c);
   const rest = onRest(); const ms = missions(); const t = today();
   if (f.needSucc) { location.hash = '#farm/succ'; return; }
-  const msgs = f.msg.splice(0); if (msgs.length) A.save();
+  const msgs = f.msg.splice(0); if (msgs.length) { newsAdd(msgs); A.save(); }
   const ph = F.feed.phase[phase(c)].label;
   const showOpen = showWindow();
   const fieldTodo = fieldTasksOpen().length;
@@ -413,6 +413,7 @@ function viewHome() {
     ${!KIDS && mult() > 1 ? `<div class="small muted">ベテラン管理：知識の定着が進んでいるので、不調になるまで${th[0]}日の余裕があります</div>` : ''}
   </div>
   ${msgs.length ? `<div class="card ncard"><div class="nhead">📬 お知らせ（${msgs.length}件）</div>${msgs.map(m => `<div class="nrow">${esc(m)}</div>`).join('')}</div>` : ''}
+  ${(f.news || []).length ? '<a class="small" href="#farm/news" style="display:block;text-align:right;margin:2px 4px 6px">📬 過去のお知らせを見る →</a>' : ''}
   ${newYearCard()}
   ${(() => { const iss = KIDS ? scaleIssues() : []; return iss.length ? `<a class="card tap evcard bad" href="#farm/shop" style="display:block;text-decoration:none;color:inherit">⚠️ 規模に対して足りない設備：${iss.map(r => esc(r.label)).join('、')}<div class="small muted">${esc(iss[0].why)}</div></a>` : ''; })()}
   ${f.corp && f.corp.kessan ? '<a class="card tap evcard bad" href="#farm/corp" style="display:block;text-decoration:none;color:inherit">📒 決算の時期です。会計ソフトで決算をしましょう（3問）→</a>' : ''}
@@ -449,6 +450,8 @@ function viewHome() {
   ${KIDS ? '' : '<a class="btn block" href="#farm/rec" style="margin-top:10px">📊 学習記録・集計コード・専門員の方へ</a>'}`;
   V().querySelectorAll('[data-trail]').forEach(b => b.onclick = () => { $('trailMsg').textContent = b.dataset.trail; });
   bindNewYear(); bindLedger(); homeSync();
+  const tourGo = () => { if (tourSt || !document.querySelector('.grid3')) return; if (document.getElementById('agree')) { setTimeout(tourGo, 600); return; } tourStart(); };
+  if (f.tourAgain) { f.tourAgain = 0; setTimeout(tourGo, 350); } else if (!f.tour && f.careDays === 0 && !f.needSucc) setTimeout(tourGo, 350);
   const tsk = $('tutskip'); if (tsk) tsk.onclick = ev => { ev.preventDefault(); f.tut = Object.assign(f.tut || {}, { skip: 1 }); A.save(); viewHome(); };
   if ($('qf')) $('qf').onsubmit = e => { e.preventDefault(); const q = $('qq').value.trim(); A.setAsk(q); location.hash = '#ask'; };
 }
@@ -643,6 +646,7 @@ function finishCare() {
     if (KIDS) log.push(`💕 ${f.cow.name}が、お母さんになる準備ができました。お父さん牛をえらびましょう`);
   }
   A.save();
+  newsAdd(log); A.save();
   const r = care; care = null;
   V().innerHTML = back() + `<h2>お世話完了</h2>
   ${milkSum > 0 ? truckCard(milkSum, mk, r) : ''}
@@ -1791,6 +1795,75 @@ function runShow(c, L) {
 }
 /* 見学：出品しなくても、会場で順位の予想だけできる（開催ごとに1回） */
 function showWatchOk() { const t = fToday(); return F.show.months.includes(mon(t)) && Number(t.slice(8, 10)) <= F.show.lastDay && f.showWatch !== showKey(); }
+/* ---------- お知らせの履歴（30日分・最大150件） ---------- */
+function newsAdd(list) { f.news = f.news || []; const d = today(); list.forEach(m => f.news.unshift({ d, m })); f.news = f.news.filter(x => SH.daysBetween(x.d, d) <= 30).slice(0, 150); }
+function viewNews() {
+  const ns = f.news || []; const days = [...new Set(ns.map(x => x.d))];
+  V().innerHTML = back() + `<h2>📬 過去のお知らせ</h2><p class="small muted">この30日分のお知らせと、お世話のあとの出来事です。</p>
+  ${days.length ? days.map(d => `<h3>${d}</h3><div class="card ncard">${ns.filter(x => x.d === d).map(x => `<div class="nrow">${esc(x.m)}</div>`).join('')}</div>`).join('') : '<div class="card muted">まだお知らせはありません。</div>'}`;
+}
+/* ---------- 画面案内（チュートリアル）：画面を暗くして、説明するところだけ明るくする ---------- */
+function tourSteps() {
+  const nQ = D.quiz && D.quiz.items ? D.quiz.items.length : 0;
+  if (KIDS) return [
+    [null, 'ようこそ「とちぎの牧場づくり」へ！', '子牛を育てて、じぶんの牧場を大きくしていくゲームです。これから、画面の見かたを順番に説明します。'],
+    ['.scene', 'あなたの牧場', 'まん中にいるのが、あなたの牛です。毎日お世話をすると、子牛 → 育成牛 → お母さん牛へと育っていきます。タップすると、牛のくわしい様子が見られます。'],
+    ['a[href="#farm/care"].big-btn, .tabs a[data-tab="care"]', '毎日のお世話', '1日1回、見回り・ごはん・そうじをします。お世話を何日も休むと、牛の元気がなくなってしまいます。'],
+    ['a.tile[href="#farm/games"]', 'ゲームでポイントをかせぐ', 'ミニゲームの点数が、牧場のポイント（LP）になります。ポイントで、えさや設備を買います。1日にもらえるポイントには上限があります。'],
+    ['a.tile[href="#farm/roulette"]', '1日1回のルーレット', 'お世話に役立つものが当たります。つづけて来ると、少しいいものが入ります。'],
+    ['a.tile[href="#farm/shop"]', '設備', '牛舎を大きくしたり、機械を入れたりして、牧場を育てます。'],
+    ['a.tile[href="#farm/maint"]', '保守・修理', '機械は使うと傷みます。ときどき点検しないと、こわれて使えなくなります。'],
+    ['a.tile[href="#farm/show"]', '共進会', '牛のコンテストです。牛をきれいに仕上げて出品したり、ほかの牧場の牛を見て順位を予想したりします。'],
+    ['a.tile[href="#farm/swap/p"]', 'ともだちの牧場', '牧場IDを教え合うと、ともだちの牧場と提携して、牛を預けたり預かったりできます。'],
+    ['a.tile[href="#farm/set"]', '設定', '牧場の名前をつけたり、おやすみ届を出したりします。この案内も、設定からもう一度見られます。'],
+    [null, 'さあ、はじめましょう', 'まずは牧場に名前をつけて、今日のお世話をしてみましょう。上の「はじめての1日」が道案内をします。']];
+  return [
+    [null, 'このアプリについて', '普及指導の現場で農家から聞かれることを、すぐ調べ、覚えるための道具です。農場のゲームは飾りではなく、学んだ量と毎日の管理が、牛の育ちと経営に表れるしくみです。画面の見かたを順に説明します。'],
+    ['#qq', '聞かれたことを調べる', '現場で聞かれた言葉をそのまま入れると、答えと根拠（出典・数値）のカードが出ます。下の「きかれた」からも、分野別に探せます。'],
+    ['.tabs a[data-tab="ask"]', 'きかれた', '農家からよく聞かれる質問と答えを、分野ごとにまとめています。雑草・施肥・品種・収穫・栄養・支援制度のほか、畜産の法令（家畜排せつ物法・水質汚濁防止法・悪臭防止法・肥料法など）も入っています。答えられなかった質問は「持ち帰り」に残せます。'],
+    ['.tabs a[data-tab="sub"]', '交付金', '水田活用の交付金などを、条件を入れて確認できます。'],
+    ['.tabs a[data-tab="lib"]', '資料', '県の指針や国の資料など、根拠になる資料をまとめています。'],
+    ['a.tile[href="#learn"]', 'クイズ（学習の中心）', `全${nQ.toLocaleString()}問。県の指針・統計、国の資料、法令の条文から作った問題です。1回5問ほどで、まちがえた問題は日をあけてくり返し出ます（正解が続くと間隔がのびます）。各問題に解説と出典があり、カードで根拠を確かめられます。正解すると学習ポイント（LP）が入り、その月の正解数が、設備の収入と乳代に効きます。学ばないと経営が回らないしくみです。`],
+    ['a.tile[href="#learn/k"]', '牛群検定（成績表を読む道場）', '牛群検定成績表の読み方を、10段階で身につけます。体細胞数、乳成分、繁殖成績、検定日乳量などを、実際の成績表の形で読み取ります。別の日に2回合格すると「習得」になり、農場にも効果が出ます（乳房炎に早く気づく、受胎率が上がる、えさのむだが減るなど）。'],
+    ['a.tile[href="#farm/consult"]', '農家からの相談', '1日1件、農家から相談が届きます。「きかれた」のカードから出題され、正しく答えると信頼度が上がります。答えられなかった相談は、持ち帰りに入ります。'],
+    ['.scene', 'あなたの牧場', 'まん中が主役の牛です。子牛から育てて、分娩・搾乳へ進みます。育ち方は、毎日のお世話と学習の量で決まります。'],
+    ['a[href="#farm/care"].big-btn, .card.small', '毎日のお世話', '1日1回、見回り・給餌・搾乳・清掃をします。選んだ時点では正誤は出ません。結果は、牛の体調や乳量、集乳車の評価に表れます。'],
+    ['a.tile[href="#farm/shop"]', '設備', '頭数に合わせて、牛舎や機械を整えます。何が必要かは案内しません。足りないと、あとで問題が起きます。'],
+    ['a.tile[href="#farm/maint"]', '保守・修理', '機械や設備は、点検しないと故障し、寿命が縮みます。業者の料金と待ち日数は、時期で変わります。'],
+    ['a.tile[href="#farm/show"]', '共進会', '年4回。出品前の世話を自分で組み立てて出品するほか、ほかの牧場の牛を前後左右から見て、順位を予想する練習ができます。'],
+    ['a.tile[href="#farm/swap/p"]', '提携・預託', '牧場IDで、ほかの人の牧場と提携できます。牛を預けたり、ゆずったりできます。'],
+    ['a.tile[href="#farm/set"]', '設定', '牧場名、おやすみ届（出張や休暇のとき）、記録の引っ越しはここです。この案内も、設定からもう一度見られます。'],
+    [null, 'はじめましょう', 'まずは牧場名の登録と、今日のお世話から。上の「はじめての1日」が順に案内します。']];
+}
+let tourSt = null;
+function tourStart() {
+  if (tourSt) tourEnd(); const steps = tourSteps().filter(x => !x[0] || document.querySelector(x[0]));
+  const ov = document.createElement('div'); ov.className = 'tourov';
+  ov.innerHTML = '<div class="tourhole"></div><div class="tourfinger">👆</div><div class="tourbox"><b class="tt"></b><p class="tx"></p><div class="row"><button class="btn" data-t="skip">スキップ</button><span class="tn"></span><button class="btn" data-t="back">もどる</button><button class="btn pri" data-t="next">次へ</button></div></div>';
+  document.body.appendChild(ov); tourSt = { ov, steps, i: 0 };
+  ov.querySelector('[data-t="skip"]').onclick = tourEnd;
+  ov.querySelector('[data-t="back"]').onclick = () => { if (tourSt.i > 0) { tourSt.i--; tourShow(); } };
+  ov.querySelector('[data-t="next"]').onclick = () => { if (tourSt.i >= steps.length - 1) tourEnd(); else { tourSt.i++; tourShow(); } };
+  ov.querySelector('.tourhole').onclick = () => ov.querySelector('[data-t="next"]').click();
+  window.addEventListener('hashchange', tourEnd, { once: true });
+  tourShow();
+}
+function tourEnd() { if (!tourSt) return; tourSt.ov.remove(); tourSt = null; if (f && !f.tour) { f.tour = today(); A.save(); } }
+function tourShow() {
+  const T = tourSt; if (!T) return; const [sel, title, text] = T.steps[T.i]; const ov = T.ov;
+  const hole = ov.querySelector('.tourhole'), fg = ov.querySelector('.tourfinger'), box = ov.querySelector('.tourbox');
+  ov.querySelector('.tt').textContent = title; ov.querySelector('.tx').textContent = text; ov.querySelector('.tn').textContent = `${T.i + 1}/${T.steps.length}`;
+  ov.querySelector('[data-t="back"]').style.visibility = T.i ? '' : 'hidden'; ov.querySelector('[data-t="next"]').textContent = T.i >= T.steps.length - 1 ? 'はじめる' : '次へ';
+  const el = sel && document.querySelector(sel);
+  if (!el) { hole.style.cssText = 'left:50%;top:40%;width:0;height:0'; fg.style.display = 'none'; box.style.top = '50%'; box.style.bottom = ''; box.style.transform = 'translateY(-50%)'; return; }
+  const fixed = !!el.closest('.tabs, .top'); if (!fixed) el.scrollIntoView({ block: 'center' });
+  const place = () => { if (tourSt !== T) return; const r = el.getBoundingClientRect(); const p = 6; const vh = window.innerHeight;
+    hole.style.cssText = `left:${r.left - p}px;top:${r.top - p}px;width:${r.width + p * 2}px;height:${r.height + p * 2}px`;
+    fg.style.display = ''; const below = r.top + r.height / 2 < vh * 0.5;
+    fg.style.left = (r.left + r.width / 2 - 18) + 'px'; fg.style.top = (below ? r.bottom + 2 : r.top - 44) + 'px'; fg.textContent = below ? '👆' : '👇';
+    box.style.transform = ''; if (below) { box.style.top = Math.min(vh - 230, r.bottom + 50) + 'px'; box.style.bottom = ''; } else { box.style.top = ''; box.style.bottom = (vh - r.top + 52) + 'px'; } };
+  setTimeout(place, fixed ? 0 : 60);
+}
 /* はじめての1日：操作の案内（何が正しいかは言わない）。3日目までに終えなければ自動で消える */
 function tutSteps() {
   const t = f.tut || {};
@@ -2581,6 +2654,7 @@ function viewSet() {
   const r = onRest(); const t = today();
   V().innerHTML = back() + `<h2>⚙️ 設定</h2>
   ${tutOn() ? `<div class="card small tutcard"><b>🔰 牧場の名前とID</b><br>牧場名を入れると、提携した相手や記念カードに表示されます（あとから変えられます）。その下の<b>牧場ID</b>は、ほかの牧場との提携やプレゼントの受け取りで使う、あなたの牧場の番号です。</div>` : ''}
+  <div class="card"><b>🔰 画面の案内</b><p class="small">はじめに出た画面の案内を、もう一度見られます。</p><div class="row"><button class="btn" id="tourBtn">チュートリアルを見る</button><a class="btn" href="#farm/news">📬 過去のお知らせ</a></div></div>
   <div class="card"><label class="small">牧場名（任意・本名や所属は入れない）</label><input type="text" id="fn" value="${esc(f.name)}" maxlength="20" placeholder="例：なかよし牧場"></div>
   ${giftBox()}
   <a class="btn block" href="#farm/gift" style="margin-bottom:10px">🎁 プレゼント・研修会コードを読み込む</a>
@@ -2592,6 +2666,7 @@ function viewSet() {
   <a class="btn block" href="#farm/move">📲 記録の引き継ぎ（PC⇔スマホ）</a>
   <a class="btn block" href="#farm/rec" style="margin-top:8px">学習記録・集計コード</a>`;
   bindGiftBox();
+  $('tourBtn').onclick = () => { f.tourAgain = 1; location.hash = '#farm'; };
   $('fn').onchange = e => { const v = e.target.value.trim().slice(0, 20); if (!nameOk(v)) { e.target.value = f.name || ''; return; } f.name = v; A.save(); syncProfile(); };
   $('sd').onchange = e => { f.show = e.target.checked; A.save(); };
   const rs = $('rs'); if (rs) rs.onclick = () => { const to = $('rt').value; if (!to || to < t) return; f.rests.push({ from: t, to }); A.save(); A.toast('おやすみ届を出しました'); keep(viewSet); };

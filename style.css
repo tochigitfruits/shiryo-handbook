@@ -358,3 +358,12 @@ span.jp{display:flex}
 .showtop .st-in b{font-size:22px;line-height:1.2}.showtop .st-in span{font-size:13px}
 .tutcard{border:2px solid var(--amber,#d9a300);background:var(--amber2,#fffaf0)}
 .tutrow{display:block;padding:7px 4px;text-decoration:none;color:inherit;border-top:1px dashed var(--line,#ddd);font-size:14px}.tutrow.ok{color:var(--sub,#888)}.tutrow.next{font-weight:700}
+/* 画面案内 */
+.tourov{position:fixed;inset:0;z-index:9990}
+.tourhole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.72);outline:3px solid #ffd95a;transition:all .25s ease;cursor:pointer}
+.tourfinger{position:fixed;font-size:34px;line-height:1;z-index:9992;pointer-events:none;animation:tfing .9s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+@keyframes tfing{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.tourbox{position:fixed;left:12px;right:12px;max-width:460px;margin:0 auto;background:var(--card,#fff);color:var(--ink,#222);border-radius:14px;padding:14px;z-index:9993;box-shadow:0 8px 30px rgba(0,0,0,.4);max-height:46vh;overflow:auto}
+.tourbox .tt{font-size:17px}.tourbox .tx{margin:6px 0 10px;font-size:14px;line-height:1.65}
+.tourbox .row{align-items:center;flex-wrap:nowrap;gap:6px}.tourbox .row .btn{padding:8px 10px;font-size:13px}.tourbox .tn{flex:1;text-align:center;font-size:12px;color:var(--sub,#888)}
+@media (prefers-reduced-motion:reduce){.tourfinger{animation:none}.tourhole{transition:none}}
