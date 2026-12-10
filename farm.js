@@ -2692,26 +2692,28 @@ function pasYear(fy) {   // 年度が替わるとき：利用の少ない牧場�
 function viewPasture() {
   if (KIDS || !F.pasture) return viewHome();
   const P = F.pasture; const s = pasState(); const t = fToday(); const m = mon(t);
-  const inSeason = m >= P.open[0] && m <= P.open[1];
-  const untilF = `${t.slice(0, 4)}-${String(P.endMonth).padStart(2, '0')}-31`;
-  const careLeft = Math.max(1, Math.ceil((new Date(untilF) - new Date(t)) / 864e5 / F.time.farmDays));
   const cand = f.herd.filter(c => c.parity === 0 && c.age >= P.minAge && !lactating(c));
   const mine = (f.away || []).filter(a => a.pub);
   const st = viewPasture.st = viewPasture.st || { p: '', cows: {} };
   const pick = P.list.find(p => p.id === st.p && !s.closed[p.id]);
+  const yr = !!(pick && pick.allYear);
+  const inSeason = yr || (m >= P.open[0] && m <= P.open[1]);
+  const untilF = yr ? SH.addDays(t, P.yearDays || 180) : `${t.slice(0, 4)}-${String(P.endMonth).padStart(2, '0')}-31`;
+  const endL = yr ? '約半年後' : `${P.endMonth}月の終わり`;
+  const careLeft = Math.max(1, Math.ceil((new Date(untilF) - new Date(t)) / 864e5 / F.time.farmDays));
   const ids = Object.keys(st.cows).filter(id => st.cows[id] && cand.some(c => c.id === id));
   const cost = pick ? Math.round(ids.length * (careLeft * P.fee + P.check) + (ids.length ? pick.trans : 0)) : 0;
   V().innerHTML = back() + `<h2>🏞️ 公共牧場に預ける</h2>
-  <div class="card small">県内の公共牧場に、育成牛（まだお産をしていない牛）を夏のあいだ預けられます。預けている間は<b>牛舎の枠が空き</b>、えさ代と世話がかかりません。${P.endMonth}月の終わりに帰ってきます。<br><span class="muted">${esc(calLabel())}・入牧できるのは${P.open[0]}〜${P.open[1]}月</span></div>
+  <div class="card small">県内の公共牧場に、育成牛（まだお産をしていない牛）を夏のあいだ預けられます。預けている間は<b>牛舎の枠が空き</b>、えさ代と世話がかかりません。夏の放牧は${P.open[0]}〜${P.open[1]}月に入牧して${P.endMonth}月の終わりに帰ります。<b>通年</b>の牧場は、いつでも預けられます（約半年）。<br><span class="muted">${esc(calLabel())}</span></div>
   ${mine.length ? `<div class="card"><b>預けている牛</b>${mine.map(a => `<div class="row" style="align-items:center;margin-top:6px"><span style="flex:1" class="small">${esc(a.cow.name || '牛')}（${esc(a.to)}）</span><button class="btn" data-back="${a.cow.id}">早めに連れて帰る</button></div>`).join('')}<p class="muted small">早めに連れて帰っても、預託料は戻りません。</p></div>` : ''}
   <h3>牧場を選ぶ</h3>
   ${P.list.map(p => { const cl = s.closed[p.id]; const u = s.use[p.id];
     return `<label class="card row" style="align-items:center;flex-wrap:nowrap;${cl ? 'opacity:.5' : ''}"><input type="radio" name="pp" value="${p.id}" ${st.p === p.id && !cl ? 'checked' : ''} ${cl ? 'disabled' : ''}>
     <div style="flex:1"><b>${esc(p.name)}</b> <span class="small muted">${esc(p.city)}${p.op ? '・' + esc(p.op) : ''}</span>
-    <div class="small">${cl ? '<b style="color:var(--red)">休止中</b>（預託頭数の減少のため・ゲーム内のできごと）' : `利用率 ${u}%（${u < P.closeUse ? '<b style="color:var(--red)">利用が少なく、休止のおそれ</b>' : u >= 85 ? '混んでいます' : '空きあり'}）・運搬費 ${p.trans}LP`}</div>
+    <div class="small">${cl ? '<b style="color:var(--red)">休止中</b>（預託頭数の減少のため・ゲーム内のできごと）' : `利用率 ${u}%（${u < P.closeUse ? '<b style="color:var(--red)">利用が少なく、休止のおそれ</b>' : u >= 85 ? '混んでいます' : '空きあり'}）・運搬費 ${p.trans}LP${p.allYear ? '・<b>通年受け入れ</b>' : `・${P.open[0]}〜${P.open[1]}月に入牧`}`}</div>
     ${p.fact ? `<div class="small muted">${esc(p.fact)}</div>` : ''}</div></label>`; }).join('')}
   <h3>預ける牛を選ぶ</h3>
-  ${!inSeason ? `<div class="card small">今は入牧の時期ではありません（${P.open[0]}〜${P.open[1]}月に申し込めます）。冬は牧草が伸びないため、夏を中心に利用する牧場が多くなっています。</div>`
+  ${!inSeason ? `<div class="card small">${pick ? esc(pick.name) + 'は、' : ''}今は入牧の時期ではありません（${P.open[0]}〜${P.open[1]}月に申し込めます）。冬は牧草が伸びないため、夏を中心に利用する牧場が多くなっています。通年受け入れの牧場なら、今でも預けられます。</div>`
     : !cand.length ? '<div class="card small">預けられる育成牛がいません（お産前の牛が対象です。主役の牛は預けられません）。</div>'
     : `<div class="card">${cand.map(c => `<label class="row small" style="align-items:center;margin:4px 0"><input type="checkbox" data-pc="${c.id}" ${st.cows[c.id] ? 'checked' : ''}> ${esc(c.name || '牛')}（${STN[herdStage(c)]}${c.preg > 0 ? '・妊娠中' : ''}）</label>`).join('')}
       <p class="small">${pick ? `${esc(pick.name)}に${ids.length}頭：<b>${cost}LP</b>（預託料 ${P.fee}LP×約${careLeft}日×頭数、衛生検査・ワクチン ${P.check}LP×頭数、運搬費 ${pick.trans}LP）` : '牧場を選んでください'}</p>
@@ -2729,7 +2731,7 @@ function viewPasture() {
   });
   const go = $('pgo'); if (go) go.onclick = async () => {
     if (s.use[pick.id] >= 85 && rnd() < 0.4) { A.toast(`${pick.name}は今年は満員で、受け入れてもらえませんでした。ほかの牧場を選んでください`); return; }
-    if (!await askOk(`${pick.name}に${ids.length}頭を預けます（${cost}LP）。${P.endMonth}月の終わりに帰ってきます。`)) return;
+    if (!await askOk(`${pick.name}に${ids.length}頭を預けます（${cost}LP）。${endL}に帰ってきます。`)) return;
     spendF(cost, '公共牧場の預託料');
     ids.forEach(id => { const c = f.herd.find(x => x.id === id); f.herd = f.herd.filter(x => x.id !== id); f.away.push({ cow: c, until: '9999-12-31', untilF, fromD: f.careDays, to: pick.name, pub: pick.id }); });
     s.last[pick.id] = fyOf(t); s.use[pick.id] = clamp(s.use[pick.id] + ids.length, 15, 95);
