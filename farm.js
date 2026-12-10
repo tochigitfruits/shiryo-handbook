@@ -1783,13 +1783,12 @@ function runShow(c, L) {
 /* 見学：出品しなくても、会場で順位の予想だけできる（開催ごとに1回） */
 function showWatchOk() { const t = fToday(); return F.show.months.includes(mon(t)) && Number(t.slice(8, 10)) <= F.show.lastDay && f.showWatch !== showKey(); }
 /* はじめての人向け：お世話3日目だけ、共進会を見学できる（未経産の部・ポイントなし） */
-function showTutOk() { return !f.tutShow && ((f.careDays === 2 && f.lastDay !== today()) || f.careDays >= 3); }   // 3日目から、見学するまで出し続ける
+function showTutOk() { return !f.tutDone && ((f.careDays === 2 && f.lastDay !== today()) || f.careDays >= 3); }   // 3日目から、見学するまで出し続ける
 function runWatch(L, tut) {
   const parity = tut ? 0 : rnd() < 0.6 ? 1 : 0; const n = L.n + 1; const farms = A.shuffle(SHOW_FARMS.slice());
   const all2 = Array.from({ length: n }, (_, i) => Object.assign(showRival(L.mu + gauss() * L.sd, parity, i), { farm: farms[i % farms.length] })).sort((a, b) => b.score - a.score);
   const idx = [...new Set([0, Math.floor((n - 1) / 4), Math.floor((n - 1) / 2), Math.floor((n - 1) * 3 / 4), n - 1])];
   const ents = A.shuffle(idx.map(i => all2[i])); ents.forEach((e, i) => { e.no = i + 1; });
-  if (tut) f.tutShow = today(); else f.showWatch = showKey();
   showRun = { tut: !!tut, watch: true, step: 'parade', L: L.label, cls: parity ? '経産の部' : '未経産の部', n, ents, truth: ents.slice().sort((a, b) => b.score - a.score).map(e => e.no), pick: [], sel: ents[0].no, view: 'L', res: null };
   A.save(); showStage(); window.scrollTo(0, 0);
 }
@@ -1857,6 +1856,7 @@ function showStage() {
     $('skip').onclick = () => { R.pick = []; R.step = 'result'; showStage(); };
     return;
   }
+  if (R.watch && !R.done) { if (R.tut) f.tutDone = today(); else f.showWatch = showKey(); A.save(); }   // 見学は、結果を見たところで「参加した」とする
   R.done = true; const r = R.res; const hits = R.pick.length ? R.truth.filter((no, i) => R.pick[i] === no).length : 0;
   const bonus = R.pick.length && !R.tut ? hits * 2 + (hits === R.ents.length ? 5 : 0) : 0;
   if (bonus && !R.paid) { earn(bonus, '審査の予想'); R.paid = true; A.save(); }
