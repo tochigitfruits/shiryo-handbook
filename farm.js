@@ -1250,13 +1250,17 @@ function viewConsult() {
   if (f.consult.d !== t) { f.consult = { d: t, id: cards[Math.floor(hash(t + f.uid) * cards.length)].id, ok: null, order: null }; A.save(); }
   const c = cards.find(x => x.id === f.consult.id) || cards[0];
   if (!f.consult.order) {
-    const others = A.shuffle(D.qa.cards.filter(x => x.cat === c.cat && x.id !== c.id)).slice(0, 2).map(x => x.answer);
+    // まちがいの選択肢は、同じ分野で質問が近いカードの答えから選ぶ（話がかみ合う選択肢にする）
+    const bg = t => { const o = new Set(); const u = t.replace(/[、。？?（）・\s]/g, ''); for (let i = 0; i < u.length - 1; i++) o.add(u.slice(i, i + 2)); return o; };
+    const qb = bg(c.q + (c.ask || []).join('')); const sim = x => { const b = bg(x.q + (x.ask || []).join('')); let n = 0; b.forEach(k => { if (qb.has(k)) n++; }); return n / Math.sqrt(b.size * qb.size || 1); };
+    const pool = D.qa.cards.filter(x => x.cat === c.cat && x.id !== c.id && x.answer !== c.answer).map(x => [sim(x), x]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(p => p[1]);
+    const others = A.shuffle(pool).slice(0, 2).map(x => x.answer);
     f.consult.order = A.shuffle([c.answer, ...others]); A.save();
   }
   const who = ['farmer-m', 'farmer-f', 'farmer-old'][Math.floor(hash(t) * 3)];
   const done = f.consult.ok !== null;
   V().innerHTML = back() + `<h2>📞 農家からの相談</h2>
-  <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center">${pic(who, '🧑‍🌾', 'spr md', '農家')}<p class="q" style="margin:0">「${esc(c.ask[0])}…？」</p></div>
+  <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center">${pic(who, '🧑‍🌾', 'spr md', '農家')}<p class="q" style="margin:0">「${['ちょっと教えてほしいんだけど。', '前から気になっていたことがあってね。', '近所でも話が出ていてね。', 'うちのことで相談なんだけど。', '今度のことで、聞いておきたくてね。'][Math.floor(hash(t + 'lead') * 5)]}${esc(c.q)}」</p></div>
   <p class="small muted">${esc(A.catLabel(c.cat))}・どう答える？（信頼度 ${f.trust}）</p>
   ${f.consult.order.map((o, i) => `<button class="btn opt ${done && o === c.answer ? 'ok' : ''} ${done && f.consult.pick === i && o !== c.answer ? 'ng' : ''}" data-i="${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
   ${done ? `<div class="say">${f.consult.ok ? `⭕ 「なるほど、助かったよ」信頼度が上がりました（+${F.lp.consult}LP）` : '△ 「うーん、ちょっと調べてまた教えて」'}</div><a class="btn block" href="#ask/c/${c.id}">カードで確認する</a>` : ''}</div>`;
