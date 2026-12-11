@@ -3099,7 +3099,7 @@
   "news-dry": {
    "no": "620",
    "ja": "ニュース 日照り",
-   "ready": false
+   "ready": true
   },
   "fam-game": {
    "no": "621",
@@ -3144,7 +3144,7 @@
   "fam-xmas": {
    "no": "629",
    "ja": "クリスマスプレゼント",
-   "ready": false
+   "ready": true
   },
   "fam-otoshidama": {
    "no": "630",
@@ -3164,7 +3164,7 @@
   "mood-1": {
    "no": "633",
    "ja": "やる気 とても低い",
-   "ready": false
+   "ready": true
   },
   "mood-2": {
    "no": "634",
