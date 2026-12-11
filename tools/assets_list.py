@@ -607,10 +607,58 @@ T = [("mc-plow", "リバーシブルプラウ", "a tractor-mounted reversible mo
      ("mc-compostturner", "堆肥切返し機（撹拌機）", "a compost turning machine in a long compost shed: a gantry running on side walls with a rotating drum of paddles lifting and turning a long pile of steaming dark compost, side view, no brand logos, no letters, no numbers, plain generic colors, mechanically correct and simple"),
      ("mc-bulkcooler", "バルククーラ", "a stainless steel bulk milk cooling tank: a horizontal oval tank on legs with a lid, an agitator motor on top, a temperature display box and an outlet valve, side view, no brand logos, no letters, no numbers, plain generic colors, mechanically correct and simple"),
      ("mc-pipeline", "パイプラインミルカ", "a pipeline milking system in a tie-stall barn: a stainless steel milk pipe running above the stalls, a milking unit with four teat cups and a hose connected up to the pipe beside a cow, side view, no brand logos, no letters, no numbers, plain generic colors, mechanically correct and simple")]
-for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T):
+# U 追加（2026-12-11）ニュース・家族・やる気・トラブル・機械の大きさ
+U = [
+ ("news-tv", "ニュース（テレビを見る）", "a Japanese dairy farmer in work clothes sitting at a kitchen table, watching an old small television with a serious face, the TV screen shows only a simple globe shape"),
+ ("news-ship", "ニュース 輸入飼料の高騰", "a large cargo ship loaded with piles of yellow grain, with a small dark rain cloud and a cracked dry patch of land beside it"),
+ ("news-yen", "ニュース 円安", "a small piggy bank with a worried face and a few coins rolling away from it"),
+ ("news-oil", "ニュース 燃油の値上がり", "a red fuel drum and a fuel can next to a small farm tractor, a thin upward arrow drawn as a plain curved line above them"),
+ ("news-parts", "ニュース 部品が入らない", "an almost empty metal parts shelf in a farm machinery workshop with only one small gear and one cardboard box left, a wrench lying in front"),
+ ("news-warm", "ニュース 暖冬と寒暖差", "a winter field with only thin patches of melting snow under a warm sun, and a farmer wrapped in a scarf sneezing"),
+ ("news-rain", "ニュース 長雨", "a small dairy barn in steady long rain with puddles in front and gray clouds above"),
+ ("news-dry", "ニュース 日照り", "a cracked dry pasture with wilting yellow grass under a strong hot sun"),
+ ("fam-game", "子どもが新しいゲームをほしがる", "a Japanese elementary school child pleading with clasped hands, holding a plain generic handheld game console with no logo"),
+ ("fam-bill", "スマホゲームの高額請求", "a shocked Japanese parent holding a smartphone and a long paper bill, sweat drops, a child hiding behind looking guilty"),
+ ("fam-reform", "家族がリフォームしたい", "a Japanese spouse in casual clothes happily showing a house renovation catalog with kitchen pictures"),
+ ("fam-car", "家族が新車をほしがる", "a Japanese spouse pointing excitedly at a shiny new compact family car with a ribbon on the hood"),
+ ("tv-location", "ロケ地に選ばれる", "a small TV film crew with a shoulder camera, a boom microphone and a director with a script, filming in front of a farm barn"),
+ ("land-broker", "土地を譲ってほしい不動産屋", "a suspiciously smiling real estate agent in a flashy suit and sunglasses holding out a thick contract document and a pen"),
+ ("fam-essay", "作文で表彰される", "a proud Japanese elementary school child holding a certificate with a red ribbon rosette, standing on a school stage"),
+ ("fam-winter-help", "冬休みの手伝い", "two Japanese children in winter coats and knit hats helping to carry a small hay bale and a milk bucket"),
+ ("fam-xmas", "クリスマスプレゼント", "a small Christmas tree in a Japanese farmhouse living room with three wrapped present boxes under it"),
+ ("fam-otoshidama", "お年玉", "three small New Year gift envelopes in red and white with a simple knot design, next to a pine branch decoration"),
+ ("calf-kid-love", "子牛をかわいがる子ども", "a Japanese child hugging a small Holstein calf with a happy face, a little name tag ribbon on the calf"),
+ ("calf-kid-cry", "子牛との別れで泣く子ども", "a Japanese child crying and waving goodbye toward a small livestock truck that carries a calf away"),
+ ("mood-1", "やる気 とても低い", "a round face badge of a Japanese farmer in a cap with a very tired gloomy face and a small dark rain cloud over the head"),
+ ("mood-2", "やる気 低い", "a round face badge of a Japanese farmer in a cap with a slightly tired face and a sigh puff"),
+ ("mood-3", "やる気 ふつう", "a round face badge of a Japanese farmer in a cap with a calm neutral face"),
+ ("mood-4", "やる気 高い", "a round face badge of a Japanese farmer in a cap with a cheerful smiling face"),
+ ("mood-5", "やる気 とても高い", "a round face badge of a Japanese farmer in a cap with a big excited smile and small sparkles around"),
+ ("onsen", "近所の温泉", "a Japanese farmer relaxing in an outdoor hot spring bath with a small towel on the head, steam rising, rocks around"),
+ ("trip", "旅行で気分転換", "a happy Japanese farmer couple with a suitcase and a camera standing in front of a simple sightseeing scenery of mountains"),
+ ("izakaya", "飲み会", "a low table at a Japanese izakaya party with beer mugs raised in a toast, small plates of edamame and yakitori"),
+ ("hangover", "飲み会のあと体調をくずす", "a Japanese farmer lying in a futon with a fever, an ice pack on the forehead and a glass of water nearby"),
+ ("council", "地元の議員と親しくなる", "a smiling local council member in a dark suit with a lapel pin shaking hands with a Japanese farmer at a community party"),
+ ("gov-penalty", "口利きが発覚し行政処分", "a stern government official handing an official notice letter to a worried Japanese farmer at a desk"),
+ ("rain-gloomy", "雨続きで気分が落ちる", "a gloomy Japanese farmer standing under an umbrella in steady rain with drooping shoulders"),
+ ("quiz-streak", "連続正解でやる気アップ", "a cheerful Japanese farmer raising a fist with a small golden star badge on the chest"),
+ ("tr-breakdown", "トラブル 機械の故障", "a small farm tractor stopped in a field with gray smoke coming out of the engine hood and a wrench on the ground"),
+ ("tr-scam-call", "トラブル あやしい電話", "a Japanese farmer listening to a phone with a doubtful face, a question mark shape above the head"),
+ ("tr-fuel-theft", "トラブル 燃料の盗難", "an outdoor farm fuel tank with its cap left open, an empty fuel can tipped over, and footprints leading away"),
+ ("mc-tractor-s", "小型トラクタ（20〜30馬力）", "a small compact farm tractor around 25 horsepower with no cab, an open seat with a roll bar, small wheels, side view"),
+ ("mc-tractor-m", "中型トラクタ（50〜70馬力）", "a medium farm tractor around 60 horsepower with a closed cab and front loader arms not attached, side view"),
+ ("mc-tractor-l", "大型トラクタ（100馬力以上）", "a large farm tractor over 100 horsepower with a big cab, large dual rear wheels and big front wheels, side view"),
+ ("mc-frontloader", "フロントローダ付きトラクタ", "a medium farm tractor with a front loader: two loader arms and a bucket at the front, lifting a little compost, side view"),
+ ("mc-rollbaler-s", "小型ロールベーラ（直径50cm級）", "a small compact roll baler that makes small round bales about half a meter wide, attached to the rear three-point hitch of a small open tractor with no cab, a small finished bale on the ground beside it, side view"),
+ ("mc-bucket-milker", "バケットミルカ", "a bucket milking unit: a stainless steel milk bucket with a lid, a pulsator on the lid, a milk claw with four teat cups and rubber hoses, standing on a barn floor"),
+ ("mc-mixer-s", "定置式の小型TMRミキサー", "a small stationary TMR mixer: a box-shaped tub on short legs with an electric motor and a horizontal paddle inside, a short chute at the side, standing in a barn"),
+ ("mc-mixer-sp", "自走式TMRミキサー", "a large self-propelled TMR mixer feeder truck with a driver cab, a big mixing tub on the back, a front cutter for silage and a side discharge conveyor, side view"),
+]
+
+for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U):
     for k, ja, en in grp:
         add(k, ja, en)
 
 GROUPS = [("A 主役の牛の状態", 20), ("B 手当て・死亡・人物", len(B)), ("C 毎日のお世話", len(C)), ("D 体型・状態の違い", len(D)),
           ("E しぐさ", len(E)), ("F 群・品種・繁殖", len(F)), ("G 共進会", len(G)), ("H 施設", len(H)), ("I 圃場・飼料", len(I)),
-          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T))]
+          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U))]
