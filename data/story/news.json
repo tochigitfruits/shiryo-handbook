@@ -3062,7 +3062,7 @@
     5
    ],
    "needLv": 2,
-   "img": "news-tv",
+   "img": "st-frost",
    "title": "春の遅霜に注意",
    "text": "春になって暖かくなったあとに、霜が降りる恐れがあります。",
    "lead": [
@@ -3139,7 +3139,7 @@
     4
    ],
    "needLv": 2,
-   "img": "news-tv",
+   "img": "st-pollen",
    "title": "花粉が多い年になりそう",
    "text": "今年は花粉が多く飛ぶと予想されています。",
    "lead": [
@@ -3379,7 +3379,7 @@
    "cat": "disaster",
    "w": 1,
    "needLv": 3,
-   "img": "news-tv",
+   "img": "st-volcano",
    "title": "近くの火山で噴火、降灰の恐れ",
    "text": "近くの火山が噴火し、風下に灰が降る恐れがあります。",
    "lead": [
@@ -3528,7 +3528,7 @@
    "cat": "disaster",
    "w": 2,
    "needLv": 2,
-   "img": "news-tv",
+   "img": "st-barn-fire",
    "title": "牛舎の火災が相次ぐ",
    "text": "牛舎の配線から出火する火災が、各地で相次いでいます。",
    "lead": [
@@ -3610,7 +3610,7 @@
     11
    ],
    "needLv": 2,
-   "img": "news-tv",
+   "img": "st-bear",
    "title": "クマの出没情報",
    "text": "近くの山で、クマの出没が相次いでいます。",
    "lead": [
@@ -3700,7 +3700,7 @@
    "cat": "local",
    "w": 2,
    "needLv": 3,
-   "img": "news-tv",
+   "img": "st-road",
    "title": "近くにバイパス道路の計画",
    "text": "近くを通るバイパス道路の計画が発表されました。圃場の一部が予定地にかかります。",
    "lead": [
@@ -4041,7 +4041,7 @@
    "cat": "disaster",
    "w": 2,
    "needLv": 2,
-   "img": "news-tv",
+   "img": "st-water-cut",
    "title": "水道管の工事で断水",
    "text": "水道管の工事のため、数日のあいだ断水になります。",
    "lead": [
@@ -4190,7 +4190,7 @@
    "cat": "local",
    "w": 2,
    "needLv": 4,
-   "img": "news-tv",
+   "img": "st-megafarm",
    "title": "近くに大規模な牧場ができる",
    "text": "近くに、外部の資本による大規模な牧場ができることになりました。",
    "lead": [
@@ -4452,7 +4452,7 @@
    "cat": "tech",
    "w": 2,
    "needLv": 2,
-   "img": "news-tv",
+   "img": "st-milk-tv",
    "title": "健康番組で牛乳が紹介される",
    "text": "テレビの健康番組で、牛乳が紹介されることになりました。",
    "lead": [

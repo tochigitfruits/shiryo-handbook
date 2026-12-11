@@ -3154,7 +3154,7 @@
   "calf-kid-love": {
    "no": "631",
    "ja": "子牛をかわいがる子ども",
-   "ready": false
+   "ready": true
   },
   "calf-kid-cry": {
    "no": "632",
@@ -3174,111 +3174,241 @@
   "mood-3": {
    "no": "635",
    "ja": "やる気 ふつう",
-   "ready": false
+   "ready": true
   },
   "mood-4": {
    "no": "636",
    "ja": "やる気 高い",
-   "ready": false
+   "ready": true
   },
   "mood-5": {
    "no": "637",
    "ja": "やる気 とても高い",
-   "ready": false
+   "ready": true
   },
   "onsen": {
    "no": "638",
    "ja": "近所の温泉",
-   "ready": false
+   "ready": true
   },
   "trip": {
    "no": "639",
    "ja": "旅行で気分転換",
-   "ready": false
+   "ready": true
   },
   "izakaya": {
    "no": "640",
    "ja": "飲み会",
-   "ready": false
+   "ready": true
   },
   "hangover": {
    "no": "641",
    "ja": "飲み会のあと体調をくずす",
-   "ready": false
+   "ready": true
   },
   "council": {
    "no": "642",
    "ja": "地元の議員と親しくなる",
-   "ready": false
+   "ready": true
   },
   "gov-penalty": {
    "no": "643",
    "ja": "口利きが発覚し行政処分",
-   "ready": false
+   "ready": true
   },
   "rain-gloomy": {
    "no": "644",
    "ja": "雨続きで気分が落ちる",
-   "ready": false
+   "ready": true
   },
   "quiz-streak": {
    "no": "645",
    "ja": "連続正解でやる気アップ",
-   "ready": false
+   "ready": true
   },
   "tr-breakdown": {
    "no": "646",
    "ja": "トラブル 機械の故障",
-   "ready": false
+   "ready": true
   },
   "tr-scam-call": {
    "no": "647",
    "ja": "トラブル あやしい電話",
-   "ready": false
+   "ready": true
   },
   "tr-fuel-theft": {
    "no": "648",
    "ja": "トラブル 燃料の盗難",
-   "ready": false
+   "ready": true
   },
   "mc-tractor-s": {
    "no": "649",
    "ja": "小型トラクタ（20〜30馬力）",
-   "ready": false
+   "ready": true
   },
   "mc-tractor-m": {
    "no": "650",
    "ja": "中型トラクタ（50〜70馬力）",
-   "ready": false
+   "ready": true
   },
   "mc-tractor-l": {
    "no": "651",
    "ja": "大型トラクタ（100馬力以上）",
-   "ready": false
+   "ready": true
   },
   "mc-frontloader": {
    "no": "652",
    "ja": "フロントローダ付きトラクタ",
-   "ready": false
+   "ready": true
   },
   "mc-rollbaler-s": {
    "no": "653",
    "ja": "小型ロールベーラ（直径50cm級）",
-   "ready": false
+   "ready": true
   },
   "mc-bucket-milker": {
    "no": "654",
    "ja": "バケットミルカ",
-   "ready": false
+   "ready": true
   },
   "mc-mixer-s": {
    "no": "655",
    "ja": "定置式の小型TMRミキサー",
-   "ready": false
+   "ready": true
   },
   "mc-mixer-sp": {
    "no": "656",
    "ja": "自走式TMRミキサー",
+   "ready": true
+  },
+  "st-frost": {
+   "no": "657",
+   "ja": "ニュース 遅霜",
+   "ready": false
+  },
+  "st-pollen": {
+   "no": "658",
+   "ja": "ニュース 花粉",
+   "ready": false
+  },
+  "st-volcano": {
+   "no": "659",
+   "ja": "ニュース 噴火・降灰",
+   "ready": false
+  },
+  "st-barn-fire": {
+   "no": "660",
+   "ja": "牛舎の火災・小火",
+   "ready": false
+  },
+  "st-bear": {
+   "no": "661",
+   "ja": "ニュース クマの出没",
+   "ready": false
+  },
+  "st-road": {
+   "no": "662",
+   "ja": "道路の計画",
+   "ready": false
+  },
+  "st-water-cut": {
+   "no": "663",
+   "ja": "断水",
+   "ready": false
+  },
+  "st-megafarm": {
+   "no": "664",
+   "ja": "大規模牧場の進出",
+   "ready": false
+  },
+  "st-milk-tv": {
+   "no": "665",
+   "ja": "テレビで牛乳が紹介される",
+   "ready": false
+  },
+  "st-study": {
+   "no": "666",
+   "ja": "塾・習い事",
+   "ready": false
+  },
+  "st-pets": {
+   "no": "667",
+   "ja": "犬や猫を飼いたい",
+   "ready": false
+  },
+  "st-letter": {
+   "no": "668",
+   "ja": "子どもからの手紙",
+   "ready": false
+  },
+  "st-couple-talk": {
+   "no": "669",
+   "ja": "夫婦の相談",
+   "ready": false
+  },
+  "st-dayoff": {
+   "no": "670",
+   "ja": "休みの日",
+   "ready": false
+  },
+  "st-funeral": {
+   "no": "671",
+   "ja": "法事・葬儀",
+   "ready": false
+  },
+  "st-super": {
+   "no": "672",
+   "ja": "大型スーパー",
+   "ready": false
+  },
+  "st-parking": {
+   "no": "673",
+   "ja": "違法駐車で圃場に入れない",
+   "ready": false
+  },
+  "st-meeting": {
+   "no": "674",
+   "ja": "地域の集まり",
+   "ready": false
+  },
+  "st-boundary": {
+   "no": "675",
+   "ja": "土地の境界",
+   "ready": false
+  },
+  "st-fire-corps": {
+   "no": "676",
+   "ja": "消防団",
+   "ready": false
+  },
+  "st-lend": {
+   "no": "677",
+   "ja": "近所の貸し借り",
+   "ready": false
+  },
+  "st-reunion": {
+   "no": "678",
+   "ja": "同窓会",
+   "ready": false
+  },
+  "st-invest": {
+   "no": "679",
+   "ja": "投資の勧誘",
+   "ready": false
+  },
+  "st-appliance": {
+   "no": "680",
+   "ja": "家電が壊れる・雨漏り",
+   "ready": false
+  },
+  "st-lottery": {
+   "no": "681",
+   "ja": "福引に当たる",
+   "ready": false
+  },
+  "st-hiyari": {
+   "no": "682",
+   "ja": "作業中のヒヤリ",
    "ready": false
   }
  }

@@ -625,11 +625,11 @@ U = [
  ("land-broker", "土地を譲ってほしい不動産屋", "a suspiciously smiling real estate agent in a flashy suit and sunglasses holding out a thick contract document and a pen"),
  ("fam-essay", "作文で表彰される", "a proud Japanese elementary school child holding a certificate with a red ribbon rosette, standing on a school stage"),
  ("fam-winter-help", "冬休みの手伝い", "two Japanese children in winter coats and knit hats helping to carry a small hay bale and a milk bucket"),
- ("fam-xmas", "クリスマスプレゼント", "a small Christmas tree in a Japanese farmhouse living room with three wrapped present boxes under it"),
+ ("fam-xmas", "クリスマスプレゼント", "a small plain green Christmas tree (an ordinary conifer shape, plain green with NO black patches or spots) with a yellow star on top and a few round red and yellow ornaments, three wrapped present boxes under it"),
  ("fam-otoshidama", "お年玉", "three small New Year gift envelopes in red and white with a simple knot design, next to a pine branch decoration"),
  ("calf-kid-love", "子牛をかわいがる子ども", "a Japanese child hugging a small Holstein calf with a happy face, a little name tag ribbon on the calf"),
  ("calf-kid-cry", "子牛との別れで泣く子ども", "a Japanese child crying and waving goodbye toward a small livestock truck that carries a calf away"),
- ("mood-1", "やる気 とても低い", "a round face badge of a Japanese farmer in a cap with a very tired gloomy face and a small dark rain cloud over the head"),
+ ("mood-1", "やる気 とても低い", "a round face badge of a Japanese farmer in a plain green cap with a very tired gloomy face, eyes half closed, and a small dark rain cloud over the head. Human face with plain skin: NO black patches on the face or clothes"),
  ("mood-2", "やる気 低い", "a round face badge of a Japanese farmer in a cap with a slightly tired face and a sigh puff"),
  ("mood-3", "やる気 ふつう", "a round face badge of a Japanese farmer in a cap with a calm neutral face"),
  ("mood-4", "やる気 高い", "a round face badge of a Japanese farmer in a cap with a cheerful smiling face"),
@@ -655,10 +655,40 @@ U = [
  ("mc-mixer-sp", "自走式TMRミキサー", "a large self-propelled TMR mixer feeder truck with a driver cab, a big mixing tub on the back, a front cutter for silage and a side discharge conveyor, side view"),
 ]
 
-for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U):
+# V 追加（2026-12-11）story の絵
+V = [
+ ("st-frost", "ニュース 遅霜", "young green corn seedlings in a field covered with white frost crystals under a cold early-morning sky with a pale sun"),
+ ("st-pollen", "ニュース 花粉", "a cedar tree branch releasing a yellow cloud of pollen, and a person wearing a white mask and glasses sneezing"),
+ ("st-volcano", "ニュース 噴火・降灰", "a distant volcano with a gray ash plume, and gray ash falling on a green pasture in the foreground"),
+ ("st-barn-fire", "牛舎の火災・小火", "a small cow barn with gray smoke and a small flame coming from an electrical switchboard on its wall, a red fire extinguisher standing nearby"),
+ ("st-bear", "ニュース クマの出没", "a black bear peeking out from bushes at the edge of a pasture, with a yellow triangular warning sign showing only a bear silhouette"),
+ ("st-road", "道路の計画", "road construction beside a pasture: orange traffic cones, a surveying tripod, and a new gray road stretching away"),
+ ("st-water-cut", "断水", "a water faucet with no water coming out and a single drop, next to blue plastic water tanks and buckets being filled in advance"),
+ ("st-megafarm", "大規模牧場の進出", "a very large modern dairy complex with many long barns in rows and big silos, seen from far away on a hill"),
+ ("st-milk-tv", "テレビで牛乳が紹介される", "an old small television showing a glass of milk and a milk bottle on its screen, with small sparkles"),
+ ("st-study", "塾・習い事", "a Japanese child studying at a desk with an open notebook, a pencil and a desk lamp, a school bag beside the chair"),
+ ("st-pets", "犬や猫を飼いたい", "a small shiba dog and a calico cat sitting side by side, looking up happily"),
+ ("st-letter", "子どもからの手紙", "a child's handwritten letter with a simple crayon drawing of a cow, lying next to an opened envelope (scribble lines only, no readable letters)"),
+ ("st-couple-talk", "夫婦の相談", "a Japanese married couple in plain casual clothes talking seriously at a kitchen table at night with two tea cups and a notebook, a lamp above"),
+ ("st-dayoff", "休みの日", "a Japanese farmer in plain casual clothes relaxing on a veranda with a cup of tea, work boots placed neatly beside"),
+ ("st-funeral", "法事・葬儀", "a Japanese couple in plain black formal mourning clothes standing quietly with white chrysanthemum flowers"),
+ ("st-super", "大型スーパー", "a large supermarket building with a wide parking lot full of small cars and a shopping cart, a blank sign with no letters"),
+ ("st-parking", "違法駐車で圃場に入れない", "two cars parked on a narrow farm road blocking the entrance to a field, and a small farm tractor waiting behind them unable to pass"),
+ ("st-meeting", "地域の集まり", "a small Japanese community meeting: several people in plain clothes sitting on folding chairs in a community hall, one person standing and speaking"),
+ ("st-boundary", "土地の境界", "a surveyor with a tripod instrument and a red-and-white pole measuring a land boundary between a field and a house garden, a small boundary stake in the ground"),
+ ("st-fire-corps", "消防団", "a Japanese volunteer firefighter in a plain navy happi coat and helmet holding a fire hose, a small red fire pump truck behind"),
+ ("st-lend", "近所の貸し借り", "two Japanese farmers in plain work clothes beside a small tractor, one handing a key to the other, both smiling"),
+ ("st-reunion", "同窓会", "a group of four middle-aged Japanese friends in plain casual clothes smiling together at a class reunion party with a flower vase on the table"),
+ ("st-invest", "投資の勧誘", "a slick salesman in a plain gray suit with a big grin showing a chart board with a line going steeply up (no numbers, no letters)"),
+ ("st-appliance", "家電が壊れる・雨漏り", "a kitchen corner with an open refrigerator leaking a puddle of water, and a bucket catching drips falling from the ceiling"),
+ ("st-lottery", "福引に当たる", "a Japanese shopping-street lottery wheel (garapon) with a golden ball rolled out and a small hand bell ringing"),
+ ("st-hiyari", "作業中のヒヤリ", "a Japanese farmer in a plain green work jacket and helmet jumping back in surprise beside a farm tractor, sweat drops flying"),
+]
+
+for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V):
     for k, ja, en in grp:
         add(k, ja, en)
 
 GROUPS = [("A 主役の牛の状態", 20), ("B 手当て・死亡・人物", len(B)), ("C 毎日のお世話", len(C)), ("D 体型・状態の違い", len(D)),
           ("E しぐさ", len(E)), ("F 群・品種・繁殖", len(F)), ("G 共進会", len(G)), ("H 施設", len(H)), ("I 圃場・飼料", len(I)),
-          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U))]
+          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V))]
