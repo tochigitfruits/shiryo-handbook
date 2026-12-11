@@ -193,21 +193,23 @@ window.MACHINE_GAME = (() => {
       return `<button type="button" class="btn ${k === 'mix' ? 'pri' : ''} mch-mode" data-mode="${k}" ${ok ? '' : 'disabled'}><b>${m.name}</b><span>${m.desc}</span><span class="mch-best">${best(m.id)}</span></button>`;
     }).join('')}</div>
     <p class="small muted">${nPic ? `絵のある機械 ${nPic}種類は、絵の問題も出ます${nPic < 4 ? '（「名前→絵」は4種類そろってから）' : ''}。` : '機械の絵は準備中です。いまは文章の問題だけが出ます（絵がそろうと、絵の問題が自動で加わります）。'}</p></div>
-    <button type="button" class="btn block mch-zkBtn" id="mzk">📖 機械ずかん（${MD.items.length}種類を分類ごとに見る）</button>
+    <button type="button" class="btn block mch-zkBtn" id="mzk">📖 機械ずかん（${MD.items.length}種類を分類ごとに見る${(n => n ? `・牧場で持っている機械 ${n}種類` : '')(MD.items.filter(m => ownedSet().has(m.id)).length)}）</button>
     ${footer()}`);
     view().querySelectorAll('[data-mode]').forEach(b => b.onclick = () => start(b.dataset.mode));
     $('mzk').onclick = () => { st = { view: 'zukan' }; window.scrollTo(0, 0); render(); };
   }
   const footer = () => `<details class="mch-foot small"><summary>出典・このゲームについて</summary><p>使い方の注意は、国・県・公的機関の資料の記述を要約したものです（各問題の解説に出典を表示）。商品名・会社名は使っていません。実際の作業では、機械の取扱説明書と最新の資料を確認してください。「確認中」の印は、専門員の確認が済んでいない内容です。</p></details>`;
 
+  /* 牧場で持っている機械（農場の設備の mc。持っていない・牧場がないときは空） */
+  function ownedSet() { try { return new Set(A.owned ? A.owned() : []); } catch (e) { return new Set(); } }
   function zukan() {
-    const R = readySet(), C = core(MD, R);
+    const R = readySet(), C = core(MD, R), OWN = ownedSet();
     view().innerHTML = wrap(`<button type="button" class="btn mch-back" id="mzb">← もどる</button>
-    <h2>📖 機械ずかん</h2><p class="small muted">分類ごとに${MD.items.length}種類。タップで開きます。</p>
+    <h2>📖 機械ずかん</h2><p class="small muted">分類ごとに${MD.items.length}種類。タップで開きます。${OWN.size ? `<span class="badge b-ok">🏠 持っている</span>は、あなたの牧場にある機械（${MD.items.filter(m => OWN.has(m.id)).length}種類）。` : ''}</p>
     ${MD.cats.map(c => {
       const ms = MD.items.filter(m => m.cat === c.id);
       if (!ms.length) return '';
-      return `<h3 class="mch-cat">${c.icon} ${E(c.label)}（${ms.length}）</h3>${ms.map(m => `<details class="card mch-zk" data-id="${m.id}"><summary>${R.has(m.id) ? pic(m, 'mch-thumb') : `<span class="mch-thumb mch-noimg" aria-hidden="true">${c.icon}</span>`}<span>${nameLine(m)}</span></summary>
+      return `<h3 class="mch-cat">${c.icon} ${E(c.label)}（${ms.length}）</h3>${ms.map(m => `<details class="card mch-zk" data-id="${m.id}"><summary>${R.has(m.id) ? pic(m, 'mch-thumb') : `<span class="mch-thumb mch-noimg" aria-hidden="true">${c.icon}</span>`}<span>${nameLine(m)}${OWN.has(m.id) ? ' <span class="badge b-ok mch-own">🏠 持っている</span>' : ''}</span></summary>
         <p><b>はたらき</b>：${E(m.does)}</p>
         <p><b>作業の流れ</b>：${E(m.when)}</p>
         <p><b>見た目の目印</b></p><ul class="small mch-ul">${m.look.map(l => `<li>${E(l)}</li>`).join('')}</ul>

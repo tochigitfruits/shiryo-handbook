@@ -3294,7 +3294,7 @@
   "st-volcano": {
    "no": "659",
    "ja": "ニュース 噴火・降灰",
-   "ready": false
+   "ready": true
   },
   "st-barn-fire": {
    "no": "660",
@@ -3364,12 +3364,12 @@
   "st-parking": {
    "no": "673",
    "ja": "違法駐車で圃場に入れない",
-   "ready": false
+   "ready": true
   },
   "st-meeting": {
    "no": "674",
    "ja": "地域の集まり",
-   "ready": false
+   "ready": true
   },
   "st-boundary": {
    "no": "675",

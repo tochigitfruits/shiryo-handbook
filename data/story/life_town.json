@@ -2470,6 +2470,16 @@
         "lpLv": -3
        },
        "ifNotFlag": "serviced"
+      },
+      {
+       "p": 0.8,
+       "delay": 0,
+       "text": "中古で買った機械で、傷んだ部品があちこちに見つかり、修理が大がかりになりました。",
+       "eff": {
+        "lpLv": -10,
+        "mood": -3
+       },
+       "ifFlag": "used-machine"
       }
      ]
     },
@@ -2516,6 +2526,16 @@
         "mood": -5
        },
        "ifNotFlag": "serviced"
+      },
+      {
+       "p": 0.8,
+       "delay": 0,
+       "text": "中古の機械は前の持ち主の使い方が分からず、直したそばから別の所が壊れました。",
+       "eff": {
+        "lpLv": -12,
+        "mood": -4
+       },
+       "ifFlag": "used-machine"
       }
      ]
     },
@@ -2532,10 +2552,23 @@
         "mood": -1,
         "unflag": "serviced"
        }
+      },
+      {
+       "p": 1,
+       "delay": 0,
+       "text": "中古の機械は修理が続いていたので、新しい機械の見積もりを本気で考え始めました。",
+       "eff": {
+        "lpLv": -3,
+        "mood": -2
+       },
+       "ifFlag": "used-machine"
       }
      ]
     }
-   ]
+   ],
+   "wFlag": {
+    "used-machine": 2.5
+   }
   },
   {
    "id": "lt-lock-up",

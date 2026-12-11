@@ -98,7 +98,11 @@ function fill() {
   f.loans = f.loans || [];
   f.ev.child = f.ev.child || { path: null, joined: false };
   f.honors = f.honors || {};
-  f.items = f.items || {}; f.tools = f.tools || {}; f.mt = f.mt || {};
+  f.items = f.items || {}; f.tools = f.tools || {}; f.mt = f.mt || {}; f.used = f.used || {};
+  if (f.tierV == null) {   // 機械の段階を入れる前のセーブ：搾乳の設備がなければ、それまで使っていたバケットミルカを持っていることにする
+    f.tierV = 1;
+    if (f.careDays > 0 && !['bucket-milker', 'pipeline', 'parlor', 'robot', 'robot-gift'].some(k => f.fac[k] || (f.mt[k] && f.mt[k].down))) f.fac['bucket-milker'] = f.created || today();
+  }
   f.away = f.away || []; if (!KIDS && F.pasture && F.subsidy) { pasState(); subState(); } f.memos = f.memos || {}; f.outbox = f.outbox || [];
   if (f.partners && f.partners.length) {      // カード時代の提携牧場 → 初回同期でオンラインの申し込みに（メモは引き継ぐ）
     f.partners.forEach(p => { if (p.memo && !f.memos[p.id]) f.memos[p.id] = p.memo; });
@@ -244,11 +248,60 @@ function useItem(id) { if (!hasItem(id)) return false; f.items[id]--; return tru
 const allItems = () => (F.items || []).concat(window.STORY ? STORY.items() : []);
 function itemDef(id) { return allItems().find(x => x.id === id) || { label: id, emoji: '🎁' }; }
 /* 規模に見合った設備 */
+/* 規模の決まり。系統（line）のある決まりは、持っている一番上の段階の上限（fit[1]）か、何もないときの base を超えたら足りない。
+   返すのは決まりの写しで、label は「次に入れるとよい機械」、need はその ID */
 function scaleIssues() {
-  const n = all().length; const lact = all().filter(lactating).length;
-  return (F.scale || []).filter(r => (r.minHead ? n >= r.minHead : lact >= r.minLact) && !r.needAny.some(k => f.fac[k]));
+  const n = all().length;
+  return (F.scale || []).map(r => {
+    if (!r.line) return (r.minHead ? n >= r.minHead : measure('lact') >= r.minLact) && !r.needAny.some(k => f.fac[k]) ? r : null;
+    if ((r.okAny || []).some(k => f.fac[k])) return null;
+    const m = measure(r.by); const b = lineBest(r.line); const capN = b ? fitHi(b) : r.base;
+    if (m <= capN) return null;
+    const nx = lineItems(r.line).find(x => (fitHi(x) >= m) && !f.fac[x.id]) || lineItems(r.line).slice(-1)[0];
+    return Object.assign({}, r, { label: nx.label, need: nx.id, small: !!b });
+  }).filter(Boolean);
 }
 const scaleHas = kind => scaleIssues().some(r => r.kind === kind);
+/* ---------- 機械の段階（系統・相性・中古）：data/farm.json の tiers と shop の line / tier / by / fit / used / mc ---------- */
+const TI = () => F.tiers || { lines: {}, by: {}, taskLine: {} };
+function measure(by) { return by === 'fields' ? f.fields.length : by === 'lact' ? all().filter(lactating).length : all().length; }
+const fitHi = s => (s.fit && s.fit[1] != null ? s.fit[1] : Infinity);
+const lineItems = line => F.shop.filter(x => x.line === line && !x.gift).sort((a, b) => a.tier - b.tier);
+function lineBest(line) { return lineItems(line).filter(x => f.fac[x.id]).slice(-1)[0] || null; }   // 使える（故障中でない）一番上の段階
+function lineOwned(line) { return lineItems(line).some(x => f.fac[x.id]); }
+/* 相性：'ok' ちょうど良い / 'small' 小さすぎ / 'big' 大きすぎ（fit のない品目は null） */
+function fitOf(s) { if (!s.fit) return null; const m = measure(s.by); return m < s.fit[0] ? 'big' : m > fitHi(s) ? 'small' : 'ok'; }
+function measureLabel(by, n = measure(by)) { const b = TI().by[by]; return b ? (KIDS ? `${b[2]}${n}${b[3]}` : `${b[0]}${n}${b[1]}`) : String(n); }
+function upkeepOf(s) { return Math.max(1, Math.round(s.cost * (TI().upkeepRate || 0.015))); }
+/* 今使っている機械（系統の一番上の段階と、系統のない fit つきの品目） */
+function inUse() { return F.shop.filter(s => s.fit && f.fac[s.id] && (!s.line || lineBest(s.line) === s)); }
+function bigList() { return inUse().filter(s => fitOf(s) === 'big'); }
+function fitNote(s, st) {   // 設備画面の印のあとに添える短い説明
+  const ml = measureLabel(s.by);
+  return st === 'ok' ? `（${ml}）` : st === 'small' ? `${ml}。${KIDS ? 'しごとに時間がかかります' : '作業に時間がかかります'}` : `${ml}。${KIDS ? `毎月 ${upkeepOf(s)}LP かかります` : `毎月の維持費 ${upkeepOf(s)}LP`}`;
+}
+const fitRange = s => { const b = TI().by[s.by]; if (!s.fit || !b) return ''; const u = KIDS ? b[3] : b[1]; return `${KIDS ? b[2] : b[0]}${s.fit[0]}${s.fit[1] != null ? `〜${s.fit[1]}${u}` : `${u}以上`}`; };
+/* 前提（req は ID か ID の配列。配列はどれか1つ） */
+const reqList = s => (s.req ? (Array.isArray(s.req) ? s.req : [s.req]) : []);
+const reqHas = s => !s.req || reqList(s).some(k => f.fac[k]);
+const reqLabel = s => reqList(s).map(id => `「${(F.shop.find(x => x.id === id) || {}).label || id}」`).join(KIDS ? 'か' : 'か');
+/* 小さすぎる機械での作業：やる気が少し下がる（story があるときだけ。お世話1日に1回まで） */
+function slowMood() { if (!SY() || f.slowD === f.careDays) return; f.slowD = f.careDays; STORY.bump('slowMachine'); }
+/* 中古 */
+const isUsed = id => !!(f.used && f.used[id]);
+function usedOwned() { return Object.keys(f.used || {}).filter(id => f.fac[id] || (f.mt[id] && f.mt[id].down)); }
+function usedSync() {
+  f.used = f.used || {}; Object.keys(f.used).forEach(id => { if (!f.fac[id] && !(f.mt[id] && f.mt[id].down)) delete f.used[id]; });
+  const s = SY() && STORY.st(); if (!s) return;
+  if (usedOwned().length) s.flags['used-machine'] = s.flags['used-machine'] || f.careDays || 1; else delete s.flags['used-machine'];
+}
+function usedEventMult() { const T = TI(); return Math.min(T.usedEventMax || 3, 1 + (T.usedEvent || 0.75) * usedOwned().length); }
+const usedCost = s => Math.round(shopCost(s) * (TI().usedRate || 0.6));
+/* 機械ずかん（machine.js）の「持っている」印：持っている品目の mc */
+function ownedMachines() {
+  const ff = f || (A && A.S && A.S().farm); if (!ff || !ff.fac || !F) return [];
+  return [...new Set(F.shop.filter(s => s.mc && (ff.fac[s.id] || (ff.mt && ff.mt[s.id] && ff.mt[s.id].down))).flatMap(s => s.mc))];
+}
 function helperCost(days = 1) { return Math.round((F.helper.base + F.helper.perHead * all().length) * days); }
 function farmLv() { let lv = 1; F.levels.forEach((x, i) => { if (f.xp >= x) lv = i + 1; }); return lv; }
 function title() { const sc = f.careDays + totalCorrect() / 5; let t = F.titles[0][1]; F.titles.forEach(([n, l]) => { if (sc >= n) t = l; }); return t; }
@@ -262,8 +315,9 @@ function milkKg(c, feedScore, extra = {}) {
   const bcsF = c.bcs < 2.5 ? 0.9 : c.bcs > 4 ? 0.93 : 1;
   const hoofF = c.hoof < 40 ? 0.95 : 1;
   const q = 0.85 + 0.15 * (f.stock.roughQ || 0.5);
-  const scaleF = (scaleHas('milking') ? 0.95 : 1) * ((m === 7 || m === 8) && scaleHas('heat') ? 0.95 : 1);
-  return Math.max(0, scaleF * (f.fac.parlor ? 1.05 : 1) * peak * curve * (0.75 + 0.25 * feedScore) * q * bcsF * hoofF * heat * (f.ail ? (kl(4) ? 0.8 : 0.7) : 1) * (extra.milkOK === false ? 0.92 : 1));
+  const smk = scaleIssues().find(r => r.kind === 'milking');   // 搾乳の設備が足りない：無い −5%・小さすぎ −3%
+  const scaleF = (smk ? (smk.small ? 0.97 : 0.95) : 1) * ((m === 7 || m === 8) && scaleHas('heat') ? 0.95 : 1);
+  return Math.max(0, scaleF * (f.fac.parlor ? 1.05 : f.fac.pipeline ? 1.02 : 1) * peak * curve * (0.75 + 0.25 * feedScore) * q * bcsF * hoofF * heat * (f.ail ? (kl(4) ? 0.8 : 0.7) : 1) * (extra.milkOK === false ? 0.92 : 1));
 }
 
 /* ---------- 学習ポイント ---------- */
@@ -578,7 +632,9 @@ function feedScoreFor(c) {
   if (f.fac.autofeeder) return 1;
   const ids = F.feed.options.map(o => o.id);
   const d = Math.abs(ids.indexOf(feedOf(c)) - ids.indexOf(F.feed.phase[phase(c)].best));
-  return Math.max(0, Math.min(1, [1, 0.6, 0.2][d] + (f.fac.mixer ? 0.1 : 0) + (f.fac['robot-rake'] ? 0.1 : 0) - (scaleHas('feeding') ? 0.1 : 0) + (kl(6) ? 0.05 : 0)));
+  const sfd = scaleIssues().find(r => r.kind === 'feeding');   // ミキサーが足りない：無い −10%・小さすぎ −5%
+  const mix = f.fac['mixer-sp'] ? 0.12 : f.fac.mixer ? 0.1 : f.fac['mixer-s'] ? 0.05 : 0;
+  return Math.max(0, Math.min(1, [1, 0.6, 0.2][d] + mix + (f.fac.frontloader ? 0.03 : 0) + (f.fac['robot-rake'] ? 0.1 : 0) - (sfd ? (sfd.small ? 0.05 : 0.1) : 0) + (kl(6) ? 0.05 : 0)));
 }
 function finishCare() {
   const t = today(); const log = []; const sg = care.sign;
@@ -654,7 +710,7 @@ function finishCare() {
   if (f.cow.bcs >= 4.0 && !f.ail) { setAil('overfat', 1); log.push(`${f.cow.name}が太りすぎています（過肥）。手当てが必要です`); }
   else if ((f.stock.roughQ || 1) < 0.35 && rnd() < 0.3 && !f.ail) { setAil('spoiled', 1); log.push('品質の悪い粗飼料で食い止まりが起きました'); }
   f.lastDay = t; f.careDays++; f.cal.d += F.time.farmDays; f.xp += 2; careMark(); holdTick(log);
-  mtTick(log); if (SY()) STORY.day(); eventTick(log);
+  mtTick(log); if (SY()) STORY.day(); if (scaleIssues().some(r => r.small)) slowMood(); eventTick(log);
   f.today = Object.assign(f.today, { d: t, happy: t, sum: milkSum > 0 ? `乳量 合計${r1(milkSum)}kg/日` : '' });
   monthRoll(); missionCheck(log);
   if (care.estrus && (care.signOK || f.fac.sensor) && canBreed(f.cow)) {
@@ -675,8 +731,8 @@ function finishCare() {
   void r; window.scrollTo(0, 0);
 }
 /* ---------- 保守点検と修理：点検しないと故障が増え、故障のたびに寿命が縮む。業者は時期で混み、年末年始は休み ---------- */
-const MT = { fan: 'cool', mist: 'cool', tunnel: 'cool', mixer: 'feed', autofeeder: 'feed', 'calf-feeder': 'feed', 'cow-brush': 'feed', 'robot-rake': 'feed', parlor: 'milk', robot: 'milk', 'robot-gift': 'milk',
-  sensor: 'elec', solar: 'elec', biogas: 'plant', 'compost-plant': 'plant', tractor: 'field', 'harvest-set': 'field', harvester: 'field', 'auto-tractor': 'field', 'field-rake': 'field', drone: 'field' };
+const MT = { fan: 'cool', mist: 'cool', tunnel: 'cool', mixer: 'feed', autofeeder: 'feed', 'calf-feeder': 'feed', 'cow-brush': 'feed', 'robot-rake': 'feed', parlor: 'milk', robot: 'milk', 'robot-gift': 'milk', 'bucket-milker': 'milk', pipeline: 'milk', 'mixer-s': 'feed', 'mixer-sp': 'feed',
+  sensor: 'elec', solar: 'elec', biogas: 'plant', 'compost-plant': 'plant', tractor: 'field', 'tractor-m': 'field', 'tractor-l': 'field', frontloader: 'field', 'rollbaler-s': 'field', 'harvest-set': 'field', harvester: 'field', 'auto-tractor': 'field', 'field-rake': 'field', drone: 'field' };
 function mtRate(cat, m) { return cat === 'cool' ? (m >= 6 && m <= 9 ? 3.0 : 0.3) : cat === 'field' ? ([4, 5, 6, 8, 9, 10].includes(m) ? 2.0 : 0.4) : { milk: 1.6, feed: 1.4, elec: 0.8, plant: 1.2 }[cat]; }
 function mtLabel(id) { return (F.shop.find(x => x.id === id) || {}).label || id; }
 function mtQuote(id, kind) {
@@ -699,14 +755,14 @@ function mtTick(log) {
     st.w += mtRate(MT[id], m);
     if (!(st.w >= 110 || (st.w > 60 && rnd() < (st.w - 60) / 40 * 0.1))) return;
     st.down = f.fac[id]; delete f.fac[id]; st.life -= 25; if (st.job) st.job = null; const why = failWhy('mt');
-    if (st.life <= 0) { delete f.mt[id]; log.push(`⚠️ ${mtLabel(id)}が壊れました。傷みがひどく、もう修理できません（買い直しになります）。${why ? '点検をしないまま故障をくり返すと、寿命が大きく縮みます。' : ''}`); return; }
+    if (st.life <= 0) { delete f.mt[id]; usedSync(); log.push(`⚠️ ${mtLabel(id)}が壊れました。傷みがひどく、もう修理できません（買い直しになります）。${why ? '点検をしないまま故障をくり返すと、寿命が大きく縮みます。' : ''}`); return; }
     log.push(`⚠️ ${mtLabel(id)}が故障して、使えなくなりました。${why ? '保守点検をしないまま使い続けたためです。定期的な点検で、故障と寿命の縮みを防げます。' : ''}`); });
 }
 function viewMaint() {
   const ids = Object.keys(MT).filter(id => f.fac[id] || (f.mt[id] && f.mt[id].down));
   const row = id => { const st = f.mt[id] || { w: 0, life: 100 }; const s = F.shop.find(x => x.id === id) || {}; const down = !!st.down;
     const q = mtQuote(id, down ? 'fix' : 'svc'); const job = st.job;
-    return `<div class="card row" style="align-items:center;flex-wrap:nowrap;${down ? 'border-color:var(--red)' : ''}">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b>${down ? ' <span class="badge b-prop">故障中</span>' : ''}
+    return `<div class="card row" style="align-items:center;flex-wrap:nowrap;${down ? 'border-color:var(--red)' : ''}">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b>${isUsed(id) ? ` <span class="badge">${KIDS ? '中古' : '中古'}</span>` : ''}${down ? ' <span class="badge b-prop">故障中</span>' : ''}
       <div class="small muted">${down ? '使えません' : `前回の点検：${st.svc != null ? `お世話${f.careDays - st.svc}日前` : 'まだ一度もしていません'}`}${KIDS && !down ? `・調子：${st.w < 35 ? '😊 よい' : st.w < 60 ? '🙂 そろそろ点検' : '😟 あぶない'}` : ''}</div>
       ${job ? `<div class="small">業者に依頼中（あとお世話${Math.max(1, job.due - f.careDays)}日）</div>` : `<div class="small">見積もり：<b>${q.cost}LP</b>・お世話${q.wait}日後${q.notes.length ? `<br><span style="color:var(--amber)">${q.notes.join('。')}</span>` : ''}</div>`}</div>
       ${job ? '' : `<button class="btn ${down ? 'pri' : ''}" data-mt="${id}" data-k="${down ? 'fix' : 'svc'}" ${f.lp >= q.cost ? '' : 'disabled'}>${down ? '修理を頼む' : '点検を頼む'}</button>`}</div>`; };
@@ -872,6 +928,8 @@ function monthRoll() {
     if (f.corp.acct === 'self' && mo.m < fy && m >= fy) f.corp.kessan = m;
   }
   (f.loans || []).forEach(l => { if (l.left > 0) { spend(l.monthly, 'ローンの返済'); l.left--; } });
+  const big = bigList(); usedSync();   // 規模に対して大きすぎる機械は、維持費（燃料・保険・置き場・点検）がかさむ
+  if (big.length) { const up = big.reduce((a, x) => a + upkeepOf(x), 0); spendF(up, '機械の維持費'); f.msg.push(`🚜 ${KIDS ? 'いまの牧場には大きすぎる機械のおかね' : '規模に対して大きすぎる機械の維持費'} ${up}LP（${big.map(x => x.label).join('、')}）`); }
   if ((f.loans || []).some(l => l.left === 0)) { f.msg.push('🏦 融資の返済が終わった設備があります'); f.loans = f.loans.filter(l => l.left > 0); }
   f.reports.unshift({ fi: Math.round((mo.fin || 0) - (mo.fout || 0)), m: mo.m, milk: Math.round(mo.milk), bonus: Math.round(bonus), feed: Math.round(mo.feedLp), self: mo.all ? Math.round(mo.own / mo.all * 100) : 0, scc: sccAvg, calv: mo.calv, inLp: Math.round(mo.inLp + bonus), outLp: Math.round(mo.outLp), herd: all().length });
   f.reports = f.reports.slice(0, 24);
@@ -969,6 +1027,7 @@ function evWeight(e) {
   let w = (e.w || 1) * (SY() ? STORY.accW(e) : 1);   // やる気が低いと事故系が起きやすい
   if (e.mitAny && e.mitAny.some(k => f.fac[k])) w *= 0.2;
   if (e.id === 'tv' && f.fac.cafe) w *= 2;
+  if (e.id === 'machine') w *= usedEventMult();   // 中古の機械は故障しやすい
   if (e.id === 'child-join') w *= { agri: 2, univ: 1, free: 0.6 }[f.ev.child.path] || 1;
   if (e.id === 'smell' && all().length >= 12 && !f.fac['compost-plant'] && !f.fac.biogas) w *= 2;
   if (e.type === 'pos') w *= (0.5 + gw / 100) * (1 + lk);
@@ -1158,7 +1217,7 @@ function viewEventCore() {
   }
   V().innerHTML = back() + head + `<button class="btn pri block" id="ok">${['pos', 'later'].includes(e.type) ? '受け取る' : e.type === 'mini' ? (KIDS ? 'わかった' : '分かった') : '対応する'}</button>`;
   const mit = !!(e.mit && f.fac[e.mit]) || (e.mitAny || []).some(k => f.fac[k]);
-  const sc = e.scale && (F.scale || []).find(r => r.kind === e.scale && scaleIssues().includes(r));
+  const sc = e.scale && scaleIssues().find(r => r.kind === e.scale);
   $('ok').onclick = () => finish(1, sc ? !failWhy('sc-' + e.scale) ? '' : `原因：今の頭数に対して「${sc.label}」がありませんでした。${sc.why}` : e.mit && !mit && failWhy('mit-' + e.id) ? `「${F.shop.find(s => s.id === e.mit).label}」があれば被害を減らせます（設備から導入できます）。` : '');
 }
 /* 正月の初詣 */
@@ -1454,20 +1513,46 @@ function viewBreed(mode) {
 function viewShop() {
   const lv = farmLv();
   const iss = scaleIssues();
+  const short = s => s.label.replace(/（.*$/, '');
+  const fitBadge = st => st === 'ok' ? 'b-ok' : st === 'small' ? 'b-prop' : 'b-draft';
+  /* 系統の見出し：段階の並び（持っている物に ✅、今使っている物を太字）と、今の規模の目安 */
+  const lineHead = line => { const L = TI().lines[line] || { label: line, emoji: '' }; const its = lineItems(line); const best = lineBest(line); const by = its[0].by;
+    const okIds = its.filter(x => fitOf(x) === 'ok').map(short);
+    return `<div class="small" style="margin:10px 0 4px;padding:6px 10px;border-left:4px solid var(--green);background:var(--green2);border-radius:6px"><b>${L.emoji} ${esc(L.label)}の段階</b>：${its.map(x => { const t = esc(short(x)) + (f.fac[x.id] || (f.mt[x.id] && f.mt[x.id].down) ? ' ✅' : ''); return best === x ? `<b>${t}</b>` : t; }).join(' → ')}
+      <br><span class="muted">${KIDS ? 'いまの牧場' : '今の規模'}（${esc(measureLabel(by))}）${okIds.length ? `${KIDS ? 'にちょうどよいのは' : 'に合うのは'}：${okIds.map(esc).join('・')}` : ''}</span></div>`; };
   V().innerHTML = back() + `<h2>🏗️ 設備・機械</h2>
-  ${KIDS ? '' : '<!--'}<div class="card small"><b>規模と設備</b>：頭数が増えると、それに見合う設備が必要になります（堆肥の保管・搾乳・給餌・暑熱）。${iss.length ? `<br><span style="color:var(--red)">今足りないもの：${iss.map(r => esc(r.label)).join('、')}</span>` : '<br>今の規模に必要な設備はそろっています。'}<br><span class="muted">頭数の目安：10頭で堆肥舎（家畜排せつ物法）、搾乳牛6頭でパーラー、10頭でTMRミキサー、8頭で送風機、20頭で堆肥化施設</span></div>${KIDS ? '' : '-->'}<p class="small">💰 ${lpStr(f.lp)}${f.debt ? `（つけ ${lpStr(f.debt)}。返済が先です）` : ''}・牧場Lv${lv}</p>
-  ${(() => { let lastGrp = null; return F.shop.filter(s => !s.gift || (s.kind === 'fac' && f.fac[s.id])).map(s => {
-    if (s.gift) return `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}</div></div><span class="badge b-ok">非売品</span></div>`;
+  ${KIDS ? '' : '<!--'}<div class="card small"><b>規模と設備</b>：頭数が増えると、それに見合う設備が必要になります（堆肥の保管・搾乳・給餌・暑熱）。${iss.length ? `<br><span style="color:var(--red)">今足りないもの：${iss.map(r => esc(r.label)).join('、')}</span>` : '<br>今の規模に必要な設備はそろっています。'}<br><span class="muted">頭数の目安：10頭で堆肥舎（家畜排せつ物法）、搾乳牛3頭でバケットミルカ・6頭でパイプラインミルカ・11頭でパーラー、10頭で小型のミキサー・13頭でけん引式・21頭で自走式、8頭で送風機、20頭で堆肥化施設</span></div>${KIDS ? '' : '-->'}<div class="card small"><b>🚜 ${KIDS ? '機械は大きさをえらぶ' : '機械は規模に合わせて選ぶ'}</b>：${KIDS ? '牧場が小さいうちは小さい機械で十分です。小さすぎると しごとに時間がかかり、大きすぎると 毎月おかねがかかります。中古は安いけれど、こわれやすいです。' : '小さすぎる機械は作業に時間がかかり（圃場作業の出来・搾乳・給餌の効果が下がる）、大きすぎる機械は毎月の維持費がかさみます。トラクタ・ロールベーラ・ミキサーは中古（約6割の価格）も選べますが、故障しやすくなります。'}</div>
+  <p class="small">💰 ${lpStr(f.lp)}${f.debt ? `（つけ ${lpStr(f.debt)}。返済が先です）` : ''}・牧場Lv${lv}</p>
+  ${(() => { let lastGrp = null, lastLine = null; return F.shop.filter(s => !s.gift || (s.kind === 'fac' && f.fac[s.id])).map(s => {
+    if (s.gift) { lastLine = null; return `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}</div></div><span class="badge b-ok">非売品</span></div>`; }
     const isDown = !!(f.mt[s.id] && f.mt[s.id].down); const owned = isDown || (s.tool ? (f.tools[s.id] || 0) > 0 : s.multi ? (f.fields.length - 1) >= s.multi : !!f.fac[s.id]);
     const cost = shopCost(s);
-    const reqOk = lv >= s.lv && (!s.req || f.fac[s.req]);
+    const reqOk = lv >= s.lv && reqHas(s);
     const can = !owned && reqOk && f.lp >= cost && !f.debt;
     const loan = !owned && reqOk && f.corp && cost >= 2000 && !f.debt && f.lp >= Math.ceil(cost * 0.1);
-    const head = s.grp !== lastGrp ? `<h3>${esc(s.grp || 'その他')}</h3>` : ''; lastGrp = s.grp;
-    const needed = KIDS && scaleIssues().some(r => r.needAny[0] === s.id) && !owned;
-    return head + `<div class="card row" style="align-items:center;flex-wrap:nowrap;${reqOk || owned ? '' : 'opacity:.55'}">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}</div>${needed ? '<div class="small" style="color:var(--red)">⚠️ 今の規模では必要な設備です</div>' : ''}<div class="small"><b>${cost.toLocaleString()}LP</b>・牧場Lv${s.lv}〜${s.req ? `・要「${esc(F.shop.find(x => x.id === s.req).label)}」` : ''}</div></div>
-    <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ${can ? 'pri' : ''}" data-b="${s.id}" ${can ? '' : 'disabled'}>${isDown ? '故障中' : owned ? (s.tool ? '所持' : '導入済み') : s.tool ? '購入' : '導入'}</button>${loan && !can ? `<button class="btn" data-loan="${s.id}">融資で導入</button>` : ''}${!KIDS && F.subsidy && !owned && subGranted(s.id) ? `<button class="btn pri" data-subbuy="${s.id}" ${f.lp >= cost && !f.debt ? '' : 'disabled'}>補助で導入</button>` : ''}</div></div>`;
+    const uc = s.used && !owned && reqOk ? usedCost(s) : 0;
+    let head = s.grp !== lastGrp ? `<h3>${esc(s.grp || 'その他')}</h3>` : ''; if (s.grp !== lastGrp) lastLine = null; lastGrp = s.grp;
+    if (s.line && s.line !== lastLine) head += lineHead(s.line); lastLine = s.line || null;
+    const needed = KIDS && iss.some(r => (r.need || (r.needAny || [])[0]) === s.id) && !owned;
+    const its = s.line ? lineItems(s.line) : []; const best = s.line ? lineBest(s.line) : null;
+    const idle = s.line && owned && !isDown && best && best !== s;   // 上の段階を持っているので使っていない
+    const nx = s.line && owned && best === s ? its.find(x => x.tier > s.tier && !f.fac[x.id]) : null;
+    const fs = s.fit && (!owned || (!idle && !isDown)) ? fitOf(s) : null;
+    const tierTag = s.line ? `<span class="badge b-fy">${KIDS ? 'だんかい' : '段階'}${s.tier}/${its.length}</span>` : '';
+    return head + `<div class="card row" style="align-items:center;flex-wrap:nowrap;${reqOk || owned ? '' : 'opacity:.55'}" data-shop="${s.id}">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1">${tierTag}<b>${esc(s.label)}</b>${isUsed(s.id) ? ' <span class="badge b-draft">中古</span>' : ''}<div class="small muted">${esc(s.desc)}</div>${needed ? `<div class="small" style="color:var(--red)">⚠️ ${KIDS ? 'いまの牧場には必要な設備です' : '今の規模では必要な設備です'}</div>` : ''}
+    ${fs ? `<div class="small" data-fit="${fs}"><span class="badge ${fitBadge(fs)}">${fs === 'ok' ? (KIDS ? 'ちょうどよい' : 'ちょうど良い') : fs === 'small' ? '小さすぎ' : '大きすぎ'}</span>${esc(fitNote(s, fs))}</div>` : ''}${idle ? `<div class="small muted">${KIDS ? `いまは「${esc(short(best))}」をつかっています` : `今は「${esc(short(best))}」を使っています（予備）`}</div>` : ''}
+    <div class="small"><b>${cost.toLocaleString()}LP</b>・牧場Lv${s.lv}〜${s.req ? `・要${esc(reqLabel(s))}` : ''}${s.fit ? `<span class="muted">・目安 ${esc(fitRange(s))}</span>` : ''}</div>${nx ? `<div class="small muted">${KIDS ? 'つぎのだんかい' : '次の段階'}：${esc(nx.label)}（Lv${nx.lv}〜）</div>` : ''}</div>
+    <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ${can ? 'pri' : ''}" data-b="${s.id}" ${can ? '' : 'disabled'}>${isDown ? '故障中' : owned ? (s.tool ? '所持' : '導入済み') : s.tool ? '購入' : '導入'}</button>${uc ? `<button class="btn" data-used="${s.id}" style="flex-direction:column;font-size:13px;padding:4px 8px;line-height:1.3" ${f.lp >= uc && !f.debt ? '' : 'disabled'}>${KIDS ? '中古でかう' : '中古で買う'}<span>${uc.toLocaleString()}LP</span></button>` : ''}${loan && !can ? `<button class="btn" data-loan="${s.id}">融資で導入</button>` : ''}${!KIDS && F.subsidy && !owned && subGranted(s.id) ? `<button class="btn pri" data-subbuy="${s.id}" ${f.lp >= cost && !f.debt ? '' : 'disabled'}>補助で導入</button>` : ''}</div></div>`;
   }).join(''); })()}`;
+  V().querySelectorAll('[data-used]').forEach(b => b.onclick = async () => {
+    const s = F.shop.find(x => x.id === b.dataset.used); const uc = usedCost(s);
+    if (!await askOk(KIDS ? `${s.label}を中古でかいます（${uc}LP）。\n中古は安いけれど、こわれやすいです。` : `${s.label}を中古で導入します（${uc.toLocaleString()}LP。新品の約6割）。\n中古は傷みが進んでいるため、故障しやすく、寿命も短めです。`)) return;
+    const sa = !KIDS && f.sub && f.sub.app && f.sub.app.id === s.id ? f.sub.app : null;
+    if (sa) { f.sub.done.unshift({ id: sa.id, label: sa.label, fy: sa.fy, res: '取り下げ（中古で導入）' }); f.sub.app = null; }
+    spend(uc, '設備'); f.fac[s.id] = today(); f.used[s.id] = today();
+    if (MT[s.id]) f.mt[s.id] = { w: TI().usedWear || 35, life: TI().usedLife || 60 };
+    usedSync(); f.msg.push(`${s.label}を中古で導入しました`); A.save(); keep(viewShop);
+  });
   V().querySelectorAll('[data-loan]').forEach(b => b.onclick = async () => {
     const s = F.shop.find(x => x.id === b.dataset.loan); const cost = shopCost(s);
     const down = Math.ceil(cost * 0.1); const rest = cost - down; const monthly = Math.ceil(rest * (1 + F.corp.loanRate) / F.corp.loanMonths);
@@ -1489,8 +1574,8 @@ function viewShop() {
     if (sa) { if (!await askOk(`${s.label}は補助金を${sa.st === 'applied' ? '申請中' : '交付決定済み'}です。\nこのボタンで導入すると、補助を使わない導入になり、申請は取り下げになります。${sa.st === 'applied' ? '（交付決定の前の導入は補助の対象外）' : '補助を使うなら「補助で導入」を押してください。'}`)) return;
       f.sub.done.unshift({ id: sa.id, label: sa.label, fy: sa.fy, res: sa.st === 'applied' ? '取り下げ（交付決定前に導入）' : '取り下げ' }); f.sub.app = null; }
     spend(shopCost(s), '設備');
-    if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else if (s.tool) f.tools[s.id] = s.dur; else { f.fac[s.id] = today(); if (MT[s.id]) f.mt[s.id] = { w: 0, life: 100 }; }
-    f.msg.push(`${s.label}を導入しました`); A.save(); keep(viewShop);
+    if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else if (s.tool) f.tools[s.id] = s.dur; else { f.fac[s.id] = today(); delete f.used[s.id]; if (MT[s.id]) f.mt[s.id] = { w: 0, life: 100 }; }
+    usedSync(); f.msg.push(`${s.label}を導入しました`); A.save(); keep(viewShop);
   });
 }
 
@@ -1538,14 +1623,18 @@ function finishField() {
   fl.q = clamp(fl.q + (fq.ok - 0.8) * 0.2, 0.2, 1);
   if (useItem('field-tip')) { fl.q = clamp(fl.q + 0.3, 0.2, 1); msgs.push('名人のアドバイスで出来が大きく上がりました'); }
   const robo = f.fac['field-rake'] && ['grass', 'italian', 'wcs'].includes(fl.crop) && tk.id.startsWith('harvest');
-  const fee = tk.machine && !f.fac[tk.machine] && !robo && !f.fac['auto-tractor'] ? Math.round(F.contractor * smul('fuel')) : 0;
+  const tl = tk.machine && TI().taskLine[tk.machine];   // 作業に使う機械の系統（トラクタ・牧草の収穫）。系統のどれか1台があれば委託しない
+  const fee = tk.machine && !(tl ? lineOwned(tl) : f.fac[tk.machine]) && !robo && !f.fac['auto-tractor'] ? Math.round(F.contractor * smul('fuel')) : 0;
+  const mb = tl && !fee ? lineBest(tl) : tk.machine && !fee ? F.shop.find(x => x.id === tk.machine && f.fac[x.id]) : null;
+  if (mb && fitOf(mb) === 'small') { fl.q = clamp(fl.q - (TI().smallQ || 0.05), 0.2, 1); msgs.push(KIDS ? `${mb.label}は、いまのはたけの広さには小さく、しごとに時間がかかりました` : `${mb.label}では今の圃場の広さに対して小さく、作業に時間がかかりました`); slowMood(); }
+  if (mb && (TI().bigQ || {})[mb.id] && !f.fac['auto-tractor']) fl.q = clamp(fl.q + TI().bigQ[mb.id], 0.2, 1);
   if (f.fac['auto-tractor']) fl.q = clamp(fl.q + 0.1, 0.2, 1);
   if (f.fac.drone && tk.cat === 'zasso') fl.q = clamp(fl.q + 0.1, 0.2, 1);
   const seed = tk.id === 'sow' ? 5 : 0;
   spendF(fee + seed, '圃場');
   if (fee) msgs.push(`コントラクターに委託（${fee}LP）`); if (seed) msgs.push(`種子・肥料代 ${seed}LP`);
   if (tk.id.startsWith('harvest')) {
-    let units = cr.yield * (0.6 + 0.6 * fl.q) * (f.fac['compost-plant'] ? 1.2 : f.fac['compost-shed'] ? 1.1 : 1) * (robo ? 1.15 : 1);
+    let units = cr.yield * (0.6 + 0.6 * fl.q) * (f.fac['compost-plant'] ? 1.2 : f.fac['compost-shed'] ? 1.1 : 1) * (f.fac.frontloader && (f.fac['compost-plant'] || f.fac['compost-shed']) ? 1.05 : 1) * (robo ? 1.15 : 1);
     if (robo) msgs.push('自動集草ロボットが草を集めました（委託料なし・収量+15%）');
     const t = fToday();
     if (fl.crop === 'corn' && mon(t) === 9 && hash(t + 'ty') < 0.35) { units *= 0.7; msgs.push('台風で一部が倒伏し、収量が減りました'); }
@@ -2547,10 +2636,10 @@ function viewMap() {
   tutMark('map');
   const zones = [
     ['牛舎', ['barn-m', 'barn-l', 'freestall', 'freestall-xl', 'hutch', 'calf-feeder'], 'z-barn'],
-    ['搾乳・牛群管理', ['parlor', 'robot', 'sensor', 'fan', 'mist', 'tunnel'], 'z-milk'],
-    ['飼料・給与', ['bunker', 'mixer', 'autofeeder'], 'z-feed'],
+    ['搾乳・牛群管理', ['bucket-milker', 'pipeline', 'parlor', 'robot', 'sensor', 'fan', 'mist', 'tunnel'], 'z-milk'],
+    ['飼料・給与', ['bunker', 'mixer-s', 'mixer', 'mixer-sp', 'autofeeder'], 'z-feed'],
     ['ふん尿・エネルギー', ['compost-shed', 'compost-plant', 'biogas', 'solar'], 'z-env'],
-    ['機械庫', ['tractor', 'drone', 'harvest-set', 'field-rake', 'harvester', 'auto-tractor'], 'z-mach'],
+    ['機械庫', ['tractor', 'tractor-m', 'tractor-l', 'auto-tractor', 'frontloader', 'rollbaler-s', 'harvest-set', 'field-rake', 'harvester', 'drone'], 'z-mach'],
     ['獣害対策', ['efence', 'bird-net', 'wire-mesh'], 'z-beast'],
     ['六次化・観光', ['dairy-plant', 'shop', 'cafe', 'tourist'], 'z-six']
   ];
@@ -2570,7 +2659,8 @@ function viewMap() {
   const barnW = { 'barn-s': 30, 'barn-m': 36, 'barn-l': 42, freestall: 50, 'freestall-xl': 58 }[barnId];
   const crop = fl => { const cr = F.crops[fl.crop]; return pic(cr ? { corn: 'corn-2', italian: 'italian', wcs: 'wcs-paddy', grass: 'grass-2' }[fl.crop] : 'tilled', cr ? cr.emoji : '🟫', 'msi'); };
   const yard = ['bunker', 'compost-shed', 'compost-plant', 'biogas', 'solar'].filter(has);
-  const mach = ['tractor', 'harvest-set', 'harvester', 'auto-tractor', 'field-rake'].filter(has);
+  const mach = ['tractor', 'tractor-m', 'tractor-l', 'frontloader', 'rollbaler-s', 'harvest-set', 'harvester', 'auto-tractor', 'field-rake'].filter(has);
+  const trK = (['tractor-l', 'tractor-m', 'tractor'].find(has) && F.shop.find(x => x.id === ['tractor-l', 'tractor-m', 'tractor'].find(has)).img) || 'tractor';   // 使っているトラクタの絵
   const six = ['dairy-plant', 'shop', 'cafe', 'tourist'].filter(has);
   const nCap = cap(); const stalls = Math.max(nCap, cows.length); const cols = stalls <= 6 ? 3 : stalls <= 16 ? 4 : stalls <= 30 ? 5 : 6;
   const stallCows = inside.concat(outside.filter(c => c.parity >= 1));   // 乾乳牛も牛舎の中
@@ -2592,11 +2682,11 @@ function viewMap() {
     return `<div class="plot ${fl.crop ? '' : 'bare'} ${has('bird-net') && fl.crop === 'corn' ? 'net' : ''}" style="left:${5 + (n % 3) * 30.5}%;top:${14 + Math.floor(n / 3) * 11.5}%;${u ? `background-image:url(${u})` : ''}" title="${esc(fl.crop ? F.crops[fl.crop].label : '作付けなし')}"></div>`; }).join('');
   const nF = Math.min(6, f.fields.length); const rows = Math.ceil(nF / 3);
   const work = sea === 'winter' || !nF ? '' : sea === 'spring' ? '耕うん・播種' : sea === 'summer' ? '牧草の収穫' : 'とうもろこしの収穫';
-  const rig = has('harvester') && sea === 'autumn' ? pic('harvester', '🚜', 'msi', '') : pic('tractor', '🚜', 'msi', '') + (sea === 'summer' && has('harvest-set') ? pic('baler', '', 'msi', '') : sea === 'spring' ? pic('broadcaster', '', 'msi', '') : '');
-  const tractor = !has('tractor') ? '' : work
+  const rig = has('harvester') && sea === 'autumn' ? pic('harvester', '🚜', 'msi', '') : pic(trK, '🚜', 'msi', '') + (sea === 'summer' && (has('harvest-set') || has('rollbaler-s')) ? pic(has('harvest-set') ? 'baler' : 'mc-rollbaler-s', '', 'msi', '') : sea === 'spring' ? pic('broadcaster', '', 'msi', '') : '');
+  const tractor = !['tractor', 'tractor-m', 'tractor-l'].some(has) ? '' : work
     ? `<span class="fo rig" style="top:${14 + 2.2}%;z-index:30" title="${work}">${rig}</span>${has('auto-tractor') && rows > 1 ? `<span class="fo rig r2" style="top:${25.5 + 2.2}%;z-index:40">${pic('auto-tractor', '🚜', 'msi', '')}</span>` : ''}`
-    : at('tractor', '🚜', 80, 55, 11, '', 'title="トラクタ（機械庫で待機中）"') + (has('auto-tractor') ? at('auto-tractor', '🚜', 70, 55.5, 11) : '');
-  const anyMach = ['tractor', 'harvest-set', 'harvester', 'auto-tractor'].some(has);
+    : at(trK, '🚜', 80, 55, 11, '', 'title="トラクタ（機械庫で待機中）"') + (has('auto-tractor') ? at('auto-tractor', '🚜', 70, 55.5, 11) : '');
+  const anyMach = ['tractor', 'tractor-m', 'tractor-l', 'rollbaler-s', 'harvest-set', 'harvester', 'auto-tractor'].some(has);
   const barnW2 = { 'barn-s': 26, 'barn-m': 30, 'barn-l': 34, freestall: 40, 'freestall-xl': 44 }[barnId];
   const pad = outCows.slice(0, 14).map((c, n) => { const h1 = hash(c.id + 'x'), h2 = hash(c.id + 'y'); const yb = 77 + (n % 2) * 6 + h2 * 4; return `<a class="fo pc" href="#farm/cow/${c.id}" title="${esc(c.name)}" style="left:${(37 + Math.floor(n / 2) * 7.4 + ((n % 2) * 3.5) + h1 * 2).toFixed(1)}%;top:${(yb - 9 * K).toFixed(1)}%;width:9%;z-index:${Math.round(yb)};animation-delay:-${(h1 * 6).toFixed(1)}s">${cowPic(c, 'ok', 'mimg')}</a>`; }).join('');
   const gst = f.guests.map((g, n) => `<span class="fo pc" style="left:${84 - n * 9}%;top:${74 - 9 * K}%;width:9%;z-index:74">${cowPic(g, 'ok', 'mimg')}<em>🚩</em></span>`).join('');
@@ -2625,9 +2715,9 @@ function viewMap() {
   const indoor = `<div class="fmap in">
     <div class="fm-roof">${Array.from({ length: nFan }, () => sp('fan', 'sm spin')).join('')}${has('mist') ? sp('mist', 'sm') : ''}${has('tunnel') ? sp('tunnel', 'sm') : ''}${nFan || has('mist') ? '' : '<span class="fm-tag">送風機などを設置するとここに付きます</span>'}</div>
     <div class="fm-stalls" style="grid-template-columns:repeat(${Math.min(6, Math.max(3, half))},1fr)">${row(0, half)}</div>
-    <div class="fm-alley">${raw('trough-full', '🌾', 'sm', '飼槽')}${has('mixer') ? sp('mixer', 'md') : ''}${has('autofeeder') ? sp('autofeeder', 'md') : ''}${f.fac['robot-rake'] ? raw('robot-pusher', '🤖', 'sm', 'ロボット集草機') : raw('push-feed', '🧹', 'sm', '餌寄せ')}${f.fac['cow-brush'] ? sp('cow-brush', 'sm') : ''}<span class="fm-tag">飼槽通路</span></div>
+    <div class="fm-alley">${raw('trough-full', '🌾', 'sm', '飼槽')}${['mixer-sp', 'mixer', 'mixer-s'].filter(has).slice(0, 1).map(id => sp(id, 'md')).join('')}${has('autofeeder') ? sp('autofeeder', 'md') : ''}${f.fac['robot-rake'] ? raw('robot-pusher', '🤖', 'sm', 'ロボット集草機') : raw('push-feed', '🧹', 'sm', '餌寄せ')}${f.fac['cow-brush'] ? sp('cow-brush', 'sm') : ''}<span class="fm-tag">飼槽通路</span></div>
     <div class="fm-stalls" style="grid-template-columns:repeat(${Math.min(6, Math.max(3, half))},1fr)">${row(half, stalls)}</div>
-    <div class="fm-rooms"><div class="room"><b>搾乳</b>${has('robot') ? sp('robot', 'lg') : has('parlor') ? sp('parlor', 'lg') : raw('bucket-milker', '🪣', 'md', 'バケットミルカー')}${raw('bulk-tank', '🥛', 'md', 'バルククーラー')}</div>
+    <div class="fm-rooms"><div class="room"><b>搾乳</b>${has('robot') ? sp('robot', 'lg') : has('parlor') ? sp('parlor', 'lg') : has('pipeline') ? sp('pipeline', 'lg') : raw('bucket-milker', '🪣', 'md', 'バケットミルカー')}${raw('bulk-tank', '🥛', 'md', 'バルククーラー')}</div>
       <div class="room"><b>哺育</b>${has('hutch') ? '' : calves.map(c => cw(c, 'sm')).join('')}${has('calf-feeder') ? sp('calf-feeder', 'md') : raw('bottle', '🍼', 'sm', '哺乳びん')}</div>
       <div class="room"><b>管理</b>${has('sensor') ? sp('sensor', 'md') : raw('clipboard', '📋', 'sm', '記録')}${onRest() ? raw('helper', '🧑‍🌾', 'md', '酪農ヘルパー') : ''}</div></div>
   </div>`;
@@ -2882,7 +2972,7 @@ const shopLabel = id => (F.shop.find(x => x.id === id) || {}).label || id;
 function subReqIssues(x, ids) {   // 要望調査の時点で、手を挙げるのが難しい理由
   const C2 = subAdvCfg(); const out = []; const lv = farmLv(); const own = subSelf(x);
   if (lv + C2.lvSlack < x.lv) out.push(`牧場Lv${x.lv}から（今はLv${lv}）`);
-  if (x.req && !f.fac[x.req] && !(ids || []).includes(x.req)) out.push(`先に「${shopLabel(x.req)}」の導入が必要`);
+  if (!reqHas(x) && !reqList(x).some(k => (ids || []).includes(k))) out.push(`先に${reqLabel(x)}の導入が必要`);
   if (x.cap && cap() >= x.cap) out.push('今の牛舎より小さい牛舎です');
   if (f.lp < own * C2.lpShare) out.push(`自己負担${own.toLocaleString()}LPの用意が足りない（手元${Math.floor(f.lp).toLocaleString()}LP）`);
   if (f.debt) out.push('つけが残っている（つけがある間は申請できません）');
@@ -2891,7 +2981,7 @@ function subReqIssues(x, ids) {   // 要望調査の時点で、手を挙げる�
 function subAppIssues(x) {   // 申請の時点で満たしていない要件
   const C2 = subAdvCfg(); const out = []; const lv = farmLv(); const own = subSelf(x);
   if (lv < x.lv) out.push(`牧場Lv${x.lv}が必要（今はLv${lv}）`);
-  if (x.req && !f.fac[x.req]) out.push(`先に「${shopLabel(x.req)}」の導入が必要`);
+  if (!reqHas(x)) out.push(`先に${reqLabel(x)}の導入が必要`);
   if (x.cap && cap() >= x.cap) out.push('今の牛舎より小さい牛舎です');
   if (f.lp < own * C2.appLpShare) out.push(`自己負担${Math.ceil(own * C2.appLpShare).toLocaleString()}LPを手元に用意する必要があります`);
   return out;
@@ -2953,7 +3043,7 @@ function viewSubsidy() {
   if (KIDS || !F.subsidy) return viewHome();
   const U = F.subsidy; const s = subState(); const t = fToday(); const fy = fyOf(t); const m = mon(t);
   const fyL = y => `${y - fyOf(f.cal.base) + 1}年度目`;
-  const items = F.shop.filter(x => subKind(x) && !f.fac[x.id] && ((farmLv() >= x.lv && (!x.req || f.fac[x.req]) && !(x.cap && cap() >= x.cap)) || (s.req[fy] || []).includes(x.id)));
+  const items = F.shop.filter(x => subKind(x) && !f.fac[x.id] && ((farmLv() >= x.lv && reqHas(x) && !(x.cap && cap() >= x.cap)) || (s.req[fy] || []).includes(x.id)));
   const ro = subReqOpen(t); const a = s.app; const banned = s.ban >= fy; const C2 = subAdvCfg();
   const noReq = s.noReq === fy; const down = s.down === fy; const lock = ro != null ? (s.lock[ro] || []).filter(id => !f.fac[id]) : [];
   const adv = s.adv; const advLeft = adv ? Math.max(0, adv.until - f.careDays) : 0;
@@ -3276,12 +3366,12 @@ function devSimDay(o) {
   for (const id of o.buy) {
     if (id === 'heifer') { while (all().length < cap() && f.lp >= F.heiferBuy.price + keep) { const h = heiferPreg(null, 6 + Math.floor(rnd() * 15)); spend(F.heiferBuy.price); f.herd.push(h); out.heifer = (out.heifer || 0) + 1; } continue; }
     const it = F.shop.find(x => x.id === id); if (!it || f.fac[id]) continue;
-    if (farmLv() < it.lv || (it.req && !f.fac[it.req])) continue;
+    if (farmLv() < it.lv || !reqHas(it)) continue;
     if (f.lp >= shopCost(it) + keep) { spend(shopCost(it)); f.fac[id] = today(); out.buy = (out.buy || []).concat(id); }
     break;
   }
   return out;
 }
-if (LOCALHOST) window.FARM_DEV = { get f() { return f; }, get prep() { return prep; }, get showRun() { return showRun; }, day: devSimDay, incomeYear: () => incomeYear(), lv: () => farmLv(), cal: () => calLabel(), all: () => all(), genki: () => genkiScore() };
-return { init, view, onAnswer, onSession, onGame, kidsEarn, badName, summary, level, tick, grant, itemLabel };
+if (LOCALHOST) window.FARM_DEV = { tier: () => ({ iss: scaleIssues(), big: bigList().map(x => x.id), inUse: inUse().map(x => [x.id, fitOf(x)]), usedMult: usedEventMult(), evW: id => evWeight(F.events.find(e => e.id === id)), milkKg: c => milkKg(c || f.cow, 1), feed: c => feedScoreFor(c || f.cow), month: () => { f.month.m = '1999-01'; monthRoll(); } }), get f() { return f; }, get prep() { return prep; }, get showRun() { return showRun; }, day: devSimDay, incomeYear: () => incomeYear(), lv: () => farmLv(), cal: () => calLabel(), all: () => all(), genki: () => genkiScore() };
+return { init, view, onAnswer, onSession, onGame, kidsEarn, badName, summary, level, tick, grant, itemLabel, ownedMachines };
 })();

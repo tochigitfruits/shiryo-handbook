@@ -29,7 +29,7 @@ CFG = {
     'mood': {
         'start': 60, 'rest': 55, 'drift': 1,
         'streakN': 5, 'streakUp': 2, 'streakDay': 6,
-        'calf': 4, 'death': -10, 'ail': -1,
+        'calf': 4, 'death': -10, 'ail': -1, 'slowMachine': -1,   # slowMachine：規模に対して小さすぎる機械で作業した日（お世話1日に1回まで）
         'cut': [20, 40, 60, 80],
         'labels': ['とても低い', '低い', 'ふつう', '高い', 'とても高い'],
         'emoji': ['😫', '😟', '🙂', '😊', '😄'],
@@ -427,6 +427,8 @@ def build(src, out_path, check_only=False):
             E.add(nm, id_, f'cat「{e["cat"]}」は {k} で使えません（{"/".join(sorted(cats))}）')
         if 'w' in e and not (num(e['w']) and e['w'] >= 0):
             E.add(nm, id_, 'w は0以上の数にしてください')
+        if 'wFlag' in e and not (isinstance(e['wFlag'], dict) and all(isinstance(k, str) and num(v) and v >= 0 for k, v in e['wFlag'].items())):
+            E.add(nm, id_, 'wFlag は {旗: 倍率（0以上の数）} にしてください')
         check_cond(E, nm, id_, e, 'できごと', refs)
         if k == 'news':
             check_news(E, nm, e, refs)

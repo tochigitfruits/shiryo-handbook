@@ -330,7 +330,10 @@
    "req": "compost-shed",
    "grp": "ふん尿・堆肥",
    "inc": 8,
-   "desc": "圃場の収量+20%、堆肥の販売で毎月+8LP、臭い・ハエの被害なし"
+   "desc": "圃場の収量+20%、堆肥の販売で毎月+8LP、臭い・ハエの被害なし",
+   "mc": [
+    "compostturner"
+   ]
   },
   {
    "id": "biogas",
@@ -355,14 +358,73 @@
    "desc": "自給飼料の品質+10%"
   },
   {
+   "id": "mixer-s",
+   "img": "mc-mixer-s",
+   "emoji": "🌀",
+   "label": "定置式の小型TMRミキサー",
+   "cost": 300,
+   "lv": 2,
+   "grp": "飼料・給与",
+   "desc": "給餌の効果+5%。牛舎の横に置いて使う小さなミキサー",
+   "line": "feed",
+   "tier": 1,
+   "by": "head",
+   "fit": [
+    1,
+    12
+   ],
+   "used": true,
+   "mc": [
+    "mixer"
+   ]
+  },
+  {
    "id": "mixer",
    "img": "mixer",
    "emoji": "🌀",
-   "label": "TMRミキサー",
+   "label": "けん引式TMRミキサー",
    "cost": 800,
    "lv": 4,
    "grp": "飼料・給与",
-   "desc": "給餌の効果+10%"
+   "desc": "給餌の効果+10%。トラクタで引いて、混ぜながら給餌する",
+   "req": [
+    "tractor-m",
+    "tractor-l",
+    "auto-tractor"
+   ],
+   "line": "feed",
+   "tier": 2,
+   "by": "head",
+   "fit": [
+    6,
+    20
+   ],
+   "used": true,
+   "mc": [
+    "mixer"
+   ]
+  },
+  {
+   "id": "mixer-sp",
+   "img": "mc-mixer-sp",
+   "emoji": "🚚",
+   "label": "自走式TMRミキサー",
+   "cost": 3000,
+   "lv": 6,
+   "grp": "飼料・給与",
+   "desc": "給餌の効果+12%。取り出し・混合・給餌を1台でこなす",
+   "line": "feed",
+   "tier": 3,
+   "by": "head",
+   "fit": [
+    12,
+    null
+   ],
+   "used": true,
+   "mc": [
+    "mixer",
+    "silounloader"
+   ]
   },
   {
    "id": "autofeeder",
@@ -371,9 +433,60 @@
    "label": "自動給餌機",
    "cost": 3000,
    "lv": 6,
-   "req": "mixer",
+   "req": [
+    "mixer",
+    "mixer-sp"
+   ],
    "grp": "飼料・給与",
-   "desc": "給餌を自動で最適に（お世話の給餌を省略）"
+   "desc": "給餌を自動で最適に（お世話の給餌を省略）",
+   "line": "feed",
+   "tier": 4,
+   "by": "head",
+   "fit": [
+    8,
+    null
+   ],
+   "mc": [
+    "autofeeder"
+   ]
+  },
+  {
+   "id": "bucket-milker",
+   "img": "mc-bucket-milker",
+   "emoji": "🪣",
+   "label": "バケットミルカ",
+   "cost": 60,
+   "lv": 1,
+   "grp": "搾乳",
+   "desc": "1頭ずつバケツに搾る。少ない頭数向け",
+   "line": "milk",
+   "tier": 1,
+   "by": "lact",
+   "fit": [
+    1,
+    5
+   ]
+  },
+  {
+   "id": "pipeline",
+   "img": "mc-pipeline",
+   "emoji": "🥛",
+   "label": "パイプラインミルカ",
+   "cost": 700,
+   "lv": 3,
+   "grp": "搾乳",
+   "desc": "乳量+2%。搾った乳が管を通ってバルククーラへ。つなぎ牛舎のまま頭数を増やせる",
+   "line": "milk",
+   "tier": 2,
+   "by": "lact",
+   "fit": [
+    3,
+    10
+   ],
+   "mc": [
+    "pipeline",
+    "bulkcooler"
+   ]
   },
   {
    "id": "parlor",
@@ -383,7 +496,17 @@
    "cost": 2000,
    "lv": 5,
    "grp": "搾乳",
-   "desc": "乳量+5%、手順ミスでの乳質低下が半分に"
+   "desc": "乳量+5%、手順ミスでの乳質低下が半分に",
+   "line": "milk",
+   "tier": 3,
+   "by": "lact",
+   "fit": [
+    6,
+    null
+   ],
+   "mc": [
+    "bulkcooler"
+   ]
   },
   {
    "id": "robot",
@@ -394,7 +517,17 @@
    "lv": 7,
    "req": "parlor",
    "grp": "搾乳",
-   "desc": "搾乳を自動で（お世話の搾乳を省略）"
+   "desc": "搾乳を自動で（お世話の搾乳を省略）",
+   "line": "milk",
+   "tier": 4,
+   "by": "lact",
+   "fit": [
+    8,
+    null
+   ],
+   "mc": [
+    "bulkcooler"
+   ]
   },
   {
    "id": "sensor",
@@ -452,11 +585,226 @@
    "id": "tractor",
    "img": "tractor",
    "emoji": "🚜",
-   "label": "トラクタ",
+   "label": "小型トラクタ（20〜30馬力）",
    "cost": 300,
    "lv": 1,
    "grp": "圃場・機械",
-   "desc": "播種・施肥の委託料が不要に"
+   "desc": "播種・施肥の委託料が不要に（耕うん・施肥の作業機を含む）",
+   "line": "tractor",
+   "tier": 1,
+   "by": "fields",
+   "fit": [
+    1,
+    2
+   ],
+   "used": true,
+   "mc": [
+    "rotary",
+    "broadcaster"
+   ]
+  },
+  {
+   "id": "tractor-m",
+   "img": "mc-tractor-m",
+   "emoji": "🚜",
+   "label": "中型トラクタ（50〜70馬力）",
+   "cost": 1200,
+   "lv": 3,
+   "grp": "圃場・機械",
+   "desc": "播種・施肥の委託料が不要に。けん引式のミキサーや収穫機械一式を引ける",
+   "line": "tractor",
+   "tier": 2,
+   "by": "fields",
+   "fit": [
+    2,
+    3
+   ],
+   "used": true,
+   "mc": [
+    "rotary",
+    "broadcaster",
+    "plow",
+    "powerharrow",
+    "cornplanter",
+    "manurespreader"
+   ]
+  },
+  {
+   "id": "tractor-l",
+   "img": "mc-tractor-l",
+   "emoji": "🚜",
+   "label": "大型トラクタ（100馬力以上）",
+   "cost": 3500,
+   "lv": 5,
+   "grp": "圃場・機械",
+   "desc": "播種・施肥の委託料が不要に。広い圃場を短時間で作業でき、作業の出来+5%",
+   "line": "tractor",
+   "tier": 3,
+   "by": "fields",
+   "fit": [
+    3,
+    4
+   ],
+   "used": true,
+   "mc": [
+    "rotary",
+    "broadcaster",
+    "plow",
+    "powerharrow",
+    "cornplanter",
+    "manurespreader",
+    "subsoiler",
+    "diskharrow",
+    "graindrill",
+    "slurry"
+   ]
+  },
+  {
+   "id": "auto-tractor",
+   "img": "auto-tractor",
+   "emoji": "🛰️",
+   "label": "自動運転トラクタ",
+   "cost": 6000,
+   "lv": 8,
+   "req": "tractor-l",
+   "grp": "圃場・機械",
+   "desc": "すべての圃場作業の委託料が不要、作業の出来+10%",
+   "line": "tractor",
+   "tier": 4,
+   "by": "fields",
+   "fit": [
+    3,
+    4
+   ],
+   "mc": [
+    "rotary",
+    "broadcaster",
+    "plow",
+    "powerharrow",
+    "cornplanter",
+    "manurespreader",
+    "subsoiler",
+    "diskharrow",
+    "graindrill",
+    "slurry"
+   ]
+  },
+  {
+   "id": "frontloader",
+   "img": "mc-frontloader",
+   "emoji": "🏗️",
+   "label": "フロントローダ（中型以上のトラクタに付ける）",
+   "cost": 600,
+   "lv": 3,
+   "grp": "圃場・機械",
+   "req": [
+    "tractor-m",
+    "tractor-l",
+    "auto-tractor"
+   ],
+   "desc": "堆肥や餌の運搬が楽に。給餌の効果+3%、堆肥をまいた圃場の収量+5%",
+   "by": "head",
+   "fit": [
+    5,
+    null
+   ],
+   "used": true,
+   "mc": [
+    "balegrab"
+   ]
+  },
+  {
+   "id": "rollbaler-s",
+   "img": "mc-rollbaler-s",
+   "emoji": "🧻",
+   "label": "小型ロールベーラ（小型トラクタ用）",
+   "cost": 500,
+   "lv": 2,
+   "grp": "圃場・機械",
+   "req": [
+    "tractor",
+    "tractor-m",
+    "tractor-l",
+    "auto-tractor"
+   ],
+   "desc": "牧草・WCSの収穫委託料が不要に。小さなロールを作るので、小さい圃場向け",
+   "line": "hay",
+   "tier": 1,
+   "by": "fields",
+   "fit": [
+    1,
+    2
+   ],
+   "used": true,
+   "mc": [
+    "rollbaler"
+   ]
+  },
+  {
+   "id": "harvest-set",
+   "img": "baler",
+   "emoji": "🧻",
+   "label": "収穫機械一式（モーア・ロールベーラ・ラッピング）",
+   "cost": 1500,
+   "lv": 3,
+   "grp": "圃場・機械",
+   "desc": "牧草・WCSの収穫委託料が不要に",
+   "req": [
+    "tractor-m",
+    "tractor-l",
+    "auto-tractor"
+   ],
+   "line": "hay",
+   "tier": 2,
+   "by": "fields",
+   "fit": [
+    2,
+    4
+   ],
+   "used": true,
+   "mc": [
+    "mower",
+    "rollbaler",
+    "wrapper"
+   ]
+  },
+  {
+   "id": "field-rake",
+   "img": "robot-rake",
+   "emoji": "🤖",
+   "label": "自動集草ロボット（圃場）",
+   "cost": 2000,
+   "lv": 5,
+   "grp": "圃場・機械",
+   "desc": "牧草・イタリアン・WCS用イネの収穫で収量+15%（委託料も不要）",
+   "line": "hay",
+   "tier": 3,
+   "by": "fields",
+   "fit": [
+    3,
+    4
+   ],
+   "mc": [
+    "rake"
+   ]
+  },
+  {
+   "id": "harvester",
+   "img": "harvester",
+   "emoji": "🌽",
+   "label": "コーンハーベスタ",
+   "cost": 2500,
+   "lv": 4,
+   "grp": "圃場・機械",
+   "desc": "トウモロコシの収穫委託料が不要に",
+   "by": "fields",
+   "fit": [
+    2,
+    4
+   ],
+   "mc": [
+    "cornharvester"
+   ]
   },
   {
    "id": "drone",
@@ -467,47 +815,6 @@
    "lv": 4,
    "grp": "圃場・機械",
    "desc": "除草作業の出来+10%"
-  },
-  {
-   "id": "harvest-set",
-   "img": "baler",
-   "emoji": "🧻",
-   "label": "収穫機械一式（モーア・ロールベーラ・ラッピング）",
-   "cost": 1500,
-   "lv": 3,
-   "grp": "圃場・機械",
-   "desc": "牧草・WCSの収穫委託料が不要に"
-  },
-  {
-   "id": "field-rake",
-   "img": "robot-rake",
-   "emoji": "🤖",
-   "label": "自動集草ロボット（圃場）",
-   "cost": 2000,
-   "lv": 5,
-   "grp": "圃場・機械",
-   "desc": "牧草・イタリアン・WCS用イネの収穫で収量+15%（委託料も不要）"
-  },
-  {
-   "id": "harvester",
-   "img": "harvester",
-   "emoji": "🌽",
-   "label": "コーンハーベスタ",
-   "cost": 2500,
-   "lv": 4,
-   "grp": "圃場・機械",
-   "desc": "トウモロコシの収穫委託料が不要に"
-  },
-  {
-   "id": "auto-tractor",
-   "img": "auto-tractor",
-   "emoji": "🛰️",
-   "label": "自動運転トラクタ",
-   "cost": 6000,
-   "lv": 8,
-   "req": "tractor",
-   "grp": "圃場・機械",
-   "desc": "すべての圃場作業の委託料が不要、作業の出来+10%"
   },
   {
    "id": "solar",
@@ -762,7 +1069,10 @@
    "kind": "fac",
    "tier": 3,
    "hint": "中口",
-   "desc": "畜舎の中で散らばった餌を、牛が食べられる位置へ自動で寄せる。給餌の効果+10%、飼料の購入量−10%、食い残しが減る"
+   "desc": "畜舎の中で散らばった餌を、牛が食べられる位置へ自動で寄せる。給餌の効果+10%、飼料の購入量−10%、食い残しが減る",
+   "mc": [
+    "feedpusher"
+   ]
   },
   {
    "id": "gift-repro",
@@ -860,7 +1170,10 @@
    "kind": "fac",
    "tier": 4,
    "hint": "大口",
-   "desc": "搾乳を自動で（お世話の搾乳を省略）。手順ミスがなくなり、乳質が安定する"
+   "desc": "搾乳を自動で（お世話の搾乳を省略）。手順ミスがなくなり、乳質が安定する",
+   "mc": [
+    "bulkcooler"
+   ]
   },
   {
    "id": "gift-heat",
@@ -1702,9 +2015,16 @@
    "w": 2,
    "needAny": [
     "tractor",
+    "tractor-m",
+    "tractor-l",
+    "auto-tractor",
+    "frontloader",
+    "rollbaler-s",
     "harvest-set",
     "harvester",
-    "mixer"
+    "mixer-s",
+    "mixer",
+    "mixer-sp"
    ],
    "img": "machine-break",
    "emoji": "🔧",
@@ -4009,26 +4329,27 @@
    "kind": "compost"
   },
   {
-   "id": "milk6",
-   "minLact": 6,
-   "needAny": [
-    "parlor",
-    "robot"
+   "id": "milk",
+   "line": "milk",
+   "by": "lact",
+   "base": 2,
+   "minLact": 3,
+   "okAny": [
+    "robot-gift"
    ],
-   "label": "搾乳パーラー",
-   "why": "搾乳牛が6頭を超えると、つなぎ牛舎のバケット搾乳では時間がかかりすぎます。乳量−5%、乳質が落ちやすい（ゲーム設定）。",
-   "kind": "milking"
+   "label": "搾乳の設備",
+   "kind": "milking",
+   "why": "搾乳牛の頭数に対して搾乳の設備が小さいと、時間がかかりすぎます。乳量−5%（小さい設備があれば−3%）、乳質が落ちやすい（ゲーム設定）。目安：手搾りは2頭、バケットミルカは5頭、パイプラインミルカは10頭まで。それより多いならパーラー。"
   },
   {
-   "id": "feed10",
+   "id": "feed",
+   "line": "feed",
+   "by": "head",
+   "base": 9,
    "minHead": 10,
-   "needAny": [
-    "mixer",
-    "autofeeder"
-   ],
    "label": "TMRミキサー",
-   "why": "10頭を超えると、手作業の給餌では配合がばらつきます。給餌の効果−10%（ゲーム設定）。",
-   "kind": "feeding"
+   "kind": "feeding",
+   "why": "頭数に対してミキサーが小さい（無い）と、配合がばらつきます。給餌の効果−10%（小さいミキサーがあれば−5%）（ゲーム設定）。目安：手作業は9頭、定置式の小型ミキサーは12頭、けん引式は20頭まで。それより多いなら自走式か自動給餌機。"
   },
   {
    "id": "heat8",
@@ -4043,6 +4364,61 @@
    "kind": "heat"
   }
  ],
+ "tiers": {
+  "lines": {
+   "tractor": {
+    "label": "トラクタ",
+    "emoji": "🚜"
+   },
+   "hay": {
+    "label": "牧草の収穫",
+    "emoji": "🧻"
+   },
+   "feed": {
+    "label": "給餌（ミキサー）",
+    "emoji": "🌀"
+   },
+   "milk": {
+    "label": "搾乳",
+    "emoji": "🥛"
+   }
+  },
+  "by": {
+   "fields": [
+    "圃場",
+    "枚",
+    "はたけ",
+    "まい"
+   ],
+   "head": [
+    "牛",
+    "頭",
+    "牛",
+    "とう"
+   ],
+   "lact": [
+    "搾乳牛",
+    "頭",
+    "おちちをしぼる牛",
+    "とう"
+   ]
+  },
+  "taskLine": {
+   "tractor": "tractor",
+   "harvest-set": "hay"
+  },
+  "usedRate": 0.6,
+  "usedWear": 35,
+  "usedLife": 60,
+  "usedEvent": 0.75,
+  "usedEventMax": 3,
+  "upkeepRate": 0.015,
+  "smallQ": 0.05,
+  "bigQ": {
+   "tractor-l": 0.05
+  },
+  "note": "機械の段階（FARM_DESIGN.md「機械を規模別に選ぶ」）。line は系統、tier は段階、by は相性の物差し（fields 圃場の枚数／head 頭数／lact 搾乳牛の頭数）、fit は [これより少ないと大きすぎ, これより多いと小さすぎ]（null は上限なし）。系統の中で一番上の段階の機械で相性を見る。大きすぎ：毎月 価格×upkeepRate の維持費。小さすぎ：圃場作業の出来−smallQ、搾乳・給餌は scale の決まり。中古（used:true の品目）は価格×usedRate、点検の傷み usedWear・寿命 usedLife から始まり、できごと machine の重みが中古1台につき +usedEvent 倍（最大 usedEventMax 倍）、story の旗 used-machine を立てる。mc は data/machines.json の機械（機械ずかんの「持っている」印）。ゲーム設定。"
+ },
  "trainee": {
   "goodRate": 0.55,
   "days": 30,

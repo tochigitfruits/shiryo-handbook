@@ -101,7 +101,7 @@ function condOk(e) {
   if (e.moodMax != null && s.mood > e.moodMax) return false;
   return true;
 }
-function weightOf(e) { const s = st(); return (e.w != null ? e.w : 1) * (s.seen.includes(e.id) ? 1 : C().unseen) * (isAcc(e) ? accFactor() : 1); }
+function weightOf(e) { const s = st(); return (e.w != null ? e.w : 1) * (s.seen.includes(e.id) ? 1 : C().unseen) * (isAcc(e) ? accFactor() : 1) * Object.entries(e.wFlag || {}).reduce((a, [k, v]) => (s.flags[k] ? a * v : a), 1); }   // wFlag：旗が立っていると重みが何倍か
 function pickEv(kind) {
   const list = S.events.filter(e => e.kind === kind && !e.hidden && condOk(e)).map(e => [e, weightOf(e)]).filter(([, w]) => w > 0);
   const tot = list.reduce((a, [, w]) => a + w, 0); if (!tot) return null;

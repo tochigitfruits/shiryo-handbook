@@ -627,7 +627,7 @@ function viewGame(id) {
   if (id === 'sort') return gameSort(GD.sort);
   if (id === 'time') return gameTime(GD.timing);
   if (id === 'echo' && window.ECHO_GAME) { const fresh = !G || G.id !== 'echo'; G = { id: 'echo' }; return ECHO_GAME.view({ fresh, esc, gameResult, games: () => S.games || {}, stat: o => { S.games.echo = Object.assign(S.games.echo || {}, o); save(); }, end: () => { G = null; } }); }
-  if (id === 'machine' && window.MACHINE_GAME) { const fresh = !G || G.id !== 'machine'; G = { id: 'machine' }; return MACHINE_GAME.view({ fresh, esc, gameResult, games: () => S.games || {}, data: () => D, end: () => { G = null; } }); }
+  if (id === 'machine' && window.MACHINE_GAME) { const fresh = !G || G.id !== 'machine'; G = { id: 'machine' }; return MACHINE_GAME.view({ fresh, esc, gameResult, games: () => S.games || {}, data: () => D, owned: () => (window.FARM && FARM.ownedMachines ? FARM.ownedMachines() : []), end: () => { G = null; } }); }
   location.hash = '#learn';
 }
 function gamePrice(items) {
