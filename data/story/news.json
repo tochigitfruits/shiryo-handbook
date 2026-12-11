@@ -4869,7 +4869,8 @@
    "emoji": "🔌",
    "desc": "停電などの災害の被害を1回防ぐ",
    "use": "guard",
-   "guard": "disaster"
+   "guard": "disaster",
+   "img": "it-generator"
   },
   {
    "id": "ni-water-tank",
@@ -4877,7 +4878,8 @@
    "emoji": "🚰",
    "desc": "断水や災害の被害を1回防ぐ",
    "use": "guard",
-   "guard": "disaster"
+   "guard": "disaster",
+   "img": "it-water-tank"
   },
   {
    "id": "ni-extinguisher",
@@ -4885,7 +4887,8 @@
    "emoji": "🧯",
    "desc": "小火などの事故を1回防ぐ",
    "use": "guard",
-   "guard": "accident"
+   "guard": "accident",
+   "img": "it-extinguisher"
   },
   {
    "id": "ni-safety-cert",
@@ -4893,7 +4896,8 @@
    "emoji": "📜",
    "desc": "農作業の事故を1回防ぐ",
    "use": "guard",
-   "guard": "accident"
+   "guard": "accident",
+   "img": "it-safety-cert"
   },
   {
    "id": "ni-bear-spray",
@@ -4901,7 +4905,8 @@
    "emoji": "🐻",
    "desc": "野生動物による事故を1回防ぐ",
    "use": "guard",
-   "guard": "accident"
+   "guard": "accident",
+   "img": "it-bear-spray"
   },
   {
    "id": "ni-feed-cert",
@@ -4909,7 +4914,8 @@
    "emoji": "🧪",
    "desc": "飼料にまつわる不祥事を1回防ぐ",
    "use": "guard",
-   "guard": "scandal"
+   "guard": "scandal",
+   "img": "it-feed-cert"
   },
   {
    "id": "ni-ledger-file",
@@ -4919,14 +4925,16 @@
    "use": "manual",
    "eff": {
     "mood": 3
-   }
+   },
+   "img": "it-ledger-file"
   },
   {
    "id": "ni-subsidy-memo",
    "label": "補助事業の申請控え",
    "emoji": "🗂️",
    "desc": "申請の記録。記念として残しておく",
-   "use": "keep"
+   "use": "keep",
+   "img": "it-subsidy-memo"
   }
  ]
 }

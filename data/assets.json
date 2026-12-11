@@ -3414,132 +3414,132 @@
   "it-generator": {
    "no": "683",
    "ja": "アイテム 非常用発電機",
-   "ready": false
+   "ready": true
   },
   "it-water-tank": {
    "no": "684",
    "ja": "アイテム 非常用の給水タンク",
-   "ready": false
+   "ready": true
   },
   "it-extinguisher": {
    "no": "685",
    "ja": "アイテム 牛舎用の消火器",
-   "ready": false
+   "ready": true
   },
   "it-safety-cert": {
    "no": "686",
    "ja": "アイテム 農作業安全講習の修了証",
-   "ready": false
+   "ready": true
   },
   "it-bear-spray": {
    "no": "687",
    "ja": "アイテム クマ対策の用品",
-   "ready": false
+   "ready": true
   },
   "it-feed-cert": {
    "no": "688",
    "ja": "アイテム 飼料の検査成績書",
-   "ready": false
+   "ready": true
   },
   "it-ledger-file": {
    "no": "689",
    "ja": "アイテム 整理した帳簿の綴り",
-   "ready": false
+   "ready": true
   },
   "it-subsidy-memo": {
    "no": "690",
    "ja": "アイテム 補助事業の申請控え",
-   "ready": false
+   "ready": true
   },
   "it-child-letter": {
    "no": "691",
    "ja": "アイテム 子どもの手紙",
-   "ready": false
+   "ready": true
   },
   "it-award-cert": {
    "no": "692",
    "ja": "アイテム 表彰の賞状",
-   "ready": false
+   "ready": true
   },
   "it-family-photo": {
    "no": "693",
    "ja": "アイテム 家族旅行の思い出の写真",
-   "ready": false
+   "ready": true
   },
   "it-kata-ticket": {
    "no": "694",
    "ja": "アイテム 肩たたき券",
-   "ready": false
+   "ready": true
   },
   "it-omiyage": {
    "no": "695",
    "ja": "アイテム おみやげのお菓子",
-   "ready": false
+   "ready": true
   },
   "it-bunshu": {
    "no": "696",
    "ja": "アイテム 作文の文集",
-   "ready": false
+   "ready": true
   },
   "it-science-report": {
    "no": "697",
    "ja": "アイテム 自由研究のレポート",
-   "ready": false
+   "ready": true
   },
   "it-anniv-card": {
    "no": "698",
    "ja": "アイテム 記念日のカード",
-   "ready": false
+   "ready": true
   },
   "it-veg-basket": {
    "no": "699",
    "ja": "アイテム 親戚の野菜かご",
-   "ready": false
+   "ready": true
   },
   "it-omamori": {
    "no": "700",
    "ja": "アイテム 家内安全のお守り",
-   "ready": false
+   "ready": true
   },
   "it-4h-ribbon": {
    "no": "701",
    "ja": "アイテム 発表会のリボン",
-   "ready": false
+   "ready": true
   },
   "it-thanks-letter": {
    "no": "702",
    "ja": "アイテム 親戚からの感謝の手紙",
-   "ready": false
+   "ready": true
   },
   "it-happi": {
    "no": "703",
    "ja": "アイテム 消防団のはっぴ",
-   "ready": false
+   "ready": true
   },
   "it-camera": {
    "no": "704",
    "ja": "アイテム 防犯カメラ",
-   "ready": false
+   "ready": true
   },
   "it-thanks-board": {
    "no": "705",
    "ja": "アイテム 自治会の感謝状",
-   "ready": false
+   "ready": true
   },
   "it-roster": {
    "no": "706",
    "ja": "アイテム 同窓会の名簿",
-   "ready": false
+   "ready": true
   },
   "it-lucky-gift": {
    "no": "707",
    "ja": "アイテム 福引の景品",
-   "ready": false
+   "ready": true
   },
   "it-veg-box": {
    "no": "708",
    "ja": "アイテム 近所からの野菜",
-   "ready": false
+   "ready": true
   }
  }
 }

@@ -5521,7 +5521,7 @@
    "id": "fi-child-letter",
    "label": "子どもの手紙",
    "emoji": "✉️",
-   "img": "",
+   "img": "it-child-letter",
    "desc": "不器用な字で「ありがとう」と書いてある。大切な宝物",
    "use": "keep"
   },
@@ -5529,7 +5529,7 @@
    "id": "fi-award-cert",
    "label": "表彰の賞状",
    "emoji": "🏅",
-   "img": "",
+   "img": "it-award-cert",
    "desc": "子どもが表彰されたときの賞状。持っているとうれしい",
    "use": "keep"
   },
@@ -5537,7 +5537,7 @@
    "id": "fi-trip-photo",
    "label": "家族旅行の思い出の写真",
    "emoji": "📷",
-   "img": "",
+   "img": "it-family-photo",
    "desc": "笑顔いっぱいの一枚。記念の品",
    "use": "keep"
   },
@@ -5545,7 +5545,7 @@
    "id": "fi-kata-ticket",
    "label": "肩たたき券",
    "emoji": "🎫",
-   "img": "",
+   "img": "it-kata-ticket",
    "desc": "使うと、気持ちが軽くなる",
    "use": "manual",
    "eff": {
@@ -5556,7 +5556,7 @@
    "id": "fi-omiyage",
    "label": "おみやげのお菓子",
    "emoji": "🍡",
-   "img": "",
+   "img": "it-omiyage",
    "desc": "食べると、ほっとして元気が出る",
    "use": "manual",
    "eff": {
@@ -5567,7 +5567,7 @@
    "id": "fi-bunshu",
    "label": "作文の文集",
    "emoji": "📖",
-   "img": "",
+   "img": "it-bunshu",
    "desc": "子どもが書いた「うちの牧場」。読み返すとあたたかい気持ちになる",
    "use": "keep"
   },
@@ -5575,7 +5575,7 @@
    "id": "fi-science-report",
    "label": "自由研究のレポート",
    "emoji": "🔬",
-   "img": "",
+   "img": "it-science-report",
    "desc": "牛を観察してまとめたレポート。記念の品",
    "use": "keep"
   },
@@ -5583,7 +5583,7 @@
    "id": "fi-anniv-card",
    "label": "記念日のカード",
    "emoji": "💌",
-   "img": "",
+   "img": "it-anniv-card",
    "desc": "家族からの一言が書かれたカード。記念の品",
    "use": "keep"
   },
@@ -5591,7 +5591,7 @@
    "id": "fi-veg-basket",
    "label": "親戚の野菜かご",
    "emoji": "🧺",
-   "img": "",
+   "img": "it-veg-basket",
    "desc": "食卓にのせると、家族が笑顔になる",
    "use": "manual",
    "eff": {
@@ -5603,7 +5603,7 @@
    "id": "fi-omamori",
    "label": "家内安全のお守り",
    "emoji": "🎍",
-   "img": "",
+   "img": "it-omamori",
    "desc": "農作業の事故を1回防ぐ",
    "use": "guard",
    "guard": "accident"
@@ -5612,7 +5612,7 @@
    "id": "fi-4h-ribbon",
    "label": "発表会のリボン",
    "emoji": "🎀",
-   "img": "",
+   "img": "it-4h-ribbon",
    "desc": "子牛を出品した発表会の記念。持っているとうれしい",
    "use": "keep"
   },
@@ -5620,7 +5620,7 @@
    "id": "fi-thanks-letter",
    "label": "親戚からの感謝の手紙",
    "emoji": "✉️",
-   "img": "",
+   "img": "it-thanks-letter",
    "desc": "保証人を引き受けたお礼の手紙。記念の品",
    "use": "keep"
   }

@@ -4375,7 +4375,7 @@
    "id": "ti-happi",
    "label": "消防団のはっぴ",
    "emoji": "🧥",
-   "img": "",
+   "img": "it-happi",
    "desc": "災害の被害を1回防ぐ",
    "use": "guard",
    "guard": "disaster"
@@ -4384,7 +4384,7 @@
    "id": "ti-camera",
    "label": "防犯カメラ",
    "emoji": "📹",
-   "img": "",
+   "img": "it-camera",
    "desc": "盗難の被害を1回防ぐ",
    "use": "guard",
    "guard": "theft"
@@ -4393,7 +4393,7 @@
    "id": "ti-thanks-board",
    "label": "自治会の感謝状",
    "emoji": "🏅",
-   "img": "",
+   "img": "it-thanks-board",
    "desc": "地域の記念の品。持っているとうれしい",
    "use": "keep"
   },
@@ -4401,7 +4401,7 @@
    "id": "ti-roster",
    "label": "同窓会の名簿",
    "emoji": "📒",
-   "img": "",
+   "img": "it-roster",
    "desc": "懐かしい顔ぶれが載っている。記念の品",
    "use": "keep"
   },
@@ -4417,7 +4417,7 @@
    "id": "ti-lucky-gift",
    "label": "福引の景品",
    "emoji": "🎁",
-   "img": "",
+   "img": "it-lucky-gift",
    "desc": "使うと、やる気と家族のゆとりが少し上がる",
    "use": "manual",
    "eff": {
@@ -4429,7 +4429,7 @@
    "id": "ti-veg-box",
    "label": "近所からの野菜",
    "emoji": "🥬",
-   "img": "",
+   "img": "it-veg-box",
    "desc": "使うと、家族のゆとりとやる気が少し上がる",
    "use": "manual",
    "eff": {
