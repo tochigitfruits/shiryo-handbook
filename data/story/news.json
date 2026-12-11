@@ -628,7 +628,7 @@
    "cat": "money",
    "w": 2,
    "needLv": 2,
-   "img": "news-oil",
+   "img": "st2-power-up",
    "title": "電気料金が値上がりへ",
    "text": "燃料の高騰を受け、電気料金が引き上げられそうです。",
    "lead": [
@@ -1045,7 +1045,7 @@
    "cat": "money",
    "w": 1,
    "needLv": 2,
-   "img": "news-oil",
+   "img": "st2-diesel-tax",
    "title": "軽油の免税手続きの期限が近づく",
    "text": "農業用の軽油にかかる税の免除は、手続きの期限が決まっています。",
    "lead": [
@@ -1200,7 +1200,7 @@
    "cat": "industry",
    "w": 2,
    "needLv": 2,
-   "img": "milk-bottle",
+   "img": "st2-milk-surplus",
    "title": "生乳が余り気味に",
    "text": "生乳の需要が伸びず、乳業の工場で余り気味だと報じられています。",
    "lead": [
@@ -1447,7 +1447,7 @@
     8
    ],
    "needLv": 2,
-   "img": "school-kids",
+   "img": "st2-school-lunch",
    "title": "学校給食が休みに入る",
    "text": "学校が長い休みに入り、給食用の牛乳の注文が減ります。",
    "lead": [
@@ -3967,7 +3967,7 @@
    "cat": "local",
    "w": 1,
    "needLv": 2,
-   "img": "school-kids",
+   "img": "st2-school-merge",
    "title": "小学校の統廃合が決まる",
    "text": "近くの小学校が統廃合され、通学が遠くなることになりました。",
    "lead": [
@@ -4284,7 +4284,7 @@
    "cat": "tech",
    "w": 2,
    "needLv": 2,
-   "img": "milk-bottle",
+   "img": "st2-plant-milk",
    "title": "植物性ミルクが流行",
    "text": "植物からつくるミルクが、若い人を中心に流行しています。",
    "lead": [
