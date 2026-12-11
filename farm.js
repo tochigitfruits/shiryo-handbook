@@ -467,6 +467,7 @@ function viewHome() {
   ${(() => { const tut = showTutOk(); if (!tut && !(showOpen && f.showWatch !== showKey())) return ''; const img = asset('show-venue');
     return `<a class="showtop" href="#farm/show">${img ? `<img src="${img}" alt="">` : ''}<span class="st-in"><b>🏆 共進会が開催されます</b><span>${tut ? '見学できます。牛を見て、順位を予想してみましょう →' : `${esc(F.show.levels[f.qual].label)}・${mon(fToday())}月${F.show.lastDay}日まで。出品も見学もできます →`}</span></span></a>`; })()}
   ${tutCard()}
+  ${tourNewCard()}
   ${holdCard()}
   ${!KIDS && F.pasture && F.subsidy && f.sub && f.sub.adv ? `<a class="card tap evcard evtop bad" href="#farm/subsidy" style="display:block;text-decoration:none;color:inherit"><b>🧑‍🌾 補助金：${esc(subAdvCfg().title)}</b><div class="small">要望調査の答えについて、取り下げるかどうかを決めてください →</div></a>` : ''}
   ${eventCard()}${SY() ? STORY.cardHtml() : ''}
@@ -524,6 +525,7 @@ function viewHome() {
   bindNewYear(); bindLedger(); bindHold(); bindWelcome(); homeSync(); if (SY()) STORY.bindHome();
   const tourGo = () => { if (tourSt || !document.querySelector('.grid3')) return; if (document.getElementById('agree')) { setTimeout(tourGo, 600); return; } tourStart(); };
   if (f.tourAgain) { f.tourAgain = 0; setTimeout(tourGo, 350); } else if (!f.tour && f.careDays === 0 && !f.needSucc) setTimeout(tourGo, 350);
+  if ($('tourNewGo')) { $('tourNewGo').onclick = () => { tourStart(); }; $('tourNewX').onclick = () => { f.tourV = TOUR_V; A.save(); viewHome(); }; }
   const tsk = $('tutskip'); if (tsk) tsk.onclick = ev => { ev.preventDefault(); f.tut = Object.assign(f.tut || {}, { skip: 1 }); A.save(); viewHome(); };
   if ($('qf')) $('qf').onsubmit = e => { e.preventDefault(); const q = $('qq').value.trim(); A.setAsk(q); location.hash = '#ask'; };
   annRun();
@@ -1965,30 +1967,42 @@ function tourSteps() {
     ['a[href="#farm/care"].big-btn, .tabs a[data-tab="care"]', '毎日のお世話', '1日1回、見回り・ごはん・そうじをします。お世話を何日も休むと、牛の元気がなくなってしまいます。'],
     ['a.tile[href="#farm/games"]', 'ゲームでポイントをかせぐ', 'ミニゲームの点数が、牧場のポイント（LP）になります。ポイントで、えさや設備を買います。1日にもらえるポイントには上限があります。'],
     ['a.tile[href="#farm/roulette"]', '1日1回のルーレット', 'お世話に役立つものが当たります。つづけて来ると、少しいいものが入ります。'],
-    ['a.tile[href="#farm/shop"]', '設備', '牛舎を大きくしたり、機械を入れたりして、牧場を育てます。'],
+    ['a.tile[href="#farm/shop"]', '設備', '牛舎を大きくしたり、機械を入れたりして、牧場を育てます。同じ機械にも小さいもの・大きいものがあります。牧場の大きさに合うものを選びましょう。中古は安いかわりに、こわれやすくなります。'],
     ['a.tile[href="#farm/maint"]', '保守・修理', '機械は使うと傷みます。ときどき点検しないと、こわれて使えなくなります。'],
     ['a.tile[href="#farm/show"]', '共進会', '牛のコンテストです。牛をきれいに仕上げて出品したり、ほかの牧場の牛を見て順位を予想したりします。'],
     ['a.tile[href="#farm/swap/p"]', 'ともだちの牧場', '牧場IDを教え合うと、ともだちの牧場と提携して、牛を預けたり預かったりできます。'],
+    ['a.tile[href="#farm/items"]', '持ち物', 'もらった道具やプレゼントは、ここに入ります。'],
+    [null, 'お知らせカード', '子牛が生まれたときや、プレゼントが届いたとき、牧場のレベルが上がったときは、画面いっぱいのカードでお知らせします。カードを押すと、次に進みます。'],
     ['a.tile[href="#farm/set"]', '設定', '牧場の名前をつけたり、おやすみ届を出したりします。この案内も、設定からもう一度見られます。'],
     [null, 'さあ、はじめましょう', 'まずは牧場に名前をつけて、今日のお世話をしてみましょう。上の「はじめての1日」が道案内をします。']];
+  const sy = SY();
   return [
-    [null, 'このアプリについて', '普及指導の現場で農家から聞かれることを、すぐ調べ、覚えるための道具です。農場のゲームは飾りではなく、学んだ量と毎日の管理が、牛の育ちと経営に表れる仕組みです。画面の見方を順に説明します。'],
+    [null, '牛マス（牛指導マスター）について', '畜産の普及指導の現場で、農家から聞かれることをすぐ調べ、覚えるための道具です。飼料作物のほか、飼養管理・衛生・経営・簿記・機械まで扱います。農場のゲームは飾りではなく、学んだ量と毎日の管理が、牛の育ちと経営に表れる仕組みです。画面の見方を順に説明します。'],
     ['#qq', '聞かれたことを調べる', '現場で聞かれた言葉をそのまま入れると、答えと根拠（出典・数値）のカードが出ます。下の「聞かれた」からも、分野別に探せます。'],
     ['.tabs a[data-tab="ask"]', '聞かれた', '農家からよく聞かれる質問と答えを、分野ごとにまとめています。雑草・施肥・品種・収穫・栄養・支援制度のほか、畜産の法令（家畜排せつ物法・水質汚濁防止法・悪臭防止法・肥料法など）も入っています。答えられなかった質問は「持ち帰り」に残せます。'],
     ['.tabs a[data-tab="sub"]', '交付金', '水田活用の交付金などを、条件を入れて確認できます。'],
     ['.tabs a[data-tab="lib"]', '資料', '県の指針や国の資料など、根拠になる資料をまとめています。'],
-    ['a.tile[href="#learn"]', 'クイズ（学習の中心）', `全${nQ.toLocaleString()}問。県の指針・統計、国の資料、法令の条文から作った問題です。1回10問で、間違えた問題は日を空けて繰り返し出ます（正解が続くと間隔が延びます）。各問題に解説と出典があり、カードで根拠を確かめられます。正解すると学習ポイント（LP）が入り、その月の正解数が、設備の収入と乳代に効きます。学ばないと経営が回らない仕組みです。`],
+    ['.tabs a[data-tab="learn"]', '学ぶ', 'クイズのほか、牛群検定マスター道場、農業簿記道場、機械あてクイズ、肉質の超音波診断などの練習がここに並びます。'],
+    ['a.tile[href="#learn"]', 'クイズ（学習の中心）', `全${nQ.toLocaleString()}問。県の指針・統計、国の資料、法令、畜産経営と飼養管理の研修内容から作っています。1回10問で、間違えた問題は日を空けて繰り返し出ます。各問題に解説と出典があります。正解すると学習ポイント（LP）が入り、その月の正解数が、設備の収入と乳代に効きます。`],
     ['a.tile[href="#learn/k"]', '牛群検定（成績表を読む道場）', '牛群検定成績表の読み方を、10段階で身につけます。体細胞数、乳成分、繁殖成績、検定日乳量などを、実際の成績表の形で読み取ります。別の日に2回合格すると「習得」になり、農場にも効果が出ます（乳房炎に早く気づく、受胎率が上がる、餌の無駄が減るなど）。'],
     ['a.tile[href="#farm/consult"]', '農家からの相談', '1日1件、農家から相談が届きます。「聞かれた」のカードからの質問と、交付金・補給金・マルキンの計算（面積や価格、年度を変えて出題）があります。正しく答えると信頼度が上がり、答えたあとは練習としてもう1件ずつ続けられます。計算の相談は、経営シミュレーションに条件を読み込んで確かめられます。'],
     ['.scene', 'あなたの牧場', '真ん中が主役の牛です。子牛から育てて、分娩・搾乳へ進みます。育ち方は、毎日のお世話と学習の量で決まります。'],
     ['a[href="#farm/care"].big-btn, .card.small', '毎日のお世話', '1日1回、見回り・給餌・搾乳・清掃をします。選んだ時点では正誤は出ません。結果は、牛の体調や乳量、集乳車の評価に表れます。'],
-    ['a.tile[href="#farm/shop"]', '設備', '頭数に合わせて、牛舎や機械を整えます。何が必要かは案内しません。足りないと、あとで問題が起きます。'],
+    ...(sy ? [['#strelax', 'やる気と気分転換', '牧場主の「やる気」は5段階で、乳量に少し効きます。クイズの連続正解や子牛の誕生で上がり、トラブルで下がります。温泉・旅行・飲み会で回復できます。自分の絵を男性・女性から選ぶのもここです（絵が変わるだけです）。']] : []),
+    ['a.tile[href="#farm/field"]', '圃場', '飼料作物を作ります。播種・施肥・収穫の時期と方法を自分で決めます。作業には機械が必要で、機械の大きさが圃場の枚数に合わないと、作業の質が落ちます。'],
+    ['a.tile[href="#farm/feed"]', '飼料', '在庫を見て、買う飼料を決めます。自給飼料が足りない分は購入になり、価格はニュース（為替、海外の天候など）で動きます。'],
+    ['a.tile[href="#farm/shop"]', '設備', '頭数に合わせて、牛舎や機械を整えます。同じ機械にも小型・中型・大型があり、規模に対して小さすぎると作業の質や乳量が下がり、大きすぎると維持費がかかります。中古は新品の6割で買えますが、故障しやすくなります。何が必要かは案内しません。足りないと、あとで問題が起きます。'],
     ['a.tile[href="#farm/maint"]', '保守・修理', '機械や設備は、点検しないと故障し、寿命が縮みます。業者の料金と待ち日数は、時期で変わります。'],
+    ['a.tile[href="#farm/subsidy"]', '補助金', '設備の導入に補助を申請できます。要望調査、申請、交付決定、導入、実績報告まで、年度内に終える必要があります。予算には限りがあり、遅い申請は不採択になることがあります。'],
     ['a.tile[href="#farm/show"]', '共進会', '年4回。出品前の世話を自分で組み立てて出品するほか、ほかの牧場の牛を前後左右から見て、順位を予想する練習ができます。'],
     ['a.tile[href="#farm/swap/p"]', '提携・預託', '牧場IDで、ほかの人の牧場と提携できます。牛を預けたり、譲ったりできます。'],
+    ['a.tile[href="#farm/items"]', '持ち物', '道具やプレゼントのほか、できごとでしか手に入らない品（修了証、お守り、感謝の手紙など）がここに入ります。持っていると、あとのトラブルを防げるものもあります。'],
+    ...(sy ? [[null, 'ニュースと暮らしのできごと', `牧場レベル${STORY.cfg().news.lv}からニュースが届き、お世話${STORY.cfg().life.start}日目から家族や地域のできごとが起きます。ニュースには「今のうちに備える」選択があり、当たるかどうかは後で分かります。できごとの選択も、選ぶ時点では結果を伏せています。数日から数十日あとに、「あの選択の結果」として届きます。安全講習など、小テストが付くものもあります。`]] : []),
+    [null, 'お知らせカード', 'できごと、子牛の誕生、預託からの帰り、プレゼント、補助金の結果、レベルアップは、農場を開いたときに画面いっぱいのカードで知らせます。重なったときは1枚ずつ順に出ます。「くわしく見る」と出たものは、カードを閉じたあとに判断が必要です。'],
     ['a.tile[href="#farm/set"]', '設定', '牧場名、おやすみ届（出張や休暇のとき）、記録の引っ越しはここです。この案内も、設定からもう一度見られます。'],
     [null, '始めましょう', 'まずは牧場名の登録と、今日のお世話から。上の「初めての1日」が順に案内します。']];
 }
+const TOUR_V = 2;   // 案内の版。内容を大きく変えたら上げる（前の版を見た人に「新しくなりました」を1回出す）
 let tourSt = null;
 function tourStart() {
   if (tourSt) tourEnd(); const steps = tourSteps().filter(x => !x[0] || document.querySelector(x[0]));
@@ -2002,7 +2016,8 @@ function tourStart() {
   window.addEventListener('hashchange', tourEnd, { once: true });
   tourShow();
 }
-function tourEnd() { if (!tourSt) return; tourSt.ov.remove(); tourSt = null; if (f && !f.tour) { f.tour = today(); A.save(); } }
+function tourEnd() { if (!tourSt) return; tourSt.ov.remove(); tourSt = null; if (f && (!f.tour || f.tourV !== TOUR_V)) { f.tour = f.tour || today(); f.tourV = TOUR_V; A.save(); if (location.hash === '#farm' || !location.hash) viewHome(); } }
+function tourNewCard() { return f.tour && (f.tourV || 1) < TOUR_V ? `<div class="card tutcard" id="tourNew"><b>🔰 画面の案内が新しくなりました</b><div class="small">${KIDS ? '機械の大きさや、お知らせカードの説明がふえました。' : '機械の規模、やる気、ニュースと暮らしのできごと、お知らせカードなどの説明を足しました。'}</div><div class="row" style="margin-top:6px"><button class="btn pri" id="tourNewGo">案内を見る</button><button class="btn" id="tourNewX">閉じる</button></div></div>` : ''; }
 function tourShow() {
   const T = tourSt; if (!T) return; const [sel, title, text] = T.steps[T.i]; const ov = T.ov;
   const hole = ov.querySelector('.tourhole'), fg = ov.querySelector('.tourfinger'), box = ov.querySelector('.tourbox');
