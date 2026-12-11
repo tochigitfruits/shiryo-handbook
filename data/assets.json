@@ -3749,27 +3749,27 @@
   "mood-f-1": {
    "no": "750",
    "ja": "やる気 とても低い（女性）",
-   "ready": false
+   "ready": true
   },
   "mood-f-2": {
    "no": "751",
    "ja": "やる気 低い（女性）",
-   "ready": false
+   "ready": true
   },
   "mood-f-3": {
    "no": "752",
    "ja": "やる気 ふつう（女性）",
-   "ready": false
+   "ready": true
   },
   "mood-f-4": {
    "no": "753",
    "ja": "やる気 高い（女性）",
-   "ready": false
+   "ready": true
   },
   "mood-f-5": {
    "no": "754",
    "ja": "やる気 とても高い（女性）",
-   "ready": false
+   "ready": true
   }
  }
 }
