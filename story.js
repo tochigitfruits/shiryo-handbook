@@ -42,7 +42,7 @@ function statY() { const s = st(); const y = H.fToday().slice(0, 4); return (s.s
 /* ---------- やる気 ---------- */
 function moodLv() { const m = st().mood; return C().mood.cut.filter(x => m >= x).length; }   // 0〜4
 function addMood(n) { if (!n) return; const s = st(); s.mood = clamp(Math.round(s.mood + n), 0, 100); }
-function moodPic(cls = 'tiny') { const lv = moodLv(); return H.pic(`mood-${lv + 1}`, C().mood.emoji[lv], cls, 'やる気'); }
+function moodPic(cls = 'tiny') { const lv = moodLv(); const fk = `mood-f-${lv + 1}`; const useF = st().av === 'f' && H.pic(fk, '', cls, '').startsWith('<img'); return H.pic(useF ? fk : `mood-${lv + 1}`, C().mood.emoji[lv], cls, 'やる気'); }
 function milkMult() { if (!on()) return 1; const s = st(); return C().mood.milk[moodLv()] * (s.sick > cd() ? C().selfSickMilk : 1); }
 const accFactor = () => C().mood.acc[moodLv()];
 function accW(e) { if (!on()) return 1; return (C().accExisting || []).includes(e.id) ? accFactor() : 1; }
@@ -270,11 +270,13 @@ function homeHtml() {
     return `<button class="btn" data-relax="${k}" ${x.left ? 'disabled' : ''} style="flex:1;min-width:0;font-size:13px;padding:6px 4px">${esc(x.R.emoji || '')} ${esc(x.R.label)}<br><span class="small">${x.left ? `あと${x.left}日` : x.cost ? `${x.cost}LP` : '費用なし'}</span></button>`; }).join('');
   return `${prog ? `<div class="card small stprog" id="stprog"><b>📰 進行中のニュース</b>${prog}</div>` : ''}
   <div class="card small" id="strelax"><div class="row" style="align-items:center;flex-wrap:nowrap;gap:8px">${moodPic('spr md')}<div><b>🌿 気分転換</b><div class="muted">やる気：${C().mood.labels[moodLv()]}。やる気が低いと乳量が落ち、事故も起きやすくなります。</div></div></div>
-  <div class="row" style="flex-wrap:nowrap;margin-top:6px">${rl}</div></div>`;
+  <div class="row" style="flex-wrap:nowrap;margin-top:6px">${rl}</div>
+  <div class="small muted" style="margin-top:6px">自分の絵：<button class="btn" data-av="m" style="font-size:12px;padding:2px 10px" ${s.av === 'f' ? '' : 'disabled'}>男性</button> <button class="btn" data-av="f" style="font-size:12px;padding:2px 10px" ${s.av === 'f' ? 'disabled' : ''}>女性</button>（絵が変わるだけで、ゲームの中身は同じです）</div></div>`;
 }
 function bindHome() {
   if (!on()) return;
   V().querySelectorAll('[data-relax]').forEach(b => b.onclick = () => relax(b.dataset.relax));
+  V().querySelectorAll('[data-av]').forEach(b => b.onclick = () => { st().av = b.dataset.av; H.A.save(); H.home(); });
 }
 function relax(k) {
   const x = relaxState(k); if (x.left) return; const s = st();

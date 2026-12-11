@@ -761,10 +761,18 @@ Y = [
  ("st3-roof-leak", "家の雨漏り", "a Japanese farmer in a plain green work jacket standing in a living room and looking up at a wet stain on the ceiling with water dripping, putting a bucket and a wash bowl on the tatami floor, rain seen through the window"),
 ]
 
-for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y):
+Z = [
+ ("mood-f-1", "やる気 とても低い（女性）", "a round face badge of a Japanese woman farmer with shoulder-length dark brown hair tied in a low ponytail, wearing a plain green cap and a plain green work jacket collar, with a very tired gloomy face, eyes half closed, and a small dark rain cloud over the head. Same badge shape, size and framing as a matching male farmer badge. Human face with plain skin: NO black patches on the face or clothes, no cow features"),
+ ("mood-f-2", "やる気 低い（女性）", "a round face badge of a Japanese woman farmer with shoulder-length dark brown hair tied in a low ponytail, wearing a plain green cap and a plain green work jacket collar, with a slightly tired face and a sigh puff. Same badge shape, size and framing as a matching male farmer badge. Human face with plain skin: NO black patches on the face or clothes, no cow features"),
+ ("mood-f-3", "やる気 ふつう（女性）", "a round face badge of a Japanese woman farmer with shoulder-length dark brown hair tied in a low ponytail, wearing a plain green cap and a plain green work jacket collar, with a calm neutral face. Same badge shape, size and framing as a matching male farmer badge. Human face with plain skin: NO black patches on the face or clothes, no cow features"),
+ ("mood-f-4", "やる気 高い（女性）", "a round face badge of a Japanese woman farmer with shoulder-length dark brown hair tied in a low ponytail, wearing a plain green cap and a plain green work jacket collar, with a cheerful smiling face. Same badge shape, size and framing as a matching male farmer badge. Human face with plain skin: NO black patches on the face or clothes, no cow features"),
+ ("mood-f-5", "やる気 とても高い（女性）", "a round face badge of a Japanese woman farmer with shoulder-length dark brown hair tied in a low ponytail, wearing a plain green cap and a plain green work jacket collar, with a big excited smile and small sparkles around. Same badge shape, size and framing as a matching male farmer badge. Human face with plain skin: NO black patches on the face or clothes, no cow features"),
+]
+
+for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z):
     for k, ja, en in grp:
         add(k, ja, en)
 
 GROUPS = [("A 主役の牛の状態", 20), ("B 手当て・死亡・人物", len(B)), ("C 毎日のお世話", len(C)), ("D 体型・状態の違い", len(D)),
           ("E しぐさ", len(E)), ("F 群・品種・繁殖", len(F)), ("G 共進会", len(G)), ("H 施設", len(H)), ("I 圃場・飼料", len(I)),
-          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V)), ("W イベントでもらえるアイテム", len(W)), ("X できごとの絵（使い回しの解消）", len(X)), ("Y できごとの絵（2件共用の解消）", len(Y))]
+          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V)), ("W イベントでもらえるアイテム", len(W)), ("X できごとの絵（使い回しの解消）", len(X)), ("Y できごとの絵（2件共用の解消）", len(Y)), ("Z やる気の絵（女性）", len(Z))]
