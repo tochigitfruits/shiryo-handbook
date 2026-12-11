@@ -3820,6 +3820,296 @@
    "no": "764",
    "ja": "健康診断（女性）",
    "ready": true
+  },
+  "feeding-f": {
+   "no": "765",
+   "ja": "飼槽に餌を入れる人（女性）",
+   "ready": false
+  },
+  "push-feed-f": {
+   "no": "766",
+   "ja": "餌寄せ（女性）",
+   "ready": false
+  },
+  "nuzzle-f": {
+   "no": "767",
+   "ja": "人に甘える牛（女性）",
+   "ready": false
+  },
+  "handshake-f": {
+   "no": "768",
+   "ja": "握手する2人の農家（女性）",
+   "ready": false
+  },
+  "phones-f": {
+   "no": "769",
+   "ja": "スマホを見せ合う2人（女性）",
+   "ready": false
+  },
+  "compost-exchange-f": {
+   "no": "770",
+   "ja": "耕畜連携（堆肥と稲わらの交換）（女性）",
+   "ready": false
+  },
+  "newfarmer-f": {
+   "no": "771",
+   "ja": "新規就農希望者の見学（女性）",
+   "ready": false
+  },
+  "lecture-f": {
+   "no": "772",
+   "ja": "研修会の講師（女性）",
+   "ready": false
+  },
+  "sports-day-f": {
+   "no": "773",
+   "ja": "子どもの運動会（女性）",
+   "ready": false
+  },
+  "grandparent-hospital-f": {
+   "no": "774",
+   "ja": "親の通院の付き添い（女性）",
+   "ready": false
+  },
+  "successor-f": {
+   "no": "775",
+   "ja": "後継ぎの話（女性）",
+   "ready": false
+  },
+  "flood-f": {
+   "no": "776",
+   "ja": "記録的な豪雨・洪水（女性）",
+   "ready": false
+  },
+  "admin-guidance-f": {
+   "no": "777",
+   "ja": "行政からの指導（女性）",
+   "ready": false
+  },
+  "open-class-f": {
+   "no": "778",
+   "ja": "授業参観（女性）",
+   "ready": false
+  },
+  "career-talk-f": {
+   "no": "779",
+   "ja": "子どもの進学相談（女性）",
+   "ready": false
+  },
+  "child-joins-f": {
+   "no": "780",
+   "ja": "子どもが就農（女性）",
+   "ready": false
+  },
+  "child-leaves-f": {
+   "no": "781",
+   "ja": "子どもが離農（女性）",
+   "ready": false
+  },
+  "pta-f": {
+   "no": "782",
+   "ja": "PTA役員（女性）",
+   "ready": false
+  },
+  "nogyoshi-f": {
+   "no": "783",
+   "ja": "農業士に認定（女性）",
+   "ready": false
+  },
+  "trainee-f": {
+   "no": "784",
+   "ja": "研修生（女性）",
+   "ready": false
+  },
+  "ev-bukai-f": {
+   "no": "785",
+   "ja": "酪農部会の会合（女性）",
+   "ready": false
+  },
+  "calf-sold-f": {
+   "no": "786",
+   "ja": "子牛を市場へ（女性）",
+   "ready": false
+  },
+  "sub-grant-f": {
+   "no": "787",
+   "ja": "交付決定（女性）",
+   "ready": false
+  },
+  "sub-reject-f": {
+   "no": "788",
+   "ja": "不採択（女性）",
+   "ready": false
+  },
+  "sub-report-f": {
+   "no": "789",
+   "ja": "実績報告（女性）",
+   "ready": false
+  },
+  "pasture-home-f": {
+   "no": "790",
+   "ja": "預託から帰る（女性）",
+   "ready": false
+  },
+  "news-tv-f": {
+   "no": "791",
+   "ja": "ニュース（テレビを見る）（女性）",
+   "ready": false
+  },
+  "news-warm-f": {
+   "no": "792",
+   "ja": "ニュース 暖冬と寒暖差（女性）",
+   "ready": false
+  },
+  "fam-bill-f": {
+   "no": "793",
+   "ja": "スマホゲームの高額請求（女性）",
+   "ready": false
+  },
+  "fam-reform-f": {
+   "no": "794",
+   "ja": "家族がリフォームしたい（女性）",
+   "ready": false
+  },
+  "fam-car-f": {
+   "no": "795",
+   "ja": "家族が新車をほしがる（女性）",
+   "ready": false
+  },
+  "izakaya-f": {
+   "no": "796",
+   "ja": "飲み会（女性）",
+   "ready": false
+  },
+  "council-f": {
+   "no": "797",
+   "ja": "地元の議員と親しくなる（女性）",
+   "ready": false
+  },
+  "gov-penalty-f": {
+   "no": "798",
+   "ja": "口利きが発覚し行政処分（女性）",
+   "ready": false
+  },
+  "rain-gloomy-f": {
+   "no": "799",
+   "ja": "雨続きで気分が落ちる（女性）",
+   "ready": false
+  },
+  "quiz-streak-f": {
+   "no": "800",
+   "ja": "連続正解でやる気アップ（女性）",
+   "ready": false
+  },
+  "tr-scam-call-f": {
+   "no": "801",
+   "ja": "トラブル あやしい電話（女性）",
+   "ready": false
+  },
+  "st-dayoff-f": {
+   "no": "802",
+   "ja": "休みの日（女性）",
+   "ready": false
+  },
+  "st-lend-f": {
+   "no": "803",
+   "ja": "近所の貸し借り（女性）",
+   "ready": false
+  },
+  "st2-koenkai-f": {
+   "no": "804",
+   "ja": "後援会に誘われた（女性）",
+   "ready": false
+  },
+  "st2-kuchikiki-f": {
+   "no": "805",
+   "ja": "議員から口利きを持ちかけられた（女性）",
+   "ready": false
+  },
+  "st2-wiring-check-f": {
+   "no": "806",
+   "ja": "牛舎の電気の点検（女性）",
+   "ready": false
+  },
+  "st2-wiring-smoke-f": {
+   "no": "807",
+   "ja": "牛舎の配線から煙（女性）",
+   "ready": false
+  },
+  "st2-work-out-f": {
+   "no": "808",
+   "ja": "外で働きたい／一緒に牧場をやりたい（女性）",
+   "ready": false
+  },
+  "st2-insurance-f": {
+   "no": "809",
+   "ja": "保険の見直し（女性）",
+   "ready": false
+  },
+  "st2-plan-hearing-f": {
+   "no": "810",
+   "ja": "事業計画を聞いたあとで（女性）",
+   "ready": false
+  },
+  "st2-super-tie-f": {
+   "no": "811",
+   "ja": "スーパーから提携の話（女性）",
+   "ready": false
+  },
+  "st2-rumor-f": {
+   "no": "812",
+   "ja": "近所でうわさを聞いた（女性）",
+   "ready": false
+  },
+  "st2-election-help-f": {
+   "no": "813",
+   "ja": "選挙の応援を頼まれた（女性）",
+   "ready": false
+  },
+  "st2-lock-up-f": {
+   "no": "814",
+   "ja": "地域の防犯の呼びかけ（女性）",
+   "ready": false
+  },
+  "st2-flood-help-f": {
+   "no": "815",
+   "ja": "大雨のとき、団の仲間が来てくれた（女性）",
+   "ready": false
+  },
+  "st3-video-f": {
+   "no": "816",
+   "ja": "牧場の動画が人気に（女性）",
+   "ready": false
+  },
+  "st3-teased-f": {
+   "no": "817",
+   "ja": "「牛くさい」と言われて落ち込む（女性）",
+   "ready": false
+  },
+  "st3-abroad-f": {
+   "no": "818",
+   "ja": "留学したい（女性）",
+   "ready": false
+  },
+  "st3-successor-answer-f": {
+   "no": "819",
+   "ja": "子どもの答え（女性）",
+   "ready": false
+  },
+  "st3-treat-f": {
+   "no": "820",
+   "ja": "自分へのごほうび（女性）",
+   "ready": false
+  },
+  "st3-care-f": {
+   "no": "821",
+   "ja": "親の介護が始まる（女性）",
+   "ready": false
+  },
+  "st3-machine-check-f": {
+   "no": "822",
+   "ja": "機械の点検の案内（女性）",
+   "ready": false
   }
  }
 }
