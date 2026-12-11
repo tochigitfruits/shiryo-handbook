@@ -2221,10 +2221,15 @@ function annKeys() {   // 今、農場の画面に出ている（残り続ける
   if (welcomeOn()) { const w = F.welcome; out.push({ key: 'welcome', kick: '🎁 プレゼント', img: 'ann-gift', emoji: '🎁', alt: 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : 'プレゼントが届きました', sub: `${w.from || '運営ファーム'}${KIDS ? ' から' : 'より'}：${KIDS ? w.kidsMsg || w.msg || '' : w.msg || ''}`, need: 1, sel: '#welcome', tone: 'good' }); }
   if (f.net && apiBase()) (f.net.gifts || []).forEach(g => { const it = F.shop.find(s => s.id === g.g) || {};
     out.push({ key: 'gift:' + g.id, kick: '🎁 プレゼント', img: it.img || 'ann-gift', emoji: it.emoji || '🎁', alt: it.label || 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : 'プレゼントが届きました', sub: [it.label, g.m].filter(Boolean).join('：'), need: 1, sel: '[href="#farm/gift"].evtop', tone: 'good' }); });
+  if (!showTutOk() && showWindow() && f.showWatch !== showKey()) out.push({ key: 'show:' + showKey(), kick: '🏆 共進会', img: 'show-venue', emoji: '🏆', alt: '共進会', head: KIDS ? '共進会が ひらかれます' : '共進会が開催されます', sub: KIDS ? '牛のコンテストです。見に行ってみましょう' : '牛を見て順位を予想したり、自分の牛を出品したりできます', need: 1, sel: 'a.showtop', tone: 'good' });
+  if (!KIDS && F.pasture && F.subsidy && f.sub && f.sub.adv) out.push({ key: 'subadv:' + (f.sub.adv.fy || f.sub.adv.id || fyOf(fToday())), kick: '📝 補助金', img: 'advisor-stop', emoji: '🧑‍🌾', alt: '普及指導員', head: '普及指導員が補助金の件で来ました', sub: subAdvCfg().title || '', need: 1, sel: '.evcard[href="#farm/subsidy"]', tone: 'bad' });
   return out;
 }
 function annPush(o) { if (!f || !f.ann) return; o.id = 'q' + uid(); f.ann.q.push(o); f.ann.q = f.ann.q.slice(-20); }
 function annQ(o) {   // その場かぎりの知らせ → カード
+  if (o.k === 'sub') { const g = o.res === 'grant';
+    return { key: o.id, kick: '📝 補助金', img: g ? 'sub-grant' : 'sub-reject', emoji: g ? '🎉' : '📄', alt: '補助金', head: g ? `補助金の交付決定が出ました` : o.res === 'cancel' ? '補助金が取り消しになりました' : '補助金は不採択になりました',
+      sub: `${o.label}：${o.why}`, need: g ? 1 : 0, sel: g ? 'a.tile[href="#farm/subsidy"]' : '', tone: g ? 'good' : 'bad' }; }
   const br = (F.breeds[o.breed] || {}).label || '';
   if (o.k === 'birth') return { key: o.id, kick: KIDS ? '🍼 あかちゃん誕生' : '🍼 子牛の誕生', img: 'birth', emoji: '🐮', alt: '子牛の誕生',
     head: o.sold ? `${o.dam}に子牛が生まれました` : `子牛の${o.name}が生まれました`,
@@ -3129,14 +3134,14 @@ function subTick() {
   if (a.st === 'applied' && f.careDays >= a.due) {
     const few = a.bud === 'few' && hash('subfew' + a.fy + a.id + a.at) >= F.subsidy.fewChance;
     const pen = !few && a.pen && hash('subpen' + a.fy + a.id + a.at) >= subAdvCfg().adoptDown;
-    if (pen) { f.msg.push(`📝 補助金：${a.label}は不採択になりました。前年度に要望を出した設備を申請しなかったため、優先度が下がっていました`); s.done.unshift({ id: a.id, label: a.label, fy: a.fy, res: '不採択（優先度の低下）' }); s.app = null; }
-    else if (few) { f.msg.push(`📝 補助金：${a.label}は、予算の残りが足りず不採択になりました。年度の早い時期に申請すると通りやすくなります`); s.done.unshift({ id: a.id, label: a.label, fy: a.fy, res: '不採択（予算超過）' }); s.app = null; }
-    else { a.st = 'granted'; f.msg.push(`📝 補助金：${a.label}の交付決定が出ました。設備の画面から「補助で導入」できます（年度内に導入と実績報告まで終えてください）`); }
+    if (pen) { f.msg.push(`📝 補助金：${a.label}は不採択になりました。前年度に要望を出した設備を申請しなかったため、優先度が下がっていました`); annPush({ k: 'sub', res: 'reject', label: a.label, why: '前年度に要望を出した設備を申請しなかったため、優先度が下がっていました' }); s.done.unshift({ id: a.id, label: a.label, fy: a.fy, res: '不採択（優先度の低下）' }); s.app = null; }
+    else if (few) { f.msg.push(`📝 補助金：${a.label}は、予算の残りが足りず不採択になりました。年度の早い時期に申請すると通りやすくなります`); annPush({ k: 'sub', res: 'reject', label: a.label, why: '予算の残りが足りませんでした。年度の早い時期に申請すると通りやすくなります' }); s.done.unshift({ id: a.id, label: a.label, fy: a.fy, res: '不採択（予算超過）' }); s.app = null; }
+    else { a.st = 'granted'; annPush({ k: 'sub', res: 'grant', label: a.label, why: '設備の画面から「補助で導入」できます。年度内に導入と実績報告まで終えてください' }); f.msg.push(`📝 補助金：${a.label}の交付決定が出ました。設備の画面から「補助で導入」できます（年度内に導入と実績報告まで終えてください）`); }
     A.save();
   }
   if (s.app && fyOf(t) > s.app.fy) {
     const a2 = s.app; f.msg.push(`📝 補助金：${a2.label}は、年度内に${a2.st === 'built' ? '実績報告' : '導入'}が終わらず、取り消しになりました`);
-    s.done.unshift({ id: a2.id, label: a2.label, fy: a2.fy, res: '取り消し（年度内に完了せず）' }); s.app = null; A.save();
+    annPush({ k: 'sub', res: 'cancel', label: a2.label, why: `年度内に${a2.st === 'built' ? '実績報告' : '導入'}が終わりませんでした` }); s.done.unshift({ id: a2.id, label: a2.label, fy: a2.fy, res: '取り消し（年度内に完了せず）' }); s.app = null; A.save();
   }
 }
 function subMonth(m) {   // 月の締め：成果目標の確認
