@@ -144,7 +144,18 @@ window.MACHINE_GAME = (() => {
     return s;
   }
   const imgSrc = m => `img/a/${m.img}.png`;
-  const pic = (m, cls) => `<img class="${cls}" src="${imgSrc(m)}" alt="${E(m.name)}の絵" loading="lazy" decoding="async">`;
+  const pic = (m, cls) => `<img class="${cls}" src="${imgSrc(m)}" alt="${E(m.name)}の絵" loading="lazy" decoding="async" data-zoom="1">`;
+  // 絵をタップすると大きく表示（回答にはならない）。もう一度タップで閉じる
+  document.addEventListener('click', e => {
+    const im = e.target.closest && e.target.closest('img[data-zoom]');
+    if (!im || im.closest('summary')) return;
+    e.preventDefault(); e.stopPropagation();
+    const ov = document.createElement('div');
+    ov.className = 'mch-zoom'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '拡大表示');
+    ov.innerHTML = `<img src="${im.getAttribute('src')}" alt="${im.getAttribute('alt') || ''}"><p>タップで閉じる</p>`;
+    ov.onclick = () => ov.remove();
+    document.body.appendChild(ov);
+  }, true);
   const wrap = h => `<div class="mch-game">${h}</div>`;
   const catOf = id => (MD.cats.find(c => c.id === id) || { label: '', icon: '' });
   function srcLink(c) {
@@ -222,7 +233,7 @@ window.MACHINE_GAME = (() => {
     const m = C.by[q.mid], done = q.res !== undefined;
     const optBtn = (o, k, inner) => `<button type="button" class="btn opt mch-opt ${done && o.ok ? 'ok' : ''} ${done && k === q.chosen && !o.ok ? 'ng' : ''}" data-k="${k}" ${done ? 'disabled' : ''}>${inner}</button>`;
     if (q.type === 1) return `<p class="q">この機械の名前は？</p><div class="mch-fig">${pic(m, 'mch-figImg')}</div>${q.opts.map((o, k) => optBtn(o, k, E(o.label))).join('')}`;
-    if (q.type === 2) return `<p class="q">「${E(m.name)}」はどれ？</p><div class="mch-grid">${q.opts.map((o, k) => { const x = C.by[o.id]; return `<button type="button" class="mch-pic ${done && o.ok ? 'ok' : ''} ${done && k === q.chosen && !o.ok ? 'ng' : ''}" data-k="${k}" ${done ? 'disabled' : ''} aria-label="${o.letter}">${pic(x, 'mch-picImg')}<span class="mch-letter">${o.letter}${done ? `：${E(x.name)}` : ''}</span></button>`; }).join('')}</div>`;
+    if (q.type === 2) return `<p class="q">「${E(m.name)}」はどれ？</p><p class="small mch-hint">絵をタップすると大きく見られます</p><div class="mch-grid">${q.opts.map((o, k) => { const x = C.by[o.id]; return `<div class="mch-pic ${done && o.ok ? 'ok' : ''} ${done && k === q.chosen && !o.ok ? 'ng' : ''}">${pic(x, 'mch-picImg')}<button type="button" class="btn mch-choose" data-k="${k}" ${done ? 'disabled' : ''}>${o.letter}${done ? `：${E(x.name)}` : ' を選ぶ'}</button></div>`; }).join('')}</div>`;
     if (q.type === 3) return `<p class="q">「${E(m.name)}」は、何をする機械？</p>${q.pic ? `<div class="mch-fig">${pic(m, 'mch-figImg')}</div>` : ''}${q.opts.map((o, k) => optBtn(o, k, E(o.label))).join('')}`;
     if (q.type === 4) return `<p class="q">${q.how === 'does' ? 'こんなはたらきをする機械は？' : 'こんな見た目の機械は？'}</p><div class="mch-clue">${E(q.clue)}</div>${q.opts.map((o, k) => optBtn(o, k, E(o.label))).join('')}`;
     if (q.type === 6) {
