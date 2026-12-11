@@ -2674,102 +2674,102 @@
   "hv19-cow": {
    "no": "535",
    "ja": "群の牛・個性19（成牛）",
-   "ready": false
+   "ready": true
   },
   "hv20-calf": {
    "no": "536",
    "ja": "群の牛・個性20（子牛）",
-   "ready": false
+   "ready": true
   },
   "hv20-heifer": {
    "no": "537",
    "ja": "群の牛・個性20（育成牛）",
-   "ready": false
+   "ready": true
   },
   "hv20-cow": {
    "no": "538",
    "ja": "群の牛・個性20（成牛）",
-   "ready": false
+   "ready": true
   },
   "hv21-calf": {
    "no": "539",
    "ja": "群の牛・個性21（子牛）",
-   "ready": false
+   "ready": true
   },
   "hv21-heifer": {
    "no": "540",
    "ja": "群の牛・個性21（育成牛）",
-   "ready": false
+   "ready": true
   },
   "hv21-cow": {
    "no": "541",
    "ja": "群の牛・個性21（成牛）",
-   "ready": false
+   "ready": true
   },
   "hv22-calf": {
    "no": "542",
    "ja": "群の牛・個性22（子牛）",
-   "ready": false
+   "ready": true
   },
   "hv22-heifer": {
    "no": "543",
    "ja": "群の牛・個性22（育成牛）",
-   "ready": false
+   "ready": true
   },
   "hv22-cow": {
    "no": "544",
    "ja": "群の牛・個性22（成牛）",
-   "ready": false
+   "ready": true
   },
   "hv23-calf": {
    "no": "545",
    "ja": "群の牛・個性23（子牛）",
-   "ready": false
+   "ready": true
   },
   "hv23-heifer": {
    "no": "546",
    "ja": "群の牛・個性23（育成牛）",
-   "ready": false
+   "ready": true
   },
   "hv23-cow": {
    "no": "547",
    "ja": "群の牛・個性23（成牛）",
-   "ready": false
+   "ready": true
   },
   "hv24-calf": {
    "no": "548",
    "ja": "群の牛・個性24（子牛）",
-   "ready": false
+   "ready": true
   },
   "hv24-heifer": {
    "no": "549",
    "ja": "群の牛・個性24（育成牛）",
-   "ready": false
+   "ready": true
   },
   "hv24-cow": {
    "no": "550",
    "ja": "群の牛・個性24（成牛）",
-   "ready": false
+   "ready": true
   },
   "cat-rakuno": {
    "no": "551",
    "ja": "分野バッジ 酪農・乳牛",
-   "ready": false
+   "ready": true
   },
   "cat-niku": {
    "no": "552",
    "ja": "分野バッジ 肉用牛",
-   "ready": false
+   "ready": true
   },
   "cat-kankyo": {
    "no": "553",
    "ja": "分野バッジ 堆肥・環境",
-   "ready": false
+   "ready": true
   },
   "cat-smart": {
    "no": "554",
    "ja": "分野バッジ スマート畜産・繁殖",
-   "ready": false
+   "ready": true
   },
   "cat-tokei": {
    "no": "555",
@@ -2786,263 +2786,278 @@
    "ja": "分野バッジ 農地・道路・近所",
    "ready": false
   },
-  "advisor-stop": {
+  "cat-boki": {
    "no": "558",
+   "ja": "分野バッジ 農業簿記・経営分析",
+   "ready": false
+  },
+  "cat-keiei": {
+   "no": "559",
+   "ja": "分野バッジ 経営計画・法人化",
+   "ready": false
+  },
+  "cat-eisei": {
+   "no": "560",
+   "ja": "分野バッジ 飼養衛生管理",
+   "ready": false
+  },
+  "advisor-stop": {
+   "no": "561",
    "ja": "普及指導員（待ったをかける）",
    "ready": true
   },
   "calf-hold": {
-   "no": "559",
+   "no": "562",
    "ja": "満床で入れない子牛",
    "ready": true
   },
   "calf-sold": {
-   "no": "560",
+   "no": "563",
    "ja": "子牛を市場へ",
    "ready": true
   },
   "sub-survey": {
-   "no": "561",
+   "no": "564",
    "ja": "要望調査",
    "ready": true
   },
   "sub-apply": {
-   "no": "562",
+   "no": "565",
    "ja": "補助金の申請書",
    "ready": true
   },
   "sub-review": {
-   "no": "563",
+   "no": "566",
    "ja": "審査中",
    "ready": true
   },
   "sub-grant": {
-   "no": "564",
+   "no": "567",
    "ja": "交付決定",
    "ready": true
   },
   "sub-reject": {
-   "no": "565",
+   "no": "568",
    "ja": "不採択",
    "ready": true
   },
   "sub-penalty": {
-   "no": "566",
+   "no": "569",
    "ja": "要望のペナルティ",
    "ready": true
   },
   "sub-report": {
-   "no": "567",
+   "no": "570",
    "ja": "実績報告",
    "ready": true
   },
   "pasture-send": {
-   "no": "568",
+   "no": "571",
    "ja": "公共牧場へ預ける",
    "ready": true
   },
   "pasture-life": {
-   "no": "569",
+   "no": "572",
    "ja": "公共牧場の放牧",
    "ready": true
   },
   "pasture-home": {
-   "no": "570",
+   "no": "573",
    "ja": "預託から帰る",
    "ready": true
   },
   "echo-scan": {
-   "no": "571",
+   "no": "574",
    "ja": "肉質の超音波診断",
    "ready": true
   },
   "kentei-adv": {
-   "no": "572",
+   "no": "575",
    "ja": "牛群検定 上級バッジ",
    "ready": true
   },
   "show-handler": {
-   "no": "573",
+   "no": "576",
    "ja": "出品者と牛",
    "ready": true
   },
   "mc-plow": {
-   "no": "574",
+   "no": "577",
    "ja": "リバーシブルプラウ",
    "ready": true
   },
   "mc-rotary": {
-   "no": "575",
+   "no": "578",
    "ja": "ロータリ",
    "ready": true
   },
   "mc-diskharrow": {
-   "no": "576",
+   "no": "579",
    "ja": "ディスクハロー",
    "ready": true
   },
   "mc-powerharrow": {
-   "no": "577",
+   "no": "580",
    "ja": "パワーハロー",
    "ready": true
   },
   "mc-subsoiler": {
-   "no": "578",
+   "no": "581",
    "ja": "サブソイラ",
    "ready": true
   },
   "mc-roller": {
-   "no": "579",
+   "no": "582",
    "ja": "鎮圧ローラ（ケンブリッジローラ）",
    "ready": true
   },
   "mc-manurespreader": {
-   "no": "580",
+   "no": "583",
    "ja": "マニュアスプレッダ",
    "ready": true
   },
   "mc-slurry": {
-   "no": "581",
+   "no": "584",
    "ja": "スラリースプレッダ",
    "ready": true
   },
   "mc-limesower": {
-   "no": "582",
+   "no": "585",
    "ja": "ライムソワ",
    "ready": true
   },
   "mc-broadcaster": {
-   "no": "583",
+   "no": "586",
    "ja": "ブロードキャスタ",
    "ready": true
   },
   "mc-sprayer": {
-   "no": "584",
+   "no": "587",
    "ja": "ブームスプレーヤ",
    "ready": true
   },
   "mc-cornplanter": {
-   "no": "585",
+   "no": "588",
    "ja": "コーンプランタ",
    "ready": true
   },
   "mc-graindrill": {
-   "no": "586",
+   "no": "589",
    "ja": "グレンドリル",
    "ready": true
   },
   "mc-mower": {
-   "no": "587",
+   "no": "590",
    "ja": "ディスクモーア",
    "ready": true
   },
   "mc-mowercond": {
-   "no": "588",
+   "no": "591",
    "ja": "モーアコンディショナ",
    "ready": true
   },
   "mc-tedder": {
-   "no": "589",
+   "no": "592",
    "ja": "テッダ",
    "ready": true
   },
   "mc-rake": {
-   "no": "590",
+   "no": "593",
    "ja": "ロータリレーキ",
    "ready": true
   },
   "mc-rollbaler": {
-   "no": "591",
+   "no": "594",
    "ja": "ロールベーラ",
    "ready": true
   },
   "mc-wrapper": {
-   "no": "592",
+   "no": "595",
    "ja": "ラッピングマシン",
    "ready": true
   },
   "mc-chopbaler": {
-   "no": "593",
+   "no": "596",
    "ja": "細断型ロールベーラ",
    "ready": true
   },
   "mc-forageharvester": {
-   "no": "594",
+   "no": "597",
    "ja": "自走式フォレージハーベスタ",
    "ready": true
   },
   "mc-cornharvester": {
-   "no": "595",
+   "no": "598",
    "ja": "コーンハーベスタ（トラクタ直装）",
    "ready": true
   },
   "mc-foragewagon": {
-   "no": "596",
+   "no": "599",
    "ja": "フォレージワゴン",
    "ready": true
   },
   "mc-squarebaler": {
-   "no": "597",
+   "no": "600",
    "ja": "タイトベーラ（コンパクトベーラ）",
    "ready": true
   },
   "mc-balegrab": {
-   "no": "598",
+   "no": "601",
    "ja": "ベールグラブ",
    "ready": true
   },
   "mc-balecutter": {
-   "no": "599",
+   "no": "602",
    "ja": "ベールカッタ",
    "ready": true
   },
   "mc-mixer": {
-   "no": "600",
+   "no": "603",
    "ja": "ミキサフィーダ（TMRミキサ）",
    "ready": true
   },
   "mc-autofeeder": {
-   "no": "601",
+   "no": "604",
    "ja": "自動給餌機",
    "ready": true
   },
   "mc-feedpusher": {
-   "no": "602",
+   "no": "605",
    "ja": "エサ寄せロボット",
    "ready": true
   },
   "mc-silounloader": {
-   "no": "603",
+   "no": "606",
    "ja": "サイレージカッタ（取出機）",
    "ready": true
   },
   "mc-wheelloader": {
-   "no": "604",
+   "no": "607",
    "ja": "ホイールローダ",
    "ready": true
   },
   "mc-skidsteer": {
-   "no": "605",
+   "no": "608",
    "ja": "スキッドステアローダ",
    "ready": true
   },
   "mc-barncleaner": {
-   "no": "606",
+   "no": "609",
    "ja": "バーンクリーナ",
    "ready": true
   },
   "mc-compostturner": {
-   "no": "607",
+   "no": "610",
    "ja": "堆肥切返し機（撹拌機）",
    "ready": true
   },
   "mc-bulkcooler": {
-   "no": "608",
+   "no": "611",
    "ja": "バルククーラ",
    "ready": true
   },
   "mc-pipeline": {
-   "no": "609",
+   "no": "612",
    "ja": "パイプラインミルカ",
    "ready": true
   }

@@ -549,7 +549,10 @@ R = [("cat-rakuno", "分野バッジ 酪農・乳牛", "a round badge with a mil
      ("cat-smart", "分野バッジ スマート畜産・繁殖", "a round badge with a cow neck collar sensor and small radio waves emblem"),
      ("cat-tokei", "分野バッジ 統計", "a round badge with a simple bar chart and a cow silhouette emblem (no numbers)"),
      ("cat-hourei", "分野バッジ 法令", "a round badge with a balance scale emblem"),
-     ("cat-chiiki", "分野バッジ 農地・道路・近所", "a round badge with a small farmhouse, a road and a field emblem")]
+     ("cat-chiiki", "分野バッジ 農地・道路・近所", "a round badge with a small farmhouse, a road and a field emblem"),
+     ("cat-boki", "分野バッジ 農業簿記・経営分析", "a round badge with an open ledger book and a pencil emblem (no letters, no numbers)"),
+     ("cat-keiei", "分野バッジ 経営計画・法人化", "a round badge with a clipboard showing a simple upward arrow and a small barn emblem (no letters, no numbers)"),
+     ("cat-eisei", "分野バッジ 飼養衛生管理", "a round badge with a rubber boot stepping into a shallow disinfectant footbath tray emblem")]
 # S 補助金・預託・満床・肉質診断（追加）
 S = [("advisor-stop", "普及指導員（待ったをかける）", "a friendly but concerned Japanese agricultural extension advisor in a green work jacket and cap, holding one open palm forward in a gentle 'please wait' gesture, a clipboard tucked under the other arm, standing in front of a small dairy barn"),
      ("calf-hold", "満床で入れない子牛", "a newborn Holstein calf with black-and-white patches standing outside the door of a small barn that is completely full of cows peeking out, the calf tilting its head, a small question mark floating above"),
