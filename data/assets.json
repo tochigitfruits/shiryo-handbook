@@ -3540,6 +3540,121 @@
    "no": "708",
    "ja": "アイテム 近所からの野菜",
    "ready": true
+  },
+  "st2-power-up": {
+   "no": "709",
+   "ja": "ニュース 電気料金の値上がり",
+   "ready": false
+  },
+  "st2-diesel-tax": {
+   "no": "710",
+   "ja": "ニュース 軽油の免税手続き",
+   "ready": false
+  },
+  "st2-milk-surplus": {
+   "no": "711",
+   "ja": "ニュース 生乳が余り気味",
+   "ready": false
+  },
+  "st2-plant-milk": {
+   "no": "712",
+   "ja": "ニュース 植物性ミルクが流行",
+   "ready": false
+  },
+  "st2-school-lunch": {
+   "no": "713",
+   "ja": "ニュース 学校給食が休みに入る",
+   "ready": false
+  },
+  "st2-school-merge": {
+   "no": "714",
+   "ja": "ニュース 小学校の統廃合",
+   "ready": false
+  },
+  "st2-science": {
+   "no": "715",
+   "ja": "自由研究で牛を調べたい",
+   "ready": false
+  },
+  "st2-koenkai": {
+   "no": "716",
+   "ja": "後援会に誘われた",
+   "ready": false
+  },
+  "st2-kuchikiki": {
+   "no": "717",
+   "ja": "議員から口利きを持ちかけられた",
+   "ready": false
+  },
+  "st2-wiring-check": {
+   "no": "718",
+   "ja": "牛舎の電気の点検",
+   "ready": false
+  },
+  "st2-wiring-smoke": {
+   "no": "719",
+   "ja": "牛舎の配線から煙",
+   "ready": false
+  },
+  "st2-work-out": {
+   "no": "720",
+   "ja": "外で働きたい／一緒に牧場をやりたい",
+   "ready": false
+  },
+  "st2-agreement": {
+   "no": "721",
+   "ja": "家族経営協定を結ぶ",
+   "ready": false
+  },
+  "st2-insurance": {
+   "no": "722",
+   "ja": "保険の見直し",
+   "ready": false
+  },
+  "st2-plan-hearing": {
+   "no": "723",
+   "ja": "事業計画を聞いたあとで",
+   "ready": false
+  },
+  "st2-super-tie": {
+   "no": "724",
+   "ja": "スーパーから提携の話",
+   "ready": false
+  },
+  "st2-checkup-late": {
+   "no": "725",
+   "ja": "遅れた再検査の結果",
+   "ready": false
+  },
+  "st2-backache": {
+   "no": "726",
+   "ja": "腰が痛い、体がだるい",
+   "ready": false
+  },
+  "st2-rumor": {
+   "no": "727",
+   "ja": "近所でうわさを聞いた",
+   "ready": false
+  },
+  "st2-election-help": {
+   "no": "728",
+   "ja": "選挙の応援を頼まれた",
+   "ready": false
+  },
+  "st2-lock-up": {
+   "no": "729",
+   "ja": "地域の防犯の呼びかけ",
+   "ready": false
+  },
+  "st2-fire-call": {
+   "no": "730",
+   "ja": "近所で火事、団員として出動",
+   "ready": false
+  },
+  "st2-flood-help": {
+   "no": "731",
+   "ja": "大雨のとき、団の仲間が来てくれた",
+   "ready": false
   }
  }
 }

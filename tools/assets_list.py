@@ -714,10 +714,36 @@ W = [
  ("it-veg-box", "アイテム 近所からの野菜", "a cardboard box of home-grown vegetables: cucumbers, eggplants, corn and green onions"),
 ]
 
-for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W):
+X = [
+ ("st2-power-up", "ニュース 電気料金の値上がり", "an electricity meter on a barn wall with its dial spinning fast and an upward arrow beside it, a Japanese farmer in a plain green work jacket looking at a long paper bill with a worried face"),
+ ("st2-diesel-tax", "ニュース 軽油の免税手続き", "a Japanese farmer in a plain green work jacket at a desk filling in an application form, a red fuel can beside the papers and a wall calendar with one day circled in red"),
+ ("st2-milk-surplus", "ニュース 生乳が余り気味", "a dairy plant yard crowded with too many stainless steel milk tanks and milk crates stacked high, a plant worker in a plain white coat and cap scratching his head"),
+ ("st2-plant-milk", "ニュース 植物性ミルクが流行", "a shop shelf with plain cartons decorated with oat, soybean and almond drawings, a young shopper in a plain yellow sweater picking one up; a few milk bottles stand unnoticed on the lower shelf"),
+ ("st2-school-lunch", "ニュース 学校給食が休みに入る", "an empty school classroom in summer with chairs put up on the desks, an empty milk crate by the door, bright sunshine and cicada-season trees outside the window, no people"),
+ ("st2-school-merge", "ニュース 小学校の統廃合", "a small old wooden school building with a closed gate, and a yellow school bus driving away down a long country road with children waving from the windows"),
+ ("st2-science", "自由研究で牛を調べたい", "a child in a plain blue T-shirt and a straw hat sitting on a small stool in front of one cow in a barn, drawing the cow in a sketchbook with a pencil, a measuring tape beside the stool"),
+ ("st2-koenkai", "後援会に誘われた", "a smiling middle-aged man in a plain navy suit with a white rosette on his chest standing at a farmhouse entrance and holding out a leaflet to a Japanese farmer in a plain green work jacket who looks unsure"),
+ ("st2-kuchikiki", "議員から口利きを持ちかけられた", "a man in a plain dark gray suit leaning close and whispering behind his raised hand to a Japanese farmer in a plain green work jacket who looks troubled, a document folder on the table between them, dim room"),
+ ("st2-wiring-check", "牛舎の電気の点検", "an electrician in a plain blue work uniform and helmet standing on a stepladder and checking an old dusty breaker box and wires on a barn wall with a small tester, a Japanese farmer in a plain green work jacket watching"),
+ ("st2-wiring-smoke", "牛舎の配線から煙", "a thin line of gray smoke rising from an old electric socket and wire on a barn wall, a Japanese farmer in a plain green work jacket noticing it in alarm and reaching for a red fire extinguisher, one calm cow in the background"),
+ ("st2-work-out", "外で働きたい／一緒に牧場をやりたい", "a Japanese couple in plain clothes at a kitchen table: one in a plain beige sweater holding a job advertisement leaflet and talking, the other in a plain green work jacket listening, a small barn visible through the window"),
+ ("st2-agreement", "家族経営協定を結ぶ", "a Japanese farm family of three in plain clothes sitting around a low table and smiling, signing one sheet of paper together, a wall calendar behind them with rest days marked by circles"),
+ ("st2-insurance", "保険の見直し", "an insurance adviser in a plain gray suit sitting in a farmhouse living room and showing a pamphlet with a simple umbrella symbol to a Japanese farmer in a plain green work jacket, tea cups on the table"),
+ ("st2-plan-hearing", "事業計画を聞いたあとで", "a relative in a plain brown jacket spreading a business plan sheet with simple bar charts on a table and explaining eagerly, a Japanese farmer in a plain green work jacket with arms folded thinking hard"),
+ ("st2-super-tie", "スーパーから提携の話", "a supermarket employee in a plain apron and shirt standing at a small farm stand shop and pointing with interest at bottles of milk and cheese on the shelf, a Japanese farmer in a plain green work jacket behind the counter"),
+ ("st2-checkup-late", "遅れた再検査の結果", "a Japanese farmer in a plain green work jacket sitting in a hospital waiting room holding a numbered ticket shown as a blank slip, looking anxious, a clock on the wall and a potted plant"),
+ ("st2-backache", "腰が痛い、体がだるい", "a Japanese farmer in a plain green work jacket bending forward with one hand pressed on the lower back and a pained tired face, a pitchfork leaning on the barn wall behind"),
+ ("st2-rumor", "近所でうわさを聞いた", "two neighbors in plain clothes chatting over a garden fence, one whispering with a hand beside the mouth, a Japanese farmer in a plain green work jacket passing by and listening with a puzzled look"),
+ ("st2-election-help", "選挙の応援を頼まれた", "an acquaintance in a plain white jacket with a plain sash holding a stack of blank leaflets and bowing to ask a favor from a Japanese farmer in a plain green work jacket in front of the barn"),
+ ("st2-lock-up", "地域の防犯の呼びかけ", "a Japanese farmer in a plain green work jacket putting a big padlock on a farm fuel tank at dusk, a neighborhood watch person in a plain vest with a flashlight walking along the road behind"),
+ ("st2-fire-call", "近所で火事、団員として出動", "volunteer fire corps members in plain navy happi coats and helmets running at night with a hose toward a house with orange glow and smoke in the distance, a small red fire truck with its lamp on"),
+ ("st2-flood-help", "大雨のとき、団の仲間が来てくれた", "volunteer fire corps members in plain navy rain coats and helmets piling sandbags in heavy rain in front of a barn entrance, muddy water around their boots, a Japanese farmer in a plain green work jacket helping"),
+]
+
+for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X):
     for k, ja, en in grp:
         add(k, ja, en)
 
 GROUPS = [("A 主役の牛の状態", 20), ("B 手当て・死亡・人物", len(B)), ("C 毎日のお世話", len(C)), ("D 体型・状態の違い", len(D)),
           ("E しぐさ", len(E)), ("F 群・品種・繁殖", len(F)), ("G 共進会", len(G)), ("H 施設", len(H)), ("I 圃場・飼料", len(I)),
-          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V)), ("W イベントでもらえるアイテム", len(W))]
+          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V)), ("W イベントでもらえるアイテム", len(W)), ("X できごとの絵（使い回しの解消）", len(X))]
