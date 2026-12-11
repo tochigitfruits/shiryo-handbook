@@ -3655,6 +3655,96 @@
    "no": "731",
    "ja": "大雨のとき、団の仲間が来てくれた",
    "ready": true
+  },
+  "st3-drought-abroad": {
+   "no": "732",
+   "ja": "ニュース 海外で干ばつ",
+   "ready": false
+  },
+  "st3-yen-high": {
+   "no": "733",
+   "ja": "ニュース 円高に振れる",
+   "ready": false
+  },
+  "st3-invoice": {
+   "no": "734",
+   "ja": "ニュース インボイス制度",
+   "ready": false
+  },
+  "st3-disease-near": {
+   "no": "735",
+   "ja": "ニュース 近県で家畜の伝染病",
+   "ready": false
+  },
+  "st3-early-rainy": {
+   "no": "736",
+   "ja": "ニュース 梅雨入りが早まる",
+   "ready": false
+  },
+  "st3-housing": {
+   "no": "737",
+   "ja": "ニュース 近くに住宅団地ができる",
+   "ready": false
+  },
+  "st3-video": {
+   "no": "738",
+   "ja": "牧場の動画が人気に",
+   "ready": false
+  },
+  "st3-science-award": {
+   "no": "739",
+   "ja": "自由研究の表彰式",
+   "ready": false
+  },
+  "st3-teased": {
+   "no": "740",
+   "ja": "「牛くさい」と言われて落ち込む",
+   "ready": false
+  },
+  "st3-abroad": {
+   "no": "741",
+   "ja": "留学したい",
+   "ready": false
+  },
+  "st3-successor-answer": {
+   "no": "742",
+   "ja": "子どもの答え",
+   "ready": false
+  },
+  "st3-treat": {
+   "no": "743",
+   "ja": "自分へのごほうび",
+   "ready": false
+  },
+  "st3-onsen-trip": {
+   "no": "744",
+   "ja": "夫婦で温泉旅行",
+   "ready": false
+  },
+  "st3-care": {
+   "no": "745",
+   "ja": "親の介護が始まる",
+   "ready": false
+  },
+  "st3-funeral-help": {
+   "no": "746",
+   "ja": "近所の葬儀の手伝い",
+   "ready": false
+  },
+  "st3-super-open": {
+   "no": "747",
+   "ja": "大型スーパーが開店",
+   "ready": false
+  },
+  "st3-machine-check": {
+   "no": "748",
+   "ja": "機械の点検の案内",
+   "ready": false
+  },
+  "st3-roof-leak": {
+   "no": "749",
+   "ja": "家の雨漏り",
+   "ready": false
   }
  }
 }
