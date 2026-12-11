@@ -3284,12 +3284,12 @@
   "st-frost": {
    "no": "657",
    "ja": "ニュース 遅霜",
-   "ready": false
+   "ready": true
   },
   "st-pollen": {
    "no": "658",
    "ja": "ニュース 花粉",
-   "ready": false
+   "ready": true
   },
   "st-volcano": {
    "no": "659",
@@ -3299,67 +3299,67 @@
   "st-barn-fire": {
    "no": "660",
    "ja": "牛舎の火災・小火",
-   "ready": false
+   "ready": true
   },
   "st-bear": {
    "no": "661",
    "ja": "ニュース クマの出没",
-   "ready": false
+   "ready": true
   },
   "st-road": {
    "no": "662",
    "ja": "道路の計画",
-   "ready": false
+   "ready": true
   },
   "st-water-cut": {
    "no": "663",
    "ja": "断水",
-   "ready": false
+   "ready": true
   },
   "st-megafarm": {
    "no": "664",
    "ja": "大規模牧場の進出",
-   "ready": false
+   "ready": true
   },
   "st-milk-tv": {
    "no": "665",
    "ja": "テレビで牛乳が紹介される",
-   "ready": false
+   "ready": true
   },
   "st-study": {
    "no": "666",
    "ja": "塾・習い事",
-   "ready": false
+   "ready": true
   },
   "st-pets": {
    "no": "667",
    "ja": "犬や猫を飼いたい",
-   "ready": false
+   "ready": true
   },
   "st-letter": {
    "no": "668",
    "ja": "子どもからの手紙",
-   "ready": false
+   "ready": true
   },
   "st-couple-talk": {
    "no": "669",
    "ja": "夫婦の相談",
-   "ready": false
+   "ready": true
   },
   "st-dayoff": {
    "no": "670",
    "ja": "休みの日",
-   "ready": false
+   "ready": true
   },
   "st-funeral": {
    "no": "671",
    "ja": "法事・葬儀",
-   "ready": false
+   "ready": true
   },
   "st-super": {
    "no": "672",
    "ja": "大型スーパー",
-   "ready": false
+   "ready": true
   },
   "st-parking": {
    "no": "673",
@@ -3374,42 +3374,42 @@
   "st-boundary": {
    "no": "675",
    "ja": "土地の境界",
-   "ready": false
+   "ready": true
   },
   "st-fire-corps": {
    "no": "676",
    "ja": "消防団",
-   "ready": false
+   "ready": true
   },
   "st-lend": {
    "no": "677",
    "ja": "近所の貸し借り",
-   "ready": false
+   "ready": true
   },
   "st-reunion": {
    "no": "678",
    "ja": "同窓会",
-   "ready": false
+   "ready": true
   },
   "st-invest": {
    "no": "679",
    "ja": "投資の勧誘",
-   "ready": false
+   "ready": true
   },
   "st-appliance": {
    "no": "680",
    "ja": "家電が壊れる・雨漏り",
-   "ready": false
+   "ready": true
   },
   "st-lottery": {
    "no": "681",
    "ja": "福引に当たる",
-   "ready": false
+   "ready": true
   },
   "st-hiyari": {
    "no": "682",
    "ja": "作業中のヒヤリ",
-   "ready": false
+   "ready": true
   }
  }
 }

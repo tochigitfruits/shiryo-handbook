@@ -673,7 +673,7 @@ V = [
  ("st-dayoff", "休みの日", "a Japanese farmer in plain casual clothes relaxing on a veranda with a cup of tea, work boots placed neatly beside"),
  ("st-funeral", "法事・葬儀", "a Japanese couple in plain black formal mourning clothes standing quietly with white chrysanthemum flowers"),
  ("st-super", "大型スーパー", "a large supermarket building with a wide parking lot full of small cars and a shopping cart, a blank sign with no letters"),
- ("st-parking", "違法駐車で圃場に入れない", "two cars parked on a narrow farm road blocking the entrance to a field, and a small farm tractor waiting behind them unable to pass"),
+ ("st-parking", "違法駐車で圃場に入れない", "two small ordinary passenger cars (plain car shapes with windows, wheels and headlights; NO faces, NO eyes, NO pink muzzle) parked on a narrow farm road, blocking the entrance to a green field, and a small farm tractor waiting behind them unable to pass. Seen from the side. No cows or animals in this picture"),
  ("st-meeting", "地域の集まり", "a small Japanese community meeting: several people in plain clothes sitting on folding chairs in a community hall, one person standing and speaking"),
  ("st-boundary", "土地の境界", "a surveyor with a tripod instrument and a red-and-white pole measuring a land boundary between a field and a house garden, a small boundary stake in the ground"),
  ("st-fire-corps", "消防団", "a Japanese volunteer firefighter in a plain navy happi coat and helmet holding a fire hose, a small red fire pump truck behind"),
