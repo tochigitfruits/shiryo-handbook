@@ -18,7 +18,7 @@ rows = [(i + 1, k, ja, en) for i, (k, ja, en) in enumerate(L) if k not in ready 
 if not rows: print('未作成のプロンプトはありません'); sys.exit()
 t = [f"次の絵のプロンプトセット（{rows[0][0]:03d}〜{rows[-1][0]:03d}、{len(rows)}件）",
      "使い方：Geminiの新しいチャットに模範の牛の絵（5頭並び：https://tochigitfruits.github.io/shiryo-handbook/img/ref-cows.png）を添付してから、1件ずつ貼り付けて作成。", ""]
-for no, k, ja, en in rows: t += [f"### {no:03d} {ja}", prompt(en), ""]
+for no, k, ja, en in rows: t += [f"### {no:03d} {ja}", prompt(en, k), ""]
 open(out, 'w', encoding='utf-8').write("\n".join(t))
 open(cur, 'w').write(str(rows[-1][0]))
 print(out, len(rows), f"{rows[0][0]:03d}-{rows[-1][0]:03d}")

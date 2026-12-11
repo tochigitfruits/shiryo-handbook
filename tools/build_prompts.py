@@ -12,12 +12,20 @@ STYLE = ("Cute flat cartoon illustration in exactly the same style as the attach
          "Plain pure white background (#FFFFFF) with nothing else: no ground, no shadow, no scenery, no frame. "
          "No text, no letters, no numbers, no watermark. Square 1:1 image.")
 
-def prompt(en):
-    return f"Subject: {en}.\n{STYLE}"
+STYLE_OBJ = ("Flat cartoon illustration of a machine, drawn with the same line and color treatment as the attached reference image: "
+             "thick uniform dark brown outlines, soft flat pastel colors, simple soft shading, gentle Japanese picture-book look. "
+             "The reference shows cows only to show the drawing style. Do NOT draw any cow or animal, and do NOT give the machine a face, eyes, ears, horns or cow patches. "
+             "Draw a real machine with correct mechanical parts, simplified but accurate. "
+             "Exactly ONE subject, centered, whole subject visible with a little margin. "
+             "Plain pure white background (#FFFFFF): no scenery, no frame; a thin strip of soil or crop directly under the machine is allowed only if the subject text asks for it. "
+             "No text, no letters, no numbers, no logos, no watermark. Square 1:1 image.")
+
+def prompt(en, key=''):
+    return f"Subject: {en}.\n{STYLE_OBJ if key.startswith('mc-') else STYLE}"
 
 def build():
     assert len(L) == len({k for k, _, _ in L}), 'キー重複'
-    items = [{"no": f"{i+1:03d}", "key": k, "ja": ja, "prompt": prompt(en)} for i, (k, ja, en) in enumerate(L)]
+    items = [{"no": f"{i+1:03d}", "key": k, "ja": ja, "prompt": prompt(en, k)} for i, (k, ja, en) in enumerate(L)]
 
     # assets.json（既に ready のものは保持）
     ap = os.path.join(ROOT, 'data', 'assets.json')

@@ -2869,7 +2869,7 @@
   "mc-plow": {
    "no": "574",
    "ja": "リバーシブルプラウ",
-   "ready": false
+   "ready": true
   },
   "mc-rotary": {
    "no": "575",
