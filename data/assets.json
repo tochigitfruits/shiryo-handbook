@@ -4114,12 +4114,12 @@
   "ann-gift": {
    "no": "823",
    "ja": "プレゼントが届いた",
-   "ready": false
+   "ready": true
   },
   "ann-cow-back": {
    "no": "824",
    "ja": "牛が牧場に戻ってきた",
-   "ready": false
+   "ready": true
   }
  }
 }

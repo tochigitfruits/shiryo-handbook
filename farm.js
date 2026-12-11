@@ -2218,9 +2218,9 @@ function annKeys() {   // 今、農場の画面に出ている（残り続ける
   if (e) { const mini = e.type === 'mini';
     out.push({ key: `ev:${p.id}:${p.d}`, kick: mini ? '📣 小さな' + (KIDS ? 'できごと' : '出来事') : (EV_BAD.includes(e.type) ? '⚠️ ' : '🎉 ') + (KIDS ? 'できごと' : '牧場の出来事'), img: e.img, emoji: e.emoji, alt: e.title, head: evAnnounce(e), sub: e.text, need: 1, sel: '.evcard[href="#farm/event"]', tone: EV_BAD.includes(e.type) ? 'bad' : 'good' }); }
   const sa = SY() && STORY.ann && STORY.ann(); if (sa) out.push(Object.assign({ need: 1, alt: sa.title, tone: 'news' }, sa));
-  if (welcomeOn()) { const w = F.welcome; out.push({ key: 'welcome', kick: '🎁 プレゼント', img: '', emoji: '🎁', alt: 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : 'プレゼントが届きました', sub: `${w.from || '運営ファーム'}${KIDS ? ' から' : 'より'}：${KIDS ? w.kidsMsg || w.msg || '' : w.msg || ''}`, need: 1, sel: '#welcome', tone: 'good' }); }
+  if (welcomeOn()) { const w = F.welcome; out.push({ key: 'welcome', kick: '🎁 プレゼント', img: 'ann-gift', emoji: '🎁', alt: 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : 'プレゼントが届きました', sub: `${w.from || '運営ファーム'}${KIDS ? ' から' : 'より'}：${KIDS ? w.kidsMsg || w.msg || '' : w.msg || ''}`, need: 1, sel: '#welcome', tone: 'good' }); }
   if (f.net && apiBase()) (f.net.gifts || []).forEach(g => { const it = F.shop.find(s => s.id === g.g) || {};
-    out.push({ key: 'gift:' + g.id, kick: '🎁 プレゼント', img: it.img, emoji: it.emoji || '🎁', alt: it.label || 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : 'プレゼントが届きました', sub: [it.label, g.m].filter(Boolean).join('：'), need: 1, sel: '[href="#farm/gift"].evtop', tone: 'good' }); });
+    out.push({ key: 'gift:' + g.id, kick: '🎁 プレゼント', img: it.img || 'ann-gift', emoji: it.emoji || '🎁', alt: it.label || 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : 'プレゼントが届きました', sub: [it.label, g.m].filter(Boolean).join('：'), need: 1, sel: '[href="#farm/gift"].evtop', tone: 'good' }); });
   return out;
 }
 function annPush(o) { if (!f || !f.ann) return; o.id = 'q' + uid(); f.ann.q.push(o); f.ann.q = f.ann.q.slice(-20); }
@@ -2231,7 +2231,7 @@ function annQ(o) {   // その場かぎりの知らせ → カード
     sub: o.sold ? (KIDS ? `おすの子牛は、子牛の市場に出しました（+${o.sold}LP）` : `雄の${br}の子牛は、子牛市場へ出荷しました（+${o.sold}LP）`) : o.hold ? (KIDS ? `お母さんは${o.dam}。でも牛舎がいっぱいです。どうするか決めましょう` : `母牛は${o.dam}。牛舎がいっぱいなので、行き先を決めてください`) : `${KIDS ? 'お母さん' : '母牛'}は${o.dam}。${o.sex === 'F' ? (KIDS ? 'めす' : '雌') : (KIDS ? 'おす' : '雄')}の${br}の子牛です`,
     need: o.hold ? 1 : 0, sel: o.hold ? `[data-hold="${o.cid}"]` : '', tone: 'good' };
   const ret = o.k === 'ret';
-  return { key: o.id, kick: ret ? '🐄 牛が戻ってきました' : (KIDS ? '🚚 おかえりなさい' : '🚚 預託からの帰宅'), img: 'pasture-home', emoji: '🐄', alt: '牛が帰ってきました',
+  return { key: o.id, kick: ret ? '🐄 牛が戻ってきました' : (KIDS ? '🚚 おかえりなさい' : '🚚 預託からの帰宅'), img: ret ? 'ann-cow-back' : 'pasture-home', emoji: '🐄', alt: '牛が帰ってきました',
     head: ret ? `${o.name}が牧場に戻ってきました` : KIDS ? `${o.name}が あずけ先から帰ってきました` : `${o.name}が預託から帰ってきました`,
     sub: (ret ? `${o.to}では受け取られませんでした。` : `${o.to}から帰ってきました。`) + (o.hold ? (KIDS ? '牛舎がいっぱいです。どうするか決めましょう' : '牛舎がいっぱいなので、行き先を決めてください') : ''),
     need: o.hold ? 1 : 0, sel: o.hold ? `[data-hold="${o.cid}"]` : '', tone: 'good' };
