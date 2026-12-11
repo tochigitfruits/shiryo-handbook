@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="googlebot" content="noindex,nofollow">
-<title>プレゼントの発行・利用状況｜飼料作物 現場ハンドブック</title>
+<title>プレゼントの発行・利用状況｜畜産指導マスター</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -39,7 +39,7 @@
     <div class="row small" style="margin-top:4px"><button class="btn" data-up="7">直近7日</button><button class="btn" data-up="30">直近30日</button><button class="btn" data-up="90">直近90日</button><button class="btn" data-up="365">直近1年</button></div>
     <div id="uout" class="small" style="margin-top:8px"></div></div>
   <div class="card small muted">流れ：もらう人がアプリの「農場 → 設定（または交流）」から牧場IDをLINEで送る → そのメッセージをコピーして、このページの牧場ID欄に貼る → 「コードを作る」→「LINEで送る」。このページのURLは人に教えないでください（開発者用）。</div>
-  <p class="small"><a href="index.html">ハンドブックへ戻る</a></p>
+  <p class="small"><a href="index.html">アプリへ戻る</a></p>
 </main>
 <script src="vendor/qrcode.js"></script>
 <script src="common.js"></script>
@@ -133,7 +133,7 @@ const esc = SH.esc;
     localLog.push({ to, g: obj.g, at: Date.now() }); LS.set('shiryo.giftlog', localLog); render();
     const url = location.href.replace(/[^/]*$/, '') + '#farm/swap/' + code;
     let qr = ''; try { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = `<div style="background:#fff;padding:8px;border-radius:8px;margin-top:8px;text-align:center;max-width:320px">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div>`; } catch (e) {}
-    const msg = `【飼料作物 現場ハンドブック】プレゼントが届きました🎁\n${obj.m}\n\n下のリンクを開いて「受け取る」を押してください${exp ? `（受け取り期限 ${exp}）` : ''}\n${url}\n\n※ホーム画面のアイコンからアプリを使っている人は、このメッセージをコピーして、アプリの「農場 → 交流」の欄に貼り付けて「読み込む」を押してください。`;
+    const msg = `【畜産指導マスター】プレゼントが届きました🎁\n${obj.m}\n\n下のリンクを開いて「受け取る」を押してください${exp ? `（受け取り期限 ${exp}）` : ''}\n${url}\n\n※ホーム画面のアイコンからアプリを使っている人は、このメッセージをコピーして、アプリの「農場 → 交流」の欄に貼り付けて「読み込む」を押してください。`;
     document.getElementById('go2').innerHTML = qr + `<div class="row" style="margin-top:8px"><button class="btn pri" id="gl">LINEで送る</button><button class="btn" id="gc">リンクをコピー</button></div>
       <div class="code" style="margin-top:6px">${esc(url)}</div>
       <p class="muted small">${to ? `牧場ID ${esc(to)} だけが受け取れます。` : '牧場IDなし：コードを知っている人は誰でも受け取れます（1端末1回）。'}${exp ? `期限 ${esc(exp)}。` : ''}スマホのカメラで読むか、リンクを開くとアプリが開きます。</p>`;

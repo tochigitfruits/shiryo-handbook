@@ -61,7 +61,7 @@ def build():
     <html lang="ja"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex,nofollow,noarchive,nosnippet"><meta name="googlebot" content="noindex,nofollow">
-    <title>画像プロンプト｜飼料作物 現場ハンドブック</title>
+    <title>画像プロンプト｜畜産指導マスター</title>
     <link rel="icon" href="favicon.ico" sizes="any"><link rel="stylesheet" href="style.css">
     <style>body{padding-bottom:24px}.p{font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0}
     .it.done{opacity:.55}.it.done .q:before{content:"✅ "}.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0}</style>
@@ -77,7 +77,7 @@ def build():
     <div class="sticky"><div class="row"><button class="btn" id="nx">次の未作成へ</button><label class="btn"><input type="checkbox" id="hide"> 作成済みを隠す</label><button class="btn pri" id="dl">次の<input id="dn" type="number" value="20" min="1" max="100" style="width:3.2em">件をtxtで保存</button></div>
     <div class="bar" style="margin-top:6px"><i id="pg"></i></div><div class="muted small" id="pt"></div></div>
     <div id="list"></div>
-    <p class="small"><a href="index.html">ハンドブックへ戻る</a></p>
+    <p class="small"><a href="index.html">アプリへ戻る</a></p>
     </main>
     <script>
     'use strict';

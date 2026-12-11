@@ -1,6 +1,6 @@
 {
-  "name": "飼料作物 現場ハンドブック",
-  "short_name": "飼料ハンドブック",
+  "name": "畜産指導マスター",
+  "short_name": "畜産指導マスター",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

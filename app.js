@@ -1,4 +1,4 @@
-/* 飼料作物 現場ハンドブック 本体
+/* 畜産指導マスター 本体
    データの正本は data/*.json。数値・文言はここに書かず、データから描画する。 */
 'use strict';
 (() => {
@@ -598,7 +598,7 @@ async function makeCode() {
   out.innerHTML = qr + `<div class="code" style="margin-top:8px">${esc(code)}</div><div class="row" style="margin-top:6px"><button class="btn" id="cpc">コピー</button>${navigator.share ? '<button class="btn" id="shc">送る</button>' : ''}</div>`;
   document.getElementById('cpc').onclick = () => copy(code);
   const sh = document.getElementById('shc');
-  if (sh) sh.onclick = () => navigator.share({ title: '飼料ハンドブック集計コード', text: code }).catch(() => {});
+  if (sh) sh.onclick = () => navigator.share({ title: '畜産指導マスター集計コード', text: code }).catch(() => {});
 }
 
 /* ================= ミニゲーム ================= */
