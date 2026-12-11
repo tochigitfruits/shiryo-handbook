@@ -2774,32 +2774,32 @@
   "cat-tokei": {
    "no": "555",
    "ja": "分野バッジ 統計",
-   "ready": false
+   "ready": true
   },
   "cat-hourei": {
    "no": "556",
    "ja": "分野バッジ 法令",
-   "ready": false
+   "ready": true
   },
   "cat-chiiki": {
    "no": "557",
    "ja": "分野バッジ 農地・道路・近所",
-   "ready": false
+   "ready": true
   },
   "cat-boki": {
    "no": "558",
    "ja": "分野バッジ 農業簿記・経営分析",
-   "ready": false
+   "ready": true
   },
   "cat-keiei": {
    "no": "559",
    "ja": "分野バッジ 経営計画・法人化",
-   "ready": false
+   "ready": true
   },
   "cat-eisei": {
    "no": "560",
    "ja": "分野バッジ 飼養衛生管理",
-   "ready": false
+   "ready": true
   },
   "advisor-stop": {
    "no": "561",
