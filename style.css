@@ -471,3 +471,11 @@ span.jp{display:flex}
 @keyframes mchIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.mch-res{animation:none}}
 .mch-prog{overflow-wrap:anywhere;line-height:1.6}
+/* ニュース・暮らしのできごと（story.js） */
+.evtop.st-news .evhead{background:#3d6188}
+.evtop.st-life .evhead{background:#5b8a4b}
+.evtop.st-res .evhead{background:#7b5e9c}
+.evtop.major.st-news,.evtop.major.st-life,.evtop.major.st-res{border-color:#9fb3c8;box-shadow:0 4px 14px rgba(61,97,136,.25)}
+.stout{margin:6px 0 0;padding-left:1.2em}.stout li{margin:2px 0}
+.strow{padding:4px 0;border-bottom:1px solid var(--line,#eee)}.strow:last-child{border-bottom:0}
+.stprog .strow{padding:3px 0}

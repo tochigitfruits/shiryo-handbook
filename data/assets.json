@@ -3064,37 +3064,37 @@
   "news-tv": {
    "no": "613",
    "ja": "ニュース（テレビを見る）",
-   "ready": false
+   "ready": true
   },
   "news-ship": {
    "no": "614",
    "ja": "ニュース 輸入飼料の高騰",
-   "ready": false
+   "ready": true
   },
   "news-yen": {
    "no": "615",
    "ja": "ニュース 円安",
-   "ready": false
+   "ready": true
   },
   "news-oil": {
    "no": "616",
    "ja": "ニュース 燃油の値上がり",
-   "ready": false
+   "ready": true
   },
   "news-parts": {
    "no": "617",
    "ja": "ニュース 部品が入らない",
-   "ready": false
+   "ready": true
   },
   "news-warm": {
    "no": "618",
    "ja": "ニュース 暖冬と寒暖差",
-   "ready": false
+   "ready": true
   },
   "news-rain": {
    "no": "619",
    "ja": "ニュース 長雨",
-   "ready": false
+   "ready": true
   },
   "news-dry": {
    "no": "620",
@@ -3104,42 +3104,42 @@
   "fam-game": {
    "no": "621",
    "ja": "子どもが新しいゲームをほしがる",
-   "ready": false
+   "ready": true
   },
   "fam-bill": {
    "no": "622",
    "ja": "スマホゲームの高額請求",
-   "ready": false
+   "ready": true
   },
   "fam-reform": {
    "no": "623",
    "ja": "家族がリフォームしたい",
-   "ready": false
+   "ready": true
   },
   "fam-car": {
    "no": "624",
    "ja": "家族が新車をほしがる",
-   "ready": false
+   "ready": true
   },
   "tv-location": {
    "no": "625",
    "ja": "ロケ地に選ばれる",
-   "ready": false
+   "ready": true
   },
   "land-broker": {
    "no": "626",
    "ja": "土地を譲ってほしい不動産屋",
-   "ready": false
+   "ready": true
   },
   "fam-essay": {
    "no": "627",
    "ja": "作文で表彰される",
-   "ready": false
+   "ready": true
   },
   "fam-winter-help": {
    "no": "628",
    "ja": "冬休みの手伝い",
-   "ready": false
+   "ready": true
   },
   "fam-xmas": {
    "no": "629",
@@ -3149,7 +3149,7 @@
   "fam-otoshidama": {
    "no": "630",
    "ja": "お年玉",
-   "ready": false
+   "ready": true
   },
   "calf-kid-love": {
    "no": "631",
@@ -3159,7 +3159,7 @@
   "calf-kid-cry": {
    "no": "632",
    "ja": "子牛との別れで泣く子ども",
-   "ready": false
+   "ready": true
   },
   "mood-1": {
    "no": "633",
@@ -3169,7 +3169,7 @@
   "mood-2": {
    "no": "634",
    "ja": "やる気 低い",
-   "ready": false
+   "ready": true
   },
   "mood-3": {
    "no": "635",

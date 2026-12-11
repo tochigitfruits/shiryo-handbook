@@ -8,6 +8,9 @@ STYLE = ("Cute flat cartoon illustration in exactly the same style as the attach
          "thick uniform dark brown outlines, soft flat pastel colors, simple soft shading, gentle Japanese picture-book look. "
          "Keep the reference character design exactly: a boxy rounded-square head, small solid black dot eyes with NO white highlights, "
          "a flat matte pink muzzle with NO shine or gloss, short straight legs with tan hooves, simple black patches. Do not make it rounder, glossier or more detailed than the reference. "
+         "If any human appears: draw a normal human with a simple round human face, and clothes in plain single solid colors with NO pattern "
+         "(for example a plain green work jacket, plain beige trousers, plain navy coveralls, a plain white shirt). Human clothes, hats and bags must NEVER have "
+         "black-and-white cow patches, spots, blotches or stains; black patches belong ONLY on cows. "
          "Exactly ONE subject, centered, whole subject visible with a little margin. "
          "Plain pure white background (#FFFFFF) with nothing else: no ground, no shadow, no scenery, no frame. "
          "No text, no letters, no numbers, no watermark. Square 1:1 image.")

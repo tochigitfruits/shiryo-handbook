@@ -883,7 +883,8 @@ async function init() {
   try {
     const [qa, sub, src, vr, qz, fe, meta, muni, games, qg, farmCfg, care, assets] = await Promise.all(['qa', 'subsidies', 'sources', 'varieties', 'quiz', 'fertilizer', 'meta', 'municipal', 'games', 'quiz_gen', 'farm', 'care', 'assets'].map(SH.load));
     const qx = await SH.load('quiz_ext').catch(() => ({ cats: [], items: [] }));
-    Object.assign(D, { qa, sub, sources: src.sources, var: vr, quiz: qz, fert: fe, meta, muni, games, farmCfg, care, assets });
+    const story = await SH.load('story').catch(() => null);   // ニュース・暮らしのできごと（無い・壊れているときは使わない）
+    Object.assign(D, { qa, sub, sources: src.sources, var: vr, quiz: qz, fert: fe, meta, muni, games, farmCfg, care, assets, story });
     D.quiz.items = D.quiz.items.concat(qg.items, qx.items); D.qcats = qx.cats;
   } catch (e) {
     $view.innerHTML = `<p class="empty">データを読み込めませんでした。通信できる場所で一度開いてください。<br><span class="small">${esc(e.message)}</span></p>`;
