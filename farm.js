@@ -109,6 +109,8 @@ function fill() {
     f.linkMig = { ids: f.partners.map(p => p.id).filter(id => id && id !== f.uid), until: SH.addDays(today(), 60) };
   }
   ['partners', 'cardsUsed', 'sent', 'sentLog'].forEach(k => { delete f[k]; });
+  if (!f.ann || !Array.isArray(f.ann.seen)) f.ann = { seen: annKeys().map(x => x.key), lv: farmLv(), q: [] };   // お知らせカードを入れる前のセーブ：今あるものは「お知らせ済み」にして、昔の分は出さない
+  if (!Array.isArray(f.ann.q)) f.ann.q = [];
   if (f.corp && f.corp.morale == null) f.corp.morale = 50;
   if (f.corp === undefined) f.corp = null;
   if (f.loginDays == null) { f.loginDays = Math.max(1, f.careDays || 0, new Set((S().sessions || []).map(x => x.date)).size); f.lastOpen = today(); }
@@ -172,7 +174,7 @@ function tick() {
   if (!KIDS && F.pasture && F.subsidy) { pasReturn(); subTick(); }
   const back = (f.away || []).filter(a => a.until < today());
   if (back.length) {
-    back.forEach(a => { a.cow.age += 14; a.cow.coat = clamp((a.cow.coat || 60) + 10, 0, 100); f.msg.push(`🚚 ${a.cow.name}が、${a.to}での預託放牧から帰ってきました`); if (all().length >= cap()) holdAdd(a.cow, 'back', false); else f.herd.push(a.cow); });
+    back.forEach(a => { a.cow.age += 14; a.cow.coat = clamp((a.cow.coat || 60) + 10, 0, 100); f.msg.push(`🚚 ${a.cow.name}が、${a.to}での預託放牧から帰ってきました`); const hold = all().length >= cap(); if (hold) holdAdd(a.cow, 'back', false); else f.herd.push(a.cow); annPush({ k: 'back', name: a.cow.name, to: a.to, cid: a.cow.id, hold: hold ? 1 : 0 }); });
     f.away = f.away.filter(a => a.until >= today()); A.save();
   }
   const lv = level();
@@ -524,6 +526,7 @@ function viewHome() {
   if (f.tourAgain) { f.tourAgain = 0; setTimeout(tourGo, 350); } else if (!f.tour && f.careDays === 0 && !f.needSucc) setTimeout(tourGo, 350);
   const tsk = $('tutskip'); if (tsk) tsk.onclick = ev => { ev.preventDefault(); f.tut = Object.assign(f.tut || {}, { skip: 1 }); A.save(); viewHome(); };
   if ($('qf')) $('qf').onsubmit = e => { e.preventDefault(); const q = $('qq').value.trim(); A.setAsk(q); location.hash = '#ask'; };
+  annRun();
 }
 
 /* 前の日の収支のお知らせ（その日の最初に1回だけ） */
@@ -870,9 +873,11 @@ function handleBirth(dam, log) {
   dam.calv.push(f.careDays); f.month.calv++; if (SY()) STORY.bump('calf');
   log.push(`🎉 ${dam.name}が分娩しました（${dam.parity}産目）。${calf.sex === 'F' ? '雌' : '雄'}の${F.breeds[calf.breed].label}の子牛です`);
   if (!f.seen.breeds.includes(calf.breed)) f.seen.breeds.push(calf.breed);
-  if (calf.sex === 'M' && calf.breed !== 'f1') { const p = calfP(); earnF(p, '牛の販売'); log.push(`雄の子牛は子牛市場へ出荷しました（+${p}LP）`); }
-  else if (all().length >= cap()) holdAdd(calf, 'birth', true, log);   // 牛舎がいっぱい：外で待たせ、行き先を決めてもらう
+  const an = { k: 'birth', name: calf.name, dam: dam.name, sex: calf.sex, breed: calf.breed, cid: calf.id };
+  if (calf.sex === 'M' && calf.breed !== 'f1') { const p = calfP(); earnF(p, '牛の販売'); log.push(`雄の子牛は子牛市場へ出荷しました（+${p}LP）`); an.sold = p; }
+  else if (all().length >= cap()) { holdAdd(calf, 'birth', true, log); an.hold = 1; }   // 牛舎がいっぱい：外で待たせ、行き先を決めてもらう
   else { f.herd.push(calf); f.names[calf.id] = calf.name; log.push(`子牛に「${calf.name}」と名付けました（牛台帳で変更できます）`); }
+  annPush(an);
   if (dam.main && dam.parity > F.time.maxParity) {
     f.hall.push({ name: dam.name, parity: dam.parity - 1, prize: dam.prize, d: today() });
     log.push(`${dam.name}は${F.time.maxParity}産を終えて殿堂入りしました。後継牛を選んでください`);
@@ -2193,6 +2198,108 @@ function bindWelcome() {
     f.msg.push(KIDS ? `🎁 ${w.from || '運営ファーム'}から、プレゼントを うけとりました` : `🎁 ${w.from || '運営ファーム'}からのプレゼントを受け取りました`); A.save(); viewHome();
   };
 }
+/* ---------- お知らせカード：農場を開いたとき、新しく起きたことを全画面で1枚ずつ見せる ----------
+   f.ann = { seen: [今も残っている「お知らせ済み」の key], lv: お知らせ済みの牧場Lv, q: [その場かぎりの知らせ（誕生・帰宅）] }
+   残り続けるもの（できごと・ニュース・プレゼント）は「今ある key − seen」で、その場かぎりのものは q で、レベルは lv との差で決める。 */
+const EV_BAD = ['neg', 'beast', 'social', 'family-neg', 'staff-neg'];
+function evAnnounce(e) {   // できごとの見出し：announce があればそれ。なければ題名から文にする
+  if (e.announce) return e.announce;
+  const t = e.title || '';
+  if (/(ました|ます|です)$/.test(t)) return t;
+  if (/ている$/.test(t)) return t.replace(/ている$/, 'ています');
+  if (/[れめきしけべせえ]た$/.test(t)) return t.replace(/た$/, 'ました');   // 「くれた」「決めた」「やってきた」「した」
+  if (e.type === 'req') return KIDS ? `「${t}」の おねがいが来ました` : `「${t}」のお願いが来ました`;
+  if (e.type === 'later') return KIDS ? `「${t}」の しらせが とどきました` : `「${t}」の知らせが届きました`;
+  return KIDS ? `「${t}」が おきました` : `「${t}」が起きました`;
+}
+function annKeys() {   // 今、農場の画面に出ている（残り続ける）知らせ
+  const out = [];
+  const p = f.ev && f.ev.pending; const e = p && F.events.find(x => x.id === p.id);
+  if (e) { const mini = e.type === 'mini';
+    out.push({ key: `ev:${p.id}:${p.d}`, kick: mini ? '📣 小さな' + (KIDS ? 'できごと' : '出来事') : (EV_BAD.includes(e.type) ? '⚠️ ' : '🎉 ') + (KIDS ? 'できごと' : '牧場の出来事'), img: e.img, emoji: e.emoji, alt: e.title, head: evAnnounce(e), sub: e.text, need: 1, sel: '.evcard[href="#farm/event"]', tone: EV_BAD.includes(e.type) ? 'bad' : 'good' }); }
+  const sa = SY() && STORY.ann && STORY.ann(); if (sa) out.push(Object.assign({ need: 1, alt: sa.title, tone: 'news' }, sa));
+  if (welcomeOn()) { const w = F.welcome; out.push({ key: 'welcome', kick: '🎁 プレゼント', img: '', emoji: '🎁', alt: 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : 'プレゼントが届きました', sub: `${w.from || '運営ファーム'}${KIDS ? ' から' : 'より'}：${KIDS ? w.kidsMsg || w.msg || '' : w.msg || ''}`, need: 1, sel: '#welcome', tone: 'good' }); }
+  if (f.net && apiBase()) (f.net.gifts || []).forEach(g => { const it = F.shop.find(s => s.id === g.g) || {};
+    out.push({ key: 'gift:' + g.id, kick: '🎁 プレゼント', img: it.img, emoji: it.emoji || '🎁', alt: it.label || 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : 'プレゼントが届きました', sub: [it.label, g.m].filter(Boolean).join('：'), need: 1, sel: '[href="#farm/gift"].evtop', tone: 'good' }); });
+  return out;
+}
+function annPush(o) { if (!f || !f.ann) return; o.id = 'q' + uid(); f.ann.q.push(o); f.ann.q = f.ann.q.slice(-20); }
+function annQ(o) {   // その場かぎりの知らせ → カード
+  const br = (F.breeds[o.breed] || {}).label || '';
+  if (o.k === 'birth') return { key: o.id, kick: KIDS ? '🍼 あかちゃん誕生' : '🍼 子牛の誕生', img: 'birth', emoji: '🐮', alt: '子牛の誕生',
+    head: o.sold ? `${o.dam}に子牛が生まれました` : `子牛の${o.name}が生まれました`,
+    sub: o.sold ? (KIDS ? `おすの子牛は、子牛の市場に出しました（+${o.sold}LP）` : `雄の${br}の子牛は、子牛市場へ出荷しました（+${o.sold}LP）`) : o.hold ? (KIDS ? `お母さんは${o.dam}。でも牛舎がいっぱいです。どうするか決めましょう` : `母牛は${o.dam}。牛舎がいっぱいなので、行き先を決めてください`) : `${KIDS ? 'お母さん' : '母牛'}は${o.dam}。${o.sex === 'F' ? (KIDS ? 'めす' : '雌') : (KIDS ? 'おす' : '雄')}の${br}の子牛です`,
+    need: o.hold ? 1 : 0, sel: o.hold ? `[data-hold="${o.cid}"]` : '', tone: 'good' };
+  const ret = o.k === 'ret';
+  return { key: o.id, kick: ret ? '🐄 牛が戻ってきました' : (KIDS ? '🚚 おかえりなさい' : '🚚 預託からの帰宅'), img: 'pasture-home', emoji: '🐄', alt: '牛が帰ってきました',
+    head: ret ? `${o.name}が牧場に戻ってきました` : KIDS ? `${o.name}が あずけ先から帰ってきました` : `${o.name}が預託から帰ってきました`,
+    sub: (ret ? `${o.to}では受け取られませんでした。` : `${o.to}から帰ってきました。`) + (o.hold ? (KIDS ? '牛舎がいっぱいです。どうするか決めましょう' : '牛舎がいっぱいなので、行き先を決めてください') : ''),
+    need: o.hold ? 1 : 0, sel: o.hold ? `[data-hold="${o.cid}"]` : '', tone: 'good' };
+}
+function annLevel(from, to) {   // 上がったレベルで使えるようになったもの
+  const inR = x => x.lv > from && x.lv <= to;
+  const un = F.shop.filter(s => !s.gift && !String(s.id).startsWith('dev-') && inR(s)).map(s => `${s.emoji || '🏗️'} ${s.label}`);
+  if (!KIDS) F.sires.filter(inR).forEach(s => un.push(`🧬 種雄牛 ${s.name}`));
+  const nl = SY() && STORY.cfg() && STORY.cfg().news && STORY.cfg().news.lv; if (nl && nl > from && nl <= to) un.push('📰 ニュースが届くようになります');
+  return { key: 'lv:' + to, lvup: 1, kick: KIDS ? '🎊 レベルアップ！' : '🎊 レベルアップ', img: 'levelup', emoji: '🎉', alt: 'レベルアップ', head: `牧場レベル ${to} になりました！`,
+    sub: un.length ? (KIDS ? 'あたらしく えらべるようになったもの' : '新しく使えるようになったもの') : (KIDS ? 'これからも 牛をだいじに育てましょう' : 'これからも牧場を育てていきましょう'), list: un.slice(0, 6), more: Math.max(0, un.length - 6), lv: to, tone: 'lv' };
+}
+function annCollect() {
+  const A2 = f.ann; const ks = annKeys();
+  A2.seen = A2.seen.filter(k => ks.some(x => x.key === k));   // 片づいた知らせは忘れる（同じものがまた来たら、また出す）
+  const lv = farmLv(); if (lv < A2.lv) A2.lv = lv;
+  const out = A2.q.map(annQ).concat(ks.filter(x => !A2.seen.includes(x.key)));
+  if (lv > A2.lv) out.push(annLevel(A2.lv, lv));
+  return out;
+}
+const annOff = () => LOCALHOST && (/[?&]noannounce=1/.test(location.search) || localStorage.getItem('farm.noannounce') === '1');   // 開発用（localhost だけ）：古いテストのためにカードを止める
+let ann = null;   // { list, i, el, t0, prevOverflow }
+function annRun() {
+  if (!f || !f.ann || f.dead || annOff()) return;
+  if (document.getElementById('agree') || (!f.tour && f.careDays === 0)) return;   // 同意画面・はじめての案内の最中は出さない
+  const list = annCollect(); if (!list.length) return;
+  if (ann) { list.forEach(x => { if (!ann.list.some(y => y.key === x.key)) ann.list.push(x); }); annDraw(); return; }
+  ann = { list, i: 0, el: null, prevOverflow: document.body.style.overflow };
+  const el = document.createElement('div'); el.className = 'annov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'annh');
+  document.body.appendChild(el); ann.el = el; document.body.style.overflow = 'hidden';
+  el.addEventListener('click', ev => { ev.preventDefault(); annNext(); });
+  el.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.preventDefault(); annNext(); } else if (ev.key === 'Tab') { ev.preventDefault(); const b = el.querySelector('.annbtn'); if (b) b.focus(); } });
+  annDraw();
+}
+function annDraw() {
+  if (!ann) return; const x = ann.list[ann.i]; const n = ann.list.length; const last = ann.i >= n - 1;
+  const label = x.need ? 'くわしく見る' : last ? 'OK' : (KIDS ? 'つぎへ' : '次へ');
+  const conf = x.lvup ? `<div class="annconf" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i % 7) * 0.18}s;--c:${['#e0b84a', '#c0604c', '#2f5d3a', '#1f4e79', '#f29bb5', '#8fcf9c'][i % 6]}"></i>`).join('')}</div>` : '';
+  ann.el.className = `annov t-${x.tone || 'good'}${x.lvup ? ' lvup' : ''}`;
+  ann.el.innerHTML = `${conf}<div class="annbox">
+    <div class="annkick">${esc(x.kick || '')}</div>
+    <div class="annpic">${pic(x.img, x.emoji, 'annimg', x.alt || '')}</div>
+    <h2 class="annh" id="annh">${esc(x.head)}</h2>
+    ${x.sub ? `<p class="annsub">${esc(x.sub)}</p>` : ''}
+    ${x.list && x.list.length ? `<ul class="annul">${x.list.map(s => `<li>${esc(s)}</li>`).join('')}${x.more ? `<li class="muted">ほか ${x.more}件</li>` : ''}</ul>` : ''}
+    <div class="annfoot">${n > 1 ? `<span class="anncnt" aria-label="${n}件中${ann.i + 1}件目">${ann.i + 1} / ${n}</span>` : ''}<button type="button" class="btn pri block annbtn">${label}</button></div></div>`;
+  ann.t0 = Date.now();
+  const b = ann.el.querySelector('.annbtn'); if (b) b.focus({ preventScroll: true });
+}
+function annMark(x) {
+  const A2 = f.ann;
+  if (x.lvup) A2.lv = Math.max(A2.lv, x.lv);
+  else if (x.key.startsWith('q')) A2.q = A2.q.filter(o => o.id !== x.key);
+  else if (!A2.seen.includes(x.key)) A2.seen.push(x.key);
+}
+function annNext() {
+  if (!ann || Date.now() - ann.t0 < 250) return;   // 続けて押しても、次のカードを読み飛ばさないように
+  annMark(ann.list[ann.i]); A.save();
+  if (ann.i < ann.list.length - 1) { ann.i++; annDraw(); return; }
+  const need = ann.list.find(x => x.need && x.sel);
+  annClose();
+  const el = need && V().querySelector(need.sel);
+  if (el) { if (el.scrollIntoView) el.scrollIntoView({ block: 'center' }); el.classList.add('annhl'); if (!el.hasAttribute('tabindex') && el.tagName !== 'A') el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); setTimeout(() => el.classList.remove('annhl'), 2600); }
+}
+function annClose() {   // 途中で閉じた（ほかの画面へ移った）ときは、まだ見ていないカードは次に農場を開いたときに出る
+  if (!ann) return; ann.el.remove(); document.body.style.overflow = ann.prevOverflow || ''; ann = null;
+}
+window.addEventListener('hashchange', () => { if (ann && !/^#farm\/?$/.test(location.hash || '#farm')) annClose(); });
 let swapIn = null;
 function viewGift(code) {
   V().innerHTML = back() + `<h2>🎁 プレゼント・研修会コード</h2>
@@ -2416,7 +2523,7 @@ async function afterSync(d) {
       const r = await api('/v1/cow/back', { id: s.id });       // サーバー側で1回だけ成立
       const c = (o && o.cow) || cowFromCard(r.cow, f.name || 'わたしの牧場');
       f.msg.push(`🐄 ${c.name}は、${s.tn || '相手の牧場'}に${s.st === 'no' ? '断られた' : '14日間受け取られなかった'}ので、牧場に戻ってきました`);
-      if (!all().some(x => x.id === c.id) && !(f.calfHold || []).some(h => h.cow.id === c.id)) { if (all().length >= cap()) holdAdd(c, 'back', false); else f.herd.push(c); }
+      if (!all().some(x => x.id === c.id) && !(f.calfHold || []).some(h => h.cow.id === c.id)) { const hold = all().length >= cap(); if (hold) holdAdd(c, 'back', false); else f.herd.push(c); annPush({ k: 'ret', name: c.name, to: s.tn || '相手の牧場', cid: c.id, hold: hold ? 1 : 0 }); }
       if (o) { o.st = 'back'; delete o.cow; } s.st = 'back'; s.back = false; d.ret++;
     } catch (e) { if (e.code === 'net') break; }
   }
@@ -2824,7 +2931,9 @@ function pasHome(a, early) {
   let note = full ? '足腰がしっかりしました（蹄の状態・毛づや↑）' : '預けた期間が短く、放牧の効果は出ませんでした';
   if (full && rnd() < P.sick) { spend(P.sickCost, '放牧中の治療費'); note += `。放牧中に体調を崩し、治療費${P.sickCost}LPがかかりました`; }
   f.msg.push(`🏞️ ${c.name || '牛'}が${a.to}から${early ? '早めに' : ''}帰ってきました。${note}${aiNote}`);
-  if (!early && all().length >= cap()) holdAdd(c, 'back', false); else f.herd.push(c);   // 牛舎がいっぱい：外で待たせて、行き先を決めてもらう
+  const hold = !early && all().length >= cap();
+  if (hold) holdAdd(c, 'back', false); else f.herd.push(c);   // 牛舎がいっぱい：外で待たせて、行き先を決めてもらう
+  if (!early) annPush({ k: 'back', name: c.name || '牛', to: a.to, cid: c.id, hold: hold ? 1 : 0 });   // 自分で早めに連れて帰ったときは出さない
 }
 function pasYear(fy) {   // 年度が替わるとき：利用の少ない牧場は休止することがある（ゲーム設定）
   const P = F.pasture; const s = pasState(); if (s.fy === fy) return; 

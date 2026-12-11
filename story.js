@@ -253,6 +253,15 @@ function cardHtml() {
     <div class="evbody">${H.pic(e.img, emo(e), 'spr md', e.title)}<div><div class="evtitle">${esc(e.title)}</div><div class="small">${esc(fill(sub))}</div></div></div>
     <div class="evgo">タップして開く →</div></a>`;
 }
+/* お知らせカード（farm.js の全画面カード）用：今届いているカードの中身。key は同じ届き物のあいだ変わらない */
+const ANN_HEAD = { news: 'ニュースが入りました：', nres: 'ニュースのその後が届きました：', life: '暮らしのできごとがありました：', res: 'あの選択の結果が届きました：' };
+function ann() {
+  if (!on()) return null;
+  const cur = st().cur; if (!cur || !EV[cur.id]) return null;
+  const e = EV[cur.id]; const t = ANN_HEAD[cur.t] ? cur.t : 'life';
+  return { key: `st:${cur.t}:${cur.id}:${cur.label || ''}`, kick: (KIND[cur.t] || KIND.life)[0], img: e.img, emoji: emo(e), title: e.title,
+    head: ANN_HEAD[t] + e.title, sub: cur.t === 'nres' || cur.t === 'res' ? `あのとき『${cur.label}』を選びました` : fill(e.text), sel: '#stcard' };
+}
 function moodLine() {
   if (!on()) return ''; const s = st(); const lv = moodLv();
   return `<div class="small" id="stmood">${moodPic()} やる気：${C().mood.labels[lv]}${s.sick > cd() ? '　<span style="color:var(--red)">🤒 体調がすぐれない</span>' : ''}${helperOff() ? '　<span class="muted">ヘルパー休止中</span>' : ''}</div>`;
@@ -430,5 +439,5 @@ function devAuto(o = {}) {
 function setRng(seed) { if (seed == null) { rng = null; return; } let a = seed >>> 0; rng = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 return { bind, on, st: () => (on() ? st() : null), items, isItem, useItem, mult, helperOff, milkMult, accW, onAnswer, bump, tick, day, busy, due, draw,
-  cardHtml, moodLine, homeHtml, bindHome, view, logHtml, devAuto, setRng, cfg: () => (S ? S.cfg : null), moodLv: () => (on() ? moodLv() : null), ev: id => EV[id] };
+  cardHtml, ann, moodLine, homeHtml, bindHome, view, logHtml, devAuto, setRng, cfg: () => (S ? S.cfg : null), moodLv: () => (on() ? moodLv() : null), ev: id => EV[id] };
 })();

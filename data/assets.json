@@ -4110,6 +4110,16 @@
    "no": "822",
    "ja": "機械の点検の案内（女性）",
    "ready": true
+  },
+  "ann-gift": {
+   "no": "823",
+   "ja": "プレゼントが届いた",
+   "ready": false
+  },
+  "ann-cow-back": {
+   "no": "824",
+   "ja": "牛が牧場に戻ってきた",
+   "ready": false
   }
  }
 }

@@ -479,3 +479,33 @@ span.jp{display:flex}
 .stout{margin:6px 0 0;padding-left:1.2em}.stout li{margin:2px 0}
 .strow{padding:4px 0;border-bottom:1px solid var(--line,#eee)}.strow:last-child{border-bottom:0}
 .stprog .strow{padding:3px 0}
+/* お知らせカード（農場を開いたときの全画面カード） */
+.annov{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(20,28,22,.62);padding:calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.annbox{position:relative;z-index:1;width:100%;max-width:520px;max-height:100%;overflow:auto;background:var(--card);color:var(--ink);border-radius:18px;border:3px solid #e0b84a;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:0 18px 16px;text-align:center;display:flex;flex-direction:column;animation:annin .28s ease-out}
+.annov.t-bad .annbox{border-color:#d98a7a}.annov.t-news .annbox{border-color:#9fb3c8}
+.annkick{margin:0 -18px 8px;padding:8px 12px;font-weight:700;font-size:15px;letter-spacing:.05em;color:#fff;background:#c9952c}
+.annov.t-bad .annkick{background:#c0604c}.annov.t-news .annkick{background:#3d6188}
+.annpic{display:flex;justify-content:center;margin:4px 0}
+.annimg{width:min(64vw,300px);max-height:38vh;height:auto;aspect-ratio:1;object-fit:contain}
+.annimg.emo{display:flex;align-items:center;justify-content:center;font-size:min(30vw,140px);line-height:1}
+.annh{margin:6px 0 4px;font-size:clamp(21px,6vw,27px);line-height:1.4;font-weight:800;text-wrap:balance}
+.annsub{margin:0 0 6px;font-size:15px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.annul{list-style:none;margin:4px 0 8px;padding:8px 10px;text-align:left;background:var(--amber2);border-radius:var(--r);font-size:14px}.annul li{padding:2px 0}
+.annfoot{margin-top:auto;padding-top:8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.anncnt{font-size:13px;font-weight:700;color:var(--sub);background:var(--bg);border-radius:99px;padding:1px 12px}
+.annbtn{min-height:52px;font-size:18px}
+.annov.lvup{background:radial-gradient(circle at 50% 40%,rgba(255,214,102,.55),rgba(32,40,24,.78) 70%)}
+.annov.lvup .annbox{max-width:540px;border-width:4px;border-color:#f0c040;box-shadow:0 0 0 6px rgba(255,230,150,.45),0 16px 50px rgba(0,0,0,.45);animation:annpop .5s cubic-bezier(.2,1.6,.4,1)}
+.annov.lvup .annkick{background:linear-gradient(90deg,#d9a300,#e0603a,#d9a300);font-size:18px;padding:10px 12px}
+.annov.lvup .annimg{width:min(72vw,340px);max-height:32vh}
+.annov.lvup .annh{font-size:clamp(28px,8.5vw,40px);color:#b86a00;text-shadow:0 2px 0 rgba(255,220,120,.6)}
+@media (prefers-color-scheme:dark){.annov.lvup .annh{color:#f0c060;text-shadow:none}}
+.annconf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.annconf i{position:absolute;top:-6%;left:var(--x);width:10px;height:16px;background:var(--c);border-radius:2px;opacity:.9;animation:annfall 2.6s linear var(--d) infinite}
+.annconf i:nth-child(3n){width:8px;height:8px;border-radius:50%}
+.annhl{outline:4px solid #e0b84a;outline-offset:2px;animation:annglow 1.2s ease-in-out 2}
+@keyframes annin{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+@keyframes annpop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@keyframes annfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(540deg)}}
+@keyframes annglow{50%{box-shadow:0 0 0 8px rgba(224,184,74,.45)}}
+@media (prefers-reduced-motion:reduce){.annbox,.annov.lvup .annbox,.annhl{animation:none}.annconf i{animation:none;top:var(--x);opacity:.5}}
