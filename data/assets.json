@@ -2874,7 +2874,7 @@
   "mc-rotary": {
    "no": "575",
    "ja": "ロータリ",
-   "ready": false
+   "ready": true
   },
   "mc-diskharrow": {
    "no": "576",
