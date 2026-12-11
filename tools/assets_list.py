@@ -648,7 +648,7 @@ U = [
  ("mc-tractor-s", "小型トラクタ（20〜30馬力）", "a small compact farm tractor around 25 horsepower with no cab, an open seat with a roll bar, small wheels, side view"),
  ("mc-tractor-m", "中型トラクタ（50〜70馬力）", "a medium farm tractor around 60 horsepower with a closed cab and front loader arms not attached, side view"),
  ("mc-tractor-l", "大型トラクタ（100馬力以上）", "a large farm tractor over 100 horsepower with a big cab, large dual rear wheels and big front wheels, side view"),
- ("mc-frontloader", "フロントローダ付きトラクタ", "a medium farm tractor with a front loader: two loader arms and a bucket at the front, lifting a little compost, side view"),
+ ("mc-frontloader", "フロントローダ付きトラクタ", "a medium farm tractor seen from the side, facing right, with a front loader. The loader is mounted at the FRONT of the tractor, ahead of the engine hood and the small front wheels: two loader arms run from brackets beside the cab forward past the hood, and a bucket hangs at the very front end, raised a little and holding a small heap of compost. Hydraulic cylinders on the arms. Nothing is attached at the rear of the tractor behind the large rear wheels. No brand logos, no letters, plain generic colors"),
  ("mc-rollbaler-s", "小型ロールベーラ（直径50cm級）", "a small compact roll baler that makes small round bales about half a meter wide, attached to the rear three-point hitch of a small open tractor with no cab, a small finished bale on the ground beside it, side view"),
  ("mc-bucket-milker", "バケットミルカ", "a bucket milking unit: a stainless steel milk bucket with a lid, a pulsator on the lid, a milk claw with four teat cups and rubber hoses, standing on a barn floor"),
  ("mc-mixer-s", "定置式の小型TMRミキサー", "a small stationary TMR mixer: a box-shaped tub on short legs with an electric motor and a horizontal paddle inside, a short chute at the side, standing in a barn"),
@@ -685,10 +685,39 @@ V = [
  ("st-hiyari", "作業中のヒヤリ", "a Japanese farmer in a plain green work jacket and helmet jumping back in surprise beside a farm tractor, sweat drops flying"),
 ]
 
-for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V):
+W = [
+ ("it-generator", "アイテム 非常用発電機", "a small portable engine generator with a carry frame and a fuel cap"),
+ ("it-water-tank", "アイテム 非常用の給水タンク", "a blue plastic water tank with a tap at the bottom, on a low stand"),
+ ("it-extinguisher", "アイテム 牛舎用の消火器", "a red fire extinguisher with a black hose and a pressure gauge"),
+ ("it-safety-cert", "アイテム 農作業安全講習の修了証", "a certificate paper with a gold round seal and a ribbon, shown with wavy lines instead of text, beside a small safety helmet"),
+ ("it-bear-spray", "アイテム クマ対策の用品", "a bear bell with a strap and a small spray can side by side"),
+ ("it-feed-cert", "アイテム 飼料の検査成績書", "a clipboard holding an inspection sheet with a check mark and a round stamp, beside a small scoop of feed pellets"),
+ ("it-ledger-file", "アイテム 整理した帳簿の綴り", "a thick neat ring binder with colored index tabs and a pencil on top"),
+ ("it-subsidy-memo", "アイテム 補助事業の申請控え", "a paper folder with a document copy and a round red stamp mark, held by a paper clip"),
+ ("it-child-letter", "アイテム 子どもの手紙", "a folded letter in an open envelope with a crayon heart drawn on it"),
+ ("it-award-cert", "アイテム 表彰の賞状", "an award certificate with a decorative gold border and a red-and-white rosette, wavy lines instead of text"),
+ ("it-family-photo", "アイテム 家族旅行の思い出の写真", "a wooden photo frame showing a simple mountain and lake landscape"),
+ ("it-kata-ticket", "アイテム 肩たたき券", "a small hand-made paper coupon strip drawn in crayon with a tiny fist symbol and a dotted tear line"),
+ ("it-omiyage", "アイテム おみやげのお菓子", "a souvenir box of Japanese sweets, lid half open, wrapped with a paper band"),
+ ("it-bunshu", "アイテム 作文の文集", "a thin stapled school booklet with a simple drawing of a barn on its cover"),
+ ("it-science-report", "アイテム 自由研究のレポート", "a sheet of poster paper with simple crayon charts and a sketch of a barn, with a pencil and a magnifying glass"),
+ ("it-anniv-card", "アイテム 記念日のカード", "a greeting card standing open with a small flower drawing on the front"),
+ ("it-veg-basket", "アイテム 親戚の野菜かご", "a woven basket full of fresh vegetables: daikon radish, carrots, cabbage and tomatoes"),
+ ("it-omamori", "アイテム 家内安全のお守り", "a Japanese omamori charm: a small brocade pouch with a white knotted cord, plain pattern instead of text"),
+ ("it-4h-ribbon", "アイテム 発表会のリボン", "a blue prize rosette ribbon with two tails"),
+ ("it-thanks-letter", "アイテム 親戚からの感謝の手紙", "a handwritten letter shown with wavy lines, beside a gift-wrapped small box with a bow"),
+ ("it-happi", "アイテム 消防団のはっぴ", "a navy blue Japanese happi coat with a plain white band pattern, folded neatly on a hanger"),
+ ("it-camera", "アイテム 防犯カメラ", "a white dome-and-bullet security camera mounted on a wall bracket"),
+ ("it-thanks-board", "アイテム 自治会の感謝状", "a framed letter of appreciation with a gold seal, wavy lines instead of text, standing on a small easel"),
+ ("it-roster", "アイテム 同窓会の名簿", "a class reunion booklet with a simple school building drawn on the cover"),
+ ("it-lucky-gift", "アイテム 福引の景品", "a prize box wrapped in red-and-white paper with a gold bow and a small paper lottery ticket"),
+ ("it-veg-box", "アイテム 近所からの野菜", "a cardboard box of home-grown vegetables: cucumbers, eggplants, corn and green onions"),
+]
+
+for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W):
     for k, ja, en in grp:
         add(k, ja, en)
 
 GROUPS = [("A 主役の牛の状態", 20), ("B 手当て・死亡・人物", len(B)), ("C 毎日のお世話", len(C)), ("D 体型・状態の違い", len(D)),
           ("E しぐさ", len(E)), ("F 群・品種・繁殖", len(F)), ("G 共進会", len(G)), ("H 施設", len(H)), ("I 圃場・飼料", len(I)),
-          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V))]
+          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V)), ("W イベントでもらえるアイテム", len(W))]

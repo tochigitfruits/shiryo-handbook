@@ -23,8 +23,13 @@ STYLE_OBJ = ("Flat cartoon illustration of a machine, drawn with the same line a
              "Plain pure white background (#FFFFFF): no scenery, no frame; a thin strip of soil or crop directly under the machine is allowed only if the subject text asks for it. "
              "No text, no letters, no numbers, no logos, no watermark. Square 1:1 image.")
 
+STYLE_ITEM = ("Flat cartoon illustration of a single small object, drawn with the same line and color treatment as the attached reference image: "
+              "thick uniform dark brown outlines, soft flat pastel colors, simple soft shading, gentle Japanese picture-book look. "
+              "The reference shows cows only to show the drawing style. Do NOT draw any cow, animal or person, and do NOT give the object a face, eyes or cow patches. "
+              "One object only, centered, large, plain white background, no letters, no numbers, no logos, no frame.")
+
 def prompt(en, key=''):
-    return f"Subject: {en}.\n{STYLE_OBJ if key.startswith('mc-') else STYLE}"
+    return f"Subject: {en}.\n{STYLE_ITEM if key.startswith('it-') else STYLE_OBJ if key.startswith('mc-') else STYLE}"
 
 def build():
     assert len(L) == len({k for k, _, _ in L}), 'キー重複'
