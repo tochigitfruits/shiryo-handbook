@@ -2879,52 +2879,52 @@
   "mc-diskharrow": {
    "no": "576",
    "ja": "ディスクハロー",
-   "ready": false
+   "ready": true
   },
   "mc-powerharrow": {
    "no": "577",
    "ja": "パワーハロー",
-   "ready": false
+   "ready": true
   },
   "mc-subsoiler": {
    "no": "578",
    "ja": "サブソイラ",
-   "ready": false
+   "ready": true
   },
   "mc-roller": {
    "no": "579",
    "ja": "鎮圧ローラ（ケンブリッジローラ）",
-   "ready": false
+   "ready": true
   },
   "mc-manurespreader": {
    "no": "580",
    "ja": "マニュアスプレッダ",
-   "ready": false
+   "ready": true
   },
   "mc-slurry": {
    "no": "581",
    "ja": "スラリースプレッダ",
-   "ready": false
+   "ready": true
   },
   "mc-limesower": {
    "no": "582",
    "ja": "ライムソワ",
-   "ready": false
+   "ready": true
   },
   "mc-broadcaster": {
    "no": "583",
    "ja": "ブロードキャスタ",
-   "ready": false
+   "ready": true
   },
   "mc-sprayer": {
    "no": "584",
    "ja": "ブームスプレーヤ",
-   "ready": false
+   "ready": true
   },
   "mc-cornplanter": {
    "no": "585",
    "ja": "コーンプランタ",
-   "ready": false
+   "ready": true
   },
   "mc-graindrill": {
    "no": "586",
@@ -2939,17 +2939,17 @@
   "mc-mowercond": {
    "no": "588",
    "ja": "モーアコンディショナ",
-   "ready": false
+   "ready": true
   },
   "mc-tedder": {
    "no": "589",
    "ja": "テッダ",
-   "ready": false
+   "ready": true
   },
   "mc-rake": {
    "no": "590",
    "ja": "ロータリレーキ",
-   "ready": false
+   "ready": true
   },
   "mc-rollbaler": {
    "no": "591",
