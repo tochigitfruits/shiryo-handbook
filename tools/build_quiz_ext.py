@@ -17,6 +17,8 @@ CATS = [
  {"id": "tokei", "label": "とちぎの畜産（統計）", "icon": "📊"},
  {"id": "hourei", "label": "畜産の法令", "icon": "⚖️"},
  {"id": "boki", "label": "農業簿記・経営分析", "icon": "📒"},
+ {"id": "keiei", "label": "経営計画・法人化", "icon": "💼"},
+ {"id": "eisei", "label": "飼養衛生管理", "icon": "🧼"},
 ]
 OLD = {"zasso", "sehi", "hinshu", "shukaku", "eiyo", "seido"}
 ok_cats = OLD | {c["id"] for c in CATS}

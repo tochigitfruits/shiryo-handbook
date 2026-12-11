@@ -2929,12 +2929,12 @@
   "mc-graindrill": {
    "no": "586",
    "ja": "グレンドリル",
-   "ready": false
+   "ready": true
   },
   "mc-mower": {
    "no": "587",
    "ja": "ディスクモーア",
-   "ready": false
+   "ready": true
   },
   "mc-mowercond": {
    "no": "588",
@@ -2999,7 +2999,7 @@
   "mc-mixer": {
    "no": "600",
    "ja": "ミキサフィーダ（TMRミキサ）",
-   "ready": false
+   "ready": true
   },
   "mc-autofeeder": {
    "no": "601",
@@ -3009,7 +3009,7 @@
   "mc-feedpusher": {
    "no": "602",
    "ja": "エサ寄せロボット",
-   "ready": false
+   "ready": true
   },
   "mc-silounloader": {
    "no": "603",
