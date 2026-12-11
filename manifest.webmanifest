@@ -1,6 +1,6 @@
 {
-  "name": "畜産指導マスター",
-  "short_name": "畜産指導マスター",
+  "name": "牛指導マスター",
+  "short_name": "牛マス",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

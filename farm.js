@@ -2127,7 +2127,7 @@ function lineShare(text) {
 }
 function baseUrl() { return location.href.replace(/[#?].*$/, '').replace(/index\.html$/, ''); }
 function sendIdText() {
-  return `【畜産指導マスター】\nプレゼント受け取り用の牧場IDです：${f.uid}`;
+  return `【牛指導マスター】\nプレゼント受け取り用の牧場IDです：${f.uid}`;
 }
 function giftBox() {
   return `<div class="card"><b>🎁 プレゼントを受け取る</b><p class="small">牧場ID <b style="font-family:ui-monospace,monospace">${esc(f.uid)}</b> を、贈ってくれる人にLINEで送ります。送り先はLINEで選べます。届いたコードはこの牧場でしか受け取れません。</p>
@@ -2473,7 +2473,7 @@ function syncProfile() {
   NET.at = 0; ensureKey().then(k => api('/v1/farm', { p: profile(k) })).catch(() => {});
 }
 function inviteText() {
-  return `【畜産指導マスター】\n「${f.name || 'わたしの牧場'}」と提携しませんか？\n牧場ID：${f.uid}\nアプリの「農場 → 🤝 提携する」で、このIDを入れて申し込んでください。このリンクを開くとIDが入ります：\n${baseUrl()}#farm/swap/p/${f.uid}`;
+  return `【牛指導マスター】\n「${f.name || 'わたしの牧場'}」と提携しませんか？\n牧場ID：${f.uid}\nアプリの「農場 → 🤝 提携する」で、このIDを入れて申し込んでください。このリンクを開くとIDが入ります：\n${baseUrl()}#farm/swap/p/${f.uid}`;
 }
 const ST_LABEL = (s) => ({
   wait: `受け取り待ち（${ymd(s.exp)}まで）`,
@@ -3264,7 +3264,7 @@ function viewMove() {
   };
   $('mvFile').onclick = async () => {
     const code = await make(); const file = new File([code], fname(), { type: 'text/plain' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: '畜産指導マスターの記録' }).catch(() => {}); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: '牛指導マスターの記録' }).catch(() => {}); return; }
     SH.download(fname(), code, 'text/plain');
   };
   $('mvCopy').onclick = async () => A.copy(await make());
