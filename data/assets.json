@@ -3774,52 +3774,52 @@
   "onsen-f": {
    "no": "755",
    "ja": "近所の温泉（女性）",
-   "ready": false
+   "ready": true
   },
   "hangover-f": {
    "no": "756",
    "ja": "飲み会のあと体調をくずす（女性）",
-   "ready": false
+   "ready": true
   },
   "st-hiyari-f": {
    "no": "757",
    "ja": "作業中のヒヤリ（女性）",
-   "ready": false
+   "ready": true
   },
   "st2-power-up-f": {
    "no": "758",
    "ja": "ニュース 電気料金の値上がり（女性）",
-   "ready": false
+   "ready": true
   },
   "st2-diesel-tax-f": {
    "no": "759",
    "ja": "ニュース 軽油の免税手続き（女性）",
-   "ready": false
+   "ready": true
   },
   "st2-checkup-late-f": {
    "no": "760",
    "ja": "遅れた再検査の結果（女性）",
-   "ready": false
+   "ready": true
   },
   "st2-backache-f": {
    "no": "761",
    "ja": "腰が痛い、体がだるい（女性）",
-   "ready": false
+   "ready": true
   },
   "st3-invoice-f": {
    "no": "762",
    "ja": "ニュース インボイス制度（女性）",
-   "ready": false
+   "ready": true
   },
   "st3-roof-leak-f": {
    "no": "763",
    "ja": "家の雨漏り（女性）",
-   "ready": false
+   "ready": true
   },
   "health-check-f": {
    "no": "764",
    "ja": "健康診断（女性）",
-   "ready": false
+   "ready": true
   }
  }
 }
