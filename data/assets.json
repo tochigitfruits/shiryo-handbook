@@ -2954,47 +2954,47 @@
   "mc-rollbaler": {
    "no": "591",
    "ja": "ロールベーラ",
-   "ready": false
+   "ready": true
   },
   "mc-wrapper": {
    "no": "592",
    "ja": "ラッピングマシン",
-   "ready": false
+   "ready": true
   },
   "mc-chopbaler": {
    "no": "593",
    "ja": "細断型ロールベーラ",
-   "ready": false
+   "ready": true
   },
   "mc-forageharvester": {
    "no": "594",
    "ja": "自走式フォレージハーベスタ",
-   "ready": false
+   "ready": true
   },
   "mc-cornharvester": {
    "no": "595",
    "ja": "コーンハーベスタ（トラクタ直装）",
-   "ready": false
+   "ready": true
   },
   "mc-foragewagon": {
    "no": "596",
    "ja": "フォレージワゴン",
-   "ready": false
+   "ready": true
   },
   "mc-squarebaler": {
    "no": "597",
    "ja": "タイトベーラ（コンパクトベーラ）",
-   "ready": false
+   "ready": true
   },
   "mc-balegrab": {
    "no": "598",
    "ja": "ベールグラブ",
-   "ready": false
+   "ready": true
   },
   "mc-balecutter": {
    "no": "599",
    "ja": "ベールカッタ",
-   "ready": false
+   "ready": true
   },
   "mc-mixer": {
    "no": "600",
@@ -3004,7 +3004,7 @@
   "mc-autofeeder": {
    "no": "601",
    "ja": "自動給餌機",
-   "ready": false
+   "ready": true
   },
   "mc-feedpusher": {
    "no": "602",
@@ -3014,37 +3014,37 @@
   "mc-silounloader": {
    "no": "603",
    "ja": "サイレージカッタ（取出機）",
-   "ready": false
+   "ready": true
   },
   "mc-wheelloader": {
    "no": "604",
    "ja": "ホイールローダ",
-   "ready": false
+   "ready": true
   },
   "mc-skidsteer": {
    "no": "605",
    "ja": "スキッドステアローダ",
-   "ready": false
+   "ready": true
   },
   "mc-barncleaner": {
    "no": "606",
    "ja": "バーンクリーナ",
-   "ready": false
+   "ready": true
   },
   "mc-compostturner": {
    "no": "607",
    "ja": "堆肥切返し機（撹拌機）",
-   "ready": false
+   "ready": true
   },
   "mc-bulkcooler": {
    "no": "608",
    "ja": "バルククーラ",
-   "ready": false
+   "ready": true
   },
   "mc-pipeline": {
    "no": "609",
    "ja": "パイプラインミルカ",
-   "ready": false
+   "ready": true
   }
  }
 }
