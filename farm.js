@@ -44,7 +44,7 @@ const smul = k => (SY() ? STORY.mult(k) : 1);                   // ニュース�
 /* ---------- 画像（届いた分だけ使う） ---------- */
 function asset(key) { const it = D.assets && D.assets.items[key]; return it && it.ready ? `${BASE}img/a/${key}.png` : null; }
 function pic(key, emoji, cls = 'spr', alt = '') {
-  const src = asset(key);
+  const src = (key && f && f.st && f.st.av === 'f' && asset(key + '-f')) || asset(key); // 「自分の絵：女性」のときは女性版（あれば）
   return src ? `<img class="${cls}" src="${src}" alt="${esc(alt)}">` : `<span class="${cls} emo" role="img" aria-label="${esc(alt)}">${emoji || '❔'}</span>`;
 }
 function cowPic(c, mood, cls = 'cowimg') {
