@@ -12,7 +12,7 @@
     9
    ],
    "needLv": 2,
-   "img": "news-dry",
+   "img": "st3-drought-abroad",
    "title": "海外で干ばつ、穀物の作柄に不安",
    "text": "主な輸出国で雨が少なく、飼料用穀物の作柄が心配されています。",
    "lead": [
@@ -194,7 +194,7 @@
    "cat": "money",
    "w": 2,
    "needLv": 2,
-   "img": "news-yen",
+   "img": "st3-yen-high",
    "title": "為替が円高に振れる",
    "text": "為替が急に円高へ動いています。輸入品の価格が下がりそうです。",
    "lead": [
@@ -881,7 +881,7 @@
    "cat": "money",
    "w": 2,
    "needLv": 2,
-   "img": "ledger",
+   "img": "st3-invoice",
    "title": "消費税とインボイスの制度が変わる",
    "text": "消費税の計算と、請求書の書き方が変わると発表されました。",
    "lead": [
@@ -1116,7 +1116,7 @@
    "cat": "industry",
    "w": 3,
    "needLv": 2,
-   "img": "vet",
+   "img": "st3-disease-near",
    "title": "近県で家畜の伝染病が発生",
    "text": "近くの県の農場で、家畜の伝染病が確認されました。",
    "lead": [
@@ -2986,7 +2986,7 @@
     5
    ],
    "needLv": 2,
-   "img": "news-rain",
+   "img": "st3-early-rainy",
    "title": "梅雨入りが早まる見込み",
    "text": "今年は、梅雨入りが例年より早いと予報されています。",
    "lead": [
@@ -3883,7 +3883,7 @@
    "cat": "local",
    "w": 2,
    "needLv": 3,
-   "img": "smell-complaint",
+   "img": "st3-housing",
    "title": "近くに住宅団地ができる",
    "text": "牧場の近くに、新しい住宅団地ができることになりました。",
    "lead": [
