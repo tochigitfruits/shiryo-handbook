@@ -285,7 +285,7 @@ function fitNote(s, st) {   // 設備画面の印のあとに添える短い説�
 const fitRange = s => { const b = TI().by[s.by]; if (!s.fit || !b) return ''; const u = KIDS ? b[3] : b[1]; return `${KIDS ? b[2] : b[0]}${s.fit[0]}${s.fit[1] != null ? `〜${s.fit[1]}${u}` : `${u}以上`}`; };
 /* 前提（req は ID か ID の配列。配列はどれか1つ） */
 const reqList = s => (s.req ? (Array.isArray(s.req) ? s.req : [s.req]) : []);
-const reqHas = s => !s.req || reqList(s).some(k => f.fac[k]);
+const reqHas = s => !s.req || reqList(s).some(k => f.fac[k] || (f.mt[k] && f.mt[k].down));   // 故障中でも「持っている」に数える
 const reqLabel = s => reqList(s).map(id => `「${(F.shop.find(x => x.id === id) || {}).label || id}」`).join(KIDS ? 'か' : 'か');
 /* 小さすぎる機械での作業：やる気が少し下がる（story があるときだけ。お世話1日に1回まで） */
 function slowMood() { if (!SY() || f.slowD === f.careDays) return; f.slowD = f.careDays; STORY.bump('slowMachine'); }
@@ -1402,7 +1402,7 @@ function cowRow(c) {
   const st = stageOf(c);
   return `<a class="card tap herd-row" href="#farm/cow/${c.id}" style="display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit">${cowPic(c, 'ok', 'himg')}
   <div style="flex:1"><b>${esc(c.name)}</b>${c.main ? ' <span class="badge b-ok">主役</span>' : ''} <span class="small muted">${esc(F.breeds[c.breed].label)}・${c.sex === 'F' ? '雌' : '雄'}・${STN[st]}</span>
-  <div class="small">${c.parity ? `${c.parity}産・` : ''}${esc(F.feed.phase[phase(c)].label)}${lactating(c) ? `・${r1(c.milkToday || 0)}kg` : ''}${c.preg ? `・妊娠${c.preg * 10}日` : ''}・BCS ${c.bcs.toFixed(2)}${c.F ? `・近交 ${(c.F * 100).toFixed(1)}%` : ''}${c.prize ? `・🏆${esc(c.prize)}` : ''}</div></div></a>`;
+  <div class="small">${c.parity ? `${c.parity}産・` : ''}${esc(F.feed.phase[phase(c)].label)}${lactating(c) ? `・${r1(c.milkToday || 0)}kg` : ''}${c.preg ? `・妊娠${Math.min(c.preg, F.time.gestation) * F.time.farmDays}日${c.bred && c.bred.checked === false ? '（鑑定前）' : `（分娩まであと約${Math.max(1, F.time.gestation - c.preg) * F.time.farmDays}日＝お世話${Math.max(1, F.time.gestation - c.preg)}回）`}` : ''}・BCS ${c.bcs.toFixed(2)}${c.F ? `・近交 ${(c.F * 100).toFixed(1)}%` : ''}${c.prize ? `・🏆${esc(c.prize)}` : ''}</div></div></a>`;
 }
 function viewHerd() {
   const HB = F.heiferBuy; const room = all().length < cap();
@@ -1510,7 +1510,7 @@ function viewBreed(mode) {
       const prog = useItem('ai-program');
       breed(dam, s, sexed); if (prog && dam.bred && !dam.bred.ok && rnd() < 0.2 / (1 - F.time.conception)) dam.bred.ok = true;
       if (freeSexed) f.msg.push('記念品の性選別精液を使いました'); if (prog) f.msg.push('定時授精プログラムで受胎率を上げました'); f.pendingBreed = null; f.names[s.id] = s.name;
-      f.msg.push(`${dam.name}に${s.name}で授精しました。約40日後に妊娠鑑定です（お世話5日後）`);
+      f.msg.push(`${dam.name}に${s.name}で授精しました。約${F.time.pregCheck * F.time.farmDays}日後に妊娠鑑定です（お世話${F.time.pregCheck}回後）`);
       A.save(); location.hash = '#farm';
     } else { f.sire = s.id; f.names[s.id] = s.name; A.save(); keep(() => viewBreed(mode)); }
   });
@@ -1538,6 +1538,7 @@ function viewShop() {
     const can = !owned && reqOk && f.lp >= cost && !f.debt;
     const loan = !owned && reqOk && f.corp && cost >= 2000 && !f.debt && f.lp >= Math.ceil(cost * 0.1);
     const uc = s.used && !owned && reqOk ? usedCost(s) : 0;
+    const why = owned || can ? '' : lv < s.lv ? `牧場Lv${s.lv}から${KIDS ? 'かえます' : '導入できます'}（今 Lv${lv}）` : !reqHas(s) ? `${KIDS ? 'さきに' : '先に'}「${(F.shop.find(x => x.id === reqList(s)[0]) || {}).label || ''}」${reqList(s).length > 1 ? (KIDS ? '（か、もっと上のもの）' : '（または、その上位の機種）') : ''}${KIDS ? 'が ひつようです' : 'の導入が必要です'}` : f.debt ? `つけ（${lpStr(f.debt)}）を返すまで${KIDS ? 'かえません' : '導入できません'}` : `あと ${(cost - Math.floor(f.lp)).toLocaleString()}LP ${KIDS ? 'たりません' : '足りません'}`;
     let head = s.grp !== lastGrp ? `<h3>${esc(s.grp || 'その他')}</h3>` : ''; if (s.grp !== lastGrp) lastLine = null; lastGrp = s.grp;
     if (s.line && s.line !== lastLine) head += lineHead(s.line); lastLine = s.line || null;
     const needed = KIDS && iss.some(r => (r.need || (r.needAny || [])[0]) === s.id) && !owned;
@@ -1548,7 +1549,7 @@ function viewShop() {
     const tierTag = s.line ? `<span class="badge b-fy">${KIDS ? 'だんかい' : '段階'}${s.tier}/${its.length}</span>` : '';
     return head + `<div class="card row" style="align-items:center;flex-wrap:nowrap;${reqOk || owned ? '' : 'opacity:.55'}" data-shop="${s.id}">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1">${tierTag}<b>${esc(s.label)}</b>${isUsed(s.id) ? ' <span class="badge b-draft">中古</span>' : ''}<div class="small muted">${esc(s.desc)}</div>${needed ? `<div class="small" style="color:var(--red)">⚠️ ${KIDS ? 'いまの牧場には必要な設備です' : '今の規模では必要な設備です'}</div>` : ''}
     ${fs ? `<div class="small" data-fit="${fs}"><span class="badge ${fitBadge(fs)}">${fs === 'ok' ? (KIDS ? 'ちょうどよい' : 'ちょうど良い') : fs === 'small' ? '小さすぎ' : '大きすぎ'}</span>${esc(fitNote(s, fs))}</div>` : ''}${idle ? `<div class="small muted">${KIDS ? `いまは「${esc(short(best))}」をつかっています` : `今は「${esc(short(best))}」を使っています（予備）`}</div>` : ''}
-    <div class="small"><b>${cost.toLocaleString()}LP</b>・牧場Lv${s.lv}〜${s.req ? `・要${esc(reqLabel(s))}` : ''}${s.fit ? `<span class="muted">・目安 ${esc(fitRange(s))}</span>` : ''}</div>${nx ? `<div class="small muted">${KIDS ? 'つぎのだんかい' : '次の段階'}：${esc(nx.label)}（Lv${nx.lv}〜）</div>` : ''}</div>
+    <div class="small"><b>${cost.toLocaleString()}LP</b>・牧場Lv${s.lv}〜${s.req ? `・要${esc(reqLabel(s))}` : ''}${s.fit ? `<span class="muted">・目安 ${esc(fitRange(s))}</span>` : ''}</div>${why ? `<div class="small" data-why style="color:var(--red);font-weight:bold">🔒 ${esc(why)}</div>` : ''}${nx ? `<div class="small muted">${KIDS ? 'つぎのだんかい' : '次の段階'}：${esc(nx.label)}（Lv${nx.lv}〜）</div>` : ''}</div>
     <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ${can ? 'pri' : ''}" data-b="${s.id}" ${can ? '' : 'disabled'}>${isDown ? '故障中' : owned ? (s.tool ? '所持' : '導入済み') : s.tool ? '購入' : '導入'}</button>${uc ? `<button class="btn" data-used="${s.id}" style="flex-direction:column;font-size:13px;padding:4px 8px;line-height:1.3" ${f.lp >= uc && !f.debt ? '' : 'disabled'}>${KIDS ? '中古でかう' : '中古で買う'}<span>${uc.toLocaleString()}LP</span></button>` : ''}${loan && !can ? `<button class="btn" data-loan="${s.id}">融資で導入</button>` : ''}${!KIDS && F.subsidy && !owned && subGranted(s.id) ? `<button class="btn pri" data-subbuy="${s.id}" ${f.lp >= cost && !f.debt ? '' : 'disabled'}>補助で導入</button>` : ''}</div></div>`;
   }).join(''); })()}`;
   V().querySelectorAll('[data-used]').forEach(b => b.onclick = async () => {
