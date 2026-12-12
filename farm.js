@@ -1177,7 +1177,7 @@ function viewFat(sub) {
   const hist = f.fat.hist.slice(0, 10);
   V().innerHTML = back() + `<h2>🐂 肥育牛舎</h2>
   ${fatHas() ? '' : '<div class="card small">肥育牛舎（小）がありません。「🏗️ 設備」で導入すると、交雑種の子牛を肉牛として育てられます。</div>'}
-  <div class="card"><div class="row" style="align-items:center;flex-wrap:nowrap">${pic('feedlot-s', '🐂', 'spr md', '肥育牛舎')}<div style="flex:1"><b>${L.length} / ${capN}頭</b>（空き ${Math.max(0, capN - L.length)}頭）
+  <div class="card"><div class="row" style="align-items:center;flex-wrap:nowrap">${pic(f.fac['feedlot-s'] ? 'feedlot-s' : 'feedlot-1', '🐂', 'spr md', '肥育牛舎')}<div style="flex:1"><b>${L.length} / ${capN}頭</b>（空き ${Math.max(0, capN - L.length)}頭）
     <div class="small muted">体重計：${f.fac['cattle-scale'] ? 'あり（体重が数字で分かる）' : 'なし（小さめ・標準・大きめの目安）'}・飼料タンク：${f.fac['feed-tank'] ? 'あり' : 'なし'}・給水設備：${f.fac['water-cup'] ? 'あり' : 'なし'}</div></div></div>
     <label class="btn" style="margin-top:6px"><input type="checkbox" id="fatkeep" ${f.fat.keep ? 'checked' : ''}> 交雑種の子牛は肥育牛舎に入れる</label>
     ${T.sup ? `<div class="row" style="align-items:center;flex-wrap:nowrap;margin-top:8px">${pic('fat-vaccine', '💉', 'spr md', '混合ワクチン')}<label class="btn" style="flex:1;text-align:left;display:block"><input type="checkbox" id="fatvac" ${f.fat.vac ? 'checked' : ''}> 肥育牛舎に入れるとき、混合ワクチンを打つ<span class="small muted" style="display:block;font-weight:400">（1頭 ${T.sup.vacLp}LP。導入時の呼吸器病が出にくくなる）</span></label></div>
