@@ -431,7 +431,8 @@ async function usageAdmin(req, env) {
   const more = r.results.length > USAGE_PAGE;
   const rows = r.results.slice(0, USAGE_PAGE).map(x => { let cat = {}, g = {}; try { cat = JSON.parse(x.cat); g = JSON.parse(x.g); } catch (e) { /* なし */ }
     return { id: x.id, d: x.d, ld: x.ld, cd: x.cd, lv: x.lv, lp: x.lp, db: x.db, qn: x.qn, qc: x.qc, qd: x.qd, ss: x.ss, kl: x.kl, ka: x.ka, cat, g }; });
-  const farms = {}; fs.results.forEach(x => { farms[x.id] = { first: ymdJst(x.created), last: ymdJst(x.seen) }; });
+  // at：最後に同期した時刻（ミリ秒）。管理用の画面で時刻まで出す
+  const farms = {}; fs.results.forEach(x => { farms[x.id] = { first: ymdJst(x.created), last: ymdJst(x.seen), at: x.seen }; });
   return { ok: true, from, to, rows, farms, total: (fc.results[0] || {}).n || 0, more, next: more ? skip + USAGE_PAGE : 0 };
 }
 

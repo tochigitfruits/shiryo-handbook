@@ -20,7 +20,7 @@
   <label class="small row" style="align-items:center"><input type="checkbox" id="gks"> この端末にキーを保存する（自分専用の端末だけ）</label>
   <div id="form" hidden>
   <label class="small">贈る品（支援の金額に合わせて選ぶ。目安は自由に変えてよい）</label><select id="gg"></select><p class="muted small" id="gd"></p>
-  <label class="small">メッセージ</label><input type="text" id="gm" maxlength="60" value="ご寄付ありがとうございました。お礼にお贈りします。">
+  <label class="small">メッセージ</label><select id="gmSel"><option>がんばるあなたに運営からのプレゼントです</option><option>いつも牧場を開いてくださり、ありがとうございます</option><option>毎日のお世話、おつかれさまです。ささやかですがお贈りします</option><option>クイズをたくさん解いてくださったお礼です</option><option>ご協力ありがとうございました。お礼にお贈りします</option><option>ご寄付ありがとうございました。お礼にお贈りします。</option><option>おめでとうございます！お祝いにお贈りします</option><option value="__free">自由に書く…</option></select><input type="text" id="gm" maxlength="60" value="がんばるあなたに運営からのプレゼントです" hidden placeholder="メッセージを入力（60文字まで）" style="margin-top:6px">
   <label class="small">宛先</label>
   <div class="row" style="align-items:center"><label class="small"><input type="radio" name="gw" id="gw1" value="one" checked> 一つの牧場に（牧場ID）</label><label class="small"><input type="radio" name="gw" id="gwa" value="all"> 全員あて</label></div>
   <div id="gtBox"><label class="small">相手の牧場ID（届いたLINEのメッセージをまるごと貼り付けてもOK）</label><input type="text" id="gt" placeholder="例：K3X9QA" style="text-transform:uppercase"></div>
@@ -39,7 +39,6 @@
     <div class="row small" style="margin-top:4px"><button class="btn" data-up="7">直近7日</button><button class="btn" data-up="30">直近30日</button><button class="btn" data-up="90">直近90日</button><button class="btn" data-up="365">直近1年</button></div>
     <div id="uout" class="small" style="margin-top:8px"></div></div>
   <div class="card small muted">流れ：もらう人がアプリの「農場 → 設定（または交流）」から牧場IDをLINEで送る → そのメッセージをコピーして、このページの牧場ID欄に貼る → 「コードを作る」→「LINEで送る」。このページのURLは人に教えないでください（開発者用）。</div>
-  <p class="small"><a href="index.html">アプリへ戻る</a></p>
 </main>
 <script src="vendor/qrcode.js"></script>
 <script src="common.js"></script>
@@ -145,6 +144,8 @@ const esc = SH.esc;
   const CAT = { zasso: '雑草対策', sehi: '施肥', hinshu: '品種', shukaku: '収穫・調製', eiyo: '栄養・給与', seido: '支援制度', rakuno: '酪農', niku: '肉用牛', kankyo: '堆肥・環境', smart: 'スマート畜産', tokei: '統計', hourei: '法令' };
   const GAME = { price: '単価あて', sort: '仕分け', time: '適期あて', echo: '超音波診断' };
   const ymdL = d => SH.today(d);
+  { const sel = document.getElementById('gmSel'), gm = document.getElementById('gm'); const syncMsg = () => { if (sel.value === '__free') { gm.hidden = false; if ([...sel.options].some(o => o.value === gm.value)) gm.value = ''; gm.focus(); } else { gm.hidden = true; gm.value = sel.value; } }; sel.onchange = syncMsg; }
+  const dmemos = LS.get('shiryo.daymemo') || {};
   const U = { rows: [], farms: {}, total: 0, from: '', to: '', sort: 'last', desc: true, open: '' };
   const setRange = n => { const t = new Date(); document.getElementById('ut').value = ymdL(t); document.getElementById('uf').value = SH.addDays(ymdL(t), -(n - 1)); };
   setRange(30);
@@ -153,10 +154,11 @@ const esc = SH.esc;
   const perFarm = () => {
     const m = {}; U.rows.forEach(r => { (m[r.id] = m[r.id] || []).push(r); });
     return Object.entries(m).map(([id, rs]) => { rs.sort((a, b) => a.d < b.d ? -1 : 1); const L = rs[rs.length - 1], F0 = rs[0]; const fm = U.farms[id] || {};
-      return { id, rs, days: rs.length, last: L.d, ld: L.ld, cd: L.cd, lv: L.lv, lp: L.lp, db: L.db, qn: L.qn, qc: L.qc, rate: L.qn ? L.qc / L.qn : -1, dq: L.qn - F0.qn, kl: L.kl, ka: L.ka, first: fm.first || '', seen: fm.last || '' }; });
+      return { id, rs, days: rs.length, last: L.d, ld: L.ld, cd: L.cd, lv: L.lv, lp: L.lp, db: L.db, qn: L.qn, qc: L.qc, rate: L.qn ? L.qc / L.qn : -1, dq: L.qn - F0.qn, kl: L.kl, ka: L.ka, first: fm.first || '', seen: fm.last || '', at: fm.at || 0, memo: memos[id] || '' }; });
   };
-  const COLS = [['id', '牧場ID'], ['days', '期間に開いた日'], ['last', '最後の日'], ['ld', '開いた日数'], ['cd', 'お世話日数'], ['lv', 'Lv'], ['lp', '最後の日のLP'], ['qn', '回答数'], ['rate', '正答率'], ['dq', '期間に増えた回答'], ['kl', '牛群検定'], ['first', '登録日']];
-  const cell = (r, k) => k === 'rate' ? pct(r.qc, r.qn) : k === 'kl' ? `${r.kl}/10${r.ka ? `＋上級${r.ka}` : ''}` : k === 'lp' ? `${r.lp}${r.db ? `<span class="muted">（つけ${r.db}）</span>` : ''}` : k === 'id' ? `<a href="#" data-uid="${esc(r.id)}"><b>${esc(r.id)}</b></a>` : esc(r[k]);
+  const COLS = [['memo', 'メモ'], ['id', '牧場ID'], ['days', '期間に開いた日'], ['at', '最後のアクセス'], ['last', '最後に記録のある日'], ['ld', '開いた日数'], ['cd', 'お世話日数'], ['lv', 'Lv'], ['lp', '最後の日のLP'], ['qn', '回答数'], ['rate', '正答率'], ['dq', '期間に増えた回答'], ['kl', '牛群検定'], ['first', '登録日']];
+  const hm = t => { const d = new Date(t); const p2 = n => String(n).padStart(2, '0'); return `${SH.today(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+  const cell = (r, k) => k === 'memo' ? `<input data-umemo="${esc(r.id)}" value="${esc(memos[r.id] || '')}" maxlength="40" placeholder="メモ" style="min-width:110px">` : k === 'at' ? (r.at ? hm(r.at) : esc(r.seen || '—')) : k === 'rate' ? pct(r.qc, r.qn) : k === 'kl' ? `${r.kl}/10${r.ka ? `＋上級${r.ka}` : ''}` : k === 'lp' ? `${r.lp}${r.db ? `<span class="muted">（つけ${r.db}）</span>` : ''}` : k === 'id' ? `<a href="#" data-uid="${esc(r.id)}"><b>${esc(r.id)}</b></a>` : esc(r[k]);
   function renderUsage() {
     const el = document.getElementById('uout'); const fs = perFarm();
     if (!U.rows.length) { el.innerHTML = `<p>${esc(U.from)}〜${esc(U.to)} の記録はありません（登録されている牧場 ${U.total}軒）。</p>`; return; }
@@ -166,10 +168,13 @@ const esc = SH.esc;
     const per = {}; U.rows.forEach(r => { per[r.d] = (per[r.d] || 0) + 1; }); const mx = Math.max(1, ...Object.values(per));
     const sumQ = fs.reduce((a, r) => a + Math.max(0, r.dq), 0);
     el.innerHTML = `<p>${esc(U.from)}〜${esc(U.to)}：開いた牧場 <b>${fs.length}</b>軒（登録 ${U.total}軒）・期間に増えた回答 ${sumQ}問・平均 ${r1(fs.reduce((a, r) => a + r.days, 0) / fs.length)}日</p>
-      <details><summary>日ごとの開いた牧場の数</summary><div class="tw" style="max-height:260px;overflow-y:auto"><table id="udays"><tr><th>日付</th><th>牧場</th><th></th></tr>${days.slice().reverse().map(d => `<tr><td>${d}</td><td>${per[d] || 0}</td><td style="width:60%"><div style="height:10px;background:var(--green);border-radius:3px;width:${Math.round((per[d] || 0) * 100 / mx)}%"></div></td></tr>`).join('')}</table></div></details>
-      <p class="muted">見出しを押すと並べ替えます。牧場IDを押すと日ごとの記録が出ます。</p>
+      <details><summary>日ごとの開いた牧場の数</summary><div class="tw" style="max-height:260px;overflow-y:auto"><table id="udays"><tr><th>メモ</th><th>日付</th><th>牧場</th><th></th></tr>${days.slice().reverse().map(d => `<tr><td><input data-dmemo="${d}" value="${esc(dmemos[d] || '')}" maxlength="40" placeholder="メモ" style="min-width:110px"></td><td style="white-space:nowrap">${d}</td><td>${per[d] || 0}</td><td style="width:40%"><div style="height:10px;background:var(--green);border-radius:3px;width:${Math.round((per[d] || 0) * 100 / mx)}%"></div></td></tr>`).join('')}</table></div></details>
+      <p class="muted">見出しを押すと並べ替えます。牧場IDを押すと日ごとの記録が出ます。メモはこの端末だけに保存され、サーバーには送られません（牧場のメモは「送った人の一覧」のメモと共通）。</p>
       <div class="tw"><table id="utab"><tr>${COLS.map(([c, l]) => `<th data-us="${c}" style="cursor:pointer;white-space:nowrap">${l}${U.sort === c ? (U.desc ? ' ▼' : ' ▲') : ''}</th>`).join('')}</tr>
       ${fs.map(r => `<tr>${COLS.map(([c]) => `<td>${cell(r, c)}</td>`).join('')}</tr>${U.open === r.id ? `<tr><td colspan="${COLS.length}">${detail(r)}</td></tr>` : ''}`).join('')}</table></div>`;
+    el.querySelectorAll('[data-umemo]').forEach(i => i.onchange = () => { const v = i.value.trim(); if (v) memos[i.dataset.umemo] = v; else delete memos[i.dataset.umemo]; LS.set('shiryo.giftmemo', memos); });
+    el.querySelectorAll('[data-dmemo]').forEach(i => i.onchange = () => { const v = i.value.trim(); if (v) dmemos[i.dataset.dmemo] = v; else delete dmemos[i.dataset.dmemo]; LS.set('shiryo.daymemo', dmemos); });
+    const dd = el.querySelector('details'); if (dd) { dd.open = !!U.daysOpen; dd.ontoggle = () => { U.daysOpen = dd.open; }; }
     el.querySelectorAll('[data-us]').forEach(th => th.onclick = () => { const c = th.dataset.us; if (U.sort === c) U.desc = !U.desc; else { U.sort = c; U.desc = c !== 'id' && c !== 'first'; } renderUsage(); });
     el.querySelectorAll('[data-uid]').forEach(a => a.onclick = ev => { ev.preventDefault(); U.open = U.open === a.dataset.uid ? '' : a.dataset.uid; renderUsage(); });
   }
@@ -178,7 +183,7 @@ const esc = SH.esc;
     const L = f.rs[f.rs.length - 1];
     const cats = Object.entries(L.cat || {}).sort((a, b) => b[1][0] - a[1][0]).map(([k, [n, c]]) => `${esc(CAT[k] || k)} ${n}問（${pct(c, n)}）`).join('・') || 'なし';
     const gs = Object.entries(L.g || {}).map(([k, n]) => `${esc(GAME[k] || k)} ${n}回`).join('・') || 'なし';
-    return `<div id="udetail"><b>${esc(f.id)}</b>（登録 ${esc(f.first || '—')}・最終同期 ${esc(f.seen || '—')}）<br>分野ごとの回答：${cats}<br>ミニゲーム：${gs}
+    return `<div id="udetail"><b>${esc(f.id)}</b>（登録 ${esc(f.first || '—')}・最後のアクセス ${f.at ? hm(f.at) : esc(f.seen || '—')}）<br>分野ごとの回答：${cats}<br>ミニゲーム：${gs}
       <div class="tw"><table><tr><th>日付</th><th>開いた日数</th><th>お世話</th><th>Lv</th><th>LP</th><th>つけ</th><th>回答</th><th>正解</th><th>問題の種類</th><th>クイズ回数</th><th>検定</th></tr>
       ${f.rs.slice().reverse().map(r => `<tr><td>${r.d}</td><td>${r.ld}</td><td>${r.cd}</td><td>${r.lv}</td><td>${r.lp}</td><td>${r.db}</td><td>${r.qn}</td><td>${r.qc}</td><td>${r.qd}</td><td>${r.ss}</td><td>${r.kl}${r.ka ? '+' + r.ka : ''}</td></tr>`).join('')}</table></div></div>`;
   }
