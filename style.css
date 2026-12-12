@@ -79,7 +79,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 mark{background:#ffe58a;color:#000;border-radius:3px}
 @media print{.tabs,.top,.search,.no-print{display:none!important}body{padding:0}}
 
-.info.gear{margin-left:auto;margin-right:-8px}.info.gear+.info{margin-left:0}
+.info.rld{margin-left:auto;margin-right:-8px;background:none;border:0;font:inherit;font-size:22px;cursor:pointer;padding:0}.info.gear{margin-right:-8px}.info.rld.busy{opacity:.5}
 .info{color:#fff;text-decoration:none;font-size:20px;min-width:40px;min-height:40px;display:flex;align-items:center;justify-content:center}
 @media (prefers-color-scheme:dark){.info{color:#10160f}}
 .foot{max-width:720px;margin:8px auto 0;padding:0 12px;text-align:center;font-size:12px}

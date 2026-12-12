@@ -919,6 +919,20 @@ async function init() {
   window.addEventListener('online', () => { netState(); route(); });
   window.addEventListener('offline', () => { netState(); route(); });
   netState(); document.getElementById('asof').textContent = D.meta.asOf; route();
+  /* 読み直しボタン：ホーム画面に追加したアプリには更新の操作がないため。記録（端末の保存領域）には触れず、保存してから最新の内容を読み直す。
+     つながらないときは何もしない（読み直すと古い内容も開けなくなるおそれがあるため、保存済みの内容は消さない）。 */
+  const rb = document.getElementById('reloadBtn');
+  if (rb) rb.onclick = async () => {
+    if (rb.classList.contains('busy')) return;
+    if (!navigator.onLine) { toast('圏外です。電波のある所でもう一度押してください'); return; }
+    if (!confirm('最新の内容に読み直します。\n記録は消えません（入力の途中の画面は最初に戻ります）。')) return;
+    rb.classList.add('busy'); save();
+    try {
+      const r = await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0;
+      if ('serviceWorker' in navigator) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update().catch(() => {}); }
+    } catch (e) { rb.classList.remove('busy'); toast('つながりませんでした。あとでもう一度押してください'); return; }
+    location.reload();
+  };
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
     // 新しい版に入れ替わったら一度だけ読み直す
