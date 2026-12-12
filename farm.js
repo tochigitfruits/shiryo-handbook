@@ -1092,6 +1092,7 @@ function applyEff(eff, k = 1) {
   const out = [];
   if (!eff) return out;
   if (eff.lpLv) eff = Object.assign({}, eff, { lp: eff.lpLv * farmLv() });
+  if (eff.lpHead) eff = Object.assign({}, eff, { lp: (eff.lp || 0) + eff.lpHead * all().length });   // 1頭あたりの料金（削蹄師など）
   if (eff.lp) { if (eff.lp > 0) earn(eff.lp * k, 'できごと'); else spend(-eff.lp * k, 'できごと'); out.push(`学習ポイント ${eff.lp > 0 ? '+' : '−'}${Math.round(Math.abs(eff.lp) * k)}LP`); }
   if (eff.feedPrice) { f.ev.mods.feedPrice = { mult: 1 + (eff.feedPrice[0] - 1) * k, until: f.careDays + eff.feedPrice[1] }; out.push(`購入飼料が${Math.round((eff.feedPrice[0] - 1) * k * 100)}%値上がり（お世話${eff.feedPrice[1]}日）`); }
   if (eff.milkPrice) { f.ev.mods.milkPrice = eff.milkPrice; out.push(`来月の乳代ボーナス×${eff.milkPrice}`); }
