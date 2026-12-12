@@ -504,7 +504,7 @@ function viewHome() {
     <div class="row" style="align-items:center;gap:6px"><b style="font-size:17px">${esc(c.name)}</b><span class="badge b-ok">${STN[st]}</span><span class="badge ${lv ? 'b-prop' : 'b-ok'}">${status}</span></div>
     <div class="small muted">${esc(f.name || 'わたしの牧場')}・Lv${farmLv()}・${title()}・${ph}${lactating(c) ? `・乳量 ${r1(c.milkToday || 0)}kg/日` : ''}</div>
     <div class="small">📅 ${calLabel()}　<span class="muted">（お世話1日で4日進む）</span></div>
-    <div class="small">🤝 地域の信頼：${gwLabel()}　👪 家族のゆとり：${famLabel()}${f.corp ? `　🏛️ 法人（やる気：${moraleLabel()}）` : ''}</div>${SY() ? STORY.moodLine() : ''}
+    <div class="small">🤝 地域の信頼：${gwLabel()}　👪 家族のゆとり：${famLabel()}${f.corp ? `　🏛️ 法人（やる気：${moraleLabel()}）` : ''}</div>
     ${f.honors.nogyoshi || f.honors.award || f.honors.emperor ? `<div class="small">${f.honors.nogyoshi ? '🎖️農業士 ' : ''}${f.honors.award ? '🏆とちぎ元気大賞 ' : ''}${f.honors.emperor ? '🏅天皇杯' : ''}</div>` : ''}
     <div class="small">💰 ${lpStr(f.lp)}${f.debt ? `　<span style="color:var(--red)">つけ ${lpStr(f.debt)}</span>` : ''}　🌾 粗飼料 ${Math.floor(f.stock.rough)}　🥣 配合 ${Math.floor(f.stock.conc)}　🐄 ${all().length}/${cap()}頭</div>
     ${f.show && !rest ? `<div class="small" style="color:${death <= 7 ? 'var(--red)' : 'var(--sub)'}">あと${death}日お世話がないと、${esc(c.name)}は${KIDS ? '重い病気になって' : '死んで'}しまいます</div>` : ''}
@@ -547,7 +547,6 @@ function viewHome() {
     ${Object.values(f.items).some(n => n > 0) ? `<a class="tile s" href="#farm/items"><b>🎒 持ち物</b><span>${Object.values(f.items).reduce((a, n) => a + n, 0)}個</span></a>` : ''}
     <a class="tile s" href="#farm/zukan"><b>📖 図鑑</b><span>集めた記録</span></a>
     <a class="tile s" href="#farm/card"><b>🖼️ 記念カード</b><span>画像で保存</span></a>
-    <a class="tile s" href="#farm/set"><b>⚙️ 設定</b><span>おやすみ届など</span></a>
   </div>
   ${KIDS ? '' : '<a class="btn block" href="#farm/rec" style="margin-top:10px">📊 学習記録・集計コード・専門員の方へ</a>'}`;
   V().querySelectorAll('[data-trail]').forEach(b => b.onclick = () => { $('trailMsg').textContent = b.dataset.trail; });
@@ -2630,7 +2629,7 @@ function tourSteps() {
     ['a.tile[href="#farm/swap/p"]', 'ともだちの牧場', '牧場IDを教え合うと、ともだちの牧場と提携して、牛を預けたり預かったりできます。'],
     ['a.tile[href="#farm/items"]', '持ち物', 'もらった道具やプレゼントは、ここに入ります。'],
     [null, 'お知らせカード', '子牛が生まれたときや、プレゼントが届いたとき、牧場のレベルが上がったときは、画面いっぱいのカードでお知らせします。カードを押すと、次に進みます。'],
-    ['a.tile[href="#farm/set"]', '設定', '牧場の名前をつけたり、おやすみ届を出したりします。この案内も、設定からもう一度見られます。'],
+    ['.top a[href="#farm/set"]', '設定', '画面の右上の歯車のマークが設定です。牧場の名前をつけたり、おやすみ届を出したりします。この案内も、設定からもう一度見られます。'],
     [null, 'さあ、はじめましょう', 'まずは牧場に名前をつけて、今日のお世話をしてみましょう。上の「はじめての1日」が道案内をします。']];
   const sy = SY();
   return [
@@ -2656,10 +2655,10 @@ function tourSteps() {
     ['a.tile[href="#farm/items"]', '持ち物', '道具やプレゼントのほか、できごとでしか手に入らない品（修了証、お守り、感謝の手紙など）がここに入ります。持っていると、あとのトラブルを防げるものもあります。'],
     ...(sy ? [[null, 'ニュースと暮らしのできごと', `牧場レベル${STORY.cfg().news.lv}からニュースが届き、お世話${STORY.cfg().life.start}日目から家族や地域のできごとが起きます。ニュースには「今のうちに備える」選択があり、当たるかどうかは後で分かります。できごとの選択も、選ぶ時点では結果を伏せています。数日から数十日あとに、「あの選択の結果」として届きます。安全講習など、小テストが付くものもあります。`]] : []),
     [null, 'お知らせカード', 'できごと、子牛の誕生、預託からの帰り、プレゼント、補助金の結果、レベルアップは、農場を開いたときに画面いっぱいのカードで知らせます。重なったときは1枚ずつ順に出ます。「くわしく見る」と出たものは、カードを閉じたあとに判断が必要です。'],
-    ['a.tile[href="#farm/set"]', '設定', '牧場名、おやすみ届（出張や休暇のとき）、記録の引っ越しはここです。この案内も、設定からもう一度見られます。'],
+    ['.top a[href="#farm/set"]', '設定', '画面の右上の歯車のマークが設定です。牧場名、おやすみ届（出張や休暇のとき）、記録の引っ越しはここです。この案内も、設定からもう一度見られます。'],
     [null, '始めましょう', 'まずは牧場名の登録と、今日のお世話から。上の「初めての1日」が順に案内します。']];
 }
-const TOUR_V = 2;   // 案内の版。内容を大きく変えたら上げる（前の版を見た人に「新しくなりました」を1回出す）
+const TOUR_V = 3;   // 案内の版。内容を大きく変えたら上げる（前の版を見た人に「新しくなりました」を1回出す）
 let tourSt = null;
 function tourStart() {
   if (tourSt) tourEnd(); const steps = tourSteps().filter(x => !x[0] || document.querySelector(x[0]));
@@ -2674,7 +2673,7 @@ function tourStart() {
   tourShow();
 }
 function tourEnd() { if (!tourSt) return; tourSt.ov.remove(); tourSt = null; if (f && (!f.tour || f.tourV !== TOUR_V)) { f.tour = f.tour || today(); f.tourV = TOUR_V; A.save(); if (location.hash === '#farm' || !location.hash) viewHome(); } }
-function tourNewCard() { return f.tour && (f.tourV || 1) < TOUR_V ? `<div class="card tutcard" id="tourNew"><b>🔰 画面の案内が新しくなりました</b><div class="small">${KIDS ? '機械の大きさや、お知らせカードの説明がふえました。' : '機械の規模、やる気、ニュースと暮らしのできごと、お知らせカードなどの説明を足しました。'}</div><div class="row" style="margin-top:6px"><button class="btn pri" id="tourNewGo">案内を見る</button><button class="btn" id="tourNewX">閉じる</button></div></div>` : ''; }
+function tourNewCard() { return f.tour && (f.tourV || 1) < TOUR_V ? `<div class="card tutcard" id="tourNew"><b>🔰 画面の案内が新しくなりました</b><div class="small">${KIDS ? 'せっていは、右上の歯車のマークにうつりました。' : '設定は、画面の右上の歯車のマークに移りました。'}</div><div class="row" style="margin-top:6px"><button class="btn pri" id="tourNewGo">案内を見る</button><button class="btn" id="tourNewX">閉じる</button></div></div>` : ''; }
 function tourShow() {
   const T = tourSt; if (!T) return; const [sel, title, text] = T.steps[T.i]; const ov = T.ov;
   const hole = ov.querySelector('.tourhole'), fg = ov.querySelector('.tourfinger'), box = ov.querySelector('.tourbox');
@@ -4132,7 +4131,7 @@ function viewDead() {
   <div class="card"><b>新しい子牛を迎える</b><label class="small">名前</label><input type="text" id="nn" maxlength="12" value="はな">
   <label class="small">父となる種雄牛</label><select id="ns">${F.sires.filter(s => !s.beef && s.lv <= 1).map(s => `<option value="${s.id}">${esc(s.name)}（${esc(s.type)}）</option>`).join('')}</select>
   <button class="btn pri block" id="go" style="margin-top:8px">子牛から再開する</button></div>
-  <p class="muted small">不在が続くときは、設定の「おやすみ届」を使うと牛は弱りません。</p>`;
+  <p class="muted small">不在が続くときは、設定（右上の歯車のマーク）の「おやすみ届」を使うと牛は弱りません。</p>`;
   $('go').onclick = () => {
     const s = sireById($('ns').value); const dam = newCow({ id: 'D' + uid(), name: '導入元の母牛' });
     const calf = makeCalf(dam, s, true); calf.sex = 'F'; calf.breed = 'hol'; calf.main = true; calf.name = ($('nn').value.trim() || 'はな').slice(0, 12);
