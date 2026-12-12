@@ -564,3 +564,5 @@ span.jp{display:flex}
 .wd-chip{padding:8px 12px;min-height:40px;border:2px solid var(--line,#ccc);border-radius:20px;background:var(--card,#fff);color:inherit;font:inherit;font-size:14px}
 .wd-chip.on{border-color:var(--green);background:var(--green);color:var(--bg)}
 .wd-prodMini{padding:8px 12px}.wd-prodMini p{margin:0 0 4px}
+
+.wd-dunno{display:block;width:100%;margin:8px 0}.wd-chipQ{border-style:dashed}.wd-use{display:block;margin:-2px 0 10px 12px}

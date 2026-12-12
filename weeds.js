@@ -175,22 +175,24 @@ window.WEEDS_UI = (() => {
   function panel() {
     if (NV.mode === 'crop') {
       return sel('nvCrop', '① 何を作っているほ場ですか', opt('', '作物を選ぶ', NV.crop) + WD.crops.map(c => opt(c.id, c.label, NV.crop)).join(''))
-        + (NV.crop ? sel('nvWeed', '② 雑草（選ばなくても出ます）', opt('', '選ばない（この作物の登録をすべて）', NV.weed) + weedOpts(NV.weed, NV.crop)) : '')
+        + (NV.crop ? sel('nvWeed', '② 雑草（選ばなくても出ます）', opt('', 'すべて（雑草を選ばない）', NV.weed) + weedOpts(NV.weed, NV.crop)) + '<button type="button" class="btn wd-dunno" id="nvDunno">🔍 何の草かわからない（見た目から探す）</button>' : '')
         + `<div id="nvRes">${NV.crop ? result(NV.crop, NV.weed) : ''}</div>`;
     }
     if (NV.mode === 'weed') {
       const w = weedOf(NV.weed);
       let cid = NV.wcrop;
-      if (w && !cropOf(cid)) cid = (w.crops.find(c => cropOf(c).famic) || w.crops[0]);
+      if (w && cid !== 'all' && !cropOf(cid)) cid = (w.crops.find(c => cropOf(c).famic) || w.crops[0]);
       return sel('nvWeed', '① 雑草', opt('', '雑草を選ぶ', NV.weed) + weedOpts(NV.weed))
-        + (w ? sel('nvWcrop', '② 何を作っているほ場ですか', WD.crops.map(c => opt(c.id, c.label + (w.crops.includes(c.id) ? '（問題になる作物）' : ''), cid)).join('')) : '')
-        + `<div id="nvRes">${w ? result(cid, w.id) : ''}</div>`;
+        + (w ? sel('nvWcrop', '② 何を作っているほ場ですか', opt('all', 'すべての作物', cid) + WD.crops.map(c => opt(c.id, c.label + (w.crops.includes(c.id) ? '（問題になる作物）' : ''), cid)).join('')) : '')
+        + (w ? '' : '<button type="button" class="btn wd-dunno" id="nvDunno">🔍 何の草かわからない（見た目から探す）</button>')
+        + `<div id="nvRes">${w ? (cid === 'all' ? WD.crops.map(c => result(c.id, w.id)).join('') : result(cid, w.id)) : ''}</div>`;
     }
     if (NV.mode === 'prod') {
       const all = Object.values(WD.products).sort((a, b) => a['農薬の名称'].localeCompare(b['農薬の名称'], 'ja'));
       const t = kata(NV.pq), ps = t ? all.filter(p => kata(p['農薬の名称'] + ' ' + p['農薬の種類'] + ' ' + p.ingr.map(g => g['有効成分']).join(' ')).includes(t)) : all;
       const p = prodOf(NV.prod);
       let res = '';
+      if (NV.prod === 'all') res = `<h3>すべての農薬（${ps.length}製品）</h3><p class="small muted">タップすると、その剤が使える作物・雑草・時期が出ます。</p><div data-res="prodall">${ps.map(x => { const cs = [...new Set(WD.regs.filter(r => r['登録番号'] === x['登録番号']).map(r => r['作物名']))]; return `<a class="card tap wd-srow" href="#learn/weeds" data-pick="${esc(x['登録番号'])}"><b>${esc(x['農薬の名称'])}</b><span class="small">${esc(x['農薬の種類'])}</span><span class="small muted">${cs.map(esc).join('・')}</span></a>`; }).join('')}</div>${asof()}`;
       if (p) {
         const idx = WD.regs.map((r, i) => r['登録番号'] === p['登録番号'] ? i : -1).filter(i => i >= 0);
         res = `<h3>${esc(p['農薬の名称'])}</h3><div class="card wd-prodMini"><p class="small">${esc(p['農薬の種類'])}｜${esc(ingrText(p))}<br>登録番号 ${esc(p['登録番号'])}・${esc(p['登録を有する者の名称'])}</p>
@@ -198,7 +200,7 @@ window.WEEDS_UI = (() => {
           <p class="small">飼料作物での登録 ${idx.length}件。使える作物・雑草・時期：</p>${tapNote}<div data-res="prod">${slist(idx, '作物名')}</div>${asof()}`;
       }
       return `<label class="wd-nvL" for="nvPq">名前・種類・成分の一部で絞る（入れなくてもよい）</label><input id="nvPq" type="search" value="${esc(NV.pq)}" placeholder="例：ゲザ、アトラジン" autocomplete="off" enterkeyhint="search">`
-        + sel('nvProd', `① 農薬名（${ps.length}製品）`, opt('', '農薬を選ぶ', NV.prod) + ps.map(x => opt(x['登録番号'], `${x['農薬の名称']}（${x['農薬の種類']}）`, NV.prod)).join(''))
+        + sel('nvProd', `① 農薬名（${ps.length}製品）`, opt('', '農薬を選ぶ', NV.prod) + opt('all', 'すべて（一覧で見る）', NV.prod) + ps.map(x => opt(x['登録番号'], `${x['農薬の名称']}（${x['農薬の種類']}）`, NV.prod)).join(''))
         + `<div id="nvRes">${res}</div>`;
     }
     return idPanel();
@@ -242,13 +244,14 @@ window.WEEDS_UI = (() => {
   }
   function idPanel() {
     const a = NV.id || {};
-    const qs = IDQ.map(([id, label, os]) => `<p class="wd-nvL">${label}</p><div class="wd-chips">${os.map(([v, t]) => `<button type="button" class="wd-chip${(id === 'feat' ? (a.feat || []).includes(v) : a[id] === v) ? ' on' : ''}" data-idq="${id}" data-v="${v}">${t}</button>`).join('')}</div>`).join('');
+    const qs = IDQ.map(([id, label, os]) => `<p class="wd-nvL">${label}</p><div class="wd-chips">${os.map(([v, t]) => `<button type="button" class="wd-chip${(id === 'feat' ? (a.feat || []).includes(v) : a[id] === v) ? ' on' : ''}" data-idq="${id}" data-v="${v}">${t}</button>`).join('')}<button type="button" class="wd-chip wd-chipQ${(id === 'feat' ? !(a.feat || []).length : !a[id]) ? ' on' : ''}" data-idq="${id}" data-v="">わからない</button></div>`).join('');
+    const cand = w => `${weedRow(w)}<a class="small wd-use" href="#learn/weeds" data-use="${esc(w.id)}">この草に使える農薬を見る →</a>`;
     const sc = WD.weeds.map(w => ({ w, s: idScore(w) })).filter(x => x.s);
     const asked = sc.length ? sc[0].s.asked : 0;
     const full = sc.filter(x => x.s.miss === 0), near = sc.filter(x => x.s.miss === 1);
     const res = !asked ? '<p class="small muted">わかるところだけ選ぶと、候補が出ます。全部選ばなくてもかまいません。</p>'
-      : `<h3>たぶんこれ（${full.length}種）</h3><div data-res="idfull">${full.length ? full.map(x => weedRow(x.w)).join('') : '<p class="small muted">全部に当てはまる草は、この図鑑の36種にはありません。選んだ項目を1つ外してみてください。</p>'}</div>
-        ${near.length ? `<h4 class="wd-h4">1つだけ違うもの（${near.length}種）</h4><div data-res="idnear">${near.map(x => weedRow(x.w)).join('')}</div>` : ''}`;
+      : `<h3>たぶんこれ（${full.length}種）</h3><div data-res="idfull">${full.length ? full.map(x => cand(x.w)).join('') : '<p class="small muted">全部に当てはまる草は、この図鑑の36種にはありません。選んだ項目を1つ外してみてください。</p>'}</div>
+        ${near.length ? `<h4 class="wd-h4">1つだけ違うもの（${near.length}種）</h4><div data-res="idnear">${near.map(x => cand(x.w)).join('')}</div>` : ''}`;
     return `<p class="small">見た目からしぼって候補を出します。候補を開いて「見分け方」で確かめてください。</p>${qs}
       ${asked ? '<button type="button" class="btn" id="idClear">選び直す</button>' : ''}<div id="nvRes">${res}</div>
       <p class="small muted">※ この図鑑の36種の中からの候補です。載っていない草もあります。手がかりは一般的な形態の整理で、専門員の確認前です（確認中）。農薬を選ぶ前に、草種は実物で確かめてください。</p>`;
@@ -286,10 +289,15 @@ window.WEEDS_UI = (() => {
     if (pq) pq.addEventListener('change', () => { NV.pq = pq.value.trim(); re(); });
     V().querySelectorAll('[data-idq]').forEach(b => b.onclick = () => {
       const a = NV.id = NV.id || {}, k = b.dataset.idq, v = b.dataset.v;
-      if (k === 'feat') { const f = a.feat = a.feat || []; const n = f.indexOf(v); if (n >= 0) f.splice(n, 1); else f.push(v); }
+      if (!v) { if (k === 'feat') a.feat = []; else a[k] = ''; }
+      else if (k === 'feat') { const f = a.feat = a.feat || []; const n = f.indexOf(v); if (n >= 0) f.splice(n, 1); else f.push(v); }
       else a[k] = a[k] === v ? '' : v;
       re();
     });
+    const dn = document.getElementById('nvDunno');
+    if (dn) dn.onclick = () => { const from = NV.mode; NV.id = { place: from === 'crop' ? (NV.crop === 'grass' ? 'grass' : NV.crop === 'wcs' ? 'paddy' : 'field') : '' }; NV.idFrom = from; NV.mode = 'id'; nvSave(); top(); window.scrollTo(0, 0); };
+    V().querySelectorAll('[data-use]').forEach(b => b.onclick = e => { e.preventDefault(); NV.weed = b.dataset.use; if (NV.idFrom === 'crop' && NV.crop) NV.mode = 'crop'; else { NV.mode = 'weed'; NV.wcrop = ''; } nvSave(); top(); window.scrollTo(0, 0); });
+    V().querySelectorAll('[data-pick]').forEach(b => b.onclick = e => { e.preventDefault(); NV.prod = b.dataset.pick; nvSave(); top(); window.scrollTo(0, 0); });
     const ic = document.getElementById('idClear'); if (ic) ic.onclick = () => { NV.id = {}; re(); };
     const q = document.getElementById('wdq');
     const draw = () => {
