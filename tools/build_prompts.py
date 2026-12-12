@@ -28,8 +28,13 @@ STYLE_ITEM = ("Flat cartoon illustration of a single small object, drawn with th
               "The reference shows cows only to show the drawing style. Do NOT draw any cow, animal or person, and do NOT give the object a face, eyes or cow patches. "
               "One object only, centered, large, plain white background, no letters, no numbers, no logos, no frame.")
 
+STYLE_WEED = ("Realistic scientific botanical illustration, like a plate in a professional weed identification field guide. "
+              "Accurate natural proportions, colors and leaf arrangement, fine detail, soft watercolor with precise ink line, even neutral lighting. "
+              "Show ONE whole plant in the center, and two or three enlarged detail insets beside it (as described) so the identifying features are clear. "
+              "Plain white background. No cartoon style, no cute faces, no animals, no people, no soil scenery, no letters, no labels, no numbers, no arrows, no frame, no watermark.")
+
 def prompt(en, key=''):
-    return f"Subject: {en}.\n{STYLE_ITEM if key.startswith('it-') else STYLE_OBJ if key.startswith('mc-') else STYLE}"
+    return f"Subject: {en}.\n{STYLE_WEED if key.startswith('wd-') else STYLE_ITEM if key.startswith('it-') else STYLE_OBJ if key.startswith('mc-') else STYLE}"
 
 def build():
     assert len(L) == len({k for k, _, _ in L}), 'キー重複'

@@ -4120,6 +4120,56 @@
    "no": "824",
    "ja": "牛が牧場に戻ってきた",
    "ready": true
+  },
+  "wd-ichibi": {
+   "no": "825",
+   "ja": "雑草 イチビ",
+   "ready": false
+  },
+  "wd-arechiuri": {
+   "no": "826",
+   "ja": "雑草 アレチウリ",
+   "ready": false
+  },
+  "wd-warunasubi": {
+   "no": "827",
+   "ja": "雑草 ワルナスビ",
+   "ready": false
+  },
+  "wd-obutakusa": {
+   "no": "828",
+   "ja": "雑草 オオブタクサ",
+   "ready": false
+  },
+  "wd-ezonogishigishi": {
+   "no": "829",
+   "ja": "雑草 エゾノギシギシ",
+   "ready": false
+  },
+  "wd-kihamasuge": {
+   "no": "830",
+   "ja": "雑草 キハマスゲ（ショクヨウガヤツリ）",
+   "ready": false
+  },
+  "wd-chikarashiba": {
+   "no": "831",
+   "ja": "雑草 チカラシバ",
+   "ready": false
+  },
+  "wd-shibamugi": {
+   "no": "832",
+   "ja": "雑草 シバムギ",
+   "ready": false
+  },
+  "wd-tsuyukusa": {
+   "no": "833",
+   "ja": "雑草 ツユクサ",
+   "ready": false
+  },
+  "wd-suzumenokatabira": {
+   "no": "834",
+   "ja": "雑草 スズメノカタビラ",
+   "ready": false
   }
  }
 }
