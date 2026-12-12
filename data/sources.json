@@ -918,6 +918,24 @@
    "priority": 3,
    "checked": "2026-12-11",
    "readable": "text"
+  },
+  {
+   "id": "nbafa-manual-r703",
+   "org": "全国肉用牛振興基金協会",
+   "title": "飼養管理マニュアル（令和7年3月）",
+   "url": "https://agri.mynavi.jp/wp-content/uploads/2025/02/02siyoukanri_manual-compressed.pdf",
+   "priority": 2,
+   "checked": "2026-12-12",
+   "readable": "text"
+  },
+  {
+   "id": "nlbc-koushi-ouyou",
+   "org": "家畜改良センター",
+   "title": "Ⅱ 子牛の飼養管理（応用編）",
+   "url": "https://www.nlbc.go.jp/assets/pdf/15-3.pdf",
+   "priority": 2,
+   "checked": "2026-12-12",
+   "readable": "image"
   }
  ]
 }

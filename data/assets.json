@@ -4425,6 +4425,71 @@
    "no": "885",
    "ja": "肥育 ビタミンA剤",
    "ready": true
+  },
+  "fat-g-a5": {
+   "no": "886",
+   "ja": "肥育 格付け A5 のロース芯",
+   "ready": false
+  },
+  "fat-g-b5": {
+   "no": "887",
+   "ja": "肥育 格付け B5 のロース芯",
+   "ready": false
+  },
+  "fat-g-b4": {
+   "no": "888",
+   "ja": "肥育 格付け B4 のロース芯",
+   "ready": false
+  },
+  "fat-g-b3": {
+   "no": "889",
+   "ja": "肥育 格付け B3 のロース芯",
+   "ready": false
+  },
+  "fat-g-b2": {
+   "no": "890",
+   "ja": "肥育 格付け B2 のロース芯",
+   "ready": false
+  },
+  "fat-g-c2": {
+   "no": "891",
+   "ja": "肥育 格付け C2 のロース芯",
+   "ready": false
+  },
+  "fat-s-resp": {
+   "no": "892",
+   "ja": "肥育牛 導入時の呼吸器病の様子",
+   "ready": false
+  },
+  "fat-s-acid": {
+   "no": "893",
+   "ja": "肥育牛 ルーメンアシドーシスの様子",
+   "ready": false
+  },
+  "fat-s-uro": {
+   "no": "894",
+   "ja": "肥育牛 尿石症の様子",
+   "ready": false
+  },
+  "fat-s-va": {
+   "no": "895",
+   "ja": "肥育牛 ビタミンA欠乏症の様子",
+   "ready": false
+  },
+  "fat-s-hoof": {
+   "no": "896",
+   "ja": "肥育牛 蹄葉炎の様子",
+   "ready": false
+  },
+  "feedlot-1": {
+   "no": "897",
+   "ja": "肥育牛舎（体験用・1頭）",
+   "ready": false
+  },
+  "cat-hiiku": {
+   "no": "898",
+   "ja": "分野 肥育牛の管理",
+   "ready": false
   }
  }
 }
