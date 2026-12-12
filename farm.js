@@ -911,7 +911,7 @@ function fatOne(c, feed, obs, summer, log, pen) {
     const vaCut = c.va === 'ship' ? (st.id === 'mid' || st.id === 'late') : c.va === 'mid' ? st.id === 'mid' : false;
     const pVa = (c.va === 'ship' && st.id === 'late' ? SK.va.p : 0) + (vaCut && summer && !fatHasFan() ? SK.va.pSummer : 0);
     if (pVa) cand.push(['va', pVa]);
-    if ((f.ev.dirty || 0) >= SK.hoof.dirty) cand.push(['hoof', SK.hoof.p]);
+    if (c.stB >= (SK.hoof.streak || 5)) cand.push(['hoof', SK.hoof.p]);   // 蹄葉炎：穀物（濃厚飼料）の多給が原因
     let dead = null;
     cand.forEach(([id, p]) => { if (dead || c.sick.some(x => x.id === id && fatActive(x)) || !(rnd() < p)) return;
       c.sick.push({ id, d: f.careDays, found: false, delay: 0 }); c.nSick++;
