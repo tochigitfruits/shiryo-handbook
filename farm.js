@@ -902,7 +902,10 @@ function fatScore(c, mo) {
 function fatGrade(score) { return FT().grades.find(([lo]) => score >= lo); }
 function fatShip(c, log, auto) {
   const T = FT(); const mo = Math.floor(fatMonth(c)); const R = fatScore(c, mo); const g = fatGrade(R.total);
-  const cw = r1(c.w * T.yield * (c.sex === 'M' ? T.steerCw : 1));
+  const sr = sireById(c.sire); const GP = F.gebvPop || {};
+  /* 父の枝肉重量の育種価（53頭の平均との差）の半分が子に伝わる、として枝肉重量に足す */
+  const cwSire = !sr ? 0 : sr.g && GP.mu ? (sr.g.cw - GP.mu.cw) / 2 : GP.sd ? ((sr.c || {}).cw || 0) * GP.sd.cw / 2 : 0;
+  const cw = r1(c.w * T.yield * (c.sex === 'M' ? T.steerCw : 1) + cwSire);
   const income = Math.round(cw * T.basePrice * g[2]);
   const calf = f1Price({ cc: c.cc, weak: c.weak });
   const fdays = c.days * F.time.farmDays;
@@ -911,7 +914,7 @@ function fatShip(c, log, auto) {
   const ratio = c.days ? c.okDays / c.days : 0;
   const good = R.sick === T.pts.sick ? '病気を出さずに育てました' : ratio >= 0.9 ? '段階に合う飼料をよく選べました' : R.blood >= 28 ? '父の育種価が高く、血統の点が高くなりました' : mo >= 24 && mo <= 26 ? '仕上げの期間がちょうど良い月齢でした' : '最後まで育てて出荷できました';
   const fix = ratio < 0.8 ? '育成・前期は粗飼料が主体、中期はつり合い型、後期は濃厚飼料が主体を選ぶと、飼料の点が上がります' : c.va === 'ship' ? 'ビタミンAは「中期だけ控える」にすると、欠乏症を防げます' : R.sick < T.pts.sick ? '原因になる飼い方を避け、毎日観察して病気を早く見つけると、病気の点が上がります' : R.fin < 20 ? '月齢24〜26で出荷すると、仕上げ期間の点が満点になります' : R.blood < 20 ? '父の育種価（脂肪交雑・枝肉重量）が高い種雄牛を選ぶと、血統の点が上がります' : '今の飼い方を続けましょう';
-  const rec = { id: c.id, name: c.name, sex: c.sex, sire: c.sire, m: ym(fToday()), mo, score: R.total, grade: g[1], mult: g[2], cw, w: Math.round(c.w), income, eco, calf, cost: r1(c.cost), days: c.days, parts: { blood: R.blood, feed: R.feed, fin: R.fin, sick: R.sick }, vaDef: R.vaDef, sick: c.sick.map(x => x.id), va: c.va || 'none', mode: 'solo', good, fix, auto: !!auto, d: f.careDays };
+  const rec = { id: c.id, name: c.name, sex: c.sex, sire: c.sire, m: ym(fToday()), mo, score: R.total, grade: g[1], mult: g[2], cw, w: Math.round(c.w), income, eco, calf, cost: r1(c.cost), days: c.days, parts: { blood: R.blood, feed: R.feed, fin: R.fin, sick: R.sick }, cwSire: r1(cwSire), vaDef: R.vaDef, sick: c.sick.map(x => x.id), va: c.va || 'none', mode: 'solo', good, fix, auto: !!auto, d: f.careDays };
   f.fat.hist.unshift(rec); f.fat.hist = f.fat.hist.slice(0, 50); f.fat.last = rec.id;
   f.fat.list = f.fat.list.filter(x => x !== c);
   const msg = `🚚 肥育牛の${c.name}を${auto ? '月齢30で' : ''}出荷しました：格付け ${g[1]}（${R.total}点）・枝肉 ${Math.round(cw)}kg・+${income}LP`;
@@ -957,7 +960,7 @@ function viewFat(sub) {
     <div class="card" id="fatres"><div class="row" style="align-items:center;flex-wrap:nowrap">${pic('fat-carcass', '🥩', 'spr md', '枝肉の格付け')}<div style="flex:1"><b>${esc(r.name)}</b>（${r.sex === 'M' ? '去勢' : 'めす'}・${r.mo}か月齢・父 ${esc(s ? s.name : '黒毛和種')}）<div class="big" id="fatgrade">${esc(r.grade)}</div><div class="small">${r.score}点</div></div></div>
     <table class="small" style="width:100%;margin-top:6px"><tr><td>血統</td><td>${r.parts.blood} / ${T.pts.blood}点</td></tr><tr><td>飼料</td><td>${r.parts.feed} / ${T.pts.feed + T.pts.va.mid}点</td></tr><tr><td>仕上げ期間</td><td>${r.parts.fin} / 20点</td></tr><tr><td>病気</td><td>${r.parts.sick} / ${T.pts.sick}点</td></tr>
     ${r.vaDef ? `<tr><td>ビタミンA欠乏症</td><td>−${T.pts.vaDefMinus}点</td></tr>` : ''}${r.sex === 'F' ? `<tr><td>めす</td><td>+${T.heiferPlus}点</td></tr>` : ''}</table>
-    <p class="small">出荷体重 ${r.w}kg・枝肉重量 <b>${Math.round(r.cw)}kg</b>${r.sex === 'M' ? '（去勢は枝肉重量が大きめ）' : ''}<br>収入 <b>+${r.income}LP</b>（格付けの倍率 ×${r.mult}）・かかった飼料費 ${Math.round(r.cost)}LP・子牛のまま売った場合 ${r.calf}LP<br>経済肥育額（1日あたり）<b>${r.eco}LP</b></p>
+    <p class="small">出荷体重 ${r.w}kg・枝肉重量 <b>${Math.round(r.cw)}kg</b>${r.sex === 'M' ? '（去勢は枝肉重量が大きめ）' : ''}${r.cwSire ? `・うち父の育種価のぶん ${r.cwSire > 0 ? '+' : ''}${Math.round(r.cwSire)}kg` : ''}<br>収入 <b>+${r.income}LP</b>（格付けの倍率 ×${r.mult}）・かかった飼料費 ${Math.round(r.cost)}LP・子牛のまま売った場合 ${r.calf}LP<br>経済肥育額（1日あたり）<b>${r.eco}LP</b></p>
     <div class="say">👍 ${esc(r.good)}</div><div class="say" style="margin-top:6px">💡 ${esc(r.fix)}</div></div>
     <p class="muted small">${esc(T.src)}</p>`;
     return;

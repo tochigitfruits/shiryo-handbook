@@ -2,7 +2,7 @@
 元データ: tools/facts/liaj_gebv_2026-08.json（家畜改良事業団 2026年8月 ゲノミック育種価一覧、供用中53頭）。
 - g: 元の値そのまま（cw, rea, rib, sf, yld, bms）
 - c: 標準化値 =（値 − 53頭の平均）÷ 53頭の標準偏差（母標準偏差）、小数1桁。sf は符号そのまま
-- type: BMS順位10位以内=肉質型、枝肉重量順位10位以内=増体型、両方=総合型、それ以外=標準型
+- type: BMS順位18位以内（53頭の上位3分の1）=肉質型、枝肉重量順位18位以内=増体型、両方=総合型、それ以外=標準型
 - price（3〜8LP）・lv（1〜5）はゲーム設定：総合指数の順位が高いほど高い
 - 架空の肉用種雄牛（beef:true かつ real なし）は retired:true（既存セーブの参照のため残す）
 使い方: python3 tools/build_sires.py
@@ -28,7 +28,7 @@ def main():
     out = []
     for i, s in enumerate(pick):
         num = ''.join(ch for ch in s['code'] if ch.isdigit())
-        meat = s['bms_r'] <= 10; grow = s['cw_r'] <= 10
+        meat = s['bms_r'] <= 18; grow = s['cw_r'] <= 18
         typ = '総合型' if meat and grow else '肉質型' if meat else '増体型' if grow else '標準型'
         price = int(8 - 5 * i / (n - 1) + 0.5)
         lv = int(5 - 4 * i / (n - 1) + 0.5)
