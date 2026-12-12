@@ -2932,7 +2932,7 @@ function viewMap() {
     ${has('compost-plant') ? fa('compost-plant', 75, 68, 22) + (has('compost-shed') ? fa('compost-shed', 62, 69.5, 12) : '') : has('compost-shed') ? fa('compost-shed', 77, 68, 18) : ''}
     <div class="fs-pad"></div>${pad}${gst}${hut}${cv}
     ${outCows.length > 14 ? `<span class="fm-tag fs-more">ほか${outCows.length - 14}頭</span>` : ''}${(f.away || []).length ? `<span class="fm-tag fs-away">🚚 預託中 ${f.away.length}頭</span>` : ''}
-    ${at('gate', '🚪', 10, 91.5, 11)}${f.corp ? at('corp-sign', '🏢', 2, 91, 8) : ''}
+    ${at('gate', '🚪', 10, 91.5, 11, 'gate')}${f.corp ? at('corp-sign', '🏢', 2, 91, 8) : ''}
     ${has('dairy-plant') ? fa('dairy-plant', 26, 100, 15) : ''}${has('shop') ? fa('shop', 42, 100, 14) : ''}${has('cafe') ? fa('cafe', 57, 100, 14) : ''}${has('tourist') ? fa('tourist', 72, 100, 16) : ''}
     ${(w => `<span class="fo truck" style="--tl:${(16.5 - w / 2).toFixed(1)}%;--t0:${(92 - w * 0.62).toFixed(1)}%;--t1:${(69 - w * 0.2).toFixed(1)}%;width:${w}%;z-index:92" title="集乳車（牛舎のバルククーラーまで生乳を集めに来ます）">`)([18, 24, 30][truckTier()])}${pic(truckKey(), '🚛', 'msi', '集乳車')}</span>
   </div>`;
