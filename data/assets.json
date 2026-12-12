@@ -4310,6 +4310,66 @@
    "no": "862",
    "ja": "持ち物 議員の名刺",
    "ready": true
+  },
+  "feedlot-s": {
+   "no": "863",
+   "ja": "肥育牛舎（小）",
+   "ready": false
+  },
+  "feed-tank": {
+   "no": "864",
+   "ja": "飼料タンク",
+   "ready": false
+  },
+  "cattle-scale": {
+   "no": "865",
+   "ja": "牛衡機（体重計）",
+   "ready": false
+  },
+  "water-cup": {
+   "no": "866",
+   "ja": "給水設備（ウォーターカップ）",
+   "ready": false
+  },
+  "fat-grow": {
+   "no": "867",
+   "ja": "肥育牛 育成中の交雑種の子牛",
+   "ready": false
+  },
+  "fat-early": {
+   "no": "868",
+   "ja": "肥育牛 前期",
+   "ready": false
+  },
+  "fat-mid": {
+   "no": "869",
+   "ja": "肥育牛 中期",
+   "ready": false
+  },
+  "fat-late": {
+   "no": "870",
+   "ja": "肥育牛 後期",
+   "ready": false
+  },
+  "fat-ship": {
+   "no": "871",
+   "ja": "肥育牛 出荷のトラック",
+   "ready": false
+  },
+  "fat-carcass": {
+   "no": "872",
+   "ja": "肥育牛 枝肉の格付け",
+   "ready": false
+  },
+  "fat-bloat": {
+   "no": "873",
+   "ja": "肥育牛 腹がふくれた牛",
+   "ready": false
+  },
+  "fat-vet": {
+   "no": "874",
+   "ja": "肥育牛 治療",
+   "ready": false
   }
  }
 }

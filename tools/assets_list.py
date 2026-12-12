@@ -898,10 +898,25 @@ ZJ = [
  ("it-meishi", "持ち物 議員の名刺", "a single plain white business card lying at a slight angle, with a few thin grey lines suggesting printed text (no readable letters, no logo, no name), and a small simple gold round lapel-pin drawn beside it"),
 ]
 
-for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD, ZI, WE, ZJ):
+ZK = [
+ ("feedlot-s", "肥育牛舎（小）", "a small open-sided beef cattle fattening barn with a simple gable roof, three individual pens with low metal rails and a feed trough along the front, straw bedding inside, no cows"),
+ ("feed-tank", "飼料タンク", "a tall cylindrical metal feed silo tank standing on four legs with a cone-shaped bottom, a small ladder on the side and a feed pipe at the bottom, next to a small barn wall"),
+ ("cattle-scale", "牛衡機（体重計）", "a livestock weighing scale for one cow: a low flat platform with metal side rails like a narrow pen, and a small simple digital display box on a post with a blank screen (no numbers)"),
+ ("water-cup", "給水設備（ウォーターカップ）", "a cattle drinking water cup: a small round metal bowl with a paddle valve, mounted on a short post with a water pipe, a little clear water inside"),
+ ("fat-grow", "肥育牛 育成中の交雑種の子牛", "a young crossbred beef calf about five months old, mostly black body with a few small white patches on the belly and face, standing and eating hay"),
+ ("fat-early", "肥育牛 前期", "a young crossbred beef steer about ten months old, mostly black body with a few small white patches, lean and growing frame, standing"),
+ ("fat-mid", "肥育牛 中期", "a crossbred beef steer about eighteen months old, mostly black body with a few small white patches, large and well-muscled, standing"),
+ ("fat-late", "肥育牛 後期", "a crossbred beef steer about twenty-four months old, mostly black body with a few small white patches, very large, round and heavy, standing calmly"),
+ ("fat-ship", "肥育牛 出荷のトラック", "a small livestock truck with a slatted cattle box on the back, one black crossbred steer visible through the slats, driving to market"),
+ ("fat-carcass", "肥育牛 枝肉の格付け", "a simple non-realistic scene of beef carcass grading: an inspector in a plain white coat and white cap looking at a simplified cross-section of a rib-eye shown as a pink oval with white marbling lines, on a clipboard; no blood, no hanging bodies, friendly and clean"),
+ ("fat-bloat", "肥育牛 腹がふくれた牛", "a black crossbred steer with a swollen round belly on its left side, looking uncomfortable and not eating, standing"),
+ ("fat-vet", "肥育牛 治療", "a veterinarian in plain navy coveralls gently examining a black crossbred steer with a stethoscope, a plain medicine bag on the ground"),
+]
+
+for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD, ZI, WE, ZJ, ZK):
     for k, ja, en in grp:
         add(k, ja, en)
 
 GROUPS = [("A 主役の牛の状態", 20), ("B 手当て・死亡・人物", len(B)), ("C 毎日のお世話", len(C)), ("D 体型・状態の違い", len(D)),
           ("E しぐさ", len(E)), ("F 群・品種・繁殖", len(F)), ("G 共進会", len(G)), ("H 施設", len(H)), ("I 圃場・飼料", len(I)),
-          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V)), ("W イベントでもらえるアイテム", len(W)), ("X できごとの絵（使い回しの解消）", len(X)), ("Y できごとの絵（2件共用の解消）", len(Y)), ("Z やる気の絵（女性）", len(Z)), ("ZF 主人公の絵（女性）", len(ZF)), ("ZG 主人公の絵（女性・残り）", len(ZG)), ("ZH お知らせカードの絵", len(ZH)), ("WD 雑草図鑑（写実的な絵）", len(WD)), ("ZI 販売店", len(ZI)), ("WE 雑草図鑑（写実的な絵・追加）", len(WE)), ("ZJ 持ち物（追加）", len(ZJ))]
+          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V)), ("W イベントでもらえるアイテム", len(W)), ("X できごとの絵（使い回しの解消）", len(X)), ("Y できごとの絵（2件共用の解消）", len(Y)), ("Z やる気の絵（女性）", len(Z)), ("ZF 主人公の絵（女性）", len(ZF)), ("ZG 主人公の絵（女性・残り）", len(ZG)), ("ZH お知らせカードの絵", len(ZH)), ("WD 雑草図鑑（写実的な絵）", len(WD)), ("ZI 販売店", len(ZI)), ("WE 雑草図鑑（写実的な絵・追加）", len(WE)), ("ZJ 持ち物（追加）", len(ZJ)), ("ZK 肥育部門（交雑種）", len(ZK))]
