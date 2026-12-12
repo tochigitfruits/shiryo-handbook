@@ -957,7 +957,8 @@ function fatShip(c, log, auto, o = {}) {
   const cw = r1(c.w * T.yield * (c.sex === 'M' ? T.steerCw : 1) + cwSire);
   const income = Math.round(cw * T.basePrice * g[2]);
   const calf = c.buy != null ? c.buy : f1Price({ cc: c.cc, weak: c.weak });   // 買った素牛は買った値段
-  const fdays = c.days * F.time.farmDays;
+  /* 肥育した日数：自家産は7か月齢（肥育の始め）から数える。育成の期間は入れない */
+  const fdays = c.buy != null ? c.days * F.time.farmDays : Math.max(1, (fatMonth(c) - 7) * 30.4);
   const eco = Math.round((income - calf - c.cost) / Math.max(1, fdays) * 100) / 100;
   earnF(income, '肥育牛の販売');
   const ratio = c.days ? c.okDays / c.days : 0;
