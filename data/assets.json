@@ -4389,12 +4389,12 @@
   "show-pref": {
    "no": "878",
    "ja": "枝肉共励会 県大会の会場",
-   "ready": false
+   "ready": true
   },
   "show-nat": {
    "no": "879",
    "ja": "枝肉共励会 全国大会の会場",
-   "ready": false
+   "ready": true
   },
   "tr-fat-gold": {
    "no": "880",
@@ -4414,7 +4414,7 @@
   "tr-fat-econ": {
    "no": "883",
    "ja": "共励会 経済肥育賞のメダル",
-   "ready": false
+   "ready": true
   }
  }
 }
