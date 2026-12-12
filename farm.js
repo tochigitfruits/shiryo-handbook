@@ -2873,14 +2873,11 @@ function bindWelcome() {
 /* ---------- 肥育の体験プレゼント（ログイン3日以上・1牧場1回・サーバーなし）：data/farm.json の fatGift ---------- */
 const fatGiftCfg = () => (fatOn() && F.fatGift) || null;
 function fatGiftOn() { const g = fatGiftCfg(); return !!(g && !f.fatGift && !f.dead && f.careDays >= 1 && (f.loginDays || 0) >= (g.minLogin || 3)); }
-function fatGiftWait() { const g = fatGiftCfg(); return g && !f.fatGift && !f.dead && !fatGiftOn() ? Math.max(1, (g.minLogin || 3) - (f.loginDays || 0)) : 0; }
 function fatGiftCard() {
   const g = fatGiftCfg(); if (!g) return '';
-  const w = fatGiftWait();
-  if (w) return f.fatGiftNote ? '' : `<div class="card small" id="fatGiftNote">${pic('fat-mid', '🐂', 'spr md', '肥育牛')}<b>🐂 肥育牛にも対応しました</b><br>${esc(g.news)}<br><span class="muted">ログイン${g.minLogin || 3}日以上の方に、体験用の肥育牛1頭と1頭用の牛舎をお贈りします（あと${w}日）。</span></div>`;
   if (!fatGiftOn()) return '';
   const sr = sireById(g.cow.sire);
-  return `<div class="card evcard evtop good major" id="fatGift"><div class="evhead">🎁 ログイン${g.minLogin || 3}日以上のプレゼントが届きました！</div><div class="evbody">${pic('fat-mid', '🐂', 'spr md', '肥育牛')}<div><div class="evtitle">🐂 肥育牛にも対応しました</div><div class="small">${esc(g.from || '運営ファーム')}より：${esc(g.msg)}</div><div class="small muted">体験用の肥育牛1頭（${g.cow.month}か月齢・${g.cow.sex === 'M' ? '去勢' : 'めす'}・父 ${esc(sr ? sr.name : '')}）と、肥育牛舎（体験用・1頭）</div></div></div><div class="evgo"><button class="btn pri" id="fatGiftTake">受け取る</button></div></div>`;
+  return `<div class="card evcard evtop good major" id="fatGift"><div class="evhead">🎁 ログイン${g.minLogin || 3}日以上のプレゼントが届きました！</div><div class="evbody">${pic('fat-mid', '🐂', 'spr md', '肥育牛')}<div><div class="evtitle">🐂 肥育牛1頭と、1頭用の牛舎をプレゼントします</div><div class="small">${esc(g.from || '運営ファーム')}より：${esc(g.msg)}</div><div class="small muted">体験用の肥育牛1頭（${g.cow.month}か月齢・${g.cow.sex === 'M' ? '去勢' : 'めす'}・父 ${esc(sr ? sr.name : '')}）と、肥育牛舎（体験用・1頭）</div></div></div><div class="evgo"><button class="btn pri" id="fatGiftTake">受け取る</button></div></div>`;
 }
 function fatGiftTake() {
   if (!fatGiftOn()) return false;
@@ -2920,8 +2917,7 @@ function annKeys() {   // 今、農場の画面に出ている（残り続ける
     out.push({ key: `ev:${p.id}:${p.d}`, kick: mini ? '📣 小さな' + (KIDS ? 'できごと' : '出来事') : (EV_BAD.includes(e.type) ? '⚠️ ' : '🎉 ') + (KIDS ? 'できごと' : '牧場の出来事'), img: e.img, emoji: e.emoji, alt: e.title, head: evAnnounce(e), sub: e.text, need: 1, sel: '.evcard[href="#farm/event"]', tone: EV_BAD.includes(e.type) ? 'bad' : 'good' }); }
   const sa = SY() && STORY.ann && STORY.ann(); if (sa) out.push(Object.assign({ need: 1, alt: sa.title, tone: 'news' }, sa));
   if (welcomeOn()) { const w = F.welcome; out.push({ key: 'welcome', kick: '🎁 プレゼント', img: 'ann-gift', emoji: '🎁', alt: 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : 'プレゼントが届きました', sub: `${w.from || '運営ファーム'}${KIDS ? ' から' : 'より'}：${KIDS ? w.kidsMsg || w.msg || '' : w.msg || ''}`, need: 1, sel: '#welcome', tone: 'good' }); }
-  if (fatGiftOn()) { const g = fatGiftCfg(); out.push({ key: 'fatgift', kick: '🎁 プレゼント', img: 'fat-mid', emoji: '🐂', alt: '肥育牛', head: '肥育牛にも対応しました', sub: `ログイン${g.minLogin || 3}日以上のプレゼント：体験用の肥育牛1頭と、1頭用の牛舎が届きました`, need: 1, sel: '#fatGift', tone: 'good' }); }
-  else if (fatGiftWait() && !f.fatGiftNote) { const g = fatGiftCfg(); out.push({ key: 'fatnews', kick: '📣 お知らせ', img: 'fat-mid', emoji: '🐂', alt: '肥育牛', head: '肥育牛にも対応しました', sub: `ログイン${g.minLogin || 3}日以上の方に、体験用の肥育牛1頭と1頭用の牛舎をお贈りします`, need: 1, sel: '#fatGiftNote', tone: 'good' }); }
+  if (fatGiftOn()) { const g = fatGiftCfg(); out.push({ key: 'fatgift', kick: '🎁 プレゼント', img: 'fat-mid', emoji: '🐂', alt: '肥育牛', head: '肥育牛と牛舎のプレゼント', sub: `ログイン${g.minLogin || 3}日以上のプレゼント：肥育牛1頭と、1頭用の牛舎が届きました`, need: 1, sel: '#fatGift', tone: 'good' }); }
   if (f.net && apiBase()) (f.net.gifts || []).forEach(g => { const it = F.shop.find(s => s.id === g.g) || {};
     out.push({ key: 'gift:' + g.id, kick: '🎁 プレゼント', img: it.img || 'ann-gift', emoji: it.emoji || '🎁', alt: it.label || 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : 'プレゼントが届きました', sub: [it.label, g.m].filter(Boolean).join('：'), need: 1, sel: '[href="#farm/gift"].evtop', tone: 'good' }); });
   if (!showTutOk() && showWindow() && f.showWatch !== showKey()) out.push({ key: 'show:' + showKey(), kick: '🏆 共進会', img: 'show-venue', emoji: '🏆', alt: '共進会', head: KIDS ? '共進会が ひらかれます' : '共進会が開催されます', sub: KIDS ? '牛のコンテストです。見に行ってみましょう' : '牛を見て順位を予想したり、自分の牛を出品したりできます', need: 1, sel: 'a.showtop', tone: 'good' });
