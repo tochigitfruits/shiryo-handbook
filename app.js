@@ -423,6 +423,7 @@ function viewLearn() {
     <a class="tile" href="#learn/g/time" data-g><b>⏱ 適期あて60秒</b><span>収穫適期を早押し</span></a>
     <a class="tile" href="#learn/g/echo" data-g><b>🥩 肉質の超音波診断</b><span>画像からBMSを推定</span></a>
     <a class="tile" href="#learn/g/machine" data-g><b>🚜 機械あてクイズ</b><span>名前・はたらき・使い方の注意</span></a>
+    <a class="tile" href="#learn/g/weed" data-g><b>🌿 雑草あてクイズ</b><span>絵・特徴・登録の区分</span></a>
   </div>
   <h3>分類を選ぶ</h3>
   <div class="grid2">${D.qa.categories.concat(D.qcats || []).filter(c => D.quiz.items.some(q => q.cat === c.id)).map(c => `<button class="btn" data-m="cat" data-c="${c.id}">${D.assets && (D.assets.items['cat-' + c.id] || {}).ready ? `<img src="img/a/cat-${c.id}.png" alt="" style="width:28px;height:28px;vertical-align:middle;object-fit:contain">` : c.icon} ${esc(c.label)}</button>`).join('')}</div>
@@ -633,6 +634,7 @@ function viewGame(id, sub) {
   if (id === 'sort') return gameSort(GD.sort);
   if (id === 'time') return gameTime(GD.timing);
   if (id === 'echo' && window.ECHO_GAME) { const fresh = !G || G.id !== 'echo'; G = { id: 'echo' }; return ECHO_GAME.view({ fresh, esc, gameResult, games: () => S.games || {}, stat: o => { S.games.echo = Object.assign(S.games.echo || {}, o); save(); }, end: () => { G = null; } }); }
+  if (id === 'weed' && window.WEEDS_UI) { const fresh = !G || G.id !== 'weed'; G = { id: 'weed' }; return WEEDS_UI.quiz({ fresh, gameResult, end: () => { G = null; } }); }
   if (id === 'machine' && window.MACHINE_GAME) { const fresh = !G || G.id !== 'machine'; G = { id: 'machine' }; return MACHINE_GAME.view({ fresh, zukan: sub === 'zukan', esc, gameResult, games: () => S.games || {}, data: () => D, owned: () => (window.FARM && FARM.ownedMachines ? FARM.ownedMachines() : []), end: () => { G = null; } }); }
   location.hash = '#learn';
 }
@@ -868,6 +870,7 @@ function route() {
   if (!S.agreed && tab !== 'about') { viewAbout(true); return; }
   document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
   window.scrollTo(0, 0);
+  researchBar();
   if (tab === 'ask') h[1] === 'c' ? viewCard(h[2]) : viewAsk();
   else if (tab === 'sub') h[1] === 'sim' ? viewSim() : h[1] === 'p' ? viewProgram(h[2]) : h[1] === 'diag' ? viewDiag() : h[1] === 'next' ? viewNext() : viewSub();
   else if (tab === 'lib') h[1] === 'var' ? viewVar() : h[1] === 'sehi' ? viewSehi() : h[1] === 's' ? viewLibSrc(h[2]) : viewLib();
@@ -879,7 +882,21 @@ function route() {
 function netState() { document.getElementById('net').hidden = online(); }
 
 /* 農場（farm.js）に渡す窓口 */
+/* 「調べてから回答する」：相談から調べものに出ている間だけ、上に「回答に戻る」帯を出す。
+   関係ない画面（scope の外）に出たら、帯は消して状態も捨てる。 */
+let RS = null;
+try { RS = JSON.parse(sessionStorage.getItem('shiryo.research') || 'null'); } catch (e) { RS = null; }
+const rsKeep = () => { try { RS ? sessionStorage.setItem('shiryo.research', JSON.stringify(RS)) : sessionStorage.removeItem('shiryo.research'); } catch (e) { /* 覚えられない環境 */ } };
+function researchBar() {
+  const hsh = location.hash || '#farm'; let bar = document.getElementById('rbar');
+  if (RS && (hsh === RS.back || !RS.scope.some(s => hsh === s || hsh.startsWith(s + '/')))) { RS = null; rsKeep(); }
+  if (!RS) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'rbar'; $view.parentNode.insertBefore(bar, $view); }
+  bar.style.top = document.querySelector('.top').offsetHeight + 'px';
+  bar.innerHTML = `<a class="btn pri block" href="${esc(RS.back)}">${esc(RS.label)}</a>`;
+}
 const APP = {
+  research(o) { RS = o; rsKeep(); },
   D, S: () => S, save, toast, copy, shuffle, catLabel, legalBox, catCorrect, record, viewRec,
   setAsk(q) { askState.q = q; askState.cat = ''; askState.crop = ''; },
   startCat(cat) { const qs = buildSession('cat', cat); if (!qs.length) { toast('今日の分はすべて解きました'); location.hash = '#learn'; return; } run = { qs, i: 0, ok: 0, start: Date.now(), mode: 'cat' }; location.hash = '#learn/run'; }

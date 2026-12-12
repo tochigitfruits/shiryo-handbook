@@ -263,6 +263,7 @@ window.WEEDS_UI = (() => {
     V().innerHTML = `<div class="wd">${back('#learn', '学ぶへ')}
     <h2>🌿 雑草図鑑</h2>
     ${warnMini()}
+    <a class="btn block" href="#learn/g/weed" style="margin:8px 0">🌿 雑草あてクイズ（絵・特徴・区分を覚える）</a>
     <div class="wd-modes" role="tablist">${MODES.map(([k, t]) => `<button type="button" class="wd-mode${NV.mode === k ? ' on' : ''}" data-mode="${k}" role="tab" aria-selected="${NV.mode === k}">${t}</button>`).join('')}</div>
     <div class="wd-nav" data-nav="${NV.mode}">${panel()}</div>
     <details class="card wd-about" id="wdall"><summary>雑草の一覧（名前・別名で検索）</summary>
@@ -419,12 +420,84 @@ window.WEEDS_UI = (() => {
     if (cropOf(sub)) return crop(sub);
     return top();
   }
+  function load() { if (!loading) loading = SH.load('weeds').then(d => { WD = d; }); loading.catch(() => { loading = null; }); return loading; }
   function view(h) {
     if (WD) return render(h);
     V().innerHTML = '<p class="loading">読み込み中…</p>';
-    if (!loading) loading = SH.load('weeds').then(d => { WD = d; });
-    loading.then(() => { if (location.hash.startsWith('#learn/weeds')) render((location.hash || '').slice(1).split('/')); })
+    load().then(() => { if (location.hash.startsWith('#learn/weeds')) render((location.hash || '').slice(1).split('/')); })
       .catch(() => { loading = null; V().innerHTML = '<p class="empty">雑草図鑑のデータを読み込めませんでした。通信できる所でもう一度開いてください。</p><a class="btn" href="#learn">学ぶへ</a>'; });
   }
-  return { init(api) { A = api; }, view };
+
+  /* ---------- 雑草あてクイズ（#learn/g/weed）：絵→名前／特徴→名前／登録の区分 ---------- */
+  const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let QZ = null;
+  function mkQuiz() {
+    const ws = shuf(WD.weeds.filter(w => KEY[w.id])).slice(0, 10);
+    const types = shuf(['pic', 'pic', 'pic', 'pic', 'look', 'look', 'look', 'kubun', 'kubun', 'kubun']);
+    return { i: 0, ok: 0, wr: [], pick: null, qs: ws.map((w, n) => {
+      let t = types[n]; if (t === 'pic' && !hasPic(w)) t = 'look';
+      if (t === 'kubun') return { t, w, opts: WD.kubun.slice(), ans: w.kubun };
+      const same = shuf(WD.weeds.filter(x => x.id !== w.id && KEY[x.id] && KEY[x.id][0] === KEY[w.id][0]));
+      const others = same.concat(shuf(WD.weeds.filter(x => x.id !== w.id && !same.includes(x)))).slice(0, 3);
+      return { t, w, opts: shuf([w, ...others].map(x => x.name)), ans: w.name, looks: shuf(w.look).slice(0, 2) };
+    }) };
+  }
+  function quiz(api) {
+    if (!WD) { V().innerHTML = '<p class="loading">読み込み中…</p>'; load().then(() => { if (location.hash.startsWith('#learn/g/weed')) quiz(api); }).catch(() => { V().innerHTML = '<p class="empty">雑草のデータを読み込めませんでした。</p><a class="btn" href="#learn">学ぶへ</a>'; }); return; }
+    if (api.fresh || !QZ) QZ = mkQuiz();
+    const q = QZ.qs[QZ.i], w = q.w, done = QZ.pick !== null;
+    const head = q.t === 'pic' ? `<div class="wd-qfig">${pic(w, 'wd-figImg')}</div><p class="q">この草は、どれ？</p>`
+      : q.t === 'look' ? `<ul class="wd-ul card">${q.looks.map(l => `<li>${esc(l)}</li>`).join('')}</ul><p class="q">この特徴の草は、どれ？</p>`
+      : `<div class="wd-qfig">${pic(w, 'wd-figImg')}</div><p class="q">「${esc(w.name)}」は、除草剤の登録を引くとき、どの区分に当たる？</p>`;
+    V().innerHTML = `<div class="wd"><a class="back" href="#learn">← 学ぶへ</a><div class="progress">🌿 雑草あてクイズ　${QZ.i + 1} / ${QZ.qs.length}　得点 ${QZ.ok}</div>${head}
+      ${q.opts.map((o, i) => `<button class="btn opt ${done && o === q.ans ? 'ok' : ''} ${done && QZ.pick === i && o !== q.ans ? 'ng' : ''}" data-qi="${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+      ${done ? `<div class="card small"><b>${esc(w.name)}</b>（${esc(w.fam)}・区分：${esc(w.kubun)}）${q.t !== 'pic' && hasPic(w) && q.t !== 'kubun' ? `<div class="wd-qfig">${pic(w, 'wd-figImg')}</div>` : ''}
+        <ul class="wd-ul">${w.look.slice(0, 3).map(l => `<li>${esc(l)}</li>`).join('')}</ul><span class="muted">見分け方は一般的な形態の記述（確認中）</span></div>
+        <button class="btn pri block" id="qzNext">${QZ.i + 1 < QZ.qs.length ? '次へ' : '結果を見る'}</button>` : ''}</div>`;
+    V().querySelectorAll('[data-qi]').forEach(b => b.onclick = () => {
+      QZ.pick = +b.dataset.qi;
+      if (q.opts[QZ.pick] === q.ans) QZ.ok++; else QZ.wr.push(`<b>${esc(w.name)}</b>（区分：${esc(w.kubun)}）<br>${esc(w.look[0])}<br><a href="#learn/weeds/w/${esc(w.id)}">図鑑で見る →</a>`);
+      quiz(Object.assign({}, api, { fresh: false }));
+    });
+    const nx = document.getElementById('qzNext');
+    if (nx) nx.onclick = () => {
+      if (QZ.i + 1 < QZ.qs.length) { QZ.i++; QZ.pick = null; window.scrollTo(0, 0); quiz(Object.assign({}, api, { fresh: false })); }
+      else { const z = QZ; QZ = null; api.end(); api.gameResult('雑草あてクイズ', 'weed', z.ok, z.qs.length, z.ok, z.wr); }
+    };
+  }
+
+  /* ---------- 農家からの相談（雑草と除草剤）：草の見た目から、使える剤の名前を入力して答える ---------- */
+  const FORM_RE = /(フロアブル|顆粒水和剤|水和剤|乳剤|液剤|細粒剤|粒剤|ドライ|剤)/g;
+  const nrm = t => kata(t).replace(/[\s　・･]/g, '');
+  function consult(seed, hashFn) {
+    if (!WD) return null;
+    const cand = [];
+    WD.weeds.forEach(w => w.crops.forEach(cid => { const c = cropOf(cid); if (!c.famic) return; const x = hits(w.id, c.famic); if (x.name.length + x.cat.length) cand.push({ w, c, idx: [...x.name, ...x.cat] }); }));
+    if (!cand.length) return null;
+    const o = cand[Math.floor(hashFn(seed + 'wd') * cand.length)];
+    const looks = o.w.look.slice(0, 2).map(l => l.replace(/（[^）]*）/g, ''));
+    return { kind: 'weed', wid: o.w.id, cid: o.c.id, idx: o.idx, label: '雑草と除草剤（調べて答えてよい）',
+      q: `${o.c.label}のほ場に、こういう草が増えて困ってるんだ。${looks.join('。')}。何の除草剤が使えるかな？` };
+  }
+  function consultJudge(it, text) {
+    const t = nrm(text), core = t.replace(FORM_RE, '');
+    if (core.length < 2) return { ok: false, why: 'short' };
+    const rows = it.idx.filter(i => nrm(WD.regs[i]['農薬の名称']).includes(t));
+    if (rows.length) return { ok: true, rows };
+    const known = Object.values(WD.products).filter(p => nrm(p['農薬の名称']).includes(t)).map(p => p['農薬の名称']);
+    return { ok: false, why: known.length ? 'noreg' : 'unknown', known };
+  }
+  const consultPic = it => { const w = weedOf(it.wid); return hasPic(w) ? `<div class="wd-qfig">${pic(w, 'wd-figImg', true)}</div>` : ''; };
+  function consultResult(it, text) {
+    const w = weedOf(it.wid), c = cropOf(it.cid), j = text ? consultJudge(it, text) : { ok: false, why: 'none' };
+    const prods = [...new Set(it.idx.map(i => WD.regs[i]['農薬の名称']))];
+    return `<p class="small" style="margin:8px 0 0">この草は <a href="#learn/weeds/w/${esc(w.id)}"><b>${esc(w.name)}</b></a>（${esc(w.fam)}・区分：${esc(w.kubun)}）。作物名「${esc(c.famic)}」で、この草の名前か区分に当たる登録は ${it.idx.length}件（${prods.length}製品）。</p>
+      ${text ? `<p class="small"><b>あなたの答え：</b>${esc(text)}　${j.ok ? '→ 当たる登録があります' : j.why === 'noreg' ? `→ ${esc(j.known.slice(0, 3).join('・'))} は図鑑にありますが、この作物×この草に当たる登録が、この図鑑のデータにはありません` : j.why === 'short' ? '→ 名前が短すぎて判定できません' : '→ その名前の剤は、この図鑑のデータにありません'}</p>` : ''}
+      ${j.ok ? `<div data-res="consult">${j.rows.map(srow).join('')}</div>` : `<p class="small">当たる登録のある剤の例：</p><div data-res="consult">${it.idx.slice(0, 3).map(srow).join('')}</div>`}
+      <button type="button" class="btn block" id="cwAll">雑草図鑑で、この作物×この草の一覧を見る</button>
+      <p class="small wd-catWarn">※ 区分での登録は、その区分のすべての草種に同じように効くという意味ではありません。実際に勧める前に、ラベルと指導機関に確認してください。</p>${warnMini()}${asof()}`;
+  }
+  function research(cid, wid) { NV.mode = 'crop'; NV.crop = cid; NV.weed = wid || ''; NV.idFrom = ''; nvSave(); }
+
+  return { init(api) { A = api; }, view, load, get: () => WD, quiz, consult, consultJudge, consultPic, consultResult, research };
 })();

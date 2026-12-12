@@ -4269,42 +4269,42 @@
   "wd-americaoniazami": {
    "no": "854",
    "ja": "雑草 アメリカオニアザミ",
-   "ready": false
+   "ready": true
   },
   "wd-himejoon": {
    "no": "855",
    "ja": "雑草 ヒメジョオン",
-   "ready": false
+   "ready": true
   },
   "wd-nobie": {
    "no": "856",
    "ja": "雑草 ノビエ",
-   "ready": false
+   "ready": true
   },
   "wd-konagi": {
    "no": "857",
    "ja": "雑草 コナギ",
-   "ready": false
+   "ready": true
   },
   "wd-hotarui": {
    "no": "858",
    "ja": "雑草 ホタルイ類",
-   "ready": false
+   "ready": true
   },
   "wd-omodaka": {
    "no": "859",
    "ja": "雑草 オモダカ",
-   "ready": false
+   "ready": true
   },
   "wd-kusanemu": {
    "no": "860",
    "ja": "雑草 クサネム",
-   "ready": false
+   "ready": true
   },
   "wd-zassoine": {
    "no": "861",
    "ja": "雑草 雑草イネ（漏生イネ）",
-   "ready": false
+   "ready": true
   }
  }
 }

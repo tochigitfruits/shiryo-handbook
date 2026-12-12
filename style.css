@@ -566,3 +566,6 @@ span.jp{display:flex}
 .wd-prodMini{padding:8px 12px}.wd-prodMini p{margin:0 0 4px}
 
 .wd-dunno{display:block;width:100%;margin:8px 0}.wd-chipQ{border-style:dashed}.wd-use{display:block;margin:-2px 0 10px 12px}
+
+#rbar{position:sticky;z-index:4;padding:6px 12px;background:var(--bg);border-bottom:1px solid var(--line)}#rbar .btn{margin:0}
+.wd-qfig{text-align:center;margin:8px 0}.wd-qfig .wd-figImg{max-width:260px;width:70%;height:auto;border-radius:10px;background:#fff}

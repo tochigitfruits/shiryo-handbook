@@ -1370,7 +1370,8 @@ function viewTreatKids(a) {
    ・計算型：交付金・補給金・マルキンなどを、面積や価格を変えて出題（consult_calc.js。経営シミュレーションと同じ単価） */
 const CONSULT_LEAD = ['ちょっと教えてほしいんだけど。', '前から気になっていたことがあってね。', '近所でも話が出ていてね。', 'うちのことで相談なんだけど。', '今度のことで、聞いておきたくてね。'];
 function consultItem(seed) {
-  const r = hash(seed + 'k'); const CC = window.CONSULT_CALC;
+  const r = hash(seed + 'k'); const CC = window.CONSULT_CALC; const WU = window.WEEDS_UI;
+  if (WU && WU.get() && r >= 0.8) { const o = WU.consult(seed, hash); if (o) return o; }
   if (CC && r < 0.45) { const o = CC.gen(seed); if (o) return { kind: 'calc', q: o.lead + o.q, answer: o.ans, wrong: o.wrong, why: o.why, card: o.card, sim: o.sim, cat: 'seido', label: '交付金・補給金の計算' }; }
   const cards = D.qa.cards.filter(c => c.ask && c.ask.length);
   const c = cards[Math.floor(hash(seed) * cards.length)];
@@ -1392,8 +1393,46 @@ function viewConsult() {
     const was = f.consult.d === t ? f.consult.ok : null;
     f.consult = { v: 2, d: t, seed: t + f.uid, ok: was, order: null }; A.save();
   }
+  // 雑草の相談は雑草図鑑のデータを使う。先に読み込んでから出題を決める（読めないときは、ほかの相談だけにする）
+  if (window.WEEDS_UI && !WEEDS_UI.get() && !viewConsult.noWeeds) {
+    V().innerHTML = back() + '<p class="loading">読み込み中…</p>';
+    WEEDS_UI.load().catch(() => { viewConsult.noWeeds = true; }).then(() => { if ((location.hash || '').startsWith('#farm/consult')) viewConsult(); });
+    return;
+  }
   const prac = cprac && f.consult.ok !== null ? cprac : null;
   const st = prac || f.consult; const it = consultItem(st.seed);
+  const research = (to, scope) => { A.save(); A.research({ back: '#farm/consult', label: '📞 農家に回答する（相談に戻る）', scope }); location.hash = to; };
+  if (it.kind === 'weed') {
+    const who = ['farmer-m', 'farmer-f', 'farmer-old'][Math.floor(hash(st.seed) * 3)];
+    const done = st.ok !== null && st.ok !== undefined;
+    V().innerHTML = back() + `<h2>📞 農家からの相談${prac ? '（練習）' : ''}</h2>
+    <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center">${pic(who, '🧑‍🌾', 'spr md', '農家')}<p class="q" style="margin:0">「${esc(it.q)}」</p></div>
+    ${WEEDS_UI.consultPic(it)}
+    <p class="small muted">${esc(it.label)}・${prac ? '練習なので、ポイントと信頼度は変わりません' : `信頼度 ${f.trust}`}</p>
+    ${done ? `<div class="say">${st.ok ? `⭕ 「なるほど、助かったよ。ラベルもよく読んで使うよ」${prac ? '' : `信頼度が上がりました（+${F.lp.consult}LP）`}` : '△ 「うーん、ちょっと調べてまた教えて」'}</div>
+      ${WEEDS_UI.consultResult(it, st.ans || '')}
+      <button class="btn pri block" id="more" style="margin-top:6px">📞 もう1件うける（練習・ポイントなし）</button>`
+    : `<label class="small" for="cwIn"><b>使える除草剤の名前（商品名）を入力</b>　名前の一部でもかまいません</label>
+      <input id="cwIn" type="text" value="${esc(st.draft || '')}" placeholder="例：〇〇乳剤" autocomplete="off" enterkeyhint="done" style="width:100%;font-size:17px;padding:10px;margin:4px 0 8px">
+      <button class="btn block" id="cwLook">🔍 調べてから回答する（雑草図鑑へ）</button>
+      <button class="btn pri block" id="cwGo" style="margin-top:6px">この名前で答える</button>`}</div>`;
+    const inp = $('cwIn');
+    if (inp) {
+      inp.oninput = () => { st.draft = inp.value; };
+      $('cwLook').onclick = () => { WEEDS_UI.research(it.cid); research('#learn/weeds', ['#learn/weeds', '#ask', '#lib']); };
+      $('cwGo').onclick = () => {
+        const t = inp.value.trim(); if (!t) { A.toast('農薬の名前を入力してください'); return; }
+        const j = WEEDS_UI.consultJudge(it, t);
+        if (j.why === 'short') { A.toast('もう少し長く、商品名で入力してください'); return; }
+        st.ans = t; st.ok = j.ok; st.draft = '';
+        if (!prac) { if (j.ok) { earn(F.lp.consult, '相談'); f.trust++; } missionCheck(); A.save(); }
+        viewConsult();
+      };
+    }
+    const ca = $('cwAll'); if (ca) ca.onclick = () => { WEEDS_UI.research(it.cid, it.wid); location.hash = '#learn/weeds'; };
+    const mo2 = $('more'); if (mo2) mo2.onclick = () => { cprac = { seed: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6), ok: null, order: null }; window.scrollTo(0, 0); viewConsult(); };
+    return;
+  }
   if (!st.order || !st.order.includes(it.answer)) { st.order = A.shuffle([it.answer, ...it.wrong]); st.pick = null; if (!prac) A.save(); }
   const who = ['farmer-m', 'farmer-f', 'farmer-old'][Math.floor(hash(st.seed) * 3)];
   const done = st.ok !== null && st.ok !== undefined;
@@ -1402,6 +1441,7 @@ function viewConsult() {
   <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center">${pic(who, '🧑‍🌾', 'spr md', '農家')}<p class="q" style="margin:0">「${esc(it.q)}」</p></div>
   <p class="small muted">${esc(it.label)}・どう答える？${prac ? '（練習なので、ポイントと信頼度は変わりません）' : `（信頼度 ${f.trust}）`}</p>
   ${st.order.map((o, i) => `<button class="btn opt ${done && o === it.answer ? 'ok' : ''} ${done && st.pick === i && o !== it.answer ? 'ng' : ''}" data-i="${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+  ${done ? '' : `<button class="btn block" id="cLook" style="margin-top:6px">🔍 調べてから回答する（${it.kind === 'calc' ? '交付金' : '聞かれた'}へ）</button>`}
   ${done ? `<div class="say">${st.ok ? `⭕ 「なるほど、助かったよ」${prac ? '' : `信頼度が上がりました（+${F.lp.consult}LP）`}` : '△ 「うーん、ちょっと調べてまた教えて」'}</div>
     ${it.img && asset(it.img) ? `<div style="text-align:center;margin-top:6px">${pic(it.img, '', 'spr lg', '')}</div>` : ''}
     ${it.full && it.full !== it.answer ? `<p class="small" style="margin:8px 0 0"><b>答え：</b>${esc(it.full)}</p>` : ''}
@@ -1419,6 +1459,7 @@ function viewConsult() {
     }
     viewConsult();
   });
+  const cl = $('cLook'); if (cl) cl.onclick = () => research(it.kind === 'calc' ? '#sub' : '#ask', ['#ask', '#sub', '#lib', '#learn/weeds']);
   const mo = $('more'); if (mo) mo.onclick = () => { cprac = { seed: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6), ok: null, order: null }; window.scrollTo(0, 0); viewConsult(); };
   const ts = $('toSim'); if (ts) ts.onclick = () => window.APP_SIM(it.sim, it.q);
 }
