@@ -2807,7 +2807,7 @@ function sendIdText() {
   return `【牛指導マスター】\nプレゼント受け取り用の牧場IDです：${f.uid}`;
 }
 function giftBox() {
-  return `<div class="card"><b>🎁 プレゼントを受け取る</b><p class="small">牧場ID <b style="font-family:ui-monospace,monospace">${esc(f.uid)}</b> を、贈ってくれる人にLINEで送ります。送り先はLINEで選べます。届いたコードはこの牧場でしか受け取れません。</p>
+  return `<div class="card"><b>🎁 プレゼントを受け取る</b><p class="small">牧場ID <b style="font-family:ui-monospace,monospace">${esc(f.uid)}</b> を、贈ってくれる人にLINEで送ります。送り先はLINEで選べます。プレゼントは、アプリを開くと農場のいちばん上に届きます。</p>
   <div class="row"><button class="btn pri" id="sendLine">LINEで牧場IDを送る</button>${navigator.share ? '<button class="btn" id="sendOther">ほかのアプリで送る</button>' : ''}<button class="btn" id="cpid">IDをコピー</button></div></div>`;
 }
 function bindGiftBox() {
@@ -3008,14 +3008,16 @@ window.addEventListener('hashchange', () => { if (ann && !/^#farm\/?$/.test(loca
 let swapIn = null;
 function viewGift(code) {
   giftRefresh();
-  V().innerHTML = back() + `<h2>🎁 プレゼント・研修会コード</h2>
+  /* コードを手で読み込む欄は、リンクやQRからコードつきで開いたときだけ出す（ふだんのプレゼントは運営から直接届くため）。欄そのものは残してあり、研修会などで使うときは下の hidden を外せば戻る */
+  V().innerHTML = back() + `<h2>🎁 プレゼント</h2>
   ${giftBox()}
   ${(f.net && f.net.gifts || []).length ? `<div class="card"><b>🎁 届いているプレゼント（${f.net.gifts.length}件）</b>${f.net.gifts.map((g, i) => { const it = F.shop.find(s => s.id === g.g) || {}; return `<div class="row" style="align-items:center;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0">${pic(it.img, it.emoji || '🎁', 'spr md', it.label || '')}<div style="flex:1;min-width:0" class="small"><b>${esc(it.label || 'プレゼント')}</b><br>${esc(g.m || '')}</div><button class="btn pri" data-gin="${i}">開く</button></div>`; }).join('')}</div>` : ''}
-  <div class="card"><b>届いたコードを読み込む</b>（プレゼント・研修会コード）
+  ${!code && !(f.net && f.net.gifts || []).length ? '<div class="card small muted" id="nogift">いま届いているプレゼントはありません。</div>' : ''}
+  <div class="card" id="codebox" ${code ? '' : 'hidden'}><b>届いたコードを読み込む</b>
     <div class="row" style="margin-top:6px"><button class="btn pri" id="cam">📷 カメラ</button><label class="btn">🖼 画像から<input type="file" id="imgPick" accept="image/*" hidden></label></div>
     <video id="vid" playsinline muted style="width:100%;display:none;border-radius:8px;margin-top:6px"></video><canvas id="cv" hidden></canvas>
-    <textarea id="pc" rows="2" placeholder="または、届いた文字をそのまま貼り付け" style="margin-top:6px"></textarea><button class="btn block" id="rd" style="margin-top:6px">読み込む</button>
-    <div id="res"></div></div>
+    <textarea id="pc" rows="2" placeholder="または、届いた文字をそのまま貼り付け" style="margin-top:6px"></textarea><button class="btn block" id="rd" style="margin-top:6px">読み込む</button></div>
+  <div id="res"></div>
   <p class="muted small">ほかの牧場との提携・牛の預け合いは、オンラインで行います（農場 →「🤝 提携する」）。</p>`;
   $('rd').onclick = () => readCode($('pc').value);
   $('cam').onclick = startCam;
@@ -3314,7 +3316,7 @@ function viewSwap(sub, arg) {
   V().innerHTML = back() + `<h2>${{ p: '🤝 他の牧場と提携する', lend: '🚚 預託放牧に出す', give: '🐄 牛を' + (KIDS ? 'ゆずる' : '譲る'), in: '📥 届いた牛を受け入れる' }[sub] || '🤝 交流（提携牧場）'}</h2>
   ${sub ? '<p class="small"><a href="#farm/swap">交流のすべての項目を見る</a></p>' : ''}
   <div id="sw"><div class="card small muted">通信中…</div></div>
-  <a class="btn block" href="#farm/gift" style="margin-top:10px">🎁 プレゼント・研修会コードを読み込む</a>`;
+`;
   if (!apiBase()) { $('sw').innerHTML = '<div class="card"><b>オンライン交流は準備中です</b><p class="small">準備ができると、牧場IDで提携して、牛を預けたり、' + (KIDS ? 'ゆずった' : '譲った') + 'りできるようになります。</p></div>'; return; }
   const tok = ++swapTok; const st = { arg: String(arg || '').slice(0, 16) };
   const draw = () => sync(true).then(d => { if (tok === swapTok && $('sw')) { const y = window.scrollY; renderSwap(sub, d, st, draw); window.scrollTo(0, y); } })
@@ -4004,7 +4006,6 @@ function viewSet() {
   <div class="card"><label class="small">牧場名（任意・本名や所属は入れない）</label><input type="text" id="fn" value="${esc(f.name)}" maxlength="20" placeholder="例：なかよし牧場"></div>
   ${SY() ? `<div class="card" id="avset"><b>自分の絵</b><p class="small muted">牧場主の絵を選べます。絵が変わるだけで、ゲームの中身は同じです。</p><div class="row"><button class="btn ${f.st && f.st.av === 'f' ? '' : 'pri'}" data-av="m">男性</button><button class="btn ${f.st && f.st.av === 'f' ? 'pri' : ''}" data-av="f">女性</button></div></div>` : ''}
   ${giftBox()}
-  <a class="btn block" href="#farm/gift" style="margin-bottom:10px">🎁 プレゼント・研修会コードを読み込む</a>
   <div class="card"><label class="row" style="align-items:center"><input type="checkbox" id="sd" ${f.show ? 'checked' : ''}> 死亡までの日数を表示する</label><p class="muted small">オフでも、牛の様子（元気がない・不調・病気）は表示されます。</p></div>
   <div class="card"><b>おやすみ届</b>${pic('helper', '🧑‍🌾', 'tiny')}<p class="small">出張・休暇のあいだ、酪農ヘルパーが世話をします。期間中は体調が悪くなりません。回数の制限はありません（1回${F.health.restMax}日まで・延長できます）。</p>
   ${r ? `<p class="small">おやすみ届中：${r.from}〜${r.to}</p><div class="row"><button class="btn" id="ext">${F.health.restMax}日延長</button><button class="btn" id="end">今日で終える</button></div>`
