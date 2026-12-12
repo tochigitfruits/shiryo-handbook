@@ -477,7 +477,7 @@ window.WEEDS_UI = (() => {
     const o = cand[Math.floor(hashFn(seed + 'wd') * cand.length)];
     const looks = o.w.look.slice(0, 2).map(l => l.replace(/（[^）]*）/g, ''));
     return { kind: 'weed', wid: o.w.id, cid: o.c.id, idx: o.idx, label: '雑草と除草剤（調べて答えてよい）',
-      q: `${o.c.label}のほ場に、こういう草が増えて困ってるんだ。${looks.join('。')}。何の除草剤が使えるかな？` };
+      q: `${o.c.id === 'grass' ? '草地' : o.c.label + 'のほ場'}に、こういう草が増えて困ってるんだ。${looks.join('。')}。何の除草剤が使えるかな？` };
   }
   function consultJudge(it, text) {
     const t = nrm(text), core = t.replace(FORM_RE, '');
@@ -497,7 +497,34 @@ window.WEEDS_UI = (() => {
       <button type="button" class="btn block" id="cwAll">雑草図鑑で、この作物×この草の一覧を見る</button>
       <p class="small wd-catWarn">※ 区分での登録は、その区分のすべての草種に同じように効くという意味ではありません。実際に勧める前に、ラベルと指導機関に確認してください。</p>${warnMini()}${asof()}`;
   }
+  // 草の名前そのものを答える相談
+  function consultName(seed, hashFn) {
+    if (!WD) return null;
+    const cand = WD.weeds.filter(w => KEY[w.id]);
+    const w = cand[Math.floor(hashFn(seed + 'wn') * cand.length)], c = cropOf(w.crops[Math.floor(hashFn(seed + 'wc') * w.crops.length)]);
+    const looks = w.look.slice(0, 2).map(l => l.replace(/（[^）]*）/g, ''));
+    return { kind: 'weedname', wid: w.id, cid: c.id, label: '雑草の名前（調べて答えてよい）',
+      q: `${c.id === 'wcs' ? '稲WCSの田んぼ' : c.id === 'grass' ? '草地' : c.label + 'のほ場'}に、こういう草が生えてるんだ。${looks.join('。')}。これ、何ていう草かな？` };
+  }
+  const nameKeys = w => [w.name, ...w.alt].flatMap(n => n.split(/[（）()・、]/)).map(n => nrm(n).replace(/類$/, '')).filter(n => n.length >= 2);
+  function nameJudge(it, text) {
+    const t = nrm(text).replace(/類$/, '');
+    if (t.length < 2) return { ok: false, why: 'short' };
+    const hit = w => nameKeys(w).some(k => k === t || (k.length >= 3 && t.includes(k)));
+    if (hit(weedOf(it.wid))) return { ok: true };
+    const other = WD.weeds.find(w => w.id !== it.wid && hit(w));
+    return { ok: false, other: other ? other.id : '' };
+  }
+  function nameResult(it, text) {
+    const w = weedOf(it.wid), j = text ? nameJudge(it, text) : { ok: false };
+    const o = j.other ? weedOf(j.other) : null;
+    return `<p style="margin:8px 0 0">この草は <a href="#learn/weeds/w/${esc(w.id)}"><b>${esc(w.name)}</b></a>${w.alt.length ? `（別名・仲間：${w.alt.map(esc).join('・')}）` : ''}<br><span class="small">${esc(w.fam)}・${esc(w.life)}・区分：${esc(w.kubun)}</span></p>
+      ${text ? `<p class="small"><b>あなたの答え：</b>${esc(text)}${j.ok ? '' : o ? `　→ ${esc(o.name)} は別の草です（<a href="#learn/weeds/w/${esc(o.id)}">図鑑で比べる</a>）` : '　→ この図鑑の36種に、その名前の草はありません'}</p>` : ''}
+      <ul class="wd-ul small">${w.look.map(l => `<li>${esc(l)}</li>`).join('')}</ul><p class="small muted">見分け方は一般的な形態の記述（確認中）。図鑑にない草のこともあります。実物で確かめてください。</p>
+      <a class="btn block" href="#learn/weeds/w/${esc(w.id)}">雑草図鑑でこの草を見る</a>`;
+  }
+  function researchId(cid) { NV.mode = 'id'; NV.idFrom = ''; NV.id = { place: cid === 'grass' ? 'grass' : cid === 'wcs' ? 'paddy' : 'field' }; nvSave(); }
   function research(cid, wid) { NV.mode = 'crop'; NV.crop = cid; NV.weed = wid || ''; NV.idFrom = ''; nvSave(); }
 
-  return { init(api) { A = api; }, view, load, get: () => WD, quiz, consult, consultJudge, consultPic, consultResult, research };
+  return { init(api) { A = api; }, view, load, get: () => WD, quiz, consult, consultJudge, consultPic, consultResult, research, consultName, nameJudge, nameResult, researchId };
 })();
