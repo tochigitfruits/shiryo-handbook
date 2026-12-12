@@ -1,7 +1,7 @@
 // 牛指導マスター（index.html）をリポジトリの中身で開いて、各タブ・各画面を確かめる
 // オンライン交流（Cloudflare Workers）への通信はテストでは止めている（書き込みをしないため）
 // 開発者向けのページ（admin.html・prompts.html・review.html・dev-*.html）は対象外
-const { test, expect, explore, expectNotStuck, settleServiceWorker, freshGoto } = require('./harness');
+const { test, expect, explore, expectNotStuck, settleServiceWorker, freshGoto, safeEval } = require('./harness');
 
 const hashOf = page => page.evaluate(() => (location.hash || '#farm') + (document.querySelector('dialog[open]') ? '|dlg' : ''));
 
@@ -17,7 +17,7 @@ async function start(page, watch) {
 }
 async function go(page, watch, route) {
   watch.st.action = `#${route} を開いた`;
-  await page.evaluate(r => { location.hash = '#' + r; }, route);
+  await safeEval(page, r => { location.hash = '#' + r; }, route);
   await page.waitForTimeout(500);
   const t = await page.locator('#view').evaluate(e => e.innerText.trim()).catch(() => '');
   if (/データを読み込めませんでした/.test(t)) watch.add('データの読み込み失敗', `#${route}：${t.slice(0, 200)}`);

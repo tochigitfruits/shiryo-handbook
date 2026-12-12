@@ -1,5 +1,5 @@
 // 公開中のページ（GitHub Pages）を開いて確かめる（オンライン交流への通信は止めている）
-const { test, expect, expectNotStuck, settleServiceWorker } = require('./harness');
+const { test, expect, expectNotStuck, settleServiceWorker, safeEval } = require('./harness');
 test.use({ siteOrigin: 'https://tochigitfruits.github.io' });
 
 test('公開ページ：牛指導マスター', async ({ page, watch }) => {
@@ -13,9 +13,9 @@ test('公開ページ：牛指導マスター', async ({ page, watch }) => {
   await expect(page.locator('.tabs a[data-tab="farm"]')).toBeVisible();
   for (const r of ['farm', 'ask', 'sub', 'lib', 'learn']) {
     watch.st.action = `#${r} を開いた`;
-    await page.evaluate(x => { location.hash = '#' + x; }, r);
+    await safeEval(page, x => { location.hash = '#' + x; }, r);
     await page.waitForTimeout(500);
-    const t = await page.locator('#view').evaluate(e => e.innerText.trim());
+    const t = await safeEval(page, () => { const v = document.querySelector('#view'); return v ? v.innerText.trim() : ''; });
     if (t.length < 20 || /データを読み込めませんでした/.test(t)) watch.add('画面が空', `#${r}：${t.slice(0, 120)}`);
   }
 });
