@@ -4419,12 +4419,12 @@
   "fat-vaccine": {
    "no": "884",
    "ja": "肥育 混合ワクチン",
-   "ready": false
+   "ready": true
   },
   "fat-vita": {
    "no": "885",
    "ja": "肥育 ビタミンA剤",
-   "ready": false
+   "ready": true
   }
  }
 }
