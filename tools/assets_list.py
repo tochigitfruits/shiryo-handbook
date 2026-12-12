@@ -923,6 +923,9 @@ ZL = [
  ("tr-fat-silver", "共励会 優秀賞の盾", "a silver award shield plaque mounted on a dark wooden base, with a simple embossed cow head silhouette, no text"),
  ("tr-fat-bronze", "共励会 優良賞のリボン", "a bronze-colored rosette award ribbon with two hanging tails and a plain round center, no text"),
  ("tr-fat-econ", "共励会 経済肥育賞のメダル", "a round green and gold medal on a short green ribbon, with a simple embossed coin and leaf symbol in the center, no text"),
+ # ---- ZM 肥育の予防 ----
+ ("fat-vaccine", "肥育 混合ワクチン", "a small glass vaccine vial with a plain blank label and a silver cap, and a simple veterinary syringe lying beside it; clean and friendly, no text, no numbers, no logos"),
+ ("fat-vita", "肥育 ビタミンA剤", "a small plain white plastic bottle of livestock vitamin supplement with a blank orange label and an orange cap, with a few small orange capsules beside it; clean and friendly, no text, no numbers, no logos"),
 ]
 
 for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD, ZI, WE, ZJ, ZK, ZL):

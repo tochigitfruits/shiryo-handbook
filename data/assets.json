@@ -4415,6 +4415,16 @@
    "no": "883",
    "ja": "共励会 経済肥育賞のメダル",
    "ready": true
+  },
+  "fat-vaccine": {
+   "no": "884",
+   "ja": "肥育 混合ワクチン",
+   "ready": false
+  },
+  "fat-vita": {
+   "no": "885",
+   "ja": "肥育 ビタミンA剤",
+   "ready": false
   }
  }
 }

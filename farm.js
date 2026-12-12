@@ -845,6 +845,7 @@ function fatAdd(calf, log) {
     feed: 'rough', conc: 0, stA: 0, stB: 0, lost: 0, nSick: 0, vaAsk: 0, inDay: f.careDays };
   c.w = r1(T.w0 + (T.w7Std - T.w0) * fatMonth(c) / 7); c.stage = fatStage(c).id;
   if (calf.buy != null) { c.buy = calf.buy; c.w = T.buy.w; c.stage = fatStage(c).id; c.feed = fatStage(c).best; }   // 買った素牛（7か月齢・約290kg）
+  if (f.fat.vac && T.sup) { c.vac = 1; c.cost += T.sup.vacLp; spendF(T.sup.vacLp, '診療・薬代'); }   // 導入時の混合ワクチン
   if (calf.pen) { c.mode = 'group'; c.ind = calf.ind || 0; calf.pen.cattle.push(c); return c; }
   f.fat.list.push(c); if (log) log.push(`🐂 交雑種の${c.name}（${fatSexLabel(c)}）を、出荷せずに肥育牛舎へ入れました`);
   return c;
@@ -894,7 +895,8 @@ function fatOne(c, feed, obs, summer, log, pen) {
     if (m1 <= 7) { const g = (fatW7(c) - T.w0) / 7 * F.time.farmDays / 30.4; c.lost += g * (1 - slow); c.w = r1(T.w0 + (fatW7(c) - T.w0) * m1 / 7 - c.lost); }
     else c.w = r1(c.w + T.adg * F.time.farmDays * (ok ? 1 : T.badFeed) * slow);
     // 飼料費
-    const cost = T.feedLp[st.id] * (f.fac['feed-tank'] ? T.tankMult : 1) * (pen ? T.grp.costMult : 1); c.cost += cost;
+    const vitaOn = !!(f.fat.vita && T.sup && (summer || c.days <= SK.resp.days));   // ビタミンA剤：導入の直後と暑い時期に補給する
+    const cost = T.feedLp[st.id] * (f.fac['feed-tank'] ? T.tankMult : 1) * (pen ? T.grp.costMult : 1) + (vitaOn ? T.sup.vitaLp : 0); c.cost += cost;
     // 中期に入った日：ビタミンAの調整を決める
     const st1 = fatStage(c, m1); c.stage = st1.id;
     if (pen && pen.va && !c.va) c.va = pen.va;
@@ -905,12 +907,12 @@ function fatOne(c, feed, obs, summer, log, pen) {
       annPush({ k: 'fat', kick: '🐂 肥育牛', img: 'fat-mid', emoji: '🐂', alt: '中期の肥育牛', head: `${c.name}が肥育の中期に入りました`, sub: 'ビタミンAの調整（しない・中期だけ控える・出荷まで控える）を、肥育牛舎の画面で決めてください', need: 1, sel: 'a.tile[href="#farm/fat"]', tone: 'good' }); }
     // 病気（原因のある飼い方をしたときだけ起きやすい）
     const cand = [];
-    if (c.days <= SK.resp.days) cand.push(['resp', SK.resp.p * (fatHasFan() ? SK.resp.fanMult : 1)]);
+    if (c.days <= SK.resp.days) cand.push(['resp', SK.resp.p * (fatHasFan() ? SK.resp.fanMult : 1) * (c.vac && T.sup ? T.sup.vacMult : 1)]);
     if (c.stA >= SK.acid.streak) cand.push(['acid', SK.acid.p]);
     if (c.stB >= SK.bloat.streak) cand.push(['bloat', SK.bloat.p]);
     if (c.conc >= SK.uro.concDays && !f.fac['water-cup']) cand.push(['uro', SK.uro.p]);
     const vaCut = c.va === 'ship' ? (st.id === 'mid' || st.id === 'late') : c.va === 'mid' ? st.id === 'mid' : false;
-    const pVa = (c.va === 'ship' && st.id === 'late' ? SK.va.p : 0) + (vaCut && summer && !fatHasFan() ? SK.va.pSummer : 0);
+    const pVa = (c.va === 'ship' && st.id === 'late' ? SK.va.p : 0) + (vaCut && summer && !fatHasFan() && !vitaOn ? SK.va.pSummer : 0);
     if (pVa) cand.push(['va', pVa]);
     if (c.stB >= (SK.hoof.streak || 5)) cand.push(['hoof', SK.hoof.p]);   // 蹄葉炎：穀物（濃厚飼料）の多給が原因
     let dead = null;
@@ -1178,6 +1180,8 @@ function viewFat(sub) {
   <div class="card"><div class="row" style="align-items:center;flex-wrap:nowrap">${pic('feedlot-s', '🐂', 'spr md', '肥育牛舎')}<div style="flex:1"><b>${L.length} / ${capN}頭</b>（空き ${Math.max(0, capN - L.length)}頭）
     <div class="small muted">体重計：${f.fac['cattle-scale'] ? 'あり（体重が数字で分かる）' : 'なし（小さめ・標準・大きめの目安）'}・飼料タンク：${f.fac['feed-tank'] ? 'あり' : 'なし'}・給水設備：${f.fac['water-cup'] ? 'あり' : 'なし'}</div></div></div>
     <label class="btn" style="margin-top:6px"><input type="checkbox" id="fatkeep" ${f.fat.keep ? 'checked' : ''}> 交雑種の子牛は肥育牛舎に入れる</label>
+    ${T.sup ? `<div class="row" style="align-items:center;flex-wrap:nowrap;margin-top:8px">${pic('fat-vaccine', '💉', 'spr md', '混合ワクチン')}<label class="btn" style="flex:1;text-align:left"><input type="checkbox" id="fatvac" ${f.fat.vac ? 'checked' : ''}> 肥育牛舎に入れるとき、混合ワクチンを打つ<span class="small muted" style="display:block;font-weight:400">（1頭 ${T.sup.vacLp}LP。導入時の呼吸器病が出にくくなる）</span></label></div>
+    <div class="row" style="align-items:center;flex-wrap:nowrap;margin-top:6px">${pic('fat-vita', '🧴', 'spr md', 'ビタミンA剤')}<label class="btn" style="flex:1;text-align:left"><input type="checkbox" id="fatvita" ${f.fat.vita ? 'checked' : ''}> 導入の直後と暑い時期（7〜9月）に、ビタミンA剤を補給する<span class="small muted" style="display:block;font-weight:400">（その間 1頭1日 ${T.sup.vitaLp}LP。暑さによるビタミンA欠乏症を防ぐ）</span></label></div>` : ''}
     <p class="small muted">オフのときや満員のときは、今までどおり子牛のまま出荷します。</p></div>
   ${L.map(c => { const st = fatStage(c); const s = sireById(c.sire); const m = fatMonth(c);
     return `<div class="card" data-fatc="${c.id}"><div class="row" style="align-items:center;flex-wrap:nowrap">${pic('fat-' + st.id, '🐂', 'spr md', st.label)}<div style="flex:1"><b>${esc(c.name)}</b>（${fatSexLabel(c)}）
@@ -1199,6 +1203,8 @@ function viewFat(sub) {
   ${hist.length ? `<div class="card small">${hist.map(r => `<div style="border-top:1px solid var(--line);padding:4px 0">${esc(r.m.replace('-', '年').replace(/^(\d+)年0?(\d+)$/, '$1年$2月'))}　<b>${esc(r.name)}</b>　${r.mode === 'group' ? '<span class="muted">（群）</span>' : ''}${r.dead ? `死亡（${esc(fatSickName(r.dead))}）` : `${esc(r.grade)}・${r.score}点・枝肉 ${Math.round(r.cw)}kg・経済肥育額 ${r.eco}LP/日`}</div>`).join('')}</div>` : '<div class="card small muted">まだ出荷していません。</div>'}
   <p class="muted small">${esc(T.src)}</p>`;
   $('fatkeep').onchange = e => { f.fat.keep = e.target.checked; A.save(); };
+  if ($('fatvac')) $('fatvac').onchange = e => { f.fat.vac = e.target.checked; A.save(); };
+  if ($('fatvita')) $('fatvita').onchange = e => { f.fat.vita = e.target.checked; A.save(); };
   fatBind(() => viewFat(sub));
 }
 const fatShowBtn = c => { const st = fatShowState(); return st && st.ok ? `<button class="btn block" data-fshow="${c.id}" style="margin-top:6px">🏆 共励会に出品して出荷</button>` : ''; };
