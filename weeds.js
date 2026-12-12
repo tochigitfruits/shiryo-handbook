@@ -1,7 +1,7 @@
 /* 雑草図鑑：作物ごとに問題になる雑草の見分け方・対策と、FAMIC 農薬登録情報にある除草剤の登録を引く。
    データは data/weeds.json（tools/build_weeds.py が作る。除草剤の行は登録情報の抽出をそのまま写したもの）。
    除草剤の数値・文言はここに書かない。日付もデータの header から出す。絵は img/a/wd-<id>.png（assets.json の ready=true のものだけ）。
-   画面：#learn/weeds（入口）／#learn/weeds/<作物>／#learn/weeds/w/<草種id>／#learn/weeds/h/<登録番号> */
+   画面：#learn/weeds（入口）／#learn/weeds/<作物>／#learn/weeds/w/<草種id>／#learn/weeds/h/<登録番号>／#learn/weeds/r/<登録の行番号> */
 'use strict';
 window.WEEDS_UI = (() => {
   const esc = SH.esc;
@@ -113,17 +113,158 @@ window.WEEDS_UI = (() => {
   /* ---------- 画面 ---------- */
   const weedRow = w => `<a class="card tap wd-wrow" href="#learn/weeds/w/${esc(w.id)}" data-w="${esc(w.id)}">${pic(w, 'wd-thumb')}<span class="wd-wtext"><b>${esc(w.name)}</b>${w.alt.length ? `<span class="small muted"> 別名・仲間：${w.alt.map(esc).join('・')}</span>` : ''}<br><span class="small muted">${esc(w.fam)}・${esc(w.kubun)}</span></span></a>`;
 
-  function top() {
+  /* ---------- ナビ（現場で聞かれた順に、プルダウンで選んで簡易一覧 → タップで詳細） ---------- */
+  let NV = { mode: 'crop', crop: '', weed: '', wcrop: '', prod: '', pq: '', id: {} };
+  try { const o = JSON.parse(sessionStorage.getItem('wd.nv') || 'null'); if (o) NV = Object.assign(NV, o); } catch (e) { /* 使えない環境では覚えない */ }
+  const nvSave = () => { try { sessionStorage.setItem('wd.nv', JSON.stringify(NV)); } catch (e) { /* 同上 */ } };
+  const MODES = [['crop', '🌽 作物から'], ['weed', '🌿 雑草から'], ['prod', '🧴 農薬名から'], ['id', '🔍 これ何の草？']];
+  const famicCrops = () => WD.crops.filter(c => c.famic);
+
+  function warnMini() {
     const h = H();
+    return `<div class="wd-warn wd-warnMini" role="note"><p class="wd-warnT">⚠️ 農薬を使う前に、必ず原典で確認</p>
+      <p class="small">必ず<b>製品ラベル</b>と<a href="${MAFF}" target="_blank" rel="noopener"><b>農薬登録情報提供システム ↗</b></a>で最新の登録を確認してください。ここに載っていない使い方はしない。総使用回数と、地域の防除指針も確認。<br>
+      このデータは <b class="wd-date">${esc(h.dataDate)} 時点</b>（<span class="wd-date">${esc(h.downloadDate)} 取得</span>）。その後の変更・失効は入っていません。</p></div>`;
+  }
+  // 雑草×作物名で、登録の行を「名前で当たる／区分で当たる」に分ける（catmap の当てはめをそのまま使う）
+  function hits(wid, famic) {
+    const name = [], cat = [];
+    WD.regs.forEach((r, i) => {
+      if (r['作物名'] !== famic) return;
+      const c = WD.catmap.find(x => x.name === r['適用病害虫雑草名']);
+      if (!c || !(c.weedsHit || []).includes(wid)) return;
+      (c.kind === 'name' ? name : cat).push(i);
+    });
+    return { name, cat };
+  }
+  // 簡易表示の1行。値は登録の行をそのまま出す。タップで詳細（全項目）
+  const srow = i => { const r = WD.regs[i]; return `<a class="card tap wd-srow" href="#learn/weeds/r/${i}" data-srow="${i}"><b>${esc(r['農薬の名称'])}</b><span class="small">${esc(r['適用病害虫雑草名'])}｜${esc(r['使用時期'])}</span><span class="small muted">${esc(r['希釈倍数使用量'])}${r['使用方法'] ? '｜' + esc(r['使用方法']) : ''}</span></a>`; };
+  function slist(idx, key) {
+    const g = new Map();
+    idx.forEach(i => { const m = WD.regs[i][key || '使用方法']; if (!g.has(m)) g.set(m, []); g.get(m).push(i); });
+    return [...g.entries()].map(([m, is]) => `<h4 class="wd-meth">${key ? '作物名' : '使用方法'}：${esc(m)}<span class="small muted">（${is.length}件）</span></h4>${is.map(srow).join('')}`).join('');
+  }
+  const tapNote = '<p class="small muted">行をタップすると、その登録の全項目（散布液量・使用回数・総使用回数など）が開きます。</p>';
+  function result(cid, wid) {
+    const c = cropOf(cid), w = wid ? weedOf(wid) : null;
+    if (!c) return '';
+    const wl = w ? weedRow(w) : '';
+    if (!c.famic) return `${wl}${wcsNote()}`;
+    if (!w) {
+      const idx = WD.regs.map((r, i) => r['作物名'] === c.famic ? i : -1).filter(i => i >= 0);
+      return `<h3>${c.icon} ${esc(c.label)}に登録のある除草剤</h3><p class="small">作物名「${esc(c.famic)}」の登録 ${idx.length}件（${products(idx)}製品）。</p>${tapNote}<div data-res="crop">${slist(idx)}</div>${asof()}`;
+    }
+    const x = hits(w.id, c.famic);
+    return `<h3>${c.icon} ${esc(c.label)} × ${esc(w.name)}</h3>${wl}
+      <h4 class="wd-h4">この雑草の名前で登録がある剤<span class="small muted">（${x.name.length}件）</span></h4>
+      <div data-res="name">${x.name.length ? slist(x.name) : '<p class="small muted">この作物では、この雑草の名前での登録はありません（この図鑑の登録データの範囲）。</p>'}</div>
+      <h4 class="wd-h4">雑草の区分で登録がある剤<span class="small muted">（${x.cat.length}件・区分「${esc(w.kubun)}」）</span></h4>
+      <p class="small wd-catWarn">※ 区分（「一年生雑草」など）での登録は、その区分のすべての草種に同じように効くという意味ではありません。この雑草への効き方は、ラベルと指導機関に確認してください。</p>
+      <div data-res="cat">${x.cat.length ? slist(x.cat) : '<p class="small muted">この作物では、この雑草の区分に当てはまる登録はありません（この図鑑の登録データの範囲）。</p>'}</div>
+      ${x.name.length + x.cat.length ? tapNote : ''}${asof()}`;
+  }
+  const sel = (id, label, opts, val) => `<label class="wd-nvL" for="${id}">${label}</label><select id="${id}" class="wd-sel">${opts}</select>`;
+  const opt = (v, t, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`;
+  function weedOpts(cur, cid) {
+    if (cid) {
+      const a = WD.weeds.filter(w => w.crops.includes(cid)), b = WD.weeds.filter(w => !w.crops.includes(cid));
+      return `<optgroup label="この作物で問題になる雑草">${a.map(w => opt(w.id, w.name, cur)).join('')}</optgroup><optgroup label="ほかの雑草">${b.map(w => opt(w.id, w.name, cur)).join('')}</optgroup>`;
+    }
+    return WD.kubun.map(k => `<optgroup label="${esc(k)}">${WD.weeds.filter(w => w.kubun === k).map(w => opt(w.id, w.name, cur)).join('')}</optgroup>`).join('');
+  }
+  function panel() {
+    if (NV.mode === 'crop') {
+      return sel('nvCrop', '① 何を作っているほ場ですか', opt('', '作物を選ぶ', NV.crop) + WD.crops.map(c => opt(c.id, c.label, NV.crop)).join(''))
+        + (NV.crop ? sel('nvWeed', '② 雑草（選ばなくても出ます）', opt('', '選ばない（この作物の登録をすべて）', NV.weed) + weedOpts(NV.weed, NV.crop)) : '')
+        + `<div id="nvRes">${NV.crop ? result(NV.crop, NV.weed) : ''}</div>`;
+    }
+    if (NV.mode === 'weed') {
+      const w = weedOf(NV.weed);
+      let cid = NV.wcrop;
+      if (w && !cropOf(cid)) cid = (w.crops.find(c => cropOf(c).famic) || w.crops[0]);
+      return sel('nvWeed', '① 雑草', opt('', '雑草を選ぶ', NV.weed) + weedOpts(NV.weed))
+        + (w ? sel('nvWcrop', '② 何を作っているほ場ですか', WD.crops.map(c => opt(c.id, c.label + (w.crops.includes(c.id) ? '（問題になる作物）' : ''), cid)).join('')) : '')
+        + `<div id="nvRes">${w ? result(cid, w.id) : ''}</div>`;
+    }
+    if (NV.mode === 'prod') {
+      const all = Object.values(WD.products).sort((a, b) => a['農薬の名称'].localeCompare(b['農薬の名称'], 'ja'));
+      const t = kata(NV.pq), ps = t ? all.filter(p => kata(p['農薬の名称'] + ' ' + p['農薬の種類'] + ' ' + p.ingr.map(g => g['有効成分']).join(' ')).includes(t)) : all;
+      const p = prodOf(NV.prod);
+      let res = '';
+      if (p) {
+        const idx = WD.regs.map((r, i) => r['登録番号'] === p['登録番号'] ? i : -1).filter(i => i >= 0);
+        res = `<h3>${esc(p['農薬の名称'])}</h3><div class="card wd-prodMini"><p class="small">${esc(p['農薬の種類'])}｜${esc(ingrText(p))}<br>登録番号 ${esc(p['登録番号'])}・${esc(p['登録を有する者の名称'])}</p>
+          <a class="small" href="#learn/weeds/h/${esc(p['登録番号'])}">この剤の詳細（飼料作物での登録をすべて開いて見る）→</a></div>
+          <p class="small">飼料作物での登録 ${idx.length}件。使える作物・雑草・時期：</p>${tapNote}<div data-res="prod">${slist(idx, '作物名')}</div>${asof()}`;
+      }
+      return `<label class="wd-nvL" for="nvPq">名前・種類・成分の一部で絞る（入れなくてもよい）</label><input id="nvPq" type="search" value="${esc(NV.pq)}" placeholder="例：ゲザ、アトラジン" autocomplete="off" enterkeyhint="search">`
+        + sel('nvProd', `① 農薬名（${ps.length}製品）`, opt('', '農薬を選ぶ', NV.prod) + ps.map(x => opt(x['登録番号'], `${x['農薬の名称']}（${x['農薬の種類']}）`, NV.prod)).join(''))
+        + `<div id="nvRes">${res}</div>`;
+    }
+    return idPanel();
+  }
+
+  /* ---------- これ何の草？（見た目から候補をしぼる） ----------
+     手がかりは一般的な形態の整理（専門員の確認前）。決め手にはせず、候補を出して各草種の「見分け方」に送る。
+     [葉, 姿, 高さ, 目立つ特徴, 花・穂の色] */
+  const KEY = {
+    ichibi: ['b', 'u', 'mt', ['ke'], 'y'], arechiuri: ['b', 'v', 'mt', ['ke', 'toge'], 'w'], warunasubi: ['b', 'u', 'lm', ['toge', 'chika'], 'wp'],
+    obutakusa: ['b', 'u', 't', ['ke'], 'gy'], ezonogishigishi: ['b', 'ur', 'm', ['aka'], 'gr'], kihamasuge: ['n', 'u', 'l', ['san', 'chika'], 'g'],
+    chikarashiba: ['n', 'ru', 'm', [], 'pg'], shibamugi: ['n', 'u', 'm', ['chika'], 'g'], tsuyukusa: ['b', 'c', 'l', [], 'p'],
+    suzumenokatabira: ['n', 'r', 'l', [], 'g'], mehishiba: ['n', 'cu', 'lm', [], 'gp'], inubie: ['n', 'u', 'mt', [], 'gp'],
+    enokorogusa: ['n', 'u', 'lm', [], 'g'], ohishiba: ['n', 'rc', 'lm', [], 'g'], shiroza: ['b', 'u', 'mt', ['kona'], 'g'],
+    inubiyu: ['b', 'uc', 'lm', [], 'g'], oinutade: ['b', 'u', 'mt', ['aka'], 'wr'], suberihiyu: ['b', 'c', 'l', ['aka'], 'y'],
+    chosenasagao: ['b', 'u', 'm', ['toge'], 'wp'], oonamomi: ['b', 'u', 'mt', ['toge', 'hittsuki', 'ke'], 'g'], inuhozuki: ['b', 'u', 'lm', [], 'w'],
+    marubarukou: ['b', 'v', 'mt', [], 'r'], nazuna: ['b', 'ru', 'l', [], 'w'], kikuimo: ['b', 'u', 't', ['ke', 'chika'], 'y'],
+    seibanmorokoshi: ['n', 'u', 't', ['chika'], 'rg'], warabi: ['f', 'u', 'm', ['chika'], ''], reedcanary: ['n', 'u', 't', ['chika'], 'gp'],
+    seitakaawadachiso: ['b', 'u', 't', ['ke', 'chika'], 'y'], americaoniazami: ['b', 'ur', 'mt', ['toge'], 'p'], himejoon: ['b', 'ur', 'm', ['ke'], 'w'],
+    nobie: ['n', 'u', 'mt', [], 'gp'], konagi: ['b', 'r', 'l', [], 'p'], hotarui: ['n', 'ur', 'lm', [], 'g'],
+    omodaka: ['b', 'r', 'lm', ['chika'], 'w'], kusanemu: ['b', 'u', 'm', [], 'y'], zassoine: ['n', 'u', 'm', [], 'g']
+  };
+  const IDQ = [
+    ['place', 'どこに生えていますか', [['field', '畑（とうもろこし・ソルガム）'], ['grass', '草地・牧草地'], ['paddy', '田んぼ']]],
+    ['form', '葉の形', [['n', '細長い（イネ・スゲのなかま）'], ['b', '幅がある'], ['f', 'シダ']]],
+    ['habit', '姿', [['u', 'まっすぐ立つ'], ['c', '地面をはう・広がる'], ['v', 'つるで絡みつく'], ['r', '根元に葉が集まる・株になる']]],
+    ['height', '高さ（大きくなったとき）', [['l', 'ひざより下'], ['m', 'ひざ〜胸'], ['t', '胸より高い']]],
+    ['feat', '目立つ特徴（いくつでも）', [['toge', 'とげがある'], ['ke', '毛が多い・ざらつく'], ['san', '茎の断面が三角'], ['kona', '若い葉に白い粉'], ['aka', '茎が赤っぽい'], ['chika', '地下茎・いもで増える'], ['hittsuki', '実が服にひっつく']]],
+    ['color', '花・穂の色', [['y', '黄'], ['w', '白'], ['p', '紫・青'], ['r', '赤・朱・ピンク'], ['g', '緑・茶（目立たない）']]]
+  ];
+  function idScore(w) {
+    const k = KEY[w.id]; if (!k) return null;
+    let asked = 0, ok = 0; const a = NV.id || {};
+    if (a.place) { asked++; if (a.place === 'field' ? w.crops.some(c => c === 'corn' || c === 'sorghum') : a.place === 'grass' ? w.crops.includes('grass') : w.crops.includes('wcs')) ok++; }
+    if (a.form) { asked++; if (k[0] === a.form) ok++; }
+    if (a.habit) { asked++; if (k[1].includes(a.habit)) ok++; }
+    if (a.height) { asked++; if (k[2].includes(a.height)) ok++; }
+    (a.feat || []).forEach(f => { asked++; if (k[3].includes(f)) ok++; });
+    if (a.color) { asked++; if (k[4].includes(a.color)) ok++; }
+    return { asked, miss: asked - ok };
+  }
+  function idPanel() {
+    const a = NV.id || {};
+    const qs = IDQ.map(([id, label, os]) => `<p class="wd-nvL">${label}</p><div class="wd-chips">${os.map(([v, t]) => `<button type="button" class="wd-chip${(id === 'feat' ? (a.feat || []).includes(v) : a[id] === v) ? ' on' : ''}" data-idq="${id}" data-v="${v}">${t}</button>`).join('')}</div>`).join('');
+    const sc = WD.weeds.map(w => ({ w, s: idScore(w) })).filter(x => x.s);
+    const asked = sc.length ? sc[0].s.asked : 0;
+    const full = sc.filter(x => x.s.miss === 0), near = sc.filter(x => x.s.miss === 1);
+    const res = !asked ? '<p class="small muted">わかるところだけ選ぶと、候補が出ます。全部選ばなくてもかまいません。</p>'
+      : `<h3>たぶんこれ（${full.length}種）</h3><div data-res="idfull">${full.length ? full.map(x => weedRow(x.w)).join('') : '<p class="small muted">全部に当てはまる草は、この図鑑の36種にはありません。選んだ項目を1つ外してみてください。</p>'}</div>
+        ${near.length ? `<h4 class="wd-h4">1つだけ違うもの（${near.length}種）</h4><div data-res="idnear">${near.map(x => weedRow(x.w)).join('')}</div>` : ''}`;
+    return `<p class="small">見た目からしぼって候補を出します。候補を開いて「見分け方」で確かめてください。</p>${qs}
+      ${asked ? '<button type="button" class="btn" id="idClear">選び直す</button>' : ''}<div id="nvRes">${res}</div>
+      <p class="small muted">※ この図鑑の36種の中からの候補です。載っていない草もあります。手がかりは一般的な形態の整理で、専門員の確認前です（確認中）。農薬を選ぶ前に、草種は実物で確かめてください。</p>`;
+  }
+
+  function top(keep) {
+    const h = H(), y = window.scrollY;
+    if (!MODES.some(m => m[0] === NV.mode)) NV.mode = 'crop';
     V().innerHTML = `<div class="wd">${back('#learn', '学ぶへ')}
     <h2>🌿 雑草図鑑</h2>
-    <p class="small">作物ごとに問題になる雑草の見分け方・対策と、除草剤の登録（商品名・使用量・散布液量・使用時期・使用回数）を引けます。</p>
-    ${warn()}
-    <h3>作物から探す</h3>
-    <div class="grid2 wd-crops">${WD.crops.map(c => `<a class="tile" href="#learn/weeds/${c.id}" data-crop="${c.id}"><b>${c.icon} ${esc(c.label)}</b><span>${c.famic ? `雑草 ${WD.weeds.filter(w => w.crops.includes(c.id)).length}種・登録 ${WD.regs.filter(r => r['作物名'] === c.famic).length}件` : `雑草 ${WD.weeds.filter(w => w.crops.includes(c.id)).length}種・除草剤の表はなし`}</span></a>`).join('')}</div>
-    <h3>雑草から探す</h3>
+    ${warnMini()}
+    <div class="wd-modes" role="tablist">${MODES.map(([k, t]) => `<button type="button" class="wd-mode${NV.mode === k ? ' on' : ''}" data-mode="${k}" role="tab" aria-selected="${NV.mode === k}">${t}</button>`).join('')}</div>
+    <div class="wd-nav" data-nav="${NV.mode}">${panel()}</div>
+    <details class="card wd-about" id="wdall"><summary>雑草の一覧（名前・別名で検索）</summary>
     <input id="wdq" type="search" placeholder="名前・別名で検索（例：イチビ、ねこじゃらし）" autocomplete="off" enterkeyhint="search">
-    <div id="wdlist"></div>
+    <div id="wdlist"></div></details>
     <details class="card wd-about"><summary>区分の読み方（登録の「適用雑草名」と、この図鑑での当てはめ）</summary>
       <p class="small">登録の「適用雑草名」にこの雑草（または属・科）の名前があるものを「名前で登録がある剤」、「一年生雑草」などの区分にこの雑草が入るものを「区分で登録がある剤」として出しています。「〇〇科を除く」とある登録は、その科の雑草には出しません。区分での登録は、その区分のすべての草種に同じように効くという意味ではありません。</p>
       ${WD.catmap.map(c => `<div class="wd-cm"><b>${esc(c.name)}</b><span class="small muted">（${c.n}件）</span><br><span class="small">${c.kind === 'name' ? `名前で登録：${c.weedsHit.map(id => esc(weedOf(id).name)).join('・')}` : c.kind === 'kubun' ? `区分で登録：${c.clauses.map(k => `${k.life.join('・')}の${k.type.map(t => t === 'カヤツリ' ? 'カヤツリグサ科' : t === '広葉' ? '広葉雑草' : 'イネ科雑草').join('・')}${k.exclude ? `（${k.exclude.join('・')}を除く）` : ''}`).join('＋')}` : 'この図鑑の草種には当てはめていません'}${c.note ? `<br>※ ${esc(c.note)}` : ''}</span></div>`).join('')}
@@ -134,6 +275,22 @@ window.WEEDS_UI = (() => {
       件数：登録 ${h.counts.regs}件（${Object.entries(h.counts.regsByCrop).map(([k, v]) => `${esc(k)} ${v}件`).join('・')}）、製品 ${h.counts.products}<br>
       雑草の見分け方は一般的な形態の記述です。増え方・対策は、出典のある記述だけを載せています（出典を各項目に表示）。内容は専門員の確認前です（確認中）。</p></details>
     </div>`;
+    const re = () => { nvSave(); top(true); };
+    const on = (id, fn) => { const e = document.getElementById(id); if (e) e.addEventListener('change', () => { fn(e.value); re(); }); };
+    V().querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { NV.mode = b.dataset.mode; re(); });
+    on('nvCrop', v => { NV.crop = v; });
+    on('nvWeed', v => { NV.weed = v; if (NV.mode === 'weed') NV.wcrop = ''; });
+    on('nvWcrop', v => { NV.wcrop = v; });
+    on('nvProd', v => { NV.prod = v; });
+    const pq = document.getElementById('nvPq');
+    if (pq) pq.addEventListener('change', () => { NV.pq = pq.value.trim(); re(); });
+    V().querySelectorAll('[data-idq]').forEach(b => b.onclick = () => {
+      const a = NV.id = NV.id || {}, k = b.dataset.idq, v = b.dataset.v;
+      if (k === 'feat') { const f = a.feat = a.feat || []; const n = f.indexOf(v); if (n >= 0) f.splice(n, 1); else f.push(v); }
+      else a[k] = a[k] === v ? '' : v;
+      re();
+    });
+    const ic = document.getElementById('idClear'); if (ic) ic.onclick = () => { NV.id = {}; re(); };
     const q = document.getElementById('wdq');
     const draw = () => {
       const t = kata(q.value.trim());
@@ -142,6 +299,16 @@ window.WEEDS_UI = (() => {
     };
     q.addEventListener('input', draw);
     draw();
+    if (keep) window.scrollTo(0, y);
+  }
+
+  // 登録の1行の詳細（ナビの簡易表示から来る）
+  function row(n) {
+    const i = +n, r = WD.regs[i];
+    if (!r || String(i) !== String(n)) { V().innerHTML = `<div class="wd">${back('#learn/weeds', '雑草図鑑')}<p class="empty">この登録は、この図鑑のデータにありません</p></div>`; return; }
+    V().innerHTML = `<div class="wd">${back('#learn/weeds', '雑草図鑑（ナビ）へ戻る')}
+    <h2>${esc(r['農薬の名称'])}</h2><p class="small">${esc(r['作物名'])}｜${esc(r['適用病害虫雑草名'])}</p>${warn()}
+    ${regCard(i, { open: true })}${asof()}</div>`;
   }
 
   function crop(id) {
@@ -240,6 +407,7 @@ window.WEEDS_UI = (() => {
     if (!sub) return top();
     if (sub === 'w') return weed(arg);
     if (sub === 'h') return product(arg);
+    if (sub === 'r') return row(arg);
     if (cropOf(sub)) return crop(sub);
     return top();
   }

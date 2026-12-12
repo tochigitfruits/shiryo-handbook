@@ -219,7 +219,7 @@ window.MACHINE_GAME = (() => {
       </details>`).join('')}`;
     }).join('')}
     <button type="button" class="btn block" id="mzb2" style="margin-top:12px">← もどる</button>${footer()}`);
-    const back = () => { st = null; window.scrollTo(0, 0); render(); };
+    const back = () => { st = null; window.scrollTo(0, 0); if (location.hash.indexOf('/zukan') >= 0) { location.hash = '#learn'; return; } render(); };
     $('mzb').onclick = back; $('mzb2').onclick = back;
   }
 
@@ -325,6 +325,7 @@ window.MACHINE_GAME = (() => {
   function viewGame(api) {
     A = Object.assign({ esc: esc0 }, api || {});
     if (api && api.fresh) st = null;
+    if (api && api.zukan) st = { view: 'zukan', route: true }; else if (st && st.view === 'zukan' && st.route) st = null;
     if (!MD) {
       view().innerHTML = '<p class="loading">読み込み中…</p>';
       if (!loading) loading = (window.SH ? SH.load('machines') : fetch('data/machines.json').then(r => r.json())).then(d => { MD = d; });

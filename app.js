@@ -407,6 +407,11 @@ function viewLearn() {
     <button class="btn" data-m="seido">💴 交付金だけ</button>
     <button class="btn" data-m="new">🔰 新任コース</button>
   </div>
+  <h3>図鑑</h3>
+  <div class="grid2">
+    <a class="tile" href="#learn/g/machine/zukan"><b>🚜 機械図鑑</b><span>機械の名前・はたらき・注意</span></a>
+    <a class="tile" href="#learn/weeds"><b>🌿 雑草図鑑</b><span>作物・雑草・農薬名から引く</span></a>
+  </div>
   <h3>牛群検定</h3>
   <a class="tile" href="#learn/k" style="display:block"><b>🐄 牛群検定マスター道場</b><span>成績表の読み方をLv.1〜10で。毎回違う数値で出題（正解で学習ポイント）</span></a>
   <h3>農業簿記</h3>
@@ -418,7 +423,6 @@ function viewLearn() {
     <a class="tile" href="#learn/g/time" data-g><b>⏱ 適期あて60秒</b><span>収穫適期を早押し</span></a>
     <a class="tile" href="#learn/g/echo" data-g><b>🥩 肉質の超音波診断</b><span>画像からBMSを推定</span></a>
     <a class="tile" href="#learn/g/machine" data-g><b>🚜 機械あてクイズ</b><span>名前・はたらき・使い方の注意</span></a>
-    <a class="tile" href="#learn/weeds"><b>🌿 雑草図鑑</b><span>草の見分け方と除草剤の登録</span></a>
   </div>
   <h3>分類を選ぶ</h3>
   <div class="grid2">${D.qa.categories.concat(D.qcats || []).filter(c => D.quiz.items.some(q => q.cat === c.id)).map(c => `<button class="btn" data-m="cat" data-c="${c.id}">${D.assets && (D.assets.items['cat-' + c.id] || {}).ready ? `<img src="img/a/cat-${c.id}.png" alt="" style="width:28px;height:28px;vertical-align:middle;object-fit:contain">` : c.icon} ${esc(c.label)}</button>`).join('')}</div>
@@ -623,13 +627,13 @@ function gameResult(title, id, score, max, correct, wrongs) {
   <div class="row"><a class="btn pri" href="#learn/g/${id}" id="again">もう1回</a><a class="btn" href="#learn">学ぶへ</a></div>`;
   document.getElementById('again').onclick = e => { e.preventDefault(); G = null; route(); };
 }
-function viewGame(id) {
+function viewGame(id, sub) {
   const GD = D.games;
   if (id === 'price') return gamePrice(GD.price);
   if (id === 'sort') return gameSort(GD.sort);
   if (id === 'time') return gameTime(GD.timing);
   if (id === 'echo' && window.ECHO_GAME) { const fresh = !G || G.id !== 'echo'; G = { id: 'echo' }; return ECHO_GAME.view({ fresh, esc, gameResult, games: () => S.games || {}, stat: o => { S.games.echo = Object.assign(S.games.echo || {}, o); save(); }, end: () => { G = null; } }); }
-  if (id === 'machine' && window.MACHINE_GAME) { const fresh = !G || G.id !== 'machine'; G = { id: 'machine' }; return MACHINE_GAME.view({ fresh, esc, gameResult, games: () => S.games || {}, data: () => D, owned: () => (window.FARM && FARM.ownedMachines ? FARM.ownedMachines() : []), end: () => { G = null; } }); }
+  if (id === 'machine' && window.MACHINE_GAME) { const fresh = !G || G.id !== 'machine'; G = { id: 'machine' }; return MACHINE_GAME.view({ fresh, zukan: sub === 'zukan', esc, gameResult, games: () => S.games || {}, data: () => D, owned: () => (window.FARM && FARM.ownedMachines ? FARM.ownedMachines() : []), end: () => { G = null; } }); }
   location.hash = '#learn';
 }
 function gamePrice(items) {
@@ -867,7 +871,7 @@ function route() {
   if (tab === 'ask') h[1] === 'c' ? viewCard(h[2]) : viewAsk();
   else if (tab === 'sub') h[1] === 'sim' ? viewSim() : h[1] === 'p' ? viewProgram(h[2]) : h[1] === 'diag' ? viewDiag() : h[1] === 'next' ? viewNext() : viewSub();
   else if (tab === 'lib') h[1] === 'var' ? viewVar() : h[1] === 'sehi' ? viewSehi() : h[1] === 's' ? viewLibSrc(h[2]) : viewLib();
-  else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2]) : h[1] === 'k' ? KENTEI_UI.view(h) : h[1] === 'b' ? BOKI_UI.view(h) : h[1] === 'weeds' ? WEEDS_UI.view(h) : viewLearn();
+  else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2], h[3]) : h[1] === 'k' ? KENTEI_UI.view(h) : h[1] === 'b' ? BOKI_UI.view(h) : h[1] === 'weeds' ? WEEDS_UI.view(h) : viewLearn();
   else if (tab === 'farm') FARM.view(h);
   else if (tab === 'about') viewAbout(false);
   else viewAsk();
