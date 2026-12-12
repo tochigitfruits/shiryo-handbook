@@ -861,10 +861,14 @@ WD = [
  ("wd-suzumenokatabira", "雑草 スズメノカタビラ", "the weed annual bluegrass (Poa annua), a small soft tufted annual grass 10 to 25 cm tall, pale bright green. Leaves short, flat, with a boat-shaped tip and often crosswise wrinkles. Flower head is a small open pyramid-shaped panicle, pale green to whitish. Detail insets: (1) the small open pyramid-shaped panicle, (2) a leaf tip shaped like the bow of a boat, (3) the whole small tuft with fibrous roots"),
 ]
 
-for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD):
+ZI = [
+ ("dealer", "農機の販売店の人", "a friendly middle-aged Japanese farm machinery dealer, upper body, wearing a plain navy work jacket and a plain navy cap, holding a clipboard in one hand and raising the other hand with the index finger up as if giving a word of caution, a slightly concerned but kind face. Plain clothes with no logos and no letters. No cows or animals in this picture"),
+]
+
+for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD, ZI):
     for k, ja, en in grp:
         add(k, ja, en)
 
 GROUPS = [("A 主役の牛の状態", 20), ("B 手当て・死亡・人物", len(B)), ("C 毎日のお世話", len(C)), ("D 体型・状態の違い", len(D)),
           ("E しぐさ", len(E)), ("F 群・品種・繁殖", len(F)), ("G 共進会", len(G)), ("H 施設", len(H)), ("I 圃場・飼料", len(I)),
-          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V)), ("W イベントでもらえるアイテム", len(W)), ("X できごとの絵（使い回しの解消）", len(X)), ("Y できごとの絵（2件共用の解消）", len(Y)), ("Z やる気の絵（女性）", len(Z)), ("ZF 主人公の絵（女性）", len(ZF)), ("ZG 主人公の絵（女性・残り）", len(ZG)), ("ZH お知らせカードの絵", len(ZH)), ("WD 雑草図鑑（写実的な絵）", len(WD))]
+          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V)), ("W イベントでもらえるアイテム", len(W)), ("X できごとの絵（使い回しの解消）", len(X)), ("Y できごとの絵（2件共用の解消）", len(Y)), ("Z やる気の絵（女性）", len(Z)), ("ZF 主人公の絵（女性）", len(ZF)), ("ZG 主人公の絵（女性・残り）", len(ZG)), ("ZH お知らせカードの絵", len(ZH)), ("WD 雑草図鑑（写実的な絵）", len(WD)), ("ZI 販売店", len(ZI))]

@@ -22,6 +22,32 @@ function askBox(msg, withInput, def) {
     if (inp) inp.onkeydown = ev => { if (ev.key === 'Enter') done(inp.value); };
   });
 }
+/* 販売店からの注意：先に必要な設備がないまま買おうとしたとき。止めはしない（それでも買える） */
+function dealerWarn(s) {
+  return new Promise(res => {
+    const need = reqList(s).map(id => (F.shop.find(x => x.id === id) || {}).label || id); const n1 = `「${need[0]}」${need.length > 1 ? (KIDS ? '（か、もっと上のもの）' : '（または、その上位の機種）') : ''}`;
+    const ov = document.createElement('div'); ov.className = 'askov';
+    ov.innerHTML = `<div class="askbox dealer" role="dialog" aria-modal="true"><div class="row" style="align-items:center;flex-wrap:nowrap;gap:10px;margin-bottom:8px">${pic('dealer', '🧑‍🔧', 'spr md', '販売店')}<b>${KIDS ? 'お店の人から' : '販売店から'}</b></div>
+      <p>${KIDS ? `「${esc(s.label)}」は、${esc(n1)}がないと つかえません。いまの牧場には まだありません。` : `「${esc(s.label)}」は、${esc(n1)}がないと使えません。今の牧場には、まだ入っていません。`}<br><b style="color:var(--red)">${KIDS ? 'このまま買っても、それを入れるまで うごかせません。' : 'このまま導入しても、それを入れるまでは動かせません（効果も出ません）。'}</b></p>
+      <div class="row"><button class="btn pri" data-a="0">${KIDS ? 'やめておく' : 'やめておく'}</button><button class="btn" data-a="1">${KIDS ? 'それでも買う' : 'それでも買う'}</button></div></div>`;
+    document.body.appendChild(ov); ov.querySelector('[data-a="0"]').onclick = () => { ov.remove(); res(false); }; ov.querySelector('[data-a="1"]').onclick = () => { ov.remove(); res(true); };
+    setTimeout(() => ov.querySelector('[data-a="0"]').focus(), 50);
+  });
+}
+/* 設備を入れる。先に必要な設備がなければ「置いてあるだけ」（f.wait）にして、効果は出さない。必要な設備が入ったら自動で使えるようにする */
+function facAdd(s, used) {
+  if (!reqHas(s)) { f.wait = f.wait || {}; f.wait[s.id] = { d: today(), used: used ? 1 : 0 }; return false; }
+  f.fac[s.id] = today();
+  if (used) { f.used[s.id] = today(); if (MT[s.id]) f.mt[s.id] = { w: TI().usedWear || 35, life: TI().usedLife || 60 }; }
+  else { delete f.used[s.id]; if (MT[s.id]) f.mt[s.id] = { w: 0, life: 100 }; }
+  return true;
+}
+function waitSync() {
+  if (!f.wait) return; let ch = true;
+  while (ch) { ch = false; Object.keys(f.wait).forEach(id => { const s = F.shop.find(x => x.id === id); if (!s) { delete f.wait[id]; return; }
+    if (reqHas(s)) { const w = f.wait[id]; delete f.wait[id]; facAdd(s, w.used); f.msg.push(`${s.label}が${KIDS ? 'つかえる' : '使える'}ようになりました`); ch = true; } }); }
+}
+const waiting = id => !!(f.wait && f.wait[id]);
 const askOk = msg => askBox(msg, false); const askText = (msg, def) => askBox(msg, true, def);
 const fToday = () => (f && f.cal ? SH.addDays(f.cal.base, f.cal.d) : today());
 function calLabel() { const t = fToday(); return `牧場の暦 ${Number(t.slice(0, 4)) - Number(f.cal.base.slice(0, 4)) + 1}年目 ${mon(t)}月`; }
@@ -1518,6 +1544,7 @@ function viewBreed(mode) {
 
 /* ---------- 設備 ---------- */
 function viewShop() {
+  waitSync();
   const lv = farmLv();
   const iss = scaleIssues();
   const short = s => s.label.replace(/（.*$/, '');
@@ -1532,13 +1559,13 @@ function viewShop() {
   <p class="small">💰 ${lpStr(f.lp)}${f.debt ? `（つけ ${lpStr(f.debt)}。返済が先です）` : ''}・牧場Lv${lv}</p>
   ${(() => { let lastGrp = null, lastLine = null; return F.shop.filter(s => !s.gift || (s.kind === 'fac' && f.fac[s.id])).map(s => {
     if (s.gift) { lastLine = null; return `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}</div></div><span class="badge b-ok">非売品</span></div>`; }
-    const isDown = !!(f.mt[s.id] && f.mt[s.id].down); const owned = isDown || (s.tool ? (f.tools[s.id] || 0) > 0 : s.multi ? (f.fields.length - 1) >= s.multi : !!f.fac[s.id]);
+    const isDown = !!(f.mt[s.id] && f.mt[s.id].down); const wt = waiting(s.id); const owned = isDown || wt || (s.tool ? (f.tools[s.id] || 0) > 0 : s.multi ? (f.fields.length - 1) >= s.multi : !!f.fac[s.id]);
     const cost = shopCost(s);
-    const reqOk = lv >= s.lv && reqHas(s);
+    const reqOk = lv >= s.lv;   // 先に必要な設備がなくても買える（買うときに販売店が注意する）
     const can = !owned && reqOk && f.lp >= cost && !f.debt;
     const loan = !owned && reqOk && f.corp && cost >= 2000 && !f.debt && f.lp >= Math.ceil(cost * 0.1);
     const uc = s.used && !owned && reqOk ? usedCost(s) : 0;
-    const why = owned || can ? '' : lv < s.lv ? `牧場Lv${s.lv}から${KIDS ? 'かえます' : '導入できます'}（今 Lv${lv}）` : !reqHas(s) ? `${KIDS ? 'さきに' : '先に'}「${(F.shop.find(x => x.id === reqList(s)[0]) || {}).label || ''}」${reqList(s).length > 1 ? (KIDS ? '（か、もっと上のもの）' : '（または、その上位の機種）') : ''}${KIDS ? 'が ひつようです' : 'の導入が必要です'}` : f.debt ? `つけ（${lpStr(f.debt)}）を返すまで${KIDS ? 'かえません' : '導入できません'}` : `あと ${(cost - Math.floor(f.lp)).toLocaleString()}LP ${KIDS ? 'たりません' : '足りません'}`;
+    const why = wt ? `${KIDS ? 'おいてあるだけです。' : '置いてあるだけです。'}「${(F.shop.find(x => x.id === reqList(s)[0]) || {}).label || ''}」${reqList(s).length > 1 ? (KIDS ? '（か、もっと上のもの）' : '（または、その上位の機種）') : ''}${KIDS ? 'を入れると つかえます' : 'を導入すると使えるようになります'}` : owned || can ? '' : lv < s.lv ? `牧場Lv${s.lv}から${KIDS ? 'かえます' : '導入できます'}（今 Lv${lv}）` : f.debt ? `つけ（${lpStr(f.debt)}）を返すまで${KIDS ? 'かえません' : '導入できません'}` : `あと ${(cost - Math.floor(f.lp)).toLocaleString()}LP ${KIDS ? 'たりません' : '足りません'}`;
     let head = s.grp !== lastGrp ? `<h3>${esc(s.grp || 'その他')}</h3>` : ''; if (s.grp !== lastGrp) lastLine = null; lastGrp = s.grp;
     if (s.line && s.line !== lastLine) head += lineHead(s.line); lastLine = s.line || null;
     const needed = KIDS && iss.some(r => (r.need || (r.needAny || [])[0]) === s.id) && !owned;
@@ -1549,41 +1576,44 @@ function viewShop() {
     const tierTag = s.line ? `<span class="badge b-fy">${KIDS ? 'だんかい' : '段階'}${s.tier}/${its.length}</span>` : '';
     return head + `<div class="card row" style="align-items:center;flex-wrap:nowrap;${reqOk || owned ? '' : 'opacity:.55'}" data-shop="${s.id}">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1">${tierTag}<b>${esc(s.label)}</b>${isUsed(s.id) ? ' <span class="badge b-draft">中古</span>' : ''}<div class="small muted">${esc(s.desc)}</div>${needed ? `<div class="small" style="color:var(--red)">⚠️ ${KIDS ? 'いまの牧場には必要な設備です' : '今の規模では必要な設備です'}</div>` : ''}
     ${fs ? `<div class="small" data-fit="${fs}"><span class="badge ${fitBadge(fs)}">${fs === 'ok' ? (KIDS ? 'ちょうどよい' : 'ちょうど良い') : fs === 'small' ? '小さすぎ' : '大きすぎ'}</span>${esc(fitNote(s, fs))}</div>` : ''}${idle ? `<div class="small muted">${KIDS ? `いまは「${esc(short(best))}」をつかっています` : `今は「${esc(short(best))}」を使っています（予備）`}</div>` : ''}
-    <div class="small"><b>${cost.toLocaleString()}LP</b>・牧場Lv${s.lv}〜${s.req ? `・要${esc(reqLabel(s))}` : ''}${s.fit ? `<span class="muted">・目安 ${esc(fitRange(s))}</span>` : ''}</div>${why ? `<div class="small" data-why style="color:var(--red);font-weight:bold">🔒 ${esc(why)}</div>` : ''}${nx ? `<div class="small muted">${KIDS ? 'つぎのだんかい' : '次の段階'}：${esc(nx.label)}（Lv${nx.lv}〜）</div>` : ''}</div>
-    <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ${can ? 'pri' : ''}" data-b="${s.id}" ${can ? '' : 'disabled'}>${isDown ? '故障中' : owned ? (s.tool ? '所持' : '導入済み') : s.tool ? '購入' : '導入'}</button>${uc ? `<button class="btn" data-used="${s.id}" style="flex-direction:column;font-size:13px;padding:4px 8px;line-height:1.3" ${f.lp >= uc && !f.debt ? '' : 'disabled'}>${KIDS ? '中古でかう' : '中古で買う'}<span>${uc.toLocaleString()}LP</span></button>` : ''}${loan && !can ? `<button class="btn" data-loan="${s.id}">融資で導入</button>` : ''}${!KIDS && F.subsidy && !owned && subGranted(s.id) ? `<button class="btn pri" data-subbuy="${s.id}" ${f.lp >= cost && !f.debt ? '' : 'disabled'}>補助で導入</button>` : ''}</div></div>`;
+    <div class="small"><b>${cost.toLocaleString()}LP</b>・牧場Lv${s.lv}〜${s.req ? `・要${esc(reqLabel(s))}` : ''}${s.fit ? `<span class="muted">・目安 ${esc(fitRange(s))}</span>` : ''}</div>${why ? `<div class="small" data-why style="color:var(--red);font-weight:bold">${wt ? '⚠️' : '🔒'} ${esc(why)}</div>` : ''}${!owned && !reqHas(s) ? `<div class="small" data-needreq style="color:var(--red)">${KIDS ? 'これだけでは つかえません' : 'これだけでは使えません'}（要「${esc((F.shop.find(x => x.id === reqList(s)[0]) || {}).label || '')}」${reqList(s).length > 1 ? (KIDS ? 'か、もっと上のもの' : 'または上位の機種') : ''}）</div>` : ''}${nx ? `<div class="small muted">${KIDS ? 'つぎのだんかい' : '次の段階'}：${esc(nx.label)}（Lv${nx.lv}〜）</div>` : ''}</div>
+    <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ${can ? 'pri' : ''}" data-b="${s.id}" ${can ? '' : 'disabled'}>${isDown ? '故障中' : wt ? (KIDS ? 'おいてある' : '未稼働') : owned ? (s.tool ? '所持' : '導入済み') : s.tool ? '購入' : '導入'}</button>${uc ? `<button class="btn" data-used="${s.id}" style="flex-direction:column;font-size:13px;padding:4px 8px;line-height:1.3" ${f.lp >= uc && !f.debt ? '' : 'disabled'}>${KIDS ? '中古でかう' : '中古で買う'}<span>${uc.toLocaleString()}LP</span></button>` : ''}${loan && !can ? `<button class="btn" data-loan="${s.id}">融資で導入</button>` : ''}${!KIDS && F.subsidy && !owned && subGranted(s.id) ? `<button class="btn pri" data-subbuy="${s.id}" ${f.lp >= cost && !f.debt ? '' : 'disabled'}>補助で導入</button>` : ''}</div></div>`;
   }).join(''); })()}`;
   V().querySelectorAll('[data-used]').forEach(b => b.onclick = async () => {
     const s = F.shop.find(x => x.id === b.dataset.used); const uc = usedCost(s);
+    if (!reqHas(s) && !await dealerWarn(s)) return;
     if (!await askOk(KIDS ? `${s.label}を中古でかいます（${uc}LP）。\n中古は安いけれど、こわれやすいです。` : `${s.label}を中古で導入します（${uc.toLocaleString()}LP。新品の約6割）。\n中古は傷みが進んでいるため、故障しやすく、寿命も短めです。`)) return;
     const sa = !KIDS && f.sub && f.sub.app && f.sub.app.id === s.id ? f.sub.app : null;
     if (sa) { f.sub.done.unshift({ id: sa.id, label: sa.label, fy: sa.fy, res: '取り下げ（中古で導入）' }); f.sub.app = null; }
-    spend(uc, '設備'); f.fac[s.id] = today(); f.used[s.id] = today();
-    if (MT[s.id]) f.mt[s.id] = { w: TI().usedWear || 35, life: TI().usedLife || 60 };
-    usedSync(); f.msg.push(`${s.label}を中古で導入しました`); A.save(); keep(viewShop);
+    spend(uc, '設備'); const okU = facAdd(s, true); waitSync();
+    usedSync(); f.msg.push(`${s.label}を中古で導入しました${okU ? '' : '（まだ使えません）'}`); A.save(); keep(viewShop);
   });
   V().querySelectorAll('[data-loan]').forEach(b => b.onclick = async () => {
     const s = F.shop.find(x => x.id === b.dataset.loan); const cost = shopCost(s);
+    if (!s.tool && s.id !== 'field' && !reqHas(s) && !await dealerWarn(s)) return;
     const down = Math.ceil(cost * 0.1); const rest = cost - down; const monthly = Math.ceil(rest * (1 + F.corp.loanRate) / F.corp.loanMonths);
     if (!await askOk(`${s.label}を融資で導入します。\n頭金 ${down}LP、残りは毎月 ${monthly}LP × ${F.corp.loanMonths}か月で返済します。`)) return;
     if (f.sub && f.sub.app && f.sub.app.id === s.id) { f.sub.done.unshift({ id: s.id, label: s.label, fy: f.sub.app.fy, res: '取り下げ（融資で導入）' }); f.sub.app = null; }
     spend(down, '設備'); f.loans.push({ id: s.id, label: s.label, monthly, left: F.corp.loanMonths });
-    if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else if (s.tool) f.tools[s.id] = s.dur; else { f.fac[s.id] = today(); if (MT[s.id]) f.mt[s.id] = { w: 0, life: 100 }; }
+    if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else if (s.tool) f.tools[s.id] = s.dur; else { facAdd(s, false); waitSync(); }
     f.msg.push(`${s.label}を融資で導入しました（毎月${monthly}LPを返済）`); A.save(); keep(viewShop);
   });
   V().querySelectorAll('[data-subbuy]').forEach(b => b.onclick = async () => {
     const s = F.shop.find(x => x.id === b.dataset.subbuy); const a = subGranted(s.id); if (!a) return;
+    if (!reqHas(s) && !await dealerWarn(s)) return;
     if (!await askOk(`${s.label}を補助事業で導入します。\nいったん全額 ${a.cost.toLocaleString()}LP を支払い、実績報告のあとに ${a.amt.toLocaleString()}LP が入ります。`)) return;
-    spend(a.cost, '設備'); f.fac[s.id] = today(); if (MT[s.id]) f.mt[s.id] = { w: 0, life: 100 };
+    spend(a.cost, '設備'); facAdd(s, false); waitSync();
     a.st = 'built'; f.msg.push(`${s.label}を補助事業で導入しました。補助金の画面で実績報告を出してください`); A.save(); location.hash = '#farm/subsidy';
   });
   V().querySelectorAll('[data-b]').forEach(b => b.onclick = async () => {
     const s = F.shop.find(x => x.id === b.dataset.b);
+    if (!s.tool && s.id !== 'field' && !reqHas(s) && !await dealerWarn(s)) return;
     const sa = !KIDS && f.sub && f.sub.app && f.sub.app.id === s.id ? f.sub.app : null;
     if (sa) { if (!await askOk(`${s.label}は補助金を${sa.st === 'applied' ? '申請中' : '交付決定済み'}です。\nこのボタンで導入すると、補助を使わない導入になり、申請は取り下げになります。${sa.st === 'applied' ? '（交付決定の前の導入は補助の対象外）' : '補助を使うなら「補助で導入」を押してください。'}`)) return;
       f.sub.done.unshift({ id: sa.id, label: sa.label, fy: sa.fy, res: sa.st === 'applied' ? '取り下げ（交付決定前に導入）' : '取り下げ' }); f.sub.app = null; }
     spend(shopCost(s), '設備');
-    if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else if (s.tool) f.tools[s.id] = s.dur; else { f.fac[s.id] = today(); delete f.used[s.id]; if (MT[s.id]) f.mt[s.id] = { w: 0, life: 100 }; }
-    usedSync(); f.msg.push(`${s.label}を導入しました`); A.save(); keep(viewShop);
+    let okB = true; if (s.id === 'field') f.fields.push({ crop: '', q: 0.5, done: {} }); else if (s.tool) f.tools[s.id] = s.dur; else { okB = facAdd(s, false); waitSync(); }
+    usedSync(); f.msg.push(`${s.label}を導入しました${okB ? '' : '（まだ使えません）'}`); A.save(); keep(viewShop);
   });
 }
 
