@@ -601,6 +601,7 @@ function viewCare() {
     care.sign = signFor();
     if (KIDS) { care.opts = [care.sign.a]; care.milkOK = true; care.milk = F.milking.steps.slice(); feedGroups().forEach(g => { care.feeds[g] = groupInfo(g).best; }); }   // 子ども用：えさ選びと搾乳の手順は自動
   }
+  workClamp();
   const c = f.cow; const s = care.sign;
   const ph = phase(c); const phase0 = F.feed.phase[ph];
   const anyLact = all().some(lactating);
@@ -626,9 +627,10 @@ function viewCare() {
     ${care.milk.length ? '<button class="btn" id="mreset">やり直す</button>' : ''}`}
   </div>` : ''}
   <div class="card"><h3 style="margin-top:0">${anyLact ? '④' : '③'} 清掃・敷料</h3>
-    <div class="row"><button class="btn ${care.clean === 'full' ? 'pri' : ''}" data-cl="full">除ふん＋敷料交換</button><button class="btn ${care.clean === 'half' ? 'pri' : ''}" data-cl="half">除ふんだけ</button></div></div>
+    <div class="row"><button class="btn ${care.clean === 'full' ? 'pri' : ''}" data-cl="full">除ふん＋敷料交換${KIDS ? '' : '（1枠）'}</button><button class="btn ${care.clean === 'half' ? 'pri' : ''}" data-cl="half">除ふんだけ</button></div></div>
   <div class="card"><h3 style="margin-top:0">手入れ（任意）</h3>
-    <div class="row"><button class="btn ${care.brush ? 'pri' : ''}" id="br">🪮 ブラッシング</button>${all().some(x => x.hoof < 70) ? `<button class="btn ${care.trim ? 'pri' : ''}" id="tr">🦶 削蹄</button>` : ''}</div></div>
+    <div class="row"><button class="btn ${care.brush ? 'pri' : ''}" id="br">🪮 ブラッシング${KIDS ? '' : '（1枠）'}</button>${all().some(x => x.hoof < 70) ? `<button class="btn ${care.trim ? 'pri' : ''}" id="tr">🦶 削蹄${KIDS ? '' : '（2枠）'}</button>` : ''}</div>
+    ${KIDS ? '' : (w => `<p class="small" id="workline" style="margin:8px 0 0"><b>今日の作業枠：${workUsed()} / ${w.n}</b>　<span class="muted">${w.why.join('、')}。敷料交換は1枠。見回り・給餌・搾乳・除ふんは枠を使いません。</span></p>`)(workCap())}</div>
   <button class="btn pri block big-btn" id="fin" ${careReady(anyLact) ? '' : 'disabled'}>お世話を終える</button>`;
   V().querySelectorAll('[data-sg]').forEach(b => b.onclick = () => { care.signPick = b.dataset.sg; care.signOK = b.dataset.sg === s.a; keep(viewCare); });
   V().querySelectorAll('[data-fd]').forEach(b => b.onclick = () => { const [g, id] = b.dataset.fd.split(':'); care.feeds[g] = id; keep(viewCare); });
@@ -638,9 +640,9 @@ function viewCare() {
     keep(viewCare);
   });
   const mr = $('mreset'); if (mr) mr.onclick = () => { care.milk = []; care.milkOK = null; keep(viewCare); };
-  V().querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { care.clean = b.dataset.cl; keep(viewCare); });
-  $('br').onclick = () => { care.brush = !care.brush; keep(viewCare); };
-  const tr = $('tr'); if (tr) tr.onclick = () => { care.trim = !care.trim; keep(viewCare); };
+  V().querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { if (b.dataset.cl === 'full' && care.clean !== 'full' && !workFits(WORK_COST.full)) return; care.clean = b.dataset.cl; keep(viewCare); });
+  $('br').onclick = () => { if (!care.brush && !workFits(WORK_COST.brush)) return; care.brush = !care.brush; keep(viewCare); };
+  const tr = $('tr'); if (tr) tr.onclick = () => { if (!care.trim && !workFits(WORK_COST.trim)) return; care.trim = !care.trim; keep(viewCare); };
   $('fin').onclick = finishCare;
 }
 /* 群分け給与：搾乳牛群と乾乳・育成牛群で、別々に配合を選ぶ */
@@ -667,8 +669,29 @@ function feedScoreFor(c) {
   const mix = f.fac['mixer-sp'] ? 0.12 : f.fac.mixer ? 0.1 : f.fac['mixer-s'] ? 0.05 : 0;
   return Math.max(0, Math.min(1, [1, 0.6, 0.2][d] + mix + (f.fac.frontloader ? 0.03 : 0) + (f.fac['robot-rake'] ? 0.1 : 0) - (sfd ? (sfd.small ? 0.05 : 0.1) : 0) + (kl(6) ? 0.05 : 0)));
 }
+/* 作業枠：任意の作業（敷料交換・ブラッシング・削蹄）に使う、1日の手の数。やる気・家族・従業員で増減する */
+const WORK_COST = { full: 1, brush: 1, trim: 2 };
+function workCap() {
+  if (KIDS) return { n: 99, why: [] };
+  let n = 3; const why = ['基本 3'];
+  const lv = SY() ? STORY.moodLv() : null;
+  if (lv != null) { const d = [-1, -1, 0, 1, 2][lv] || 0; if (d) { n += d; why.push(`やる気 ${d > 0 ? '+' : '−'}${Math.abs(d)}`); } }
+  const fam = f.ev.fam;
+  if (fam < 25) { n -= 1; why.push('家族が手伝ってくれない −1'); }
+  else if (fam >= 70) { n += 1; why.push('家族の手伝い +1'); }
+  if (f.ev.child.joined && fam >= 40) { n += 1; why.push('就農した子 +1'); }
+  const tr = f.ev.trainee && f.ev.trainee.good && f.ev.trainee.until > f.careDays ? 1 : 0;
+  const stf = (f.corp && f.corp.morale >= 30 ? f.corp.staff : 0) + tr;
+  if (stf) { n += stf; why.push(`従業員・研修生 +${stf}`); }
+  else if (f.corp && f.corp.staff) why.push('従業員はやる気が低く、手が増えない');
+  return { n: Math.max(1, n), why };
+}
+const workUsed = () => (care.clean === 'full' ? WORK_COST.full : 0) + (care.brush ? WORK_COST.brush : 0) + (care.trim ? WORK_COST.trim : 0);
+const workClamp = () => { const n = workCap().n; if (workUsed() > n && care.trim) care.trim = false; if (workUsed() > n && care.brush) care.brush = false; if (workUsed() > n && care.clean === 'full') care.clean = 'half'; };
+const workFits = add => { if (workUsed() + add <= workCap().n) return true; A.toast(`今日はもう手が回りません（作業枠 ${workUsed()}/${workCap().n}）`); return false; };
 function finishCare() {
   const t = today(); const log = []; const sg = care.sign;
+  f.ev.dirty = care.clean === 'half' ? (f.ev.dirty || 0) + 1 : Math.max(0, (f.ev.dirty || 0) - 2);   // 敷料を替えない日が続くと、病気が広がりやすい
   // 飼料の消費と購入
   let roughNeed = 0, concNeed = 0;
   all().forEach(c => {
@@ -1039,6 +1062,8 @@ function condOk(c) {
     case 'childJoin': return ch.path && !ch.joined && f.ev.fam >= 60 && lv >= 5;
     case 'childLeave': return ch.joined && f.ev.fam < 40;
     case 'lowMorale': return f.corp && f.corp.staff > 0 && f.corp.morale < 30;
+    case 'veryLowMorale': return f.corp && f.corp.staff >= 2 && f.corp.morale < 15;
+    case 'dirtyBarn': return (f.ev.dirty || 0) >= 5;
     case 'isNogyoshi': return !!h.nogyoshi;
   }
   return true;
@@ -1060,12 +1085,15 @@ function evWeight(e) {
   let w = (e.w || 1) * (SY() ? STORY.accW(e) : 1);   // やる気が低いと事故系が起きやすい
   if (e.mitAny && e.mitAny.some(k => f.fac[k])) w *= 0.2;
   if (e.id === 'tv' && f.fac.cafe) w *= 2;
-  if (e.id === 'machine') w *= usedEventMult();   // 中古の機械は故障しやすい
+  if (e.id === 'machine') {   // 中古は故障しやすい。点検をしていれば起きにくく、傷んだまま使うと起きやすい
+    const ws = Object.keys(f.mt || {}).filter(id => f.fac[id]).map(id => f.mt[id].w || 0); const mx = ws.length ? Math.max(...ws) : 0;
+    w *= usedEventMult() * (mx > 60 ? 2 : mx <= 30 ? 0.2 : 1);
+  }
   if (e.id === 'child-join') w *= { agri: 2, univ: 1, free: 0.6 }[f.ev.child.path] || 1;
   if (e.id === 'smell' && all().length >= 12 && !f.fac['compost-plant'] && !f.fac.biogas) w *= 2;
   if (e.type === 'pos') w *= (0.5 + gw / 100) * (1 + lk);
   if (e.type === 'neg') w *= 1 - lk / 2;
-  if (e.type === 'beast') w *= (gw < 40 ? 1.8 : 1) * (e.mit && f.fac[e.mit] ? 0.3 : 1) * (f.ev.beastUntil > f.careDays ? 0.4 : 1) * (1 - lk / 2);
+  if (e.type === 'beast') w *= (gw < 40 ? 1.8 : 1) * (e.mit && f.fac[e.mit] ? 0.1 : 1) * (f.ev.beastUntil > f.careDays ? 0.4 : 1) * (1 - lk / 2);
   if (e.type === 'social') { if (gw >= 30) return 0; w *= 1 - lk / 2; }
   return w;
 }
@@ -1098,6 +1126,8 @@ function applyEff(eff, k = 1) {
   if (eff.milkPrice) { f.ev.mods.milkPrice = eff.milkPrice; out.push(`来月の乳代ボーナス×${eff.milkPrice}`); }
   if (eff.fam) { f.ev.fam = clamp(f.ev.fam + eff.fam, 0, 100); out.push(`家族のゆとり ${eff.fam > 0 ? '+' : ''}${eff.fam}`); }
   if (eff.loseHerd && f.herd.length) { const i = Math.floor(rnd() * f.herd.length); out.push(`${f.herd[i].name}を失った`); f.herd.splice(i, 1); }
+  if (eff.staffLoseAll && f.corp && f.corp.staff > 0) { out.push(`従業員が${f.corp.staff}人とも辞めた`); f.corp.staff = 0; f.corp.morale = 40; f.corp.noHire = f.careDays + 30; }
+  if (eff.contrib) f.ev.contrib = (f.ev.contrib || 0) + eff.contrib;
   if (eff.staffLose && f.corp && f.corp.staff > 0) { f.corp.staff--; f.corp.morale = 45; out.push('従業員が1人減った'); }
   if (eff.sloppy) { all().forEach(c => { if (lactating(c)) c.scc = Math.min(4, c.scc + 1); c.coat = clamp(c.coat - 15, 0, 100); }); if (!f.ail && rnd() < 0.4) setAil(pickAil(), 1); out.push('乳質と毛づやが落ちた'); }
   if (eff.helperDays) { const c = helperCost(eff.helperDays); spendF(c, 'ヘルパー'); out.push(`酪農ヘルパー費用 −${c}LP`); }
@@ -1110,6 +1140,13 @@ function applyEff(eff, k = 1) {
   if (eff.hoof) all().forEach(c => { c.hoof = clamp(c.hoof + eff.hoof, 0, 100); });
   if (eff.gw) { const g = gwUp(eff.gw); f.ev.gw = clamp(f.ev.gw + g, 0, 100); out.push(`地域の信頼 ${g > 0 ? '+' : ''}${g}`); }
   return out;
+}
+function hireBlock() {
+  if (!f.corp) return '';
+  if ((f.corp.noHire || 0) > f.careDays) return `従業員が一斉に辞めた評判が広がり、応募がありません（あと${f.corp.noHire - f.careDays}日ほど）`;
+  if (f.ev.gw < 30) return '地域の評判が悪く、求人を出しても応募がありません（地域の信頼を上げましょう）';
+  if (f.corp.staff > 0 && f.corp.morale < 30) return '今いる従業員のやる気がとても低く、「あそこはやめておけ」と言われています（福利厚生でやる気を上げましょう）';
+  return '';
 }
 function moraleLabel() { const g = f.corp ? f.corp.morale : 50; return g >= 70 ? '高い' : g >= 50 ? 'ふつう' : g >= 30 ? '下がっている' : 'とても低い'; }
 function famLabel() { const g = f.ev.fam; return g >= 75 ? 'たっぷり' : g >= 55 ? 'ある' : g >= 40 ? 'ふつう' : g >= 30 ? '少ない' : 'ない'; }
@@ -2841,7 +2878,7 @@ function viewItems() {
   const own = allItems().filter(x => hasItem(x.id));
   V().innerHTML = back() + `<h2>🎒 持ち物</h2><p class="small">支援のお礼などでもらった、回数で使い切るアイテムです。「自動」は必要な場面で自動的に使われます。</p>
   ${own.length ? own.map(x => `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(x.img, x.emoji, 'spr md', x.label)}<div style="flex:1"><b>${esc(x.label)}</b> ×${f.items[x.id]}<div class="small muted">${esc(x.desc)}</div><div class="small">${x.use === 'auto' ? '自動で使われます' : x.use === 'guard' ? '悪いできごとのときに自動で使われます' : x.use === 'keep' ? '記念の品' : ''}</div></div>
-    ${x.use === 'manual' && x.id !== 'vet-call' ? `<button class="btn pri" data-use="${x.id}" ${x.id === 'welfare-pack' && !(f.corp && f.corp.staff) ? 'disabled' : ''}>使う</button>` : ''}</div>`).join('') : '<div class="card muted">まだ持ち物はありません。</div>'}
+    ${(x.use === 'manual' || x.use === 'ask') && x.id !== 'vet-call' ? `<button class="btn pri" data-use="${x.id}" ${x.id === 'welfare-pack' && !(f.corp && f.corp.staff) ? 'disabled' : ''}>使う</button>` : ''}</div>`).join('') : '<div class="card muted">まだ持ち物はありません。</div>'}
   <p class="muted small">獣医の往診券は、手当ての画面で使えます。</p>`;
   V().querySelectorAll('[data-use]').forEach(b => b.onclick = () => {
     const id = b.dataset.use;
@@ -2989,7 +3026,7 @@ function viewCorp() {
     <label class="small">決算のやり方</label><select id="ac"><option value="tax">税理士に頼む（${C2.taxAcct}LP/月）</option><option value="self">会計ソフトで自分で（${C2.software}LP/月・年1回の決算問題）</option></select>
     <button class="btn pri block" id="go" style="margin-top:8px" ${can && f.lp >= C2.setup ? '' : 'disabled'}>法人化する（${C2.setup}LP）</button></div>`
   : `<div class="card"><b>従業員</b>（やる気：${moraleLabel()}）<p class="small">やる気は放っておくと毎月下がります。社員旅行・健康診断などの福利厚生で上がり、低いと突然辞めたり作業が雑になったりします。1人ごとに、毎月${C2.staffPay}LP（給与・社会保険）。飼える頭数+${C2.staffCap}、留守のときに牛を見てくれます（体調が崩れるまでの日数も延びます）。</p>
-    <div class="row"><button class="btn" id="hire" ${f.corp.staff >= 3 ? 'disabled' : ''}>1人雇う</button><button class="btn" id="fire" ${f.corp.staff ? '' : 'disabled'}>1人減らす</button></div></div>
+    <div class="row"><button class="btn" id="hire" ${f.corp.staff >= 3 || hireBlock() ? 'disabled' : ''}>1人雇う</button><button class="btn" id="fire" ${f.corp.staff ? '' : 'disabled'}>1人減らす</button></div>${hireBlock() ? `<p class="small" id="hireWhy" style="color:var(--red);margin:6px 0 0">今は雇えません：${hireBlock()}</p>` : ''}</div>
     <div class="card"><b>決算</b><div class="row" style="margin-top:6px"><button class="btn ${f.corp.acct === 'tax' ? 'pri' : ''}" data-ac="tax">税理士</button><button class="btn ${f.corp.acct === 'self' ? 'pri' : ''}" data-ac="self">会計ソフト</button></div></div>
     <div class="card small"><b>融資</b>（設備の画面で 2,000LP 以上の設備を「融資で導入」できます）<br>${f.loans.length ? f.loans.map(l => `${esc(l.label)}：毎月${l.monthly}LP・残り${l.left}か月`).join('<br>') : '返済中の融資はありません'}</div>
     <p class="muted small">${esc(C2.note)}</p>`}
@@ -2999,7 +3036,7 @@ function viewCorp() {
     if (!await askOk('法人化します。毎月の固定費がかかり、個人経営には戻せません。よろしいですか？')) return;
     spend(C2.setup); f.corp = { since: today(), staff: 0, acct: $('ac').value, kessan: null }; f.msg.push('🏛️ 法人化しました。社会保険の手続きと、毎月の固定費が始まります'); A.save(); location.hash = '#farm';
   };
-  const hi = $('hire'); if (hi) hi.onclick = () => { f.corp.staff++; A.save(); keep(viewCorp); };
+  const hi = $('hire'); if (hi) hi.onclick = () => { if (hireBlock()) return; f.corp.staff++; A.save(); keep(viewCorp); };
   const fi = $('fire'); if (fi) fi.onclick = () => { f.corp.staff--; A.save(); keep(viewCorp); };
   V().querySelectorAll('[data-ac]').forEach(b => b.onclick = () => { f.corp.acct = b.dataset.ac; A.save(); keep(viewCorp); });
 }

@@ -14,7 +14,7 @@ const ri = v => Array.isArray(v) ? v[0] + Math.floor(rnd() * (v[1] - v[0] + 1)) 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const CAT_EMO = { world: '🌏', industry: '🏭', policy: '🏛️', weather: '🌦️', local: '🏘️', tech: '🔬', disaster: '⚠️', money: '💴',
   child: '🧒', spouse: '👪', parents: '👴', neighbor: '🏡', joy: '🎉', trouble: '⚠️', politics: '🗳️', town: '🏘️', self: '🙂' };
-const FARM_KEYS = ['lp', 'lpLv', 'fam', 'gw', 'feedPrice', 'milkPrice', 'milk', 'rough', 'conc', 'roughQ', 'fieldQ', 'helperDays', 'coat', 'hoof'];
+const FARM_KEYS = ['contrib', 'lp', 'lpLv', 'fam', 'gw', 'feedPrice', 'milkPrice', 'milk', 'rough', 'conc', 'roughQ', 'fieldQ', 'helperDays', 'coat', 'hoof'];
 const MOD_LABEL = { fuel: '圃場作業の委託料・燃料代', shopPrice: '設備・機械の購入費', subsidy: '補助金の額', calfPrice: '子牛の売値' };
 
 function bind(h) {
@@ -161,6 +161,7 @@ function applyS(eff) {
   if (Object.keys(fe).length) out.push(...H.applyEff(fe));
   if (eff.mood) { addMood(eff.mood); out.push(`やる気 ${eff.mood > 0 ? '+' : '−'}${Math.abs(eff.mood)}`); }
   asArr(eff.item).concat(asArr(eff.items)).forEach(id => { out.push(`「${H.giveItems({ [id]: 1 })}」を手に入れた`); });
+  asArr(eff.takeItem).forEach(id => { let n = 0; while (H.useItem(id)) n++; if (n) { const it = S.items.find(x => x.id === id); out.push(`「${it ? it.label : id}」を失った`); } });
   asArr(eff.flag).forEach(x => { s.flags[x] = d || 1; });
   asArr(eff.unflag).forEach(x => { delete s.flags[x]; });
   Object.keys(MOD_LABEL).forEach(k => { const v = eff[k]; if (!v) return;
@@ -410,7 +411,13 @@ function testEnd() {
 const items = () => (S && H && !H.KIDS ? S.items : []);
 const isItem = id => !!(S && S.items.some(x => x.id === id));
 function useItem(id) {
-  const it = S.items.find(x => x.id === id); if (!it || it.use !== 'manual' || !H.useItem(id)) return '';
+  const it = S.items.find(x => x.id === id);
+  if (it && it.use === 'ask' && EV[it.ev]) {   // 使うと「何を頼みますか？」の出来事が開く（議員の名刺）
+    if (st().cur) return 'いまは別のできごとの対応中です。先にそちらを済ませてください。';
+    if (!H.useItem(id)) return '';
+    openEv(EV[it.ev], null, { forced: true }); H.A.save(); location.hash = '#farm/story'; return '';
+  }
+  if (!it || it.use !== 'manual' || !H.useItem(id)) return '';
   const out = applyS(it.eff); addLog({ k: 'item', title: `「${it.label}」を使った`, out }); H.A.save();
   return `「${it.label}」を使いました。${out.join('・')}`;
 }

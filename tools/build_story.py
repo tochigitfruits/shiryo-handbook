@@ -49,8 +49,8 @@ CFG = {
 NEWS_CATS = {'world', 'industry', 'policy', 'weather', 'local', 'tech', 'disaster', 'money'}
 LIFE_CATS = {'child', 'spouse', 'parents', 'neighbor', 'money', 'joy', 'trouble', 'politics', 'town', 'self'}
 TAGS = {'scam', 'debt', 'accident', 'disaster', 'health', 'scandal', 'theft'}
-FARM_EFF = {'lp', 'lpLv', 'fam', 'gw', 'feedPrice', 'milkPrice', 'milk', 'rough', 'conc', 'roughQ', 'fieldQ', 'helperDays', 'coat', 'hoof'}
-STORY_EFF = {'mood', 'item', 'items', 'flag', 'unflag', 'fuel', 'shopPrice', 'subsidy', 'calfPrice', 'helperOff', 'ail', 'selfSick'}
+FARM_EFF = {'contrib', 'lp', 'lpLv', 'fam', 'gw', 'feedPrice', 'milkPrice', 'milk', 'rough', 'conc', 'roughQ', 'fieldQ', 'helperDays', 'coat', 'hoof'}
+STORY_EFF = {'takeItem', 'mood', 'item', 'items', 'flag', 'unflag', 'fuel', 'shopPrice', 'subsidy', 'calfPrice', 'helperOff', 'ail', 'selfSick'}
 MULT_DAYS = {'feedPrice', 'milk', 'fuel', 'shopPrice', 'subsidy', 'calfPrice'}
 COND_KEYS = {'m', 'needLv', 'need', 'needFlag', 'notFlag', 'once', 'cool', 'famMin', 'famMax', 'moodMin', 'moodMax', 'needChild', 'hidden', 'needItem', 'acc'}
 # 結果を匂わせる表示：「+5」「−3」「＋10」「LP」
@@ -97,7 +97,7 @@ def check_eff(E, file, id_, eff, where, refs):
         elif k == 'milkPrice':
             if not (num(v) and v > 0):
                 E.add(file, id_, f'{where}: milkPrice は倍率（数）にしてください')
-        elif k in ('item',):
+        elif k in ('item', 'takeItem'):
             if not isinstance(v, str):
                 E.add(file, id_, f'{where}: item はIDの文字列にしてください')
             else:
@@ -224,7 +224,7 @@ def check_news(E, file, e, refs):
 def check_life(E, file, e, refs):
     id_ = e['id']
     chs = e.get('choices')
-    if not (isinstance(chs, list) and (1 if e.get('hidden') else 2) <= len(chs) <= 4):
+    if not (isinstance(chs, list) and (1 if e.get('hidden') else 2) <= len(chs) <= (5 if e.get('hidden') else 4)):
         E.add(file, id_, 'choices は2〜4個にしてください')
         chs = chs if isinstance(chs, list) else []
     cids = set()
@@ -327,8 +327,10 @@ def check_item(E, file, it):
     if not it.get('emoji'):
         E.add(file, id_, 'emoji がありません（絵が未着のときに使います）')
     u = it.get('use')
-    if u not in ('guard', 'manual', 'keep'):
-        E.add(file, id_, 'use は guard / manual / keep にしてください')
+    if u not in ('guard', 'manual', 'keep', 'ask'):
+        E.add(file, id_, 'use は guard / manual / keep / ask にしてください')
+    if u == 'ask' and not it.get('ev'):
+        E.add(file, id_, 'ask のアイテムには ev（開く出来事の id）が必要です')
     if u == 'guard' and it.get('guard') not in TAGS:
         E.add(file, id_, f'guard には tag（{"/".join(sorted(TAGS))}）を書いてください')
     if u == 'manual' and not isinstance(it.get('eff'), dict):
