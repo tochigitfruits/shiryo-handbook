@@ -913,10 +913,22 @@ ZK = [
  ("fat-vet", "肥育牛 治療", "a veterinarian in plain navy coveralls gently examining a black crossbred steer with a stethoscope, a plain medicine bag on the ground"),
 ]
 
-for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD, ZI, WE, ZJ, ZK):
+ZL = [
+ ("feedlot-l", "肥育牛舎（大）", "a large open-sided beef cattle fattening barn with a long gable roof, four wide group pens side by side separated by metal rails, a long feed trough along the front, straw bedding inside, no cows"),
+ ("fat-pen", "肥育牛 房の中の5頭", "one group pen in a beef fattening barn with five black crossbred steers (mostly black with a few small white patches) standing together side by side at a long feed trough behind low metal rails, straw bedding"),
+ ("fat-buy", "肥育牛 素牛を運んでくる家畜運搬車", "a small livestock truck with a slatted cattle box arriving at a farm, two young black crossbred calves about seven months old visible through the slats, a simple barn in the background"),
+ ("show-pref", "枝肉共励会 県大会の会場", "a simple clean indoor hall of a regional beef carcass competition: a bright room with rows of plain white display stands and a few people in white coats and white caps looking at clipboards; no carcasses shown, no blood, no text, no logos, friendly"),
+ ("show-nat", "枝肉共励会 全国大会の会場", "a larger and grander indoor hall of a national beef carcass competition: a big bright room with many rows of plain white display stands, a small stage with a plain red curtain at the back, many people in white coats and white caps; no carcasses shown, no blood, no text, no logos, festive but calm"),
+ ("tr-fat-gold", "共励会 最優秀賞のトロフィー", "a shiny gold trophy cup with two handles on a dark wooden base, a small plain blank gold plate on the base (no text)"),
+ ("tr-fat-silver", "共励会 優秀賞の盾", "a silver award shield plaque mounted on a dark wooden base, with a simple embossed cow head silhouette, no text"),
+ ("tr-fat-bronze", "共励会 優良賞のリボン", "a bronze-colored rosette award ribbon with two hanging tails and a plain round center, no text"),
+ ("tr-fat-econ", "共励会 経済肥育賞のメダル", "a round green and gold medal on a short green ribbon, with a simple embossed coin and leaf symbol in the center, no text"),
+]
+
+for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD, ZI, WE, ZJ, ZK, ZL):
     for k, ja, en in grp:
         add(k, ja, en)
 
 GROUPS = [("A 主役の牛の状態", 20), ("B 手当て・死亡・人物", len(B)), ("C 毎日のお世話", len(C)), ("D 体型・状態の違い", len(D)),
           ("E しぐさ", len(E)), ("F 群・品種・繁殖", len(F)), ("G 共進会", len(G)), ("H 施設", len(H)), ("I 圃場・飼料", len(I)),
-          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V)), ("W イベントでもらえるアイテム", len(W)), ("X できごとの絵（使い回しの解消）", len(X)), ("Y できごとの絵（2件共用の解消）", len(Y)), ("Z やる気の絵（女性）", len(Z)), ("ZF 主人公の絵（女性）", len(ZF)), ("ZG 主人公の絵（女性・残り）", len(ZG)), ("ZH お知らせカードの絵", len(ZH)), ("WD 雑草図鑑（写実的な絵）", len(WD)), ("ZI 販売店", len(ZI)), ("WE 雑草図鑑（写実的な絵・追加）", len(WE)), ("ZJ 持ち物（追加）", len(ZJ)), ("ZK 肥育部門（交雑種）", len(ZK))]
+          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V)), ("W イベントでもらえるアイテム", len(W)), ("X できごとの絵（使い回しの解消）", len(X)), ("Y できごとの絵（2件共用の解消）", len(Y)), ("Z やる気の絵（女性）", len(Z)), ("ZF 主人公の絵（女性）", len(ZF)), ("ZG 主人公の絵（女性・残り）", len(ZG)), ("ZH お知らせカードの絵", len(ZH)), ("WD 雑草図鑑（写実的な絵）", len(WD)), ("ZI 販売店", len(ZI)), ("WE 雑草図鑑（写実的な絵・追加）", len(WE)), ("ZJ 持ち物（追加）", len(ZJ)), ("ZK 肥育部門（交雑種）", len(ZK)), ("ZL 肥育部門（群管理・共励会）", len(ZL))]

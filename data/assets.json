@@ -4370,6 +4370,51 @@
    "no": "874",
    "ja": "肥育牛 治療",
    "ready": false
+  },
+  "feedlot-l": {
+   "no": "875",
+   "ja": "肥育牛舎（大）",
+   "ready": false
+  },
+  "fat-pen": {
+   "no": "876",
+   "ja": "肥育牛 房の中の5頭",
+   "ready": false
+  },
+  "fat-buy": {
+   "no": "877",
+   "ja": "肥育牛 素牛を運んでくる家畜運搬車",
+   "ready": false
+  },
+  "show-pref": {
+   "no": "878",
+   "ja": "枝肉共励会 県大会の会場",
+   "ready": false
+  },
+  "show-nat": {
+   "no": "879",
+   "ja": "枝肉共励会 全国大会の会場",
+   "ready": false
+  },
+  "tr-fat-gold": {
+   "no": "880",
+   "ja": "共励会 最優秀賞のトロフィー",
+   "ready": false
+  },
+  "tr-fat-silver": {
+   "no": "881",
+   "ja": "共励会 優秀賞の盾",
+   "ready": false
+  },
+  "tr-fat-bronze": {
+   "no": "882",
+   "ja": "共励会 優良賞のリボン",
+   "ready": false
+  },
+  "tr-fat-econ": {
+   "no": "883",
+   "ja": "共励会 経済肥育賞のメダル",
+   "ready": false
   }
  }
 }
