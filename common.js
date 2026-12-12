@@ -45,7 +45,7 @@ const SH = {
     return 'SH1j.' + SH.b64u(raw);
   },
   // プレゼントコード：発行用キー（秘密鍵）で署名し、アプリは公開鍵で確かめる
-  giftMsg(o) { return new TextEncoder().encode(['shiryo-gift-v2', o.g || '', o.m || '', o.exp || '', o.to || '', o.id || ''].join('|')); },
+  giftMsg(o) { return new TextEncoder().encode(['shiryo-gift-v2', o.g || '', o.m || '', o.exp || '', o.to || '', o.id || ''].concat(o.c ? [String(o.c)] : []).join('|')); },   // c：受け取りの条件（全員あてのプレゼントに付けられる。例 ld:3）
   async giftVerify(o, jwk) {
     try {
       if (!o.s2 || !crypto.subtle) return false;
@@ -92,3 +92,28 @@ const SH = {
   },
   YEARS: [['', '回答しない'], ['1', '1年目'], ['2-3', '2〜3年目'], ['4-9', '4〜9年目'], ['10+', '10年以上']]
 };
+
+/* 長い画面を、見出しごとに折りたたむ。最初はすべて閉じ、開いた項目は端末に覚えておく（key ごと）。
+   「すべて開く」「すべて閉じる」のボタンを先頭に付ける。opt.tag：見出しのタグ（既定 H3）、opt.count(d)：見出しの横に出す件数の文 */
+SH.fold = function (root, key, opt) {
+  opt = opt || {}; const TAG = opt.tag || 'H3';
+  const hs = [...root.children].filter(e => e.tagName === TAG); if (hs.length < 2) return;
+  let open; try { open = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { open = []; }
+  let testOpen = false; try { testOpen = localStorage.getItem('shiryo.foldopen') === '1'; } catch (e) { /* なし */ }   // 自動テスト用：すべて開いた状態で始める
+  const all = () => [...root.children].filter(e => e.tagName === 'DETAILS' && e.classList.contains('fold'));
+  const keep = () => { try { localStorage.setItem(key, JSON.stringify(all().filter(d => d.open).map(d => d.dataset.k))); } catch (e) { /* 保存できなくても動く */ } };
+  hs.forEach(h => {
+    const d = document.createElement('details'); d.className = 'fold'; d.dataset.k = h.textContent.trim(); const sm = document.createElement('summary');
+    root.insertBefore(d, h); const items = []; let n = h.nextSibling;
+    while (n && !(n.nodeType === 1 && (n.tagName === TAG || (TAG === 'H3' && n.tagName === 'H2') || n.classList.contains('foldend')))) { items.push(n); n = n.nextSibling; }
+    sm.appendChild(h); d.appendChild(sm); items.forEach(x => d.appendChild(x));
+    const c = opt.count ? opt.count(d) : ''; if (c) { const sp = document.createElement('span'); sp.className = 'small muted'; sp.textContent = c; sm.appendChild(sp); }
+    d.open = testOpen || open.includes(d.dataset.k); d.addEventListener('toggle', keep);
+  });
+  const bar = document.createElement('div'); bar.className = 'row foldbar';
+  bar.innerHTML = '<button class="btn" data-fold="1">すべて開く</button><button class="btn" data-fold="0">すべて閉じる</button>';
+  root.insertBefore(bar, all()[0]);
+  bar.querySelectorAll('[data-fold]').forEach(b => b.onclick = () => { all().forEach(d => { d.open = b.dataset.fold === '1'; }); keep(); });
+};
+/* 折りたたみの中にある要素を見せたいとき、外側をすべて開く */
+SH.unfold = function (el) { for (let p = el && el.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true; };

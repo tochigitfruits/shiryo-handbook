@@ -575,3 +575,6 @@ span.jp{display:flex}
 .fscene .fo.gate{transform-origin:8% 50%;animation:gateopen 26s ease-in-out infinite}
 @keyframes gateopen{0%,22%{transform:none}27%,73%{transform:scaleX(.14)}78%,100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.fscene .fo.gate{animation:none;transform:scaleX(.14)}}
+
+/* 見出しごとの折りたたみ */
+details.fold{border-top:1px solid var(--line);margin:0}details.fold>summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px 2px;list-style:none;min-height:44px}details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::before{content:'▶';font-size:12px;color:var(--sub);width:14px}details.fold[open]>summary::before{content:'▼'}details.fold>summary h3,details.fold>summary h2{margin:0;flex:1}.foldbar{gap:8px;margin:8px 0}.foldbar .btn{flex:1}

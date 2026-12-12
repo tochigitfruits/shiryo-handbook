@@ -130,6 +130,7 @@ function viewAsk() {
   $view.querySelectorAll('[data-crop]').forEach(b => b.onclick = () => { askState.crop = b.dataset.crop; viewAsk(); });
   renderList();
 }
+const askKey = () => [askState.q.trim(), askState.cat, askState.crop].join('|');
 function renderList() {
   const el = document.getElementById('list');
   let cards = askState.q.trim() ? search(askState.q) : D.qa.cards.slice();
@@ -139,11 +140,15 @@ function renderList() {
   let html = '';
   if (askState.cat === 'zasso') html += `<a class="tile" href="#learn/weeds" style="margin:8px 0"><b>🌿 雑草図鑑</b><span>作物ごとの雑草の見分け方と、除草剤の登録（使用量・時期・回数）</span></a>`;
   if (askState.q.trim()) html += `<p class="muted">${cards.length}件</p>`;
-  html += cards.map(cardMini).join('');
+  // 長い一覧は最初の30件だけ出し、「もっと見る」で続きを出す（検索や分野で絞ったときも同じ）
+  const LIM = 30; const showN = askState.more && askState.moreKey === askKey() ? askState.more : LIM;
+  html += cards.slice(0, showN).map(cardMini).join('');
+  if (cards.length > showN) html += `<button class="btn block" id="askMore" style="margin:10px 0">もっと見る（残り${cards.length - showN}件）</button>`;
   if (askState.q.trim() && !cards.length) {
     html += `<div class="empty">該当するカードがありません。<br><button class="btn" id="addUnk" style="margin-top:10px">この質問を記録する</button><p class="small">記録した質問は集計コードに含まれ、次の更新の材料になります。</p></div>`;
   }
   el.innerHTML = html;
+  const mb = document.getElementById('askMore'); if (mb) mb.onclick = () => { askState.more = showN + 50; askState.moreKey = askKey(); renderList(); };
   const b = document.getElementById('addUnk');
   if (b) b.onclick = () => {
     const t = askState.q.trim().slice(0, 120);
@@ -286,6 +291,7 @@ function viewLib() {
       <div class="muted small">${esc(s.org)}${s.checked ? '・確認 ' + esc(s.checked) : ''}${s.readable ? '・' + esc(s.readable) : ''}</div>
       ${n ? `<a class="small" href="#lib/s/${s.id}">この資料に基づくカード ${n}件 →</a>` : ''}</div>`;
   }).join('')).join('')}`;
+  SH.fold($view, 'shiryo.fold.lib', { tag: 'H2', count: d => `${d.querySelectorAll('.card').length}件` });
 }
 function viewLibSrc(id) {
   const s = srcById(id);

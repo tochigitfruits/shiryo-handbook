@@ -25,6 +25,7 @@
   <div class="row" style="align-items:center"><label class="small"><input type="radio" name="gw" id="gw1" value="one" checked> 一つの牧場に（牧場ID）</label><label class="small"><input type="radio" name="gw" id="gwa" value="all"> 全員あて</label></div>
   <div id="gtBox"><label class="small">相手の牧場ID（届いたLINEのメッセージをまるごと貼り付けてもOK）</label><input type="text" id="gt" placeholder="例：K3X9QA" style="text-transform:uppercase"></div>
   <p class="small" id="gaInfo" hidden></p>
+  <div id="gcBox" hidden><label class="small">受け取りの条件（全員あてのときだけ。条件を満たした牧場にだけ、満たした時点で届きます）</label><div class="row" style="align-items:center;flex-wrap:nowrap"><select id="gcK" style="flex:2"><option value="">条件なし（全員にすぐ届く）</option><option value="ld">ログインした日数が</option><option value="cd">お世話をした日数が</option><option value="lv">牧場レベルが</option><option value="qn">クイズの回答数が</option><option value="fs">肥育牛を出荷した頭数が</option></select><input type="number" id="gcN" min="1" max="999999" inputmode="numeric" style="flex:1;min-width:70px" placeholder="数"><span class="small" style="white-space:nowrap">以上</span></div><p class="muted small">条件を満たすまで、相手の画面には何も出ません（予告なし）。期限を過ぎると、条件を満たしても届きません。</p></div>
   <label class="small" id="geLab">受け取り期限（任意）</label><input type="date" id="ge">
   <button class="btn pri block" id="gs" style="margin-top:8px">🚀 直接届ける（相手がアプリを開くと届く）</button>
   <button class="btn block" id="gb" style="margin-top:6px">コードを作る（QR・LINEで渡す）</button><div id="go2"></div></div>
@@ -78,7 +79,7 @@ const esc = SH.esc;
     const lab = { wait: '⏳待ち', done: '✅済み', exp: '⌛期限切れ', code: '📄コード' };
     const ga = document.getElementById('gall'); const bl = srvList.filter(x => x.to === '*');
     const stL = { wait: '⏳受け取り受付中', exp: '⌛期限切れ' };
-    ga.innerHTML = (farmsN != null ? `<p>登録されている牧場：<b>${farmsN}</b>軒</p>` : '') + (bl.length ? '<div class="tw"><table><tr><th>送った日</th><th>品</th><th>期限</th><th>状況</th><th>受け取った牧場</th></tr>' + bl.map(x => `<tr><td>${new Date(x.at).toLocaleDateString('ja-JP')}</td><td>${esc(gname(x.g))}</td><td>${new Date(x.exp).toLocaleDateString('ja-JP')}</td><td>${stL[x.st] || esc(x.st)}</td><td><b>${x.tk}</b>${farmsN ? ` / ${farmsN}軒` : '軒'}</td></tr>`).join('') + '</table></div>' : '<p>まだありません。</p>');
+    ga.innerHTML = (farmsN != null ? `<p>登録されている牧場：<b>${farmsN}</b>軒</p>` : '') + (bl.length ? '<div class="tw"><table><tr><th>送った日</th><th>品</th><th>条件</th><th>期限</th><th>状況</th><th>受け取った牧場</th></tr>' + bl.map(x => `<tr><td>${new Date(x.at).toLocaleDateString('ja-JP')}</td><td>${esc(gname(x.g))}</td><td>${esc(condLabel(x.c) || 'なし')}</td><td>${new Date(x.exp).toLocaleDateString('ja-JP')}</td><td>${stL[x.st] || esc(x.st)}</td><td><b>${x.tk}</b>${farmsN ? ` / ${farmsN}軒` : '軒'}</td></tr>`).join('') + '</table></div>' : '<p>まだありません。</p>');
     if (!ids.length) { el.textContent = 'まだありません。'; return; }
     ids.sort((a, b) => Math.max(0, ...rows.filter(x => x.to === b).map(x => x.at)) - Math.max(0, ...rows.filter(x => x.to === a).map(x => x.at)));
     el.innerHTML = '<div class="tw"><table><tr><th>牧場ID・牧場名</th><th>メモ（だれの牧場か）</th><th>送ったもの</th><th></th></tr>' + ids.map(id => { const rs = rows.filter(x => x.to === id).sort((a, b) => b.at - a.at); const nm = (rs.find(x => x.n) || {}).n || '';
@@ -95,7 +96,9 @@ const esc = SH.esc;
   document.getElementById('gl2').onclick = loadList;
   /* 宛先：一つの牧場／全員あて */
   const isAll = () => document.getElementById('gwa').checked;
-  const allInfo = () => { const on = isAll(); document.getElementById('gtBox').hidden = on; document.getElementById('gb').style.display = on ? 'none' : ''; document.getElementById('geLab').textContent = on ? '受け取り期限（全員あてでは必須）' : '受け取り期限（任意）';
+  const COND = { ld: ['ログイン', '日'], cd: ['お世話', '日'], lv: ['牧場レベル', ''], qn: ['クイズの回答', '問'], fs: ['肥育牛の出荷', '頭'] };
+  function condLabel(c) { const m = /^([a-z]{2}):(\d+)$/.exec(c || ''); const L = m && COND[m[1]]; return L ? `${L[0]}${m[2]}${L[1]}以上` : ''; }
+  const allInfo = () => { const on = isAll(); document.getElementById('gtBox').hidden = on; document.getElementById('gcBox').hidden = !on; document.getElementById('gb').style.display = on ? 'none' : ''; document.getElementById('geLab').textContent = on ? '受け取り期限（全員あてでは必須）' : '受け取り期限（任意）';
     const el = document.getElementById('gaInfo'); el.hidden = !on; el.innerHTML = on ? `登録されている牧場：<b>${farmsN != null ? farmsN + '軒' : '（取得できませんでした）'}</b>。期限までにアプリを開いた牧場が、1回ずつ受け取れます。期限より後に登録した牧場には届きません。` : ''; };
   document.querySelectorAll('[name="gw"]').forEach(r => r.onchange = () => { if (isAll() && !document.getElementById('ge').value) { const d = new Date(); d.setDate(d.getDate() + 14); document.getElementById('ge').value = d.toISOString().slice(0, 10); } allInfo(); });
   document.getElementById('gs').onclick = async () => {
@@ -106,10 +109,13 @@ const esc = SH.esc;
     if (!apiBase) { alert('サーバーが設定されていません'); return; }
     const obj = { t: 'train', n: 'プレゼント', g: document.getElementById('gg').value, m: document.getElementById('gm').value.trim(), id: Math.random().toString(36).slice(2, 10), to };
     const exp = document.getElementById('ge').value; if (exp) obj.exp = exp;
+    const ck = all ? document.getElementById('gcK').value : '', cn = Math.floor(+document.getElementById('gcN').value || 0);
+    if (ck && !(cn >= 1 && cn <= 999999)) { alert('条件の数を入れてください（1以上）'); return; }
+    if (ck) obj.c = `${ck}:${cn}`;
     try { obj.s2 = await SH.giftSign(obj, keyText); } catch (e) { alert('発行用キーが正しくありません'); return; }
     const g = gifts.find(x => x.id === obj.g);
     await loadList(); const bm = all ? '' : blockMsg(to, g); if (bm) { alert(bm); return; }
-    if (!confirm(all ? `全員あてに「${g ? g.label : obj.g}」を届けます（登録されている牧場 ${farmsN != null ? farmsN + '軒' : '数は不明'}、期限 ${exp}）。取り消しはできません。よろしいですか？` : `牧場ID ${to} に「${g ? g.label : obj.g}」を届けます。よろしいですか？`)) return;
+    if (!confirm(all ? `全員あてに「${g ? g.label : obj.g}」を届けます（${obj.c ? '条件：' + condLabel(obj.c) + '。' : ''}登録されている牧場 ${farmsN != null ? farmsN + '軒' : '数は不明'}、期限 ${exp}）。取り消しはできません。よろしいですか？` : `牧場ID ${to} に「${g ? g.label : obj.g}」を届けます。よろしいですか？`)) return;
     try { const j = await post('/v1/gift/send', obj); if (!j.ok) throw new Error(j.msg || '届けられませんでした');
       out.innerHTML = `<div class="say" style="margin-top:8px">✅ 届けました。${j.all ? `全員あて（いま登録されている牧場 ${j.farms}軒）。それぞれの牧場がアプリを開くと、農場のいちばん上に出ます。` : j.known ? `宛先：${esc(j.n || to)}（${esc(to)}）。相手がアプリを開くと、農場のいちばん上に出ます。` : `<b style="color:#b00">牧場ID ${esc(to)} は、まだサーバーに登録がありません。</b>IDの打ち間違いでなければ、相手がアプリの「🤝 提携する」を一度開くと登録され、届きます。`}${exp ? `受け取り期限 ${esc(exp)}。` : '期限は30日です。'}</div>`;
       loadList();
