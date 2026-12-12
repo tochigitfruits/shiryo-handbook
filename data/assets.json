@@ -4314,82 +4314,82 @@
   "feedlot-s": {
    "no": "863",
    "ja": "肥育牛舎（小）",
-   "ready": false
+   "ready": true
   },
   "feed-tank": {
    "no": "864",
    "ja": "飼料タンク",
-   "ready": false
+   "ready": true
   },
   "cattle-scale": {
    "no": "865",
    "ja": "牛衡機（体重計）",
-   "ready": false
+   "ready": true
   },
   "water-cup": {
    "no": "866",
    "ja": "給水設備（ウォーターカップ）",
-   "ready": false
+   "ready": true
   },
   "fat-grow": {
    "no": "867",
    "ja": "肥育牛 育成中の交雑種の子牛",
-   "ready": false
+   "ready": true
   },
   "fat-early": {
    "no": "868",
    "ja": "肥育牛 前期",
-   "ready": false
+   "ready": true
   },
   "fat-mid": {
    "no": "869",
    "ja": "肥育牛 中期",
-   "ready": false
+   "ready": true
   },
   "fat-late": {
    "no": "870",
    "ja": "肥育牛 後期",
-   "ready": false
+   "ready": true
   },
   "fat-ship": {
    "no": "871",
    "ja": "肥育牛 出荷のトラック",
-   "ready": false
+   "ready": true
   },
   "fat-carcass": {
    "no": "872",
    "ja": "肥育牛 枝肉の格付け",
-   "ready": false
+   "ready": true
   },
   "fat-bloat": {
    "no": "873",
    "ja": "肥育牛 腹がふくれた牛",
-   "ready": false
+   "ready": true
   },
   "fat-vet": {
    "no": "874",
    "ja": "肥育牛 治療",
-   "ready": false
+   "ready": true
   },
   "feedlot-l": {
    "no": "875",
    "ja": "肥育牛舎（大）",
-   "ready": false
+   "ready": true
   },
   "fat-pen": {
    "no": "876",
    "ja": "肥育牛 房の中の5頭",
-   "ready": false
+   "ready": true
   },
   "fat-buy": {
    "no": "877",
    "ja": "肥育牛 素牛を運んでくる家畜運搬車",
-   "ready": false
+   "ready": true
   },
   "show-pref": {
    "no": "878",
    "ja": "枝肉共励会 県大会の会場",
-   "ready": false
+   "ready": true
   },
   "show-nat": {
    "no": "879",
@@ -4399,17 +4399,17 @@
   "tr-fat-gold": {
    "no": "880",
    "ja": "共励会 最優秀賞のトロフィー",
-   "ready": false
+   "ready": true
   },
   "tr-fat-silver": {
    "no": "881",
    "ja": "共励会 優秀賞の盾",
-   "ready": false
+   "ready": true
   },
   "tr-fat-bronze": {
    "no": "882",
    "ja": "共励会 優良賞のリボン",
-   "ready": false
+   "ready": true
   },
   "tr-fat-econ": {
    "no": "883",
