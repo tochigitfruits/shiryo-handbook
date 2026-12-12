@@ -137,6 +137,7 @@ function renderList() {
   if (askState.crop) cards = cards.filter(c => c.crop === askState.crop || (askState.crop === 'grass' && c.crop === 'italian') || (c.crop === 'all' && askState.crop));
   if (!askState.q.trim()) cards.sort((a, b) => (S.fav.includes(b.id) ? 1 : 0) - (S.fav.includes(a.id) ? 1 : 0));
   let html = '';
+  if (askState.cat === 'zasso') html += `<a class="tile" href="#learn/weeds" style="margin:8px 0"><b>🌿 雑草図鑑</b><span>作物ごとの雑草の見分け方と、除草剤の登録（使用量・時期・回数）</span></a>`;
   if (askState.q.trim()) html += `<p class="muted">${cards.length}件</p>`;
   html += cards.map(cardMini).join('');
   if (askState.q.trim() && !cards.length) {
@@ -417,6 +418,7 @@ function viewLearn() {
     <a class="tile" href="#learn/g/time" data-g><b>⏱ 適期あて60秒</b><span>収穫適期を早押し</span></a>
     <a class="tile" href="#learn/g/echo" data-g><b>🥩 肉質の超音波診断</b><span>画像からBMSを推定</span></a>
     <a class="tile" href="#learn/g/machine" data-g><b>🚜 機械あてクイズ</b><span>名前・はたらき・使い方の注意</span></a>
+    <a class="tile" href="#learn/weeds"><b>🌿 雑草図鑑</b><span>草の見分け方と除草剤の登録</span></a>
   </div>
   <h3>分類を選ぶ</h3>
   <div class="grid2">${D.qa.categories.concat(D.qcats || []).filter(c => D.quiz.items.some(q => q.cat === c.id)).map(c => `<button class="btn" data-m="cat" data-c="${c.id}">${D.assets && (D.assets.items['cat-' + c.id] || {}).ready ? `<img src="img/a/cat-${c.id}.png" alt="" style="width:28px;height:28px;vertical-align:middle;object-fit:contain">` : c.icon} ${esc(c.label)}</button>`).join('')}</div>
@@ -865,7 +867,7 @@ function route() {
   if (tab === 'ask') h[1] === 'c' ? viewCard(h[2]) : viewAsk();
   else if (tab === 'sub') h[1] === 'sim' ? viewSim() : h[1] === 'p' ? viewProgram(h[2]) : h[1] === 'diag' ? viewDiag() : h[1] === 'next' ? viewNext() : viewSub();
   else if (tab === 'lib') h[1] === 'var' ? viewVar() : h[1] === 'sehi' ? viewSehi() : h[1] === 's' ? viewLibSrc(h[2]) : viewLib();
-  else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2]) : h[1] === 'k' ? KENTEI_UI.view(h) : h[1] === 'b' ? BOKI_UI.view(h) : viewLearn();
+  else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2]) : h[1] === 'k' ? KENTEI_UI.view(h) : h[1] === 'b' ? BOKI_UI.view(h) : h[1] === 'weeds' ? WEEDS_UI.view(h) : viewLearn();
   else if (tab === 'farm') FARM.view(h);
   else if (tab === 'about') viewAbout(false);
   else viewAsk();
@@ -891,7 +893,7 @@ async function init() {
     return;
   }
   buildIndex();
-  FARM.init(APP); KENTEI_UI.init(APP); BOKI_UI.init(APP);
+  FARM.init(APP); KENTEI_UI.init(APP); BOKI_UI.init(APP); WEEDS_UI.init(APP);
   window.addEventListener('hashchange', route);
   window.addEventListener('online', () => { netState(); route(); });
   window.addEventListener('offline', () => { netState(); route(); });

@@ -4124,56 +4124,186 @@
   "wd-ichibi": {
    "no": "825",
    "ja": "雑草 イチビ",
-   "ready": false
+   "ready": true
   },
   "wd-arechiuri": {
    "no": "826",
    "ja": "雑草 アレチウリ",
-   "ready": false
+   "ready": true
   },
   "wd-warunasubi": {
    "no": "827",
    "ja": "雑草 ワルナスビ",
-   "ready": false
+   "ready": true
   },
   "wd-obutakusa": {
    "no": "828",
    "ja": "雑草 オオブタクサ",
-   "ready": false
+   "ready": true
   },
   "wd-ezonogishigishi": {
    "no": "829",
    "ja": "雑草 エゾノギシギシ",
-   "ready": false
+   "ready": true
   },
   "wd-kihamasuge": {
    "no": "830",
    "ja": "雑草 キハマスゲ（ショクヨウガヤツリ）",
-   "ready": false
+   "ready": true
   },
   "wd-chikarashiba": {
    "no": "831",
    "ja": "雑草 チカラシバ",
-   "ready": false
+   "ready": true
   },
   "wd-shibamugi": {
    "no": "832",
    "ja": "雑草 シバムギ",
-   "ready": false
+   "ready": true
   },
   "wd-tsuyukusa": {
    "no": "833",
    "ja": "雑草 ツユクサ",
-   "ready": false
+   "ready": true
   },
   "wd-suzumenokatabira": {
    "no": "834",
    "ja": "雑草 スズメノカタビラ",
-   "ready": false
+   "ready": true
   },
   "dealer": {
    "no": "835",
    "ja": "農機の販売店の人",
+   "ready": false
+  },
+  "wd-mehishiba": {
+   "no": "836",
+   "ja": "雑草 メヒシバ",
+   "ready": false
+  },
+  "wd-inubie": {
+   "no": "837",
+   "ja": "雑草 イヌビエ",
+   "ready": false
+  },
+  "wd-enokorogusa": {
+   "no": "838",
+   "ja": "雑草 エノコログサ類",
+   "ready": false
+  },
+  "wd-ohishiba": {
+   "no": "839",
+   "ja": "雑草 オヒシバ",
+   "ready": false
+  },
+  "wd-shiroza": {
+   "no": "840",
+   "ja": "雑草 シロザ",
+   "ready": false
+  },
+  "wd-inubiyu": {
+   "no": "841",
+   "ja": "雑草 イヌビユ類",
+   "ready": false
+  },
+  "wd-oinutade": {
+   "no": "842",
+   "ja": "雑草 オオイヌタデ",
+   "ready": false
+  },
+  "wd-suberihiyu": {
+   "no": "843",
+   "ja": "雑草 スベリヒユ",
+   "ready": false
+  },
+  "wd-chosenasagao": {
+   "no": "844",
+   "ja": "雑草 ヨウシュチョウセンアサガオ",
+   "ready": false
+  },
+  "wd-oonamomi": {
+   "no": "845",
+   "ja": "雑草 オオオナモミ",
+   "ready": false
+  },
+  "wd-inuhozuki": {
+   "no": "846",
+   "ja": "雑草 イヌホオズキ類",
+   "ready": false
+  },
+  "wd-marubarukou": {
+   "no": "847",
+   "ja": "雑草 マルバルコウ",
+   "ready": false
+  },
+  "wd-nazuna": {
+   "no": "848",
+   "ja": "雑草 ナズナ",
+   "ready": false
+  },
+  "wd-kikuimo": {
+   "no": "849",
+   "ja": "雑草 キクイモ",
+   "ready": false
+  },
+  "wd-seibanmorokoshi": {
+   "no": "850",
+   "ja": "雑草 セイバンモロコシ",
+   "ready": false
+  },
+  "wd-warabi": {
+   "no": "851",
+   "ja": "雑草 ワラビ",
+   "ready": false
+  },
+  "wd-reedcanary": {
+   "no": "852",
+   "ja": "雑草 リードカナリーグラス",
+   "ready": false
+  },
+  "wd-seitakaawadachiso": {
+   "no": "853",
+   "ja": "雑草 セイタカアワダチソウ",
+   "ready": false
+  },
+  "wd-americaoniazami": {
+   "no": "854",
+   "ja": "雑草 アメリカオニアザミ",
+   "ready": false
+  },
+  "wd-himejoon": {
+   "no": "855",
+   "ja": "雑草 ヒメジョオン",
+   "ready": false
+  },
+  "wd-nobie": {
+   "no": "856",
+   "ja": "雑草 ノビエ",
+   "ready": false
+  },
+  "wd-konagi": {
+   "no": "857",
+   "ja": "雑草 コナギ",
+   "ready": false
+  },
+  "wd-hotarui": {
+   "no": "858",
+   "ja": "雑草 ホタルイ類",
+   "ready": false
+  },
+  "wd-omodaka": {
+   "no": "859",
+   "ja": "雑草 オモダカ",
+   "ready": false
+  },
+  "wd-kusanemu": {
+   "no": "860",
+   "ja": "雑草 クサネム",
+   "ready": false
+  },
+  "wd-zassoine": {
+   "no": "861",
+   "ja": "雑草 雑草イネ（漏生イネ）",
    "ready": false
   }
  }
