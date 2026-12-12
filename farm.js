@@ -489,6 +489,7 @@ function viewHome() {
   V().innerHTML = `${ledgerPop()}
   ${KIDS ? '' : `<div class="search" style="position:static"><form id="qf"><input type="search" id="qq" placeholder="聞かれたことを検索（例：WCS 水分）" enterkeyhint="search"></form></div>`}
   ${welcomeCard()}
+  ${fatGiftCard()}
   ${(f.net && f.net.gifts || []).length && apiBase() ? `<a class="card tap evcard evtop good major" href="#farm/gift"><div class="evhead">🎁 プレゼントが届きました！</div><div class="evbody"><span style="font-size:44px">🎁</span><div><div class="evtitle">${f.net.gifts.length}件 届いています</div><div class="small">${esc(f.net.gifts[0].m || '')}</div></div></div><div class="evgo">タップして受け取る →</div></a>` : ''}
   ${f.pendingBreed === today() && canBreed(f.cow) ? `<a class="card tap evcard evtop good" href="#farm/breed/main" style="display:block;text-decoration:none;color:inherit"><b>💕 ${KIDS ? 'お父さん牛をえらびましょう' : '発情を見つけました。種雄牛を選びます'}</b><div class="small muted">今日のうちに決めます →</div></a>` : ''}
   ${(() => { const tut = showTutOk(); if (!tut && !(showOpen && f.showWatch !== showKey())) return ''; const img = asset('show-venue');
@@ -550,7 +551,7 @@ function viewHome() {
   </div>
   ${KIDS ? '' : '<a class="btn block" href="#farm/rec" style="margin-top:10px">📊 学習記録・集計コード・専門員の方へ</a>'}`;
   V().querySelectorAll('[data-trail]').forEach(b => b.onclick = () => { $('trailMsg').textContent = b.dataset.trail; });
-  bindNewYear(); bindLedger(); bindHold(); bindWelcome(); homeSync(); if (SY()) STORY.bindHome();
+  bindNewYear(); bindLedger(); bindHold(); bindWelcome(); bindFatGift(); homeSync(); if (SY()) STORY.bindHome();
   const tourGo = () => { if (tourSt || !document.querySelector('.grid3')) return; if (document.getElementById('agree')) { setTimeout(tourGo, 600); return; } tourStart(); };
   if (f.tourAgain) { f.tourAgain = 0; setTimeout(tourGo, 350); } else if (!f.tour && f.careDays === 0 && !f.needSucc) setTimeout(tourGo, 350);
   if ($('tourNewGo')) { $('tourNewGo').onclick = () => { tourStart(); }; $('tourNewX').onclick = () => { f.tourV = TOUR_V; A.save(); viewHome(); }; }
@@ -797,9 +798,9 @@ function finishCare() {
 /* ---------- 肥育部門（交雑種・第1段階）：data/farm.json の fat。f.fat = { keep, list, hist, seq }（子ども用には出さない） ---------- */
 const FT = () => F.fat;
 const fatOn = () => !KIDS && !!F.fat;
-const fatHas = () => fatOn() && !!f.fac['feedlot-s'];
+const fatHas = () => fatOn() && !!(f.fac['feedlot-s'] || f.fac['feedlot-1']);   // feedlot-1 は体験用（1頭）
 const fatList = () => (fatOn() && f.fat ? f.fat.list : []);
-function fatCap() { return fatHas() ? ((F.shop.find(s => s.id === 'feedlot-s') || {}).fatCap || 3) : 0; }
+function fatCap() { return !fatOn() ? 0 : f.fac['feedlot-s'] ? ((F.shop.find(s => s.id === 'feedlot-s') || {}).fatCap || 3) : f.fac['feedlot-1'] ? 1 : 0; }
 function fatFill() {
   if (!F.fat) return;
   if (!f.fat || typeof f.fat !== 'object') f.fat = { keep: FT().keepDefault !== false, list: [], hist: [], seq: 0 };
@@ -812,7 +813,7 @@ function fatFill() {
   ['pref', 'nat'].forEach(k => { if (!Array.isArray(f.fat.show[k])) f.fat.show[k] = []; }); if (!f.fat.show.best) f.fat.show.best = {};
 }
 const FL = () => F.shop.find(s => s.id === 'feedlot-l') || {};
-const fatHasL = () => fatHas() && !!f.fac['feedlot-l'];
+const fatHasL = () => fatHas() && !!f.fac['feedlot-s'] && !!f.fac['feedlot-l'];
 const fatPens = () => (fatOn() && f.fat && f.fat.pens ? f.fat.pens : []);
 const fatPenMax = () => (fatHasL() ? FL().pens || 4 : 0);
 const fatPenSize = () => FL().penSize || 5;
@@ -2863,6 +2864,35 @@ function bindWelcome() {
     f.msg.push(KIDS ? `🎁 ${w.from || '運営ファーム'}から、プレゼントを うけとりました` : `🎁 ${w.from || '運営ファーム'}からのプレゼントを受け取りました`); A.save(); viewHome();
   };
 }
+/* ---------- 肥育の体験プレゼント（ログイン3日以上・1牧場1回・サーバーなし）：data/farm.json の fatGift ---------- */
+const fatGiftCfg = () => (fatOn() && F.fatGift) || null;
+function fatGiftOn() { const g = fatGiftCfg(); return !!(g && !f.fatGift && !f.dead && f.careDays >= 1 && (f.loginDays || 0) >= (g.minLogin || 3)); }
+function fatGiftWait() { const g = fatGiftCfg(); return g && !f.fatGift && !f.dead && !fatGiftOn() ? Math.max(1, (g.minLogin || 3) - (f.loginDays || 0)) : 0; }
+function fatGiftCard() {
+  const g = fatGiftCfg(); if (!g) return '';
+  const w = fatGiftWait();
+  if (w) return f.fatGiftNote ? '' : `<div class="card small" id="fatGiftNote">${pic('fat-mid', '🐂', 'spr md', '肥育牛')}<b>🐂 肥育牛にも対応しました</b><br>${esc(g.news)}<br><span class="muted">ログイン${g.minLogin || 3}日以上の方に、体験用の肥育牛1頭と1頭用の牛舎をお贈りします（あと${w}日）。</span></div>`;
+  if (!fatGiftOn()) return '';
+  const sr = sireById(g.cow.sire);
+  return `<div class="card evcard evtop good major" id="fatGift"><div class="evhead">🎁 ログイン${g.minLogin || 3}日以上のプレゼントが届きました！</div><div class="evbody">${pic('fat-mid', '🐂', 'spr md', '肥育牛')}<div><div class="evtitle">🐂 肥育牛にも対応しました</div><div class="small">${esc(g.from || '運営ファーム')}より：${esc(g.msg)}</div><div class="small muted">体験用の肥育牛1頭（${g.cow.month}か月齢・${g.cow.sex === 'M' ? '去勢' : 'めす'}・父 ${esc(sr ? sr.name : '')}）と、肥育牛舎（体験用・1頭）</div></div></div><div class="evgo"><button class="btn pri" id="fatGiftTake">受け取る</button></div></div>`;
+}
+function fatGiftTake() {
+  if (!fatGiftOn()) return false;
+  const g = fatGiftCfg(); const T = FT(); const o = g.cow; fatFill();
+  f.fatGift = today();
+  if (!f.fac['feedlot-s'] && !f.fac['feedlot-1']) f.fac['feedlot-1'] = today();
+  const days = Math.round((o.month - 7) * 30.4 / F.time.farmDays);            // 素牛（7か月齢）で入れて、合う飼料で育ててきた、という状態にする
+  const name = all().concat(f.fat.list).some(x => x.name === o.name) ? o.name + '2' : o.name;
+  const c = { id: 'H' + (++f.fat.seq) + uid().slice(0, 4), name, sex: o.sex === 'M' ? 'M' : 'F', sire: o.sire, cc: null, weak: false, born: f.careDays - Math.ceil(o.month * 30.4 / F.time.farmDays), stage: 'mid', w: 0, okDays: days, days, va: o.va || 'mid', sick: [], cost: g.cost || 0, growOk: 0, growDays: 0,
+    feed: 'bal', conc: 0, stA: 0, stB: 0, lost: 0, nSick: 0, vaAsk: 1, inDay: f.careDays - days, buy: g.buy || 0, gift: 1 };
+  c.w = r1(fatStdW(fatMonth(c))); c.stage = fatStage(c).id; c.feed = fatStage(c).best;
+  if (f.fat.list.length < fatCap()) { f.fat.list.push(c); f.msg.push(`🎁 体験用の肥育牛「${c.name}」と、肥育牛舎（体験用・1頭）を受け取りました。農場の「🐂 肥育牛舎」と、毎日のお世話で世話ができます`); }
+  else { const lp = g.fullLp || 150; earn(lp, 'プレゼント・景品'); f.msg.push(`🎁 肥育牛舎がいっぱいだったので、体験用の肥育牛のかわりに学習ポイント${lp}LPを受け取りました`); }
+  A.save(); return true;
+}
+function bindFatGift() {
+  const b = $('fatGiftTake'); if (b) b.onclick = () => { if (fatGiftTake()) viewHome(); };
+}
 /* ---------- お知らせカード：農場を開いたとき、新しく起きたことを全画面で1枚ずつ見せる ----------
    f.ann = { seen: [今も残っている「お知らせ済み」の key], lv: お知らせ済みの牧場Lv, q: [その場かぎりの知らせ（誕生・帰宅）] }
    残り続けるもの（できごと・ニュース・プレゼント）は「今ある key − seen」で、その場かぎりのものは q で、レベルは lv との差で決める。 */
@@ -2884,6 +2914,8 @@ function annKeys() {   // 今、農場の画面に出ている（残り続ける
     out.push({ key: `ev:${p.id}:${p.d}`, kick: mini ? '📣 小さな' + (KIDS ? 'できごと' : '出来事') : (EV_BAD.includes(e.type) ? '⚠️ ' : '🎉 ') + (KIDS ? 'できごと' : '牧場の出来事'), img: e.img, emoji: e.emoji, alt: e.title, head: evAnnounce(e), sub: e.text, need: 1, sel: '.evcard[href="#farm/event"]', tone: EV_BAD.includes(e.type) ? 'bad' : 'good' }); }
   const sa = SY() && STORY.ann && STORY.ann(); if (sa) out.push(Object.assign({ need: 1, alt: sa.title, tone: 'news' }, sa));
   if (welcomeOn()) { const w = F.welcome; out.push({ key: 'welcome', kick: '🎁 プレゼント', img: 'ann-gift', emoji: '🎁', alt: 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : 'プレゼントが届きました', sub: `${w.from || '運営ファーム'}${KIDS ? ' から' : 'より'}：${KIDS ? w.kidsMsg || w.msg || '' : w.msg || ''}`, need: 1, sel: '#welcome', tone: 'good' }); }
+  if (fatGiftOn()) { const g = fatGiftCfg(); out.push({ key: 'fatgift', kick: '🎁 プレゼント', img: 'fat-mid', emoji: '🐂', alt: '肥育牛', head: '肥育牛にも対応しました', sub: `ログイン${g.minLogin || 3}日以上のプレゼント：体験用の肥育牛1頭と、1頭用の牛舎が届きました`, need: 1, sel: '#fatGift', tone: 'good' }); }
+  else if (fatGiftWait() && !f.fatGiftNote) { const g = fatGiftCfg(); out.push({ key: 'fatnews', kick: '📣 お知らせ', img: 'fat-mid', emoji: '🐂', alt: '肥育牛', head: '肥育牛にも対応しました', sub: `ログイン${g.minLogin || 3}日以上の方に、体験用の肥育牛1頭と1頭用の牛舎をお贈りします`, need: 1, sel: '#fatGiftNote', tone: 'good' }); }
   if (f.net && apiBase()) (f.net.gifts || []).forEach(g => { const it = F.shop.find(s => s.id === g.g) || {};
     out.push({ key: 'gift:' + g.id, kick: '🎁 プレゼント', img: it.img || 'ann-gift', emoji: it.emoji || '🎁', alt: it.label || 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : 'プレゼントが届きました', sub: [it.label, g.m].filter(Boolean).join('：'), need: 1, sel: '[href="#farm/gift"].evtop', tone: 'good' }); });
   if (!showTutOk() && showWindow() && f.showWatch !== showKey()) out.push({ key: 'show:' + showKey(), kick: '🏆 共進会', img: 'show-venue', emoji: '🏆', alt: '共進会', head: KIDS ? '共進会が ひらかれます' : '共進会が開催されます', sub: KIDS ? '牛のコンテストです。見に行ってみましょう' : '牛を見て順位を予想したり、自分の牛を出品したりできます', need: 1, sel: 'a.showtop', tone: 'good' });
@@ -3483,7 +3515,7 @@ function viewMap() {
     ${has('bunker') ? fa('bunker', 60, 51, 15) : ''}
     ${anyMach ? at('machine-shed', '🏚️', 78, 51, 17, '', 'title="機械庫"') : ''}
     ${has('biogas') ? fa('biogas', 59, 61, 14) : ''}
-    ${fatOn() && has('feedlot-s') ? `<a class="fo" href="#farm/fat" data-fatmap="1" style="left:46%;top:${(64 - 12 * K).toFixed(1)}%;width:12%;z-index:64" title="肥育牛舎（${f.fat.list.length}頭）">${pic('feedlot-s', '🐂', 'msi', '肥育牛舎')}</a>` : ''}
+    ${fatOn() && (has('feedlot-s') || has('feedlot-1')) ? `<a class="fo" href="#farm/fat" data-fatmap="1" style="left:46%;top:${(64 - 12 * K).toFixed(1)}%;width:12%;z-index:64" title="肥育牛舎（${f.fat.list.length}頭）">${pic('feedlot-s', '🐂', 'msi', '肥育牛舎')}</a>` : ''}
     ${fatOn() && has('feedlot-l') ? `<a class="fo" href="#farm/fat" data-fatmapl="1" style="left:31%;top:${(64 - 12 * K).toFixed(1)}%;width:15%;z-index:63" title="肥育牛舎（大）（${fatPens().length}房）">${pic('feedlot-l', '🏚️', 'msi', '肥育牛舎（大）')}</a>` : ''}
     ${has('compost-plant') ? fa('compost-plant', 75, 68, 22) + (has('compost-shed') ? fa('compost-shed', 62, 69.5, 12) : '') : has('compost-shed') ? fa('compost-shed', 77, 68, 18) : ''}
     <div class="fs-pad"></div>${pad}${gst}${hut}${cv}
