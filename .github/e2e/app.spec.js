@@ -30,6 +30,22 @@ test('起動・同意・オフライン対応', async ({ page, watch }) => {
   await go(page, watch, 'farm');
 });
 
+// 農場の「画面の案内」（.tourov の重ね表示）が出たら、「次へ」で最後まで進めて閉じる（案内そのものも確かめる）
+async function finishTour(page, watch) {
+  if (!(await page.locator('.tourov').count())) return false;
+  for (let k = 0; k < 60 && await page.locator('.tourov').count(); k++) {
+    const step = ((await page.locator('.tourov .tn').textContent().catch(() => '')) || '').trim();
+    watch.st.action = `画面の案内で「次へ」を押した（${step}）`;
+    await page.locator('.tourov [data-t="next"]').click({ timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(120);
+  }
+  if (await page.locator('.tourov').count()) {
+    watch.add('案内が閉じない', '農場の「画面の案内」が「次へ」を60回押しても閉じません');
+    await page.evaluate(() => document.querySelectorAll('.tourov').forEach(e => e.remove()));
+  }
+  return true;
+}
+
 const GROUPS = [
   ['農場', ['farm']],
   ['聞かれた', ['ask']],
@@ -48,6 +64,7 @@ for (const [name, routes] of GROUPS) {
         name: `#${r}`, maxClicks: name === '農場' ? 45 : 25, maxRestores: 25,
         stateKey: async pg => { const h = await hashOf(pg); return h === key ? key : h; },
         restore: async pg => { await pg.evaluate(x => { location.hash = x; }, key); await pg.waitForTimeout(300); },
+        afterClick: finishTour,
       });
     }
   });
