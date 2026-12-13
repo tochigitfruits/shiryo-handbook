@@ -4594,77 +4594,77 @@
   "agm-g-big": {
    "no": "919",
    "ja": "たより（良い）体重がよく増えています",
-   "ready": false
+   "ready": true
   },
   "agm-g-coat": {
    "no": "920",
    "ja": "たより（良い）毛づやが良くなりました",
-   "ready": false
+   "ready": true
   },
   "agm-g-lead": {
    "no": "921",
    "ja": "たより（良い）群れの先頭を歩いています",
-   "ready": false
+   "ready": true
   },
   "agm-g-eat": {
    "no": "922",
    "ja": "たより（良い）だれよりもよく食べています",
-   "ready": false
+   "ready": true
   },
   "agm-b-alone": {
    "no": "923",
    "ja": "たより（悪い）群れになじめず離れています",
-   "ready": false
+   "ready": true
   },
   "agm-b-pushed": {
    "no": "924",
    "ja": "たより（悪い）ほかの牛に追われています",
-   "ready": false
+   "ready": true
   },
   "agm-b-thin": {
    "no": "925",
    "ja": "たより（悪い）やせてしまいました",
-   "ready": false
+   "ready": true
   },
   "agm-b-noeat": {
    "no": "926",
    "ja": "たより（悪い）草をあまり食べていません",
-   "ready": false
+   "ready": true
   },
   "agm-b-leg": {
    "no": "927",
    "ja": "たより（悪い）足をかばっています",
-   "ready": false
+   "ready": true
   },
   "agm-b-pen": {
    "no": "928",
    "ja": "たより（悪い）別の囲いで休ませています",
-   "ready": false
+   "ready": true
   },
   "agm-b-vet": {
    "no": "929",
    "ja": "たより（悪い）獣医師にみてもらいました",
-   "ready": false
+   "ready": true
   },
   "agm-p-ai": {
    "no": "930",
    "ja": "たより（授精）人工授精をしました",
-   "ready": false
+   "ready": true
   },
   "agm-p-check": {
    "no": "931",
    "ja": "たより（妊娠）妊娠鑑定で妊娠が確認できました",
-   "ready": false
+   "ready": true
   },
   "agm-p-retry": {
    "no": "932",
    "ja": "たより（妊娠）受胎していませんでした",
-   "ready": false
+   "ready": true
   },
   "agm-g-friend": {
    "no": "933",
    "ja": "たより（良い）看視の人にもよくなついています",
-   "ready": false
+   "ready": true
   }
  }
 }
