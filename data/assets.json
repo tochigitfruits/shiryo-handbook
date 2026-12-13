@@ -4669,97 +4669,97 @@
   "agm-gate": {
    "no": "934",
    "ja": "たより 牛は、入牧の日、トラックからおりて元気に草地",
-   "ready": false
+   "ready": true
   },
   "agm-stream": {
    "no": "935",
    "ja": "たより 牛は、小川のそばで水を飲んでいました。",
-   "ready": false
+   "ready": true
   },
   "agm-flowers": {
    "no": "936",
    "ja": "たより 草地に花が咲きました。牛は、花の中で草を食べ",
-   "ready": false
+   "ready": true
   },
   "agm-scratch": {
    "no": "937",
    "ja": "たより 牛は、木の幹に首をこすりつけて、かゆいところ",
-   "ready": false
+   "ready": true
   },
   "agm-tongue": {
    "no": "938",
    "ja": "たより 牛が、友だちの首をなめて毛づくろいしてあげて",
-   "ready": false
+   "ready": true
   },
   "agm-count": {
    "no": "939",
    "ja": "たより 朝の見回りです。牛も、元気に数に入っていまし",
-   "ready": false
+   "ready": true
   },
   "agm-move": {
    "no": "940",
    "ja": "たより 今日は牧区を移る日でした。牛も、みんなと新し",
-   "ready": false
+   "ready": true
   },
   "agm-wind": {
    "no": "941",
    "ja": "たより 風の強い日でした。牛は、風に向かって立ってい",
-   "ready": false
+   "ready": true
   },
   "agm-morning": {
    "no": "942",
    "ja": "たより 牛は、朝いちばんに起きて、草を食べはじめまし",
-   "ready": false
+   "ready": true
   },
   "agm-nap": {
    "no": "943",
    "ja": "たより 牛は、仲間とかたまって昼寝をしていました。",
-   "ready": false
+   "ready": true
   },
   "agm-fog": {
    "no": "944",
    "ja": "たより 山に霧がかかりました。牛は、霧の中でも落ち着",
-   "ready": false
+   "ready": true
   },
   "agm-look": {
    "no": "945",
    "ja": "たより 牛が、カメラに気づいてこちらを見ました。",
-   "ready": false
+   "ready": true
   },
   "agm-evening": {
    "no": "946",
    "ja": "たより 牛たちは、夕方になると水飲み場のまわりに集ま",
-   "ready": false
+   "ready": true
   },
   "agm-tag": {
    "no": "947",
    "ja": "たより 牛の耳標を確かめました。体もきれいで、元気で",
-   "ready": false
+   "ready": true
   },
   "agm-w-sun": {
    "no": "948",
    "ja": "たより（冬） 牛は、日だまりで気持ちよさそうにしています。",
-   "ready": false
+   "ready": true
   },
   "agm-w-silage": {
    "no": "949",
    "ja": "たより（冬） 牛は、サイレージをおいしそうに食べています。",
-   "ready": false
+   "ready": true
   },
   "agm-w-water": {
    "no": "950",
    "ja": "たより（冬） 牛は、牛舎の水槽で水を飲んでいました。寒くて",
-   "ready": false
+   "ready": true
   },
   "agm-w-brush": {
    "no": "951",
    "ja": "たより（冬） 牛は、ブラシをかけてもらって、うっとりしてい",
-   "ready": false
+   "ready": true
   },
   "agm-w-walk": {
    "no": "952",
    "ja": "たより（冬） 牛は、雪のパドックを元気に歩き回っています。",
-   "ready": false
+   "ready": true
   },
   "agm-w-group": {
    "no": "953",
