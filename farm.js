@@ -3392,7 +3392,7 @@ function tileText() {
   const n = f.net || {}; const on = !!apiBase();
   return {
     tP: !on ? '準備中' : n.rq ? `<b style="color:var(--red)">申し込み ${n.rq}件</b>` : n.p ? `提携 ${n.p}軒` : '牧場IDで申し込む',
-    tL: f.away.length ? `${f.away.length}頭 預け中` : '牛を預ける',
+    tL: (n => n ? `${n}頭 預け中` : '牛を預ける')(f.away.filter(a => !a.pub).length),
     tG: '提携牧場へ',
     tI: n.cw && on ? `<b style="color:var(--red)">${n.cw}頭 届いています</b>` : '届いた牛を見る'
   };
@@ -3478,7 +3478,7 @@ function renderSwap(sub, d, st, redraw) {
     <label class="small">送り方</label><select id="sm"><option value="lend"${mode === 'lend' ? ' selected' : ''}>預ける（預託放牧。14日後に帰ってくる）</option><option value="give"${mode === 'give' ? ' selected' : ''}>${KIDS ? 'ゆずる' : '譲る'}（相手の牧場の牛になる）</option></select>
     <button class="btn pri block" id="mkc" style="margin-top:6px">この牛を送る</button><div id="smsg" class="small"></div>` : '<p class="small muted">送れる牛がいません（群に雌牛が生まれると送れます）。</p>'}
     <p class="muted small">送った時点で、牛はあなたの牧場を離れます（取り消せません）。預けた牛は、相手が受け取らなくても14日後に帰ってきます。${KIDS ? 'ゆずった' : '譲った'}牛は、相手が断るか14日間受け取らないと戻ってきます。</p>` : '<p class="small muted">提携牧場ができると、牛を送れます。<a href="#farm/swap/p">提携する</a></p>'}
-    ${f.away.length ? `<p class="small">預託に出している牛：${f.away.map(a => `${esc(a.cow.name)}（${esc(a.to)}${a.pub ? '' : '・' + a.until + 'まで'}）`).join('、')}</p>` : ''}
+    ${f.away.some(a => !a.pub) ? `<p class="small">預託に出している牛：${f.away.filter(a => !a.pub).map(a => `${esc(a.cow.name)}（${esc(a.to)}・${a.until}まで）`).join('、')}</p>` : ''}
     ${d.sent.length ? `<details class="small"${sub ? ' open' : ''}><summary>送った牛（${d.sent.length}頭）</summary>${d.sent.map(s => `<div style="margin-top:4px">${ymd(s.d)} ${esc(s.cn)} → ${esc(s.tn || s.to)}（${s.m === 'give' ? (KIDS ? 'ゆずる' : '譲る') : '預ける'}）：<b>${esc(ST_LABEL(s))}</b></div>`).join('')}</details>` : ''}</div>`);
   if (!sub) h.push('<p class="muted small">提携・交流した牧場が多いほど、生まれる子牛の能力に良い組合せが出やすくなります（上限あり）。</p>');
   $('sw').innerHTML = h.join('');
@@ -3676,7 +3676,7 @@ function viewMap() {
     ${fatOn() && has('feedlot-l') ? `<a class="fo" href="#farm/fat" data-fatbarn="l" data-fatmapl="1" style="left:31%;top:${(64 - 12 * K).toFixed(1)}%;width:15%;z-index:63" title="肥育牛舎（大）（${fatPens().length}房）">${pic('feedlot-l', '🏚️', 'msi', '肥育牛舎（大）')}</a>` : ''}
     ${has('compost-plant') ? fa('compost-plant', 75, 68, 22) + (has('compost-shed') ? fa('compost-shed', 62, 69.5, 12) : '') : has('compost-shed') ? fa('compost-shed', 77, 68, 18) : ''}
     <div class="fs-pad"></div>${pad}${gst}${hut}${cv}
-    ${outCows.length > 14 ? `<span class="fm-tag fs-more">ほか${outCows.length - 14}頭</span>` : ''}${(f.away || []).length ? `<span class="fm-tag fs-away">🚚 預託中 ${f.away.length}頭</span>` : ''}
+    ${outCows.length > 14 ? `<span class="fm-tag fs-more">ほか${outCows.length - 14}頭</span>` : ''}${(n => n ? `<span class="fm-tag fs-away">🚚 預託中 ${n}頭</span>` : '')((f.away || []).filter(a => !a.pub).length)}${(n => n ? `<span class="fm-tag fs-away">🏞️ 公共牧場 ${n}頭</span>` : '')((f.away || []).filter(a => a.pub).length)}
     ${at('gate', '🚪', 10, 91.5, 11, 'gate')}${f.corp ? at('corp-sign', '🏢', 2, 91, 8) : ''}
     ${has('dairy-plant') ? fa('dairy-plant', 26, 100, 15) : ''}${has('shop') ? fa('shop', 42, 100, 14) : ''}${has('cafe') ? fa('cafe', 57, 100, 14) : ''}${has('tourist') ? fa('tourist', 72, 100, 16) : ''}
     ${(w => `<span class="fo truck" style="--tl:${(16.5 - w / 2).toFixed(1)}%;--t0:${(92 - w * 0.62).toFixed(1)}%;--t1:${(69 - w * 0.2).toFixed(1)}%;width:${w}%;z-index:92" title="集乳車（牛舎のバルククーラーまで生乳を集めに来ます）">`)([18, 24, 30][truckTier()])}${pic(truckKey(), '🚛', 'msi', '集乳車')}</span>
