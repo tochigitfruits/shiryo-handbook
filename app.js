@@ -634,14 +634,14 @@ function gameResult(title, id, score, max, correct, wrongs) {
   <div class="row"><a class="btn pri" href="#learn/g/${id}" id="again">もう1回</a><a class="btn" href="#learn">学ぶへ</a></div>`;
   document.getElementById('again').onclick = e => { e.preventDefault(); G = null; route(); };
 }
-function viewGame(id, sub) {
+function viewGame(id, sub, sub2) {
   const GD = D.games;
   if (id === 'price') return gamePrice(GD.price);
   if (id === 'sort') return gameSort(GD.sort);
   if (id === 'time') return gameTime(GD.timing);
   if (id === 'echo' && window.ECHO_GAME) { const fresh = !G || G.id !== 'echo'; G = { id: 'echo' }; return ECHO_GAME.view({ fresh, esc, gameResult, games: () => S.games || {}, stat: o => { S.games.echo = Object.assign(S.games.echo || {}, o); save(); }, end: () => { G = null; } }); }
   if (id === 'weed' && window.WEEDS_UI) { const fresh = !G || G.id !== 'weed'; G = { id: 'weed' }; return WEEDS_UI.quiz({ fresh, gameResult, end: () => { G = null; } }); }
-  if (id === 'machine' && window.MACHINE_GAME) { const fresh = !G || G.id !== 'machine'; G = { id: 'machine' }; return MACHINE_GAME.view({ fresh, zukan: sub === 'zukan', esc, gameResult, games: () => S.games || {}, data: () => D, owned: () => (window.FARM && FARM.ownedMachines ? FARM.ownedMachines() : []), end: () => { G = null; } }); }
+  if (id === 'machine' && window.MACHINE_GAME) { const fresh = !G || G.id !== 'machine'; G = { id: 'machine' }; return MACHINE_GAME.view({ fresh, zukan: sub === 'zukan', item: sub === 'zukan' ? sub2 || null : null, esc, gameResult, games: () => S.games || {}, data: () => D, owned: () => (window.FARM && FARM.ownedMachines ? FARM.ownedMachines() : []), end: () => { G = null; } }); }
   location.hash = '#learn';
 }
 function gamePrice(items) {
@@ -880,7 +880,7 @@ function route() {
   if (tab === 'ask') h[1] === 'c' ? viewCard(h[2]) : viewAsk();
   else if (tab === 'sub') h[1] === 'sim' ? viewSim() : h[1] === 'p' ? viewProgram(h[2]) : h[1] === 'diag' ? viewDiag() : h[1] === 'next' ? viewNext() : viewSub();
   else if (tab === 'lib') h[1] === 'var' ? viewVar() : h[1] === 'sehi' ? viewSehi() : h[1] === 's' ? viewLibSrc(h[2]) : viewLib();
-  else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2], h[3]) : h[1] === 'k' ? KENTEI_UI.view(h) : h[1] === 'b' ? BOKI_UI.view(h) : h[1] === 'weeds' ? WEEDS_UI.view(h) : viewLearn();
+  else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2], h[3], h[4]) : h[1] === 'k' ? KENTEI_UI.view(h) : h[1] === 'b' ? BOKI_UI.view(h) : h[1] === 'weeds' ? WEEDS_UI.view(h) : viewLearn();
   else if (tab === 'farm') FARM.view(h);
   else if (tab === 'about') viewAbout(false);
   else viewAsk();

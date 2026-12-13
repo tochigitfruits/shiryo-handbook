@@ -144,7 +144,8 @@ window.MACHINE_GAME = (() => {
     return s;
   }
   const imgSrc = m => `img/a/${m.img}.png`;
-  const pic = (m, cls) => `<img class="${cls}" src="${imgSrc(m)}" alt="${E(m.name)}の絵" loading="lazy" decoding="async" data-zoom="1">`;
+  const pic = (m, cls, noZoom) => `<img class="${cls}" src="${imgSrc(m)}" alt="${E(m.name)}の絵" loading="lazy" decoding="async"${noZoom ? '' : ' data-zoom="1"'}>`;
+  let zkKeep = { q: '', sort: '', y: 0 };   // ずかんの一覧の検索語・並べ方・スクロール位置（カードから戻ったときに戻す）
   // 絵をタップすると大きく表示（回答にはならない）。もう一度タップで閉じる
   document.addEventListener('click', e => {
     const im = e.target.closest && e.target.closest('img[data-zoom]');
@@ -196,7 +197,7 @@ window.MACHINE_GAME = (() => {
     <button type="button" class="btn block mch-zkBtn" id="mzk">📖 機械ずかん（${MD.items.length}種類を分類ごとに見る${(n => n ? `・牧場で持っている機械 ${n}種類` : '')(MD.items.filter(m => ownedSet().has(m.id)).length)}）</button>
     ${footer()}`);
     view().querySelectorAll('[data-mode]').forEach(b => b.onclick = () => start(b.dataset.mode));
-    $('mzk').onclick = () => { st = { view: 'zukan' }; window.scrollTo(0, 0); render(); };
+    $('mzk').onclick = () => { zkKeep = { q: '', sort: '', y: 0 }; window.scrollTo(0, 0); location.hash = '#learn/g/machine/zukan'; };
   }
   const footer = () => `<details class="mch-foot small"><summary>出典・このゲームについて</summary><p>使い方の注意は、国・県・公的機関の資料の記述を要約したものです（各問題の解説に出典を表示）。商品名・会社名は使っていません。実際の作業では、機械の取扱説明書と最新の資料を確認してください。「確認中」の印は、専門員の確認が済んでいない内容です。</p></details>`;
 
@@ -205,14 +206,20 @@ window.MACHINE_GAME = (() => {
   function zukan() {
     const R = readySet(), C = core(MD, R), OWN = ownedSet();
     const catOf = m => MD.cats.find(c => c.id === m.cat) || { icon: '🚜' };
-    const card = m => { const c = catOf(m); return `<details class="card mch-zk" data-id="${m.id}"><summary>${R.has(m.id) ? pic(m, 'mch-thumb') : `<span class="mch-thumb mch-noimg" aria-hidden="true">${c.icon}</span>`}<span>${nameLine(m)}${OWN.has(m.id) ? ' <span class="badge b-ok mch-own">🏠 持っている</span>' : ''}</span></summary>
+    const row = m => { const c = catOf(m); return `<a class="card tap mch-zrow" href="#learn/g/machine/zukan/${E(m.id)}" data-id="${m.id}">${R.has(m.id) ? pic(m, 'mch-thumb', true) : `<span class="mch-thumb mch-noimg" aria-hidden="true">${c.icon}</span>`}<span>${nameLine(m)}${OWN.has(m.id) ? ' <span class="badge b-ok mch-own">🏠 持っている</span>' : ''}${st.q || st.sort === 'kana' ? `<br><span class="small muted">${c.icon} ${E(c.label || '')}</span>` : ''}</span></a>`; };
+    const card = row;
+    const detail = m => { const c = catOf(m); return `<div class="card mch-zcard">
+        <div class="mch-fig">${R.has(m.id) ? pic(m, 'mch-figImg') : `<div class="mch-figImg mch-noimg mch-ph">${c.icon}<br><span class="small">絵は準備中</span></div>`}</div>
+        ${R.has(m.id) ? '<p class="small muted" style="text-align:center;margin:2px 0 6px">絵をタップすると大きく表示</p>' : ''}
+        <h2 class="mch-zname">${nameLine(m)}</h2>
+        <p><span class="badge">${c.icon} ${E(c.label || '')}</span>${OWN.has(m.id) ? ' <span class="badge b-ok mch-own">🏠 持っている</span>' : ''}</p>
         <p><b>はたらき</b>：${E(m.does)}</p>
         <p><b>作業の流れ</b>：${E(m.when)}</p>
         <p><b>見た目の目印</b></p><ul class="small mch-ul">${m.look.map(l => `<li>${E(l)}</li>`).join('')}</ul>
         ${m.confuse.length ? `<p><b>まちがえやすい機械</b></p><ul class="small mch-ul">${m.confuse.filter(x => C.by[x.id]).map(x => `<li><b>${E(C.by[x.id].name)}</b>：${E(x.diff)}</li>`).join('')}</ul>` : ''}
         <p><b>使い方の注意</b>${m.review ? ' <span class="badge b-draft">確認中</span>' : ''}</p>
         ${m.cautions.length ? m.cautions.map(cu => `<div class="mch-cau"><p>・${E(cu.t)}</p>${srcLink(cu)}</div>`).join('') : '<p class="small muted">出典のある注意をまだ入れていません（専門員の確認待ち）。</p>'}
-      </details>`; };
+      </div>`; };
     const hira = t => String(t || '').normalize('NFKC').replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60)).toLowerCase();
     const YOMI = { forageharvester: 'じそうしきふぉれーじはーべすた', chopbaler: 'さいだんがたろーるべーら', feedpusher: 'えさよせろぼっと' };
     const yomi = m => hira(YOMI[m.id] || m.kana || m.name);
@@ -222,14 +229,26 @@ window.MACHINE_GAME = (() => {
     const listHtml = (q || kanaSort)
       ? (flat.length ? `<p class="small muted">${q ? `${flat.length}種類・` : ''}50音順</p>${flat.map(card).join('')}` : '<p class="empty">見つかりません。名前の一部や別名で探してください。</p>')
       : MD.cats.map(c => { const ms = MD.items.filter(m => m.cat === c.id); return ms.length ? `<h3 class="mch-cat">${c.icon} ${E(c.label)}（${ms.length}）</h3>${ms.map(card).join('')}` : ''; }).join('');
+    const it = st.item && C.by[st.item];
+    if (st.item) {
+      view().innerHTML = wrap(`<button type="button" class="btn mch-back" id="mzb">← ずかんの一覧へ</button>
+      ${it ? detail(it) : '<p class="empty">この機械は、ずかんにありません。</p>'}
+      <button type="button" class="btn block" id="mzb2" style="margin-top:12px">← ずかんの一覧へ</button>${footer()}`);
+      const toList = () => { location.hash = '#learn/g/machine/zukan'; };
+      $('mzb').onclick = toList; $('mzb2').onclick = toList;
+      window.scrollTo(0, 0);
+      return;
+    }
     view().innerHTML = wrap(`<button type="button" class="btn mch-back" id="mzb">← もどる</button>
-    <h2>📖 機械ずかん</h2><p class="small muted">分類ごとに${MD.items.length}種類。タップで開きます。${OWN.size ? `<span class="badge b-ok">🏠 持っている</span>は、あなたの牧場にある機械（${MD.items.filter(m => OWN.has(m.id)).length}種類）。` : ''}</p>
+    <h2>📖 機械ずかん</h2><p class="small muted">分類ごとに${MD.items.length}種類。タップするとカードで開きます。${OWN.size ? `<span class="badge b-ok">🏠 持っている</span>は、あなたの牧場にある機械（${MD.items.filter(m => OWN.has(m.id)).length}種類）。` : ''}</p>
     <input id="mzq" type="search" value="${E(st.q || '')}" placeholder="機械の名前・別名で探す（例：モアコン、ラッパ）" autocomplete="off" enterkeyhint="search" style="width:100%;font-size:16px;padding:10px;margin:6px 0">
     <div class="row" style="gap:6px;margin-bottom:6px"><button type="button" class="btn ${kanaSort ? '' : 'pri'}" data-zs="cat">分類順</button><button type="button" class="btn ${kanaSort ? 'pri' : ''}" data-zs="kana">50音順</button></div>
     <div id="mzlist">${listHtml}</div>
     <button type="button" class="btn block" id="mzb2" style="margin-top:12px">← もどる</button>${footer()}`);
     const back = () => { st = null; window.scrollTo(0, 0); if (location.hash.indexOf('/zukan') >= 0) { location.hash = '#learn'; return; } render(); };
     $('mzb').onclick = back; $('mzb2').onclick = back;
+    view().querySelectorAll('.mch-zrow').forEach(r => r.addEventListener('click', () => { zkKeep = { q: st.q || '', sort: st.sort || '', y: window.scrollY }; }));
+    if (zkKeep.back) { const y = zkKeep.y; zkKeep.back = false; requestAnimationFrame(() => window.scrollTo(0, y)); }
     const qi = $('mzq');
     qi.oninput = () => { st.q = qi.value; const pos = qi.selectionStart; zukan(); const n = $('mzq'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* 対応していない入力欄 */ } };
     view().querySelectorAll('[data-zs]').forEach(b => b.onclick = () => { st.sort = b.dataset.zs; zukan(); });
@@ -337,7 +356,7 @@ window.MACHINE_GAME = (() => {
   function viewGame(api) {
     A = Object.assign({ esc: esc0 }, api || {});
     if (api && api.fresh) st = null;
-    if (api && api.zukan) st = { view: 'zukan', route: true }; else if (st && st.view === 'zukan' && st.route) st = null;
+    if (api && api.zukan) { const wasCard = st && st.view === 'zukan' && st.item; st = { view: 'zukan', route: true, item: api.item || null, q: zkKeep.q, sort: zkKeep.sort }; if (wasCard && !api.item) zkKeep.back = true; } else if (st && st.view === 'zukan' && st.route) st = null;
     if (!MD) {
       view().innerHTML = '<p class="loading">読み込み中…</p>';
       if (!loading) loading = (window.SH ? SH.load('machines') : fetch('data/machines.json').then(r => r.json())).then(d => { MD = d; });
