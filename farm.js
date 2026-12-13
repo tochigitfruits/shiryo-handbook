@@ -195,15 +195,21 @@ function level() {
   let lv = 0; th.forEach((x, i) => { if (g >= x) lv = i + 1; });
   return lv;
 }
+function lendHome(a, early) {   // 預託放牧（ほかの人の牧場へ14日）から帰る
+  const c = a.cow; const stay = early ? clamp(14 - Math.round((new Date(a.until) - new Date(today())) / 864e5), 0, 14) : 14; let note = '';
+  c.age += stay;
+  if (a.bad) { c.coat = clamp((c.coat || 60) - 10, 0, 100); c.bcs = clamp(c.bcs - 0.25, 2, 4.5); note = early ? '。預け先になじめませんでしたが、早めに連れて帰ったので、毛づやが少し落ちただけで済みました' : '。預け先になじめず、やせて帰ってきました（BCS・毛づや↓）'; if (early) c.bcs = clamp(c.bcs + 0.25, 2, 4.5); }
+  else if (!early) { c.coat = clamp((c.coat || 60) + (a.fit === 'good' ? 18 : 10), 0, 100); if (a.fit === 'good') note = '。預け先との相性がよく、毛づやがとても良くなりました'; }
+  f.msg.push(`🚚 ${c.name}が、${a.to}での預託放牧から${early ? '早めに' : ''}帰ってきました${note}`);
+  const hold = !early && all().length >= cap(); if (hold) holdAdd(c, 'back', false); else f.herd.push(c);
+  if (!early) annPush({ k: 'back', name: c.name, to: a.to, cid: c.id, hold: hold ? 1 : 0 });
+}
 function tick() {
   if (!f || f.dead) return;
   ledRoll(); if (SY()) STORY.tick();
   if (!KIDS && F.pasture && F.subsidy) { pasReturn(); subTick(); }
   const back = (f.away || []).filter(a => a.until < today());
-  if (back.length) {
-    back.forEach(a => { a.cow.age += 14; a.cow.coat = clamp((a.cow.coat || 60) + 10, 0, 100); f.msg.push(`🚚 ${a.cow.name}が、${a.to}での預託放牧から帰ってきました`); const hold = all().length >= cap(); if (hold) holdAdd(a.cow, 'back', false); else f.herd.push(a.cow); annPush({ k: 'back', name: a.cow.name, to: a.to, cid: a.cow.id, hold: hold ? 1 : 0 }); });
-    f.away = f.away.filter(a => a.until >= today()); A.save();
-  }
+  if (back.length) { back.forEach(a => lendHome(a, false)); f.away = f.away.filter(a => a.until >= today()); A.save(); }
   const lv = level();
   if (lv >= 4) {
     if (useItem('life-saver')) {
@@ -455,13 +461,15 @@ function scene() {
   const barnId = ['freestall', 'barn-l', 'barn-m'].find(id => f.fac[id]) || 'barn-s';
   const herd = f.herd.slice(0, 12).map((c, i) => `<a class="hcow" href="#farm/cow/${c.id}" style="left:${8 + (i % 6) * 15}%;bottom:${i < 6 ? 6 : 24}%">${cowPic(c, 'ok', 'himg')}</a>`).join('');
   const guests = f.guests.map((g, i) => `<span class="hcow guest" style="right:${4 + i * 14}%;bottom:30%">${cowPic(g, g.adapt === 'stress' ? 'low' : 'ok', 'himg')}<i>${g.adapt === 'stress' ? '💧' : '🚩'}</i></span>`).join('');
+  const fc = fatOn() && fatHas() ? fatAllCattle() : [];   // 肥育牛：右上（牛舎の向かい）に3頭まで。押すと肥育牛舎へ
+  const fats = fc.slice(0, 3).map((c, i) => `<a class="hcow fcow" href="#farm/fat" aria-label="肥育牛 ${esc(c.name)}" style="right:${3 + i * 13}%;bottom:44%">${pic('fat-' + fatStage(c).id, '🐂', 'himg', '肥育牛')}</a>`).join('') + (fc.length > 3 ? `<a class="fmore" href="#farm/fat">+${fc.length - 3}頭</a>` : '');
   const ev = F.seasons.find(e => e.m.includes(mon(fToday())));
   const rest = onRest();
   return `<div class="scene s-${['', 'spring', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter', 'winter'][mon(fToday())] || 'winter'}">
     <div class="barn">${pic(barnId, '🛖', 'bspr', '牛舎')}</div>
     <a class="mapbtn" href="#farm/map" aria-label="牧場の全体図を見る">🗺️ 全体図</a>
     <div class="decos">${['solar', 'biogas', 'compost-plant', 'bunker', 'robot', 'parlor', 'tunnel', 'cafe', 'shop', 'tourist'].filter(k => f.fac[k]).slice(0, 5).map(k => { const it = F.shop.find(x => x.id === k); return `<span class="deco">${pic(it.img, it.emoji, 'dspr', it.label)}</span>`; }).join('')}</div>
-    ${herd}${guests}
+    ${herd}${guests}${fats}
     <a class="maincow ${'m-' + mood}" href="#farm/cow/${f.cow.id}">${cowPic(f.cow, mood)}${f.cow.breed === 'hol' && asset(`cow-${STK[mainStage(f.cow)]}-${mood}`) ? '' : mood === 'sick' ? '<i class="fx">🤒</i>' : mood === 'low' ? '<i class="fx">💧</i>' : mood === 'happy' ? '<i class="fx">✨</i>' : ''}</a>
     ${f.fac['robot-rake'] ? `<div class="robo">${pic('robot-pusher', '🤖', 'dspr', 'ロボット集草機')}</div>` : ''}
     ${rest ? `<div class="helper">${pic('helper', '🧑‍🌾', 'dspr', '酪農ヘルパー')}</div>` : ''}
@@ -701,18 +709,51 @@ const workClamp = () => { const n = workCap().n; if (workUsed() > n && care.trim
 const workFits = add => { if (workUsed() + add <= workCap().n) return true; A.toast(`今日はもう手が回りません（作業枠 ${workUsed()}/${workCap().n}）`); return false; };
 /* 預け先からのたより：預託放牧・公共牧場に預けている牛の様子が、写真つきで届く（data/farm.json の agistMail）。
    お世話 every 日ごとに1頭ぶん。写真と文は季節（放牧の時期か冬か）に合うものから選ぶ。様子を伝えるだけで、牛の状態は変えない */
+function awayFit(a) {   // 預け先との相性（預けた時に決まる。預ける前には分からない）。割合は data/farm.json の agistMail.fit（ゲームの設定）
+  if (a.fit) return a; const M = F.agistMail || {}; const R = M.fit || {}; const r = rnd();
+  a.fit = r < (R.bad || 0) ? 'bad' : r < (R.bad || 0) + (R.good || 0) ? 'good' : 'ok';
+  if (a.fit === 'bad') { const ks = Object.keys(M.bad || {}); if (ks.length) a.badK = ks[Math.floor(rnd() * ks.length)]; else a.fit = 'ok'; }
+  return a;
+}
+const awayBadMax = a => a.pub ? 3 : 1;   // 悪い知らせの段階（公共牧場は3段階、短い預託放牧は1回だけ）
+function agistPick(a) {   // 次に届くたよりの中身を決める（悪い知らせ → 授精・妊娠 → 良い知らせ → ふだんの様子）
+  const M = F.agistMail; const c = a.cow; const days = a.pub ? f.careDays - a.fromD : 0;
+  if (a.fit === 'bad') {
+    if (!a.pub && (a.bad || 0) >= 1) return null;
+    a.bad = Math.min(awayBadMax(a), (a.bad || 0) + 1);
+    const x = M.bad[a.badK][a.bad - 1]; return { kind: 'bad', img: x.img, text: x.text, lv: a.bad };
+  }
+  if (a.pub && a.long && M.preg) {   // 県外の預託育成：授精と妊娠の様子だけ伝える（結果は帰ってきた時のまま）
+    if (!a.aiMail && days >= 10) { a.aiMail = 1; return { kind: 'ai', ...M.preg.ai }; }
+    if (a.aiMail === 1) { a.aiMail = 2; return { kind: 'pg', ...M.preg.pg }; }
+  }
+  if (a.pub && a.ai && !a.long && M.preg) {
+    if (a.aiAt != null && !a.pg) {
+      if (c.bred && c.bred.ok) { a.pg = 1; c.bred.checked = true; return { kind: 'pg', ...M.preg.pg }; }
+      c.preg = 0; c.cyc = 0; c.bred = null; a.aiAt = null; a.aiTry = (a.aiTry || 0) + 1; return { kind: 'ng', ...M.preg.ng };
+    }
+    if (a.aiAt == null && !a.pg && (a.aiTry || 0) < 3 && days >= 6 && !(c.preg > 0) && c.parity === 0 && c.age + days >= F.time.breedAge) {
+      const sr = sireById(f.sire) || F.sires[0]; breed(c, sr, f.sexed && !sr.beef, true); a.aiAt = f.careDays; return { kind: 'ai', ...M.preg.ai };
+    }
+  }
+  if (a.fit === 'good' && (M.good || []).length && (a.mailed || 0) % 2 === 1) { const x = M.good[(a.good || 0) % M.good.length]; a.good = (a.good || 0) + 1; return { kind: 'good', img: x.img, text: x.text }; }
+  const winter = [12, 1, 2, 3].includes(mon(fToday()));
+  const all0 = M.list.filter(x => (x.sea === 'w') === winter); if (!all0.length) return null;
+  a.rec = (a.rec || []).filter(k => all0.some(x => x.img === k)).slice(-(all0.length - 1));   // ひととおり届くまで、同じ写真はくり返さない
+  const pool = all0.filter(x => !a.rec.includes(x.img)); const x = pool[Math.floor(rnd() * pool.length)] || all0[0];
+  a.rec.push(x.img); return { kind: 'norm', img: x.img, text: x.text };
+}
 function agistMail(log) {
   const M = F.agistMail; if (!M || !(f.away || []).length) return;
   let sent = false;
-  f.away.forEach(a => {
-    a.mc = (a.mc || 0) + 1; if (sent || a.mc < (a.mailed ? M.every : M.first)) return;
-    const winter = [12, 1, 2, 3].includes(mon(fToday()));
-    const pool = M.list.filter(x => (x.sea === 'w') === winter && x.img !== a.lastImg); if (!pool.length) return;
-    const x = pool[Math.floor(rnd() * pool.length)];
+  f.away.forEach(a => { awayFit(a); a.mc = (a.mc || 0) + 1; });
+  f.away.slice().sort((a, b) => (b.fit === 'bad') - (a.fit === 'bad')).forEach(a => {   // 悪い知らせは先に届ける
+    if (sent || a.mc < (a.mailed ? M.every : M.first)) return;
+    const x = agistPick(a); if (!x) return;
     const text = x.text.replace(/\{name\}/g, a.cow.name || '牛');
     a.mc = 0; a.mailed = (a.mailed || 0) + 1; a.lastImg = x.img; sent = true;
-    annPush({ k: 'mail', name: a.cow.name || '牛', to: a.to, img: x.img, text });
-    log.push(`📧 ${a.to}から、${a.cow.name || '牛'}のたよりが届きました：${text}`);
+    annPush({ k: 'mail', kind: x.kind, lv: x.lv || 0, pub: a.pub ? 1 : 0, name: a.cow.name || '牛', to: a.to, img: x.img, text });
+    log.push(`📧 ${a.to}から、${a.cow.name || '牛'}のたよりが届きました：${text}${x.kind === 'bad' ? '（早めに連れて帰ることもできます）' : ''}`);
   });
 }
 function finishCare() {
@@ -2952,7 +2993,9 @@ function annQ(o) {   // その場かぎりの知らせ → カード
     head: o.sold ? `${o.dam}に子牛が生まれました` : `子牛の${o.name}が生まれました`,
     sub: o.sold ? (KIDS ? `おすの子牛は、子牛の市場に出しました（+${o.sold}LP）` : `雄の${br}の子牛は、子牛市場へ出荷しました（+${o.sold}LP）`) : o.hold ? (KIDS ? `お母さんは${o.dam}。でも牛舎がいっぱいです。どうするか決めましょう` : `母牛は${o.dam}。牛舎がいっぱいなので、行き先を決めてください`) : `${KIDS ? 'お母さん' : '母牛'}は${o.dam}。${o.sex === 'F' ? (KIDS ? 'めす' : '雌') : (KIDS ? 'おす' : '雄')}の${br}の子牛です`,
     need: o.hold ? 1 : 0, sel: o.hold ? `[data-hold="${o.cid}"]` : '', tone: 'good' };
-  if (o.k === 'mail') return { key: o.id, kick: '📧 預け先からのたより', img: o.img, emoji: '📧', alt: `${o.name}の写真`, head: `${o.name}の様子が届きました`, sub: `${o.to}より：${o.text}`, need: 0, sel: '', tone: 'good', photo: 1 };
+  if (o.k === 'mail') { const bad = o.kind === 'bad';
+    const head = bad ? `${o.name}の様子が気がかりです` : o.kind === 'good' ? `${o.name}について、うれしい知らせです` : o.kind === 'ai' ? `${o.name}に人工授精をしました` : o.kind === 'pg' ? `${o.name}の妊娠が確認できました` : o.kind === 'ng' ? `${o.name}は受胎していませんでした` : `${o.name}の様子が届きました`;
+    return { key: o.id, kick: '📧 預け先からのたより', img: o.img, emoji: bad ? '⚠️' : '📧', alt: `${o.name}の写真`, head, sub: `${o.to}より：${o.text}${bad ? '　早めに連れて帰ることもできます。' : ''}`, need: bad ? 1 : 0, sel: bad ? `a.tile[href="${o.pub ? '#farm/pasture' : '#farm/swap/lend'}"]` : '', tone: bad ? 'bad' : 'good', photo: 1 }; }
   const ret = o.k === 'ret';
   return { key: o.id, kick: ret ? '🐄 牛が戻ってきました' : (KIDS ? '🚚 おかえりなさい' : '🚚 預託からの帰宅'), img: ret ? 'ann-cow-back' : 'pasture-home', emoji: '🐄', alt: '牛が帰ってきました',
     head: ret ? `${o.name}が牧場に戻ってきました` : KIDS ? `${o.name}が あずけ先から帰ってきました` : `${o.name}が預託から帰ってきました`,
@@ -3333,8 +3376,15 @@ function viewSwap(sub, arg) {
   sub = ['p', 'lend', 'give', 'in'].includes(sub) ? sub : '';
   V().innerHTML = back() + `<h2>${{ p: '🤝 他の牧場と提携する', lend: '🚚 預託放牧に出す', give: '🐄 牛を' + (KIDS ? 'ゆずる' : '譲る'), in: '📥 届いた牛を受け入れる' }[sub] || '🤝 交流（提携牧場）'}</h2>
   ${sub ? '<p class="small"><a href="#farm/swap">交流のすべての項目を見る</a></p>' : ''}
+  ${(sub === '' || sub === 'lend') && f.away.some(a => !a.pub) ? `<div class="card" id="lendout"><b>預託放牧に出している牛</b>${f.away.filter(a => !a.pub).map(a => `<div class="row" style="align-items:center;margin-top:6px"><span style="flex:1" class="small">${esc(a.cow.name)}（${esc(a.to)}・${a.until}まで）${a.bad ? '<br><b style="color:var(--red)">⚠️ 気になる知らせが届いています</b>' : ''}</span><button class="btn${a.bad ? ' pri' : ''}" data-lback="${a.cow.id}">早めに連れて帰る</button></div>`).join('')}</div>` : ''}
   <div id="sw"><div class="card small muted">通信中…</div></div>
 `;
+  V().querySelectorAll('[data-lback]').forEach(b => b.onclick = async () => {
+    const a = f.away.find(x => !x.pub && x.cow.id === b.dataset.lback); if (!a) return;
+    if (all().length >= cap()) { A.toast('牛舎がいっぱいで、連れて帰れません'); return; }
+    if (!await askOk(`${a.cow.name || '牛'}を早めに連れて帰ります。`)) return;
+    lendHome(a, true); f.away = f.away.filter(x => x !== a); A.save(); viewSwap(sub, arg);
+  });
   if (!apiBase()) { $('sw').innerHTML = '<div class="card"><b>オンライン交流は準備中です</b><p class="small">準備ができると、牧場IDで提携して、牛を預けたり、' + (KIDS ? 'ゆずった' : '譲った') + 'りできるようになります。</p></div>'; return; }
   const tok = ++swapTok; const st = { arg: String(arg || '').slice(0, 16) };
   const draw = () => sync(true).then(d => { if (tok === swapTok && $('sw')) { const y = window.scrollY; renderSwap(sub, d, st, draw); window.scrollTo(0, y); } })
@@ -3672,18 +3722,34 @@ function pasReturn() {   // 退牧（暦が放牧期間の終わりを過ぎた�
   f.away = f.away.filter(a => !(a.pub && a.untilF < t)); A.save();
 }
 function pasHome(a, early) {
-  const P = F.pasture; const c = a.cow; const days = Math.max(0, f.careDays - a.fromD); let aiNote = '';
+  const P = F.pasture; const c = a.cow; const days = Math.max(0, f.careDays - a.fromD); let aiNote = ''; const bl = a.bad || 0;
   c.age += days; c.gp = (c.gp || 0) + Math.round(days / 2);
-  if (c.preg > 0) { if (c.bred && !c.bred.ok) { c.preg = 0; c.cyc = 0; c.bred = null; } else { if (c.bred) c.bred.checked = true; c.preg = Math.min(c.preg + days, F.time.gestation - 2); } }
-  const full = days >= 10;
+  const full = days >= 10; const fit0 = !(c.preg > 0) && c.parity === 0 && c.age >= F.time.breedAge;
+  if (a.aiAt != null && c.bred) {   // 預けている間に授精してもらった牛（たよりで知らせた分）
+    if (c.bred.ok) { c.bred.checked = true; c.preg = clamp(f.careDays - a.aiAt, 1, F.time.gestation - 2); aiNote = '。牧場で人工授精をしてもらい、受胎して帰ってきました'; }
+    else { c.preg = 0; c.cyc = 0; c.bred = null; aiNote = '。牧場で人工授精をしてもらいましたが、受胎は確かめられませんでした'; }
+  } else if (c.preg > 0) { if (c.bred && !c.bred.ok) { c.preg = 0; c.cyc = 0; c.bred = null; } else { if (c.bred) c.bred.checked = true; c.preg = Math.min(c.preg + days, F.time.gestation - 2); } }
   if (a.long && !early) { const sr = sireById(f.sire) || F.sires[0]; if (!(c.preg > 0)) breed(c, sr, f.sexed && !sr.beef, true); if (c.bred) { c.bred.ok = true; c.bred.checked = true; } c.preg = F.time.gestation - (F.pasture.longBefore || 10); aiNote = '。種付けも済み、お産が近い妊娠牛になっています'; }
-  else if (full && a.ai && !(c.preg > 0) && c.parity === 0 && c.age >= F.time.breedAge) {   // 人工授精のある牧場：適期の牛は授精してもらえる
-    const sr = sireById(f.sire) || F.sires[0]; breed(c, sr, f.sexed && !sr.beef, true);
-    if (c.bred && c.bred.ok) { c.bred.checked = true; c.preg = clamp(days - 5, 1, F.time.gestation - 2); aiNote = '。牧場で人工授精をしてもらい、受胎して帰ってきました'; } else { c.preg = 0; c.cyc = 0; c.bred = null; }
+  else if (full && a.ai && !a.long && a.aiAt == null && !a.aiTry && fit0) {
+    if (bl) aiNote = '。体調が整わず、人工授精は見送られました';
+    else {   // 人工授精のある牧場：適期の牛は授精してもらえる（たよりが届く前に帰ってきた場合）
+      const sr = sireById(f.sire) || F.sires[0]; breed(c, sr, f.sexed && !sr.beef, true);
+      if (c.bred && c.bred.ok) { c.bred.checked = true; c.preg = clamp(days - 5, 1, F.time.gestation - 2); aiNote = '。牧場で人工授精をしてもらい、受胎して帰ってきました'; } else { c.preg = 0; c.cyc = 0; c.bred = null; }
+    }
   }
-  if (full) { c.hoof = clamp((c.hoof || 85) + 15, 0, 100); c.coat = clamp((c.coat || 60) + 10, 0, 100); c.bcs = clamp(c.bcs, 3, 3.5); c.grazed = (c.grazed || 0) + 1; }
-  let note = full ? '足腰がしっかりしました（蹄の状態・毛づや↑）' : '預けた期間が短く、放牧の効果は出ませんでした';
-  if (full && rnd() < P.sick) { spend(P.sickCost, '放牧中の治療費'); note += `。放牧中に体調を崩し、治療費${P.sickCost}LPがかかりました`; }
+  let note;
+  if (bl) {   // 預け先に合わなかった牛：知らせの段階が進むほど、やせて帰ってくる（放牧の効果は出ない）
+    if (bl >= 2) { c.bcs = clamp(c.bcs - (bl >= 3 ? 0.5 : 0.25), 2, 4.5); c.coat = clamp((c.coat || 60) - (bl >= 3 ? 20 : 10), 0, 100); }
+    if (bl >= 3) c.hoof = clamp((c.hoof || 85) - 10, 0, 100);
+    note = bl >= 3 ? `預け先に合わず、すっかりやせて帰ってきました（BCS・毛づや・蹄の状態↓）。治療費${P.sickCost}LPがかかりました` : bl === 2 ? '預け先に合わず、やせて帰ってきました（BCS・毛づや↓）' : '預け先になじめず、放牧の効果は出ませんでした';
+    if (bl >= 3) spend(P.sickCost, '放牧中の治療費');
+    if (early && bl < 3) note += '。早めに連れて帰ったので、軽く済みました';
+  } else {
+    if (full) { c.hoof = clamp((c.hoof || 85) + 15, 0, 100); c.coat = clamp((c.coat || 60) + 10, 0, 100); c.bcs = clamp(c.bcs, 3, 3.5); c.grazed = (c.grazed || 0) + 1; }
+    note = full ? '足腰がしっかりしました（蹄の状態・毛づや↑）' : '預けた期間が短く、放牧の効果は出ませんでした';
+    if (full && a.fit === 'good') { c.coat = clamp(c.coat + 8, 0, 100); c.gp += 3; note += '。預け先との相性がよく、体もひとまわり大きくなりました'; }
+    if (full && rnd() < P.sick) { spend(P.sickCost, '放牧中の治療費'); note += `。放牧中に体調を崩し、治療費${P.sickCost}LPがかかりました`; }
+  }
   f.msg.push(`🏞️ ${c.name || '牛'}が${a.to}から${early ? '早めに' : ''}帰ってきました。${note}${aiNote}`);
   const hold = !early && all().length >= cap();
   if (hold) holdAdd(c, 'back', false); else f.herd.push(c);   // 牛舎がいっぱい：外で待たせて、行き先を決めてもらう
@@ -3788,7 +3854,7 @@ function viewPasture() {
   V().innerHTML = back() + `<h2>🏞️ 公共牧場に預ける</h2>
   ${(k => asset(k) ? `<span style="float:right;width:96px;margin:0 0 4px 8px">${pic(k, '', 'sbj', '')}</span>` : '')(mine.length ? 'pasture-life' : 'pasture-send')}
   <div class="card small">公共牧場に、育成牛（まだお産をしていない牛）を預けられます。預けている間は<b>牛舎の枠が空き</b>、えさ代と世話がかかりません。夏の放牧は、牧場ごとの期間に入牧して秋に帰ります。<b>通年</b>の牧場は、いつでも預けられます（約半年）。<b>県外の預託育成牧場</b>は、種付けまで任せて、お産が近くなるまで長く預けます。<br><span class="muted">${esc(calLabel())}</span></div>
-  ${mine.length ? `<div class="card"><b>預けている牛</b>${mine.map(a => `<div class="row" style="align-items:center;margin-top:6px"><span style="flex:1" class="small">${esc(a.cow.name || '牛')}（${esc(a.to)}）</span><button class="btn" data-back="${a.cow.id}">早めに連れて帰る</button></div>`).join('')}<p class="muted small">早めに連れて帰っても、預託料は戻りません。</p></div>` : ''}
+  ${mine.length ? `<div class="card"><b>預けている牛</b>${mine.map(a => `<div class="row" style="align-items:center;margin-top:6px"><span style="flex:1" class="small">${esc(a.cow.name || '牛')}（${esc(a.to)}）${a.bad ? '<br><b style="color:var(--red)">⚠️ 気になる知らせが届いています</b>' : a.pg ? '<br>妊娠を確認' : a.aiAt != null ? '<br>人工授精ずみ' : ''}</span><button class="btn${a.bad ? ' pri' : ''}" data-back="${a.cow.id}">早めに連れて帰る</button></div>`).join('')}<p class="muted small">早めに連れて帰っても、預託料は戻りません。</p></div>` : ''}
   <h3>牧場を選ぶ</h3>
   ${P.list.map(p => { const cl = s.closed[p.id]; const u = s.use[p.id];
     return `<label class="card row" style="align-items:center;flex-wrap:nowrap;${cl ? 'opacity:.5' : ''}"><input type="radio" name="pp" value="${p.id}" ${st.p === p.id && !cl ? 'checked' : ''} ${cl ? 'disabled' : ''}>
@@ -4239,6 +4305,6 @@ function devSimDay(o) {
   }
   return out;
 }
-if (LOCALHOST) window.FARM_DEV = { tier: () => ({ iss: scaleIssues(), big: bigList().map(x => x.id), inUse: inUse().map(x => [x.id, fitOf(x)]), usedMult: usedEventMult(), evW: id => evWeight(F.events.find(e => e.id === id)), milkKg: c => milkKg(c || f.cow, 1), feed: c => feedScoreFor(c || f.cow), month: () => { f.month.m = '1999-01'; monthRoll(); } }), get f() { return f; }, get prep() { return prep; }, get showRun() { return showRun; }, day: devSimDay, incomeYear: () => incomeYear(), lv: () => farmLv(), cal: () => calLabel(), all: () => all(), genki: () => genkiScore(), fat: { add: devFatAdd, run: devFatRun, ship: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatShip(c, null, false) : null; }, score: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatScore(c, Math.floor(fatMonth(c))) : null; }, month: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatMonth(c) : null; }, pen: devFatPen, offers: () => fatOffers(), buy: (i, w) => fatBuy(i, w), shipPen: id => { const p = fatPens().find(x => x.id === id); return p ? fatShipPen(p, null, false) : null; }, toMonth: devFatToMonth, showState: () => fatShowState(), show: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatShowEnter(c) : null; }, showMonth: m => fatShowMonth(m), all: () => fatAllCattle() } };
+if (LOCALHOST) window.FARM_DEV = { tier: () => ({ iss: scaleIssues(), big: bigList().map(x => x.id), inUse: inUse().map(x => [x.id, fitOf(x)]), usedMult: usedEventMult(), evW: id => evWeight(F.events.find(e => e.id === id)), milkKg: c => milkKg(c || f.cow, 1), feed: c => feedScoreFor(c || f.cow), month: () => { f.month.m = '1999-01'; monthRoll(); } }), get f() { return f; }, get prep() { return prep; }, get showRun() { return showRun; }, day: devSimDay, incomeYear: () => incomeYear(), lv: () => farmLv(), cal: () => calLabel(), all: () => all(), genki: () => genkiScore(), pasHome: (a, e) => pasHome(a, e), awayFit: a => awayFit(a), get F() { return F; }, addDays: n => SH.addDays(today(), n), save: () => A.save(), fat: { add: devFatAdd, run: devFatRun, ship: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatShip(c, null, false) : null; }, score: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatScore(c, Math.floor(fatMonth(c))) : null; }, month: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatMonth(c) : null; }, pen: devFatPen, offers: () => fatOffers(), buy: (i, w) => fatBuy(i, w), shipPen: id => { const p = fatPens().find(x => x.id === id); return p ? fatShipPen(p, null, false) : null; }, toMonth: devFatToMonth, showState: () => fatShowState(), show: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatShowEnter(c) : null; }, showMonth: m => fatShowMonth(m), all: () => fatAllCattle() } };
 return { init, view, onAnswer, onSession, onGame, kidsEarn, badName, summary, level, tick, grant, itemLabel, ownedMachines };
 })();
