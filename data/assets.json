@@ -5010,6 +5010,106 @@
    "no": "1002",
    "ja": "記念日 その他の記念日",
    "ready": true
+  },
+  "item-pp": {
+   "no": "1003",
+   "ja": "プレゼントポイント（PP）",
+   "ready": false
+  },
+  "item-vet-ticket": {
+   "no": "1004",
+   "ja": "獣医の往診券",
+   "ready": false
+  },
+  "item-field-tip": {
+   "no": "1005",
+   "ja": "名人の栽培アドバイス",
+   "ready": false
+  },
+  "item-show-pro": {
+   "no": "1006",
+   "ja": "共進会の仕上げ職人",
+   "ready": false
+  },
+  "item-beast-guard": {
+   "no": "1007",
+   "ja": "獣害撃退セット",
+   "ready": false
+  },
+  "item-repro-set": {
+   "no": "1008",
+   "ja": "繁殖サポートセット",
+   "ready": false
+  },
+  "item-ai-program": {
+   "no": "1009",
+   "ja": "定時授精プログラム",
+   "ready": false
+  },
+  "item-feed-contract": {
+   "no": "1010",
+   "ja": "飼料の長期契約",
+   "ready": false
+  },
+  "item-welfare-pack": {
+   "no": "1011",
+   "ja": "福利厚生パック",
+   "ready": false
+  },
+  "genki-sho": {
+   "no": "1012",
+   "ja": "元気な農業コンクール とちぎ元気賞",
+   "ready": false
+  },
+  "genki-shorei": {
+   "no": "1013",
+   "ja": "元気な農業コンクール 奨励賞",
+   "ready": false
+  },
+  "genki-none": {
+   "no": "1014",
+   "ja": "元気な農業コンクール 入賞を逃した",
+   "ready": false
+  },
+  "genki-invite": {
+   "no": "1015",
+   "ja": "元気な農業コンクールのお誘い",
+   "ready": false
+  },
+  "ev-prank": {
+   "no": "1016",
+   "ja": "いたずら（看板と道具）",
+   "ready": false
+  },
+  "item-pp-big": {
+   "no": "1017",
+   "ja": "プレゼントポイント（たくさん）",
+   "ready": false
+  },
+  "item-hay-gift": {
+   "no": "1018",
+   "ja": "応援の良質乾草セット",
+   "ready": false
+  },
+  "item-feed-gift": {
+   "no": "1019",
+   "ja": "配合飼料ひと月分",
+   "ready": false
+  },
+  "item-sexed-free": {
+   "no": "1020",
+   "ja": "性選別精液（記念品）",
+   "ready": false
+  },
+  "tool-clipper": {
+   "no": "1021",
+   "ja": "バリカン",
+   "ready": false
+  },
+  "season-typhoon": {
+   "no": "1022",
+   "ja": "台風シーズン",
+   "ready": false
   }
  }
 }

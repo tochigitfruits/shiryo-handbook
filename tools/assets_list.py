@@ -1049,6 +1049,27 @@ ZL = [
  ("occ-kinro", "記念日 勤労感謝の日", "a cute Holstein cow beside a neatly arranged set of farm tools (pitchfork, bucket, brush) and a small bouquet of autumn flowers with a wrapped present box, warm late-autumn afternoon at the barn, drawn as a festive greeting-card illustration with a full simple background filling the whole square image (no white border), same cute character style as the reference cows, no people unless stated, no text, no letters, no numbers, no logos"),
  ("occ-niku", "記念日 いい肉の日", "a cute sturdy beef-cross steer (black body, gentle face) standing proudly in a clean fattening barn with a small ribbon rosette on a post and a wrapped present box beside it, warm light, drawn as a festive greeting-card illustration with a full simple background filling the whole square image (no white border), same cute character style as the reference cows, no people unless stated, no text, no letters, no numbers, no logos"),
  ("occ-anniv", "記念日 その他の記念日", "a cute young Holstein heifer beside a big wrapped present box with a large ribbon, colorful confetti and a few balloons in a sunny pasture, drawn as a festive greeting-card illustration with a full simple background filling the whole square image (no white border), same cute character style as the reference cows, no people unless stated, no text, no letters, no numbers, no logos"),
+ # ---- ZT プレゼントの品・できごとの絵（使い回しの解消2） ----
+ ("item-pp", "プレゼントポイント（PP）", "a small cream cloth pouch tied with a red ribbon, overflowing with shiny round golden coins, each coin stamped with a simple wrapped-present mark (no text), a few sparkles"),
+ ("item-vet-ticket", "獣医の往診券", "a cute paper ticket with a small stethoscope drawing and a cow stamp, tied to a little doctor's bag charm (no text)"),
+ ("item-field-tip", "名人の栽培アドバイス", "a small worn farmer's notebook lying open with simple sketches of a grass plant and a tractor, a pencil and a straw hat beside it (no readable text)"),
+ ("item-show-pro", "共進会の仕上げ職人", "a neat set of cattle show grooming tools laid out on a cloth: electric clippers, a stiff brush, a comb and a small spray bottle, with a blue ribbon rosette (no text)"),
+ ("item-beast-guard", "獣害撃退セット", "a bundle of farm wildlife-deterrent gear: a coil of electric fence wire with insulators, a battery-type fence energizer box and a bright flashlight, tied together with a cord (no text)"),
+ ("item-repro-set", "繁殖サポートセット", "a small cooler box with a few thin straws standing in it, a clipboard with a simple calendar grid and a cow-shaped tag, arranged as a gift set with a ribbon (no readable text)"),
+ ("item-ai-program", "定時授精プログラム", "a cute paper ticket with a small clock drawing and a heart-shaped cow stamp (no text)"),
+ ("item-feed-contract", "飼料の長期契約", "a stack of feed sacks with a cow drawing beside a rolled document tied with a ribbon and a handshake stamp (no readable text)"),
+ ("item-welfare-pack", "福利厚生パック", "a small gift basket with a towel, a thermos flask, a pair of work gloves and a cup of tea (no text)"),
+ ("genki-sho", "元気な農業コンクール とちぎ元気賞", "a silver trophy and a framed award certificate with a cow emblem (no readable text), a few confetti pieces"),
+ ("genki-shorei", "元気な農業コンクール 奨励賞", "a bronze medal on a ribbon lying on a framed small certificate with a cow emblem (no readable text)"),
+ ("genki-none", "元気な農業コンクール 入賞を逃した", "a folded review sheet with a few hand-drawn check marks and a sprouting seedling in a small pot beside it, hopeful mood (no readable text)"),
+ ("genki-invite", "元気な農業コンクールのお誘い", "an envelope opened with an invitation card showing a cow emblem and a small trophy drawing, on a wooden desk with a pen (no readable text)"),
+ ("ev-prank", "いたずら（看板と道具）", "a farm entrance signboard knocked crooked and scribbled with meaningless doodles, farm tools (a bucket and a pitchfork) scattered on the ground beside it, a surprised Holstein cow looking from behind the fence (no readable text)"),
+ ("item-pp-big", "プレゼントポイント（たくさん）", "a small wooden treasure chest with the lid open, filled to the brim with shiny round golden coins each stamped with a simple wrapped-present mark (no text), a red ribbon on the lid, sparkles"),
+ ("item-hay-gift", "応援の良質乾草セット", "a few neat small bales of green high-quality hay stacked and tied with a big red gift ribbon (no text)"),
+ ("item-feed-gift", "配合飼料ひと月分", "a stack of paper feed sacks with a cow drawing on them, wrapped with a big gift ribbon and a small tag (no text)"),
+ ("item-sexed-free", "性選別精液（記念品）", "a small commemorative presentation box lined with velvet holding a few thin colored straws, with a gold ribbon (no text)"),
+ ("tool-clipper", "バリカン", "a pair of electric livestock clippers with a coiled cord lying beside a small brush (no text)"),
+ ("season-typhoon", "台風シーズン", "a farm barn with its doors shut and hay covered with a tied-down tarp, dark swirling clouds and slanting rain approaching from the distance, trees bending in the wind"),
 ]
 
 for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD, ZI, WE, ZJ, ZK, ZL):
