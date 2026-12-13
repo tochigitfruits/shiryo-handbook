@@ -1112,6 +1112,27 @@ ZL = [
  ("st-ledger", "くらし 家計簿を見て「機械を買いすぎ」", "a spouse pointing at a household account book while the farmer hides a farm machinery catalog behind his back with a sheepish grin (no readable text)"),
  ("st-sign-paper", "アイテム ロケ記念のサイン色紙", "a square autograph board with a simple scribbled signature and a cow drawing, standing on a small easel with a film clapperboard beside it (no readable text)"),
  ("st-onsen-ticket", "アイテム 温泉の回数券", "a small strip of hot spring bathhouse coupon tickets with a steam symbol, a towel and a small wooden bucket beside them (no readable text)"),
+ # ---- ZW 聞かれた・くらし・できごとの共用の解消 ----
+ ("qa-smell-first", "聞かれた 臭いの苦情にまず何をする", "a dairy farmer bowing politely to a neighbor at the farm gate while holding a notebook, a manure pile covered with a sheet in the background (no readable text)"),
+ ("st-new-resident-smell", "くらし 新しい住民から臭いの苦情", "a row of brand-new houses next to an old dairy barn, a new resident holding her nose at the window and a farmer scratching his head by the fence"),
+ ("st-corn-variety", "ニュース 新しい飼料用トウモロコシの品種", "a seed shop counter with bags of corn seed showing a tall corn plant drawing and a NEW star sticker, a farmer looking at a catalog (no readable text)"),
+ ("st-calf-name", "くらし 子どもが牛の名前をつける", "a child proudly hanging a handmade wooden name plate on a calf pen, the calf sniffing it curiously, a parent smiling behind (no readable text)"),
+ ("st-birthday-cake", "くらし 家族で誕生日ケーキ", "a farm family around a kitchen table with a birthday cake and candles, children cheering, the parents still in work clothes"),
+ ("st-veg-gift", "くらし 親戚が野菜や米を持ってくる", "a relative unloading a bag of rice and a box of fresh vegetables from a car trunk at the farmhouse door, the farmer receiving them happily"),
+ ("st-trip-photo", "アイテム 旅の写真", "a small photo album lying open with snapshots of a family at a hot spring town and a mountain view, a ticket stub tucked in (no readable text)"),
+ ("st-year-notes", "アイテム 年末のふりかえりノート", "a notebook lying open on a kotatsu table with simple drawings of a cow, a calendar and a few hand-drawn charts, a pen and a cup of tea, a small mandarin orange (no readable text)"),
+ ("st-child-letter", "くらし 子どもの手紙", "a young child shyly handing a folded handmade letter with a cow drawing to a parent in work clothes at the barn door (no readable text)"),
+ ("qa-resow", "聞かれた 毎年播き直せば毎年もらえる？", "a farmer on a small tractor re-sowing a field again, a calendar with each year circled and a big question mark above (no readable text)"),
+ ("qa-fly-control", "聞かれた 牛舎のハエがひどい", "inside a clean cattle barn with sticky fly ribbons hanging, a large fan running and a farmer spraying the manure gutter, a few flies buzzing"),
+ ("qa-stable-fly", "聞かれた サシバエで牛が落ち着かない", "a Holstein cow stamping its leg and swishing its tail at small flies around its legs, the farmer looking concerned with a spray bottle"),
+ ("qa-bird-feed", "聞かれた スズメやカラスが飼料を食べる", "sparrows and a crow pecking at feed in a cattle feeding trough while cows look on, an open barn gap in the roof"),
+ ("qa-compost-permit", "聞かれた 田んぼに小さな堆肥舎を建てたい", "a farmer standing at the edge of a rice paddy holding an application form, a small model of a compost shed on a clipboard, thinking (no readable text)"),
+ ("qa-violation", "聞かれた あとで違反と言われた", "an official in a plain jacket pointing at a newly built small shed on farmland with a clipboard, the farmer looking surprised (no readable text)"),
+ ("qa-escape-damage", "聞かれた 牛が逃げて近所に被害", "a Holstein cow standing in a neighbor's trampled vegetable patch next to a parked car with a small scratch, the farmer running toward it with a rope"),
+ ("ev-staff-massquit", "できごと 従業員が一斉に辞めた", "three farm workers in coveralls walking away from the barn carrying bags, the farm owner standing alone at the door looking stunned, cows watching"),
+ ("ev-student-thanks", "できごと 実習生からのお礼", "a thank-you card with a group photo of smiling university students in coveralls with a cow, pinned on a barn wall with a few small drawings (no readable text)"),
+ ("ev-biosec", "できごと 牛舎で病気が広がった", "a farmer in protective coveralls and boots disinfecting the barn floor with a sprayer, a few cows separated in a pen with a rope barrier, a footbath at the entrance"),
+ ("ev-patrol", "できごと 獣害の一斉見回り", "a group of farmers with flashlights and walking sticks patrolling along an electric fence at the edge of fields at dusk, a deer silhouette far away in the forest"),
 ]
 
 for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD, ZI, WE, ZJ, ZK, ZL):
