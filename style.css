@@ -94,14 +94,15 @@ details.card>summary{margin:-4px 0}
 .scene .barn{position:absolute;left:4%;top:8%;width:30%}
 .scene .bspr{width:100%;height:auto;display:block}
 .scene .bspr.emo{font-size:64px;line-height:1}
-.scene .decos{position:absolute;right:3%;top:6%;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;width:55%}
+.scene .mapbtn{position:absolute;right:6px;top:6px;z-index:3;background:rgba(255,255,255,.9);color:#1d2420;border:1px solid var(--line);border-radius:99px;font-size:13px;font-weight:700;padding:6px 12px;text-decoration:none;min-height:32px;display:flex;align-items:center}
+.scene .decos{position:absolute;right:3%;top:46px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;width:55%}
 .scene .dspr{width:38px;height:38px;object-fit:contain}
 .scene .dspr.emo{font-size:22px;width:auto;height:auto}
-.scene .hcow{position:absolute;width:15%;display:block}
+.scene .hcow{position:absolute;width:15%;display:block;z-index:2}
 .scene .hcow.guest i{position:absolute;top:-6px;right:0;font-style:normal}
 .himg{width:100%;height:auto;max-width:72px}
 .herd-row .himg{width:64px;flex:none}
-.scene .maincow{position:absolute;left:50%;bottom:4%;transform:translateX(-45%);width:44%;max-width:210px;display:block}
+.scene .maincow{position:absolute;left:50%;bottom:22%;transform:translateX(-45%);width:38%;max-width:180px;display:block;z-index:1}
 .scene .maincow .cowimg{width:100%;height:auto}
 .scene .maincow .fx{position:absolute;top:0;right:4%;font-size:30px;font-style:normal}
 .scene .helper{position:absolute;right:6%;bottom:8%;font-size:40px}
@@ -578,3 +579,7 @@ span.jp{display:flex}
 
 /* 見出しごとの折りたたみ */
 details.fold{border-top:1px solid var(--line);margin:0}details.fold>summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:10px 2px;list-style:none;min-height:44px}details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::before{content:'▶';font-size:12px;color:var(--sub);width:14px}details.fold[open]>summary::before{content:'▼'}details.fold>summary h3,details.fold>summary h2{margin:0;flex:1}.foldbar{gap:8px;margin:8px 0}.foldbar .btn{flex:1}
+
+/* 全体図：押せる設備／ページの上へ戻るボタン */
+.tapfac{cursor:pointer}.fmap .fo.tapfac{pointer-events:auto}
+#topBtn{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}#topBtn[hidden]{display:none}

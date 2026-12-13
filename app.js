@@ -927,6 +927,12 @@ async function init() {
   netState(); document.getElementById('asof').textContent = D.meta.asOf; route();
   /* 読み直しボタン：ホーム画面に追加したアプリには更新の操作がないため。記録（端末の保存領域）には触れず、保存してから最新の内容を読み直す。
      つながらないときは何もしない（読み直すと古い内容も開けなくなるおそれがあるため、保存済みの内容は消さない）。 */
+  /* 上へ戻るボタン：画面2つ分以上スクロールする長いページで、少し下へ進んだら右下に出す */
+  const tb = document.createElement('button'); tb.id = 'topBtn'; tb.type = 'button'; tb.hidden = true; tb.setAttribute('aria-label', 'ページのいちばん上へ'); tb.textContent = '↑'; document.body.appendChild(tb);
+  tb.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  let tbT = 0; const tbCheck = () => { tbT = 0; const vh = window.innerHeight, sh = document.documentElement.scrollHeight; tb.hidden = !((sh - vh) >= vh * 2 && window.scrollY > vh * 0.6); };
+  window.addEventListener('scroll', () => { if (!tbT) tbT = requestAnimationFrame(tbCheck); }, { passive: true });
+  window.addEventListener('hashchange', () => setTimeout(tbCheck, 300));
   const rb = document.getElementById('reloadBtn');
   if (rb) rb.onclick = async () => {
     if (rb.classList.contains('busy')) return;

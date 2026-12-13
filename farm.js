@@ -459,6 +459,7 @@ function scene() {
   const rest = onRest();
   return `<div class="scene s-${['', 'spring', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter', 'winter'][mon(fToday())] || 'winter'}">
     <div class="barn">${pic(barnId, '🛖', 'bspr', '牛舎')}</div>
+    <a class="mapbtn" href="#farm/map" aria-label="牧場の全体図を見る">🗺️ 全体図</a>
     <div class="decos">${['solar', 'biogas', 'compost-plant', 'bunker', 'robot', 'parlor', 'tunnel', 'cafe', 'shop', 'tourist'].filter(k => f.fac[k]).slice(0, 5).map(k => { const it = F.shop.find(x => x.id === k); return `<span class="deco">${pic(it.img, it.emoji, 'dspr', it.label)}</span>`; }).join('')}</div>
     ${herd}${guests}
     <a class="maincow ${'m-' + mood}" href="#farm/cow/${f.cow.id}">${cowPic(f.cow, mood)}${f.cow.breed === 'hol' && asset(`cow-${STK[mainStage(f.cow)]}-${mood}`) ? '' : mood === 'sick' ? '<i class="fx">🤒</i>' : mood === 'low' ? '<i class="fx">💧</i>' : mood === 'happy' ? '<i class="fx">✨</i>' : ''}</a>
@@ -544,7 +545,6 @@ function viewHome() {
     ${KIDS || !F.pasture || !F.subsidy ? '' : `<a class="tile s" href="#farm/pasture"><b>🏞️ 公共牧場</b><span>${(n => n ? n + '頭 預け中' : '育成牛を預ける')((f.away || []).filter(a => a.pub).length)}</span></a>
     <a class="tile s" href="#farm/subsidy"><b>📝 補助金</b><span>${f.sub && f.sub.adv ? '<b style="color:var(--red)">普及指導員から連絡</b>' : (a => a ? { applied: '審査中', granted: '<b style="color:var(--red)">交付決定</b>', built: '<b style="color:var(--red)">実績報告を</b>' }[a.st] : subReqOpen() != null ? '<b style="color:var(--red)">要望調査が来ています</b>' : '要望調査・申請')(f.sub && f.sub.app)}</span></a>`}
     <a class="tile s" href="#farm/corp"><b>📈 経営</b><span>${f.corp ? '法人・従業員' : 'レポート・法人化'}</span></a>
-    <a class="tile s" href="#farm/map"><b>🗺️ 全体図</b><span>牧場を${KIDS ? '見わたす' : '見渡す'}</span></a>
     ${Object.values(f.items).some(n => n > 0) ? `<a class="tile s" href="#farm/items"><b>🎒 持ち物</b><span>${Object.values(f.items).reduce((a, n) => a + n, 0)}個</span></a>` : ''}
     <a class="tile s" href="#farm/zukan"><b>📖 図鑑</b><span>集めた記録</span></a>
     <a class="tile s" href="#farm/card"><b>🖼️ 記念カード</b><span>画像で保存</span></a>
@@ -699,8 +699,25 @@ function workCap() {
 const workUsed = () => (care.clean === 'full' ? WORK_COST.full : 0) + (care.brush ? WORK_COST.brush : 0) + (care.trim ? WORK_COST.trim : 0) + (care.fatOn && fatList().length ? WORK_COST.fat : 0) + (care.grpOn && fatPens().length ? WORK_COST.fat : 0);
 const workClamp = () => { const n = workCap().n; if (workUsed() > n && care.trim) care.trim = false; if (workUsed() > n && care.brush) care.brush = false; if (workUsed() > n && care.fatOn) care.fatOn = false; if (workUsed() > n && care.grpOn) care.grpOn = false; if (workUsed() > n && care.clean === 'full') care.clean = 'half'; };
 const workFits = add => { if (workUsed() + add <= workCap().n) return true; A.toast(`今日はもう手が回りません（作業枠 ${workUsed()}/${workCap().n}）`); return false; };
+/* 預け先からのたより：預託放牧・公共牧場に預けている牛の様子が、写真つきで届く（data/farm.json の agistMail）。
+   お世話 every 日ごとに1頭ぶん。写真と文は季節（放牧の時期か冬か）に合うものから選ぶ。様子を伝えるだけで、牛の状態は変えない */
+function agistMail(log) {
+  const M = F.agistMail; if (!M || !(f.away || []).length) return;
+  let sent = false;
+  f.away.forEach(a => {
+    a.mc = (a.mc || 0) + 1; if (sent || a.mc < (a.mailed ? M.every : M.first)) return;
+    const winter = [12, 1, 2, 3].includes(mon(fToday()));
+    const pool = M.list.filter(x => (x.sea === 'w') === winter && x.img !== a.lastImg); if (!pool.length) return;
+    const x = pool[Math.floor(rnd() * pool.length)];
+    const text = x.text.replace(/\{name\}/g, a.cow.name || '牛');
+    a.mc = 0; a.mailed = (a.mailed || 0) + 1; a.lastImg = x.img; sent = true;
+    annPush({ k: 'mail', name: a.cow.name || '牛', to: a.to, img: x.img, text });
+    log.push(`📧 ${a.to}から、${a.cow.name || '牛'}のたよりが届きました：${text}`);
+  });
+}
 function finishCare() {
   const t = today(); const log = []; const sg = care.sign;
+  agistMail(log);
   f.ev.dirty = care.clean === 'half' ? (f.ev.dirty || 0) + 1 : Math.max(0, (f.ev.dirty || 0) - 2);   // 敷料を替えない日が続くと、病気が広がりやすい
   // 飼料の消費と購入
   let roughNeed = 0, concNeed = 0;
@@ -2935,6 +2952,7 @@ function annQ(o) {   // その場かぎりの知らせ → カード
     head: o.sold ? `${o.dam}に子牛が生まれました` : `子牛の${o.name}が生まれました`,
     sub: o.sold ? (KIDS ? `おすの子牛は、子牛の市場に出しました（+${o.sold}LP）` : `雄の${br}の子牛は、子牛市場へ出荷しました（+${o.sold}LP）`) : o.hold ? (KIDS ? `お母さんは${o.dam}。でも牛舎がいっぱいです。どうするか決めましょう` : `母牛は${o.dam}。牛舎がいっぱいなので、行き先を決めてください`) : `${KIDS ? 'お母さん' : '母牛'}は${o.dam}。${o.sex === 'F' ? (KIDS ? 'めす' : '雌') : (KIDS ? 'おす' : '雄')}の${br}の子牛です`,
     need: o.hold ? 1 : 0, sel: o.hold ? `[data-hold="${o.cid}"]` : '', tone: 'good' };
+  if (o.k === 'mail') return { key: o.id, kick: '📧 預け先からのたより', img: o.img, emoji: '📧', alt: `${o.name}の写真`, head: `${o.name}の様子が届きました`, sub: `${o.to}より：${o.text}`, need: 0, sel: '', tone: 'good', photo: 1 };
   const ret = o.k === 'ret';
   return { key: o.id, kick: ret ? '🐄 牛が戻ってきました' : (KIDS ? '🚚 おかえりなさい' : '🚚 預託からの帰宅'), img: ret ? 'ann-cow-back' : 'pasture-home', emoji: '🐄', alt: '牛が帰ってきました',
     head: ret ? `${o.name}が牧場に戻ってきました` : KIDS ? `${o.name}が あずけ先から帰ってきました` : `${o.name}が預託から帰ってきました`,
@@ -3459,6 +3477,18 @@ function viewItems() {
 
 /* ---------- 牧場の全体図 ---------- */
 let mapTab = 'out';
+/* 全体図の設備を押したとき：その設備が何で、どんな効果があるかを小さな窓で見せる（data/farm.json の shop の説明をそのまま使う） */
+function facInfo(id) {
+  const it = F.shop.find(x => x.id === id); if (!it) return;
+  const old = document.querySelector('.askov.facov'); if (old) old.remove();
+  const ov = document.createElement('div'); ov.className = 'askov facov';
+  const n = it.kind === 'tool' ? (f.tools[id] || 0) : 0;
+  ov.innerHTML = `<div class="askbox" role="dialog" aria-modal="true" aria-label="${esc(it.label)}"><div class="row" style="align-items:center;flex-wrap:nowrap;gap:10px;margin-bottom:8px">${pic(it.img, it.emoji, 'spr md', it.label)}<div><b>${esc(it.label)}</b>${it.grp ? `<div class="small muted">${esc(it.grp)}${n > 1 ? `・${n}${KIDS ? 'こ' : '台'}` : ''}</div>` : ''}</div></div><p class="small">${esc(it.desc || '')}</p><div class="row"><a class="btn" href="#farm/shop" data-a="s">設備の画面へ</a><button class="btn pri" data-a="x">とじる</button></div></div>`;
+  document.body.appendChild(ov);
+  const done = () => ov.remove();
+  ov.onclick = e => { if (e.target === ov) done(); }; ov.querySelector('[data-a="x"]').onclick = done; ov.querySelector('[data-a="s"]').onclick = done;
+  ov.querySelector('[data-a="x"]').focus();
+}
 function viewMap() {
   tutMark('map');
   const zones = [
@@ -3475,7 +3505,7 @@ function viewMap() {
   const gifts = F.shop.filter(s => s.gift && s.kind === 'fac' && f.fac[s.id]);
   const owned = F.shop.filter(s => !s.gift && !s.multi && !s.tool && !(KIDS && s.kidsHide) && f.fac[s.id]).length; const total = F.shop.filter(s => !s.gift && !s.multi && !s.tool && !(KIDS && s.kidsHide)).length;
   const herd = all().slice(0, 20).map(c => `<span class="mapcow">${cowPic(c, 'ok', 'mimg')}</span>`).join('');
-  const sp = (id, cls, t) => { const it = F.shop.find(x => x.id === id); return it ? `<span class="ms ${cls || ''}" title="${esc(it.label)}">${pic(it.img, it.emoji, 'msi', it.label)}${t ? `<i>${t}</i>` : ''}</span>` : ''; };
+  const sp = (id, cls, t) => { const it = F.shop.find(x => x.id === id); return it ? `<span class="ms tapfac ${cls || ''}" title="${esc(it.label)}" data-fac="${id}" role="button" tabindex="0">${pic(it.img, it.emoji, 'msi', it.label)}${t ? `<i>${t}</i>` : ''}</span>` : ''; };
   const raw = (key, emo, cls, label) => `<span class="ms ${cls || ''}" title="${esc(label || '')}">${pic(key, emo, 'msi', label || '')}</span>`;
   const has = id => !!f.fac[id] || F.shop.some(x => x.gift && x.kind === 'fac' && f.fac[x.id] && x.img === (F.shop.find(y => y.id === id) || {}).img);
   const cw = (c, cls, mark) => `<a class="mc ${cls || ''}" href="#farm/cow/${c.id}" title="${esc(c.name)}">${cowPic(c, 'ok', 'mimg')}${has('sensor') && stageOf(c) >= 3 ? '<u></u>' : ''}${mark || ''}</a>`;
@@ -3498,7 +3528,7 @@ function viewMap() {
   /* 牧場（外）：1枚の風景として、設備を決まった場所に置く。座標は％（幅:高さ＝3:4） */
   const K = 0.75; const m = mon(fToday());
   const at = (key, emo, x, yb, w, cls, extra) => `<span class="fo ${cls || ''}" style="left:${x}%;top:${(yb - w * K).toFixed(1)}%;width:${w}%;z-index:${Math.round(yb)}" ${extra || ''}>${pic(key, emo, 'msi', '')}</span>`;
-  const fa = (id, x, yb, w, cls) => { const it = F.shop.find(q => q.id === id); return at(it.img, it.emoji, x, yb, w, cls, `title="${esc(it.label)}"`); };
+  const fa = (id, x, yb, w, cls) => { const it = F.shop.find(q => q.id === id); return at(it.img, it.emoji, x, yb, w, (cls || '') + ' tapfac', `title="${esc(it.label)}" data-fac="${id}" role="button" tabindex="0"`); };
   const cropKey = fl => { const c = fl.crop;
     if (c === 'corn') return m === 5 ? 'corn-1' : m === 6 || m === 7 ? 'corn-2' : m === 8 || m === 9 ? 'corn-3' : '';
     if (c === 'grass') return m <= 2 || m === 12 ? 'grass-1' : m === 5 || m === 6 || m === 9 ? 'grass-3' : 'grass-2';
@@ -3561,6 +3591,8 @@ function viewMap() {
   <p class="muted small">${tab === 'in' ? `牛床は${nCap}頭分。空いている牛床は、子牛が育つか初妊牛を導入すると埋まります。牛をタップすると台帳が開きます。` : tab === 'out' ? '設備を建てると、この絵の中に増えていきます。牛舎をタップすると中が見られます。' : ''}</p>
   <a class="btn block" href="#farm/shop" style="margin-top:8px">🏗️ 設備を見る</a>`;
   V().querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { mapTab = b.dataset.mt; viewMap(); });
+  V().querySelectorAll('[data-fac]').forEach(b => b.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); facInfo(b.dataset.fac); });
+  V().querySelectorAll('.fmap [title]:not([data-fac]):not([data-in]), .fscene [title]:not([data-fac]):not([data-in])').forEach(b => { if (!b.title || b.closest('a')) return; b.style.cursor = 'pointer'; b.onclick = () => A.toast(b.title); });   // 設備の一覧にない物（飼槽・集乳車など）は、名前を小さく出す
   const bi = V().querySelector('[data-in]'); if (bi) bi.onclick = ev => { ev.preventDefault(); mapTab = 'in'; viewMap(); };
 }
 
