@@ -4859,52 +4859,52 @@
   "agm-truckfeed": {
    "no": "972",
    "ja": "たより えさの車が来ると、牛たちがかけよってきます。",
-   "ready": false
+   "ready": true
   },
   "agm-fencefix": {
    "no": "973",
    "ja": "たより 柵を直していると、牛が見に来ました。",
-   "ready": false
+   "ready": true
   },
   "agm-clouds": {
    "no": "974",
    "ja": "たより 牛は、大きな雲の下でのんびりしていました。",
-   "ready": false
+   "ready": true
   },
   "agm-cosmos": {
    "no": "975",
    "ja": "たより 秋の花が咲きました。牛は、花のそばで休んでい",
-   "ready": false
+   "ready": true
   },
   "agm-lastday": {
    "no": "976",
    "ja": "たより もうすぐ退牧です。牛は、ひとまわり大きくなり",
-   "ready": false
+   "ready": true
   },
   "agm-w-frost": {
    "no": "977",
    "ja": "たより（冬） しもがおりました。牛の背中も、うっすら白くな",
-   "ready": false
+   "ready": true
   },
   "agm-w-icicle": {
    "no": "978",
    "ja": "たより（冬） 軒先につららができました。牛は、牛舎の中であ",
-   "ready": false
+   "ready": true
   },
   "agm-w-snowfall": {
    "no": "979",
    "ja": "たより（冬） 雪がふっています。牛は、雪を鼻にのせていまし",
-   "ready": false
+   "ready": true
   },
   "agm-w-bedding": {
    "no": "980",
    "ja": "たより（冬） 新しいわらを入れました。牛は、さっそく寝ころ",
-   "ready": false
+   "ready": true
   },
   "agm-w-haybale": {
    "no": "981",
    "ja": "たより（冬） 牛は、ロールの乾草を引っぱって食べています。",
-   "ready": false
+   "ready": true
   },
   "agm-w-lick": {
    "no": "982",
