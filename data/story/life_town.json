@@ -4590,7 +4590,7 @@
    "id": "ti-onsen-ticket",
    "label": "温泉の回数券",
    "emoji": "♨️",
-   "img": "onsen",
+   "img": "st-onsen-ticket",
    "desc": "使うと、やる気が上がる",
    "use": "manual",
    "eff": {
@@ -4601,7 +4601,7 @@
    "id": "ti-sign-paper",
    "label": "ロケ記念のサイン色紙",
    "emoji": "🖊️",
-   "img": "tv-location",
+   "img": "st-sign-paper",
    "desc": "撮影の思い出の品。持っているとうれしい",
    "use": "keep"
   },

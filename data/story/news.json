@@ -2440,7 +2440,7 @@
     10
    ],
    "needLv": 2,
-   "img": "typhoon",
+   "img": "st-typhoon-forecast",
    "title": "大型の台風が多くなる予報",
    "text": "今年は、台風が多く近づくという予報が出ています。",
    "lead": [
@@ -2768,7 +2768,7 @@
     7
    ],
    "needLv": 2,
-   "img": "hot-sun",
+   "img": "st-heatwave",
    "title": "猛暑が長く続く予報",
    "text": "この夏は、猛暑が長く続くと予報されています。",
    "lead": [
@@ -2897,7 +2897,7 @@
     2
    ],
    "needLv": 2,
-   "img": "snow-roof",
+   "img": "st-heavy-snow",
    "title": "大雪の予報",
    "text": "強い寒気で、大雪になる恐れがあります。",
    "lead": [
@@ -3213,7 +3213,7 @@
     9
    ],
    "needLv": 2,
-   "img": "flood",
+   "img": "st-linear-rain",
    "title": "線状降水帯が発生する恐れ",
    "text": "激しい雨が同じ場所に降り続く、線状降水帯が発生する恐れがあります。",
    "lead": [
@@ -3285,7 +3285,7 @@
    "cat": "disaster",
    "w": 2,
    "needLv": 2,
-   "img": "earthquake",
+   "img": "st-quake-alert",
    "title": "大きな地震の注意情報",
    "text": "大きな地震の恐れがあるとして、注意情報が出されました。",
    "lead": [
@@ -4753,7 +4753,7 @@
    "cat": "policy",
    "w": 2,
    "needLv": 3,
-   "img": "council",
+   "img": "st-election-b",
    "title": "選挙が近づき、農業の予算に注目が集まる",
    "text": "選挙が近づいています。与党と野党は、農業への補助について異なる考えを示しています。",
    "lead": [

@@ -5214,102 +5214,102 @@
   "st-heatwave": {
    "no": "1043",
    "ja": "ニュース 猛暑が続く予報",
-   "ready": false
+   "ready": true
   },
   "st-heavy-snow": {
    "no": "1044",
    "ja": "ニュース 大雪の予報",
-   "ready": false
+   "ready": true
   },
   "st-linear-rain": {
    "no": "1045",
    "ja": "ニュース 線状降水帯の恐れ",
-   "ready": false
+   "ready": true
   },
   "st-quake-alert": {
    "no": "1046",
    "ja": "ニュース 大きな地震の注意情報",
-   "ready": false
+   "ready": true
   },
   "st-typhoon-forecast": {
    "no": "1047",
    "ja": "ニュース 大型の台風が多くなる予報",
-   "ready": false
+   "ready": true
   },
   "st-election-b": {
    "no": "1048",
    "ja": "ニュース 選挙と農業の予算",
-   "ready": false
+   "ready": true
   },
   "st-visit-class": {
    "no": "1049",
    "ja": "くらし 授業参観と搾乳の時間が重なる",
-   "ready": false
+   "ready": true
   },
   "st-friends": {
    "no": "1050",
    "ja": "くらし 友だちが牧場に遊びに来る",
-   "ready": false
+   "ready": true
   },
   "st-souvenir": {
    "no": "1051",
    "ja": "くらし 修学旅行のおみやげ",
-   "ready": false
+   "ready": true
   },
   "st-leave-home": {
    "no": "1052",
    "ja": "くらし 進学で家を出る",
-   "ready": false
+   "ready": true
   },
   "st-successor-talk": {
    "no": "1053",
    "ja": "くらし「牧場は継がない」",
-   "ready": false
+   "ready": true
   },
   "st-spouse-sick": {
    "no": "1054",
    "ja": "くらし 配偶者が体調をくずす",
-   "ready": false
+   "ready": true
   },
   "st-parent-back": {
    "no": "1055",
    "ja": "くらし 親が腰を痛める",
-   "ready": false
+   "ready": true
   },
   "st-license-return": {
    "no": "1056",
    "ja": "くらし 親の免許返納",
-   "ready": false
+   "ready": true
   },
   "st-old-way": {
    "no": "1057",
    "ja": "くらし 親が昔のやり方にこだわる",
-   "ready": false
+   "ready": true
   },
   "st-care": {
    "no": "1058",
    "ja": "くらし 介護と仕事のあいだで",
-   "ready": false
+   "ready": true
   },
   "st-checkup": {
    "no": "1059",
    "ja": "くらし 健康診断で再検査",
-   "ready": false
+   "ready": true
   },
   "st-ledger": {
    "no": "1060",
    "ja": "くらし 家計簿を見て「機械を買いすぎ」",
-   "ready": false
+   "ready": true
   },
   "st-sign-paper": {
    "no": "1061",
    "ja": "アイテム ロケ記念のサイン色紙",
-   "ready": false
+   "ready": true
   },
   "st-onsen-ticket": {
    "no": "1062",
    "ja": "アイテム 温泉の回数券",
-   "ready": false
+   "ready": true
   }
  }
 }
