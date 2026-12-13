@@ -592,3 +592,22 @@ details.fold{border-top:1px solid var(--line);margin:0}details.fold>summary{disp
 .mch-zname{margin:4px 0 2px;font-size:20px}
 .mch-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:48px;background:var(--bg2,#f3f1ea);border-radius:12px;cursor:default}
 .mch-zrow .mch-thumb{width:56px;height:56px}
+/* 記念日のプレゼント（運営から）：記念日ごとの色。--oa 見出しの色、--ob 背景 */
+.occ-xmas{--oa:#b8323a;--ob:linear-gradient(135deg,#fdf3f3,#eef7ef)}
+.occ-newyear{--oa:#c0392b;--ob:linear-gradient(135deg,#fff8e7,#fdeceb)}
+.occ-setsubun{--oa:#8a5a2b;--ob:linear-gradient(135deg,#fbf4ea,#f1f6ef)}
+.occ-kodomo{--oa:#2f6fb3;--ob:linear-gradient(135deg,#eef5fd,#fdf1f1)}
+.occ-milkday{--oa:#3d7fb8;--ob:linear-gradient(135deg,#f4f9ff,#ffffff)}
+.occ-tanabata{--oa:#3b4f9a;--ob:linear-gradient(135deg,#eef1fb,#fbf7e9)}
+.occ-obon{--oa:#c46a1d;--ob:linear-gradient(135deg,#fff4e8,#f3f0fa)}
+.occ-tsukimi{--oa:#6b5a2a;--ob:linear-gradient(135deg,#fbf7e8,#eef0f6)}
+.occ-halloween{--oa:#d2691e;--ob:linear-gradient(135deg,#fff1e3,#f1ecf7)}
+.occ-kinro{--oa:#3f7a4a;--ob:linear-gradient(135deg,#f0f7f1,#fbf8ee)}
+.occ-niku{--oa:#a0453a;--ob:linear-gradient(135deg,#fbf0ee,#fbf8ee)}
+.occ-anniv{--oa:#b07a14;--ob:linear-gradient(135deg,#fff8e1,#fdf0f4)}
+.card.occ,.row.occ{background:var(--ob);border-color:var(--oa)}
+.row.occ{border-radius:10px;padding-left:6px!important;padding-right:6px!important}
+.evtop.occ .evhead{background:var(--oa)}
+.annov.occ .annbox{border-color:var(--oa);background:var(--ob)}
+.annov.occ .annkick{background:var(--oa)}
+.occHead{margin:0 0 6px;font-weight:800;color:var(--oa);letter-spacing:.08em}

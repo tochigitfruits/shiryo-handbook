@@ -45,7 +45,9 @@ const SH = {
     return 'SH1j.' + SH.b64u(raw);
   },
   // プレゼントコード：発行用キー（秘密鍵）で署名し、アプリは公開鍵で確かめる
-  giftMsg(o) { return new TextEncoder().encode(['shiryo-gift-v2', o.g || '', o.m || '', o.exp || '', o.to || '', o.id || ''].concat(o.c ? [String(o.c)] : []).join('|')); },   // c：受け取りの条件（全員あてのプレゼントに付けられる。例 ld:3）
+  giftMsg(o) { return new TextEncoder().encode(SH.giftText(o)); },
+  // fr：受け取り開始日、pp：プレゼントポイント、oc：記念日。あるときだけ「fr:…」の形で署名の対象に入る（無いプレゼントは前と同じ文になる）
+  giftText(o) { return ['shiryo-gift-v2', o.g || '', o.m || '', o.exp || '', o.to || '', o.id || ''].concat(o.c ? [String(o.c)] : [], o.fr ? ['fr:' + o.fr] : [], o.pp ? ['pp:' + o.pp] : [], o.oc ? ['oc:' + o.oc] : []).join('|'); },   // c：受け取りの条件（全員あてのプレゼントに付けられる。例 ld:3）
   async giftVerify(o, jwk) {
     try {
       if (!o.s2 || !crypto.subtle) return false;

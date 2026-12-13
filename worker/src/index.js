@@ -338,7 +338,8 @@ async function handle(req, env, ctx, path) {
 const GIFT_PUB = { kty: 'EC', crv: 'P-256', x: 'gEiiodlfa-PMgerykAnjboc8mS-hjzBgYpctb_XSNRY', y: '6Dd0LIIjes4azSJ3i9zutVojiny08NUU32CCma6JtSs' };
 const GIFT_LIVE = 500;
 // c：受け取りの条件（全員あてのプレゼントだけ。条件を満たしたかはアプリ側で判定する）。あるときだけ署名の対象に入る
-const giftText = o => ['shiryo-gift-v2', o.g || '', o.m || '', o.exp || '', o.to || '', o.id || ''].concat(o.c ? [String(o.c)] : []).join('|');
+// fr：受け取り開始日、pp：プレゼントポイント、oc：記念日。あるときだけ署名の対象に入る（common.js の SH.giftText と同じ）
+const giftText = o => ['shiryo-gift-v2', o.g || '', o.m || '', o.exp || '', o.to || '', o.id || ''].concat(o.c ? [String(o.c)] : [], o.fr ? ['fr:' + o.fr] : [], o.pp ? ['pp:' + o.pp] : [], o.oc ? ['oc:' + o.oc] : []).join('|');
 const GIFT_COND = /^(ld|cd|lv|qn|fs):[1-9]\d{0,5}$/;
 async function giftSigOk(o) { return !!o && typeof o.s2 === 'string' && o.s2.length < 200 && await verifySig(GIFT_PUB.x, GIFT_PUB.y, o.s2, giftText(o)); }
 /* 発行用キーで署名された管理用リクエスト（本文 { o }）。署名が正しくなければ 403 */
@@ -355,12 +356,12 @@ async function giftAdmin(req, env, path) {
   if (path === '/v1/gift/list') {
     if (!timeOk(o, '__list', now)) throw new Err(403, 'time', '時刻がずれています。もう一度お試しください');
     const [r, fc] = await db.batch([
-      db.prepare(`SELECT g.id, g.to_id, g.st, g.exp, g.created, g.updated, json_extract(g.data, '$.g') AS g, json_extract(g.data, '$.c') AS c, f.n,
+      db.prepare(`SELECT g.id, g.to_id, g.st, g.exp, g.created, g.updated, json_extract(g.data, '$.g') AS g, json_extract(g.data, '$.c') AS c, json_extract(g.data, '$.fr') AS fr, json_extract(g.data, '$.pp') AS pp, json_extract(g.data, '$.oc') AS oc, f.n,
         CASE WHEN g.to_id = '*' THEN (SELECT COUNT(*) FROM gift_takes t WHERE t.gift_id = g.id) ELSE 0 END AS tk
         FROM gifts g LEFT JOIN farms f ON f.id = g.to_id ORDER BY g.created DESC LIMIT 400`),
       db.prepare('SELECT COUNT(*) AS n FROM farms')
     ]);
-    return { ok: true, now, farms: (fc.results[0] || {}).n || 0, list: r.results.map(x => ({ id: x.id, to: x.to_id, n: x.to_id === '*' ? '' : x.n || '', g: x.g, c: x.c || '', st: x.st === 'wait' && x.exp <= now ? 'exp' : x.st, exp: x.exp, at: x.created, done: x.st === 'done' ? x.updated : 0, tk: x.tk || 0 })) };
+    return { ok: true, now, farms: (fc.results[0] || {}).n || 0, list: r.results.map(x => ({ id: x.id, to: x.to_id, n: x.to_id === '*' ? '' : x.n || '', g: x.g, c: x.c || '', fr: x.fr || '', pp: x.pp || 0, oc: x.oc || '', st: x.st === 'wait' && x.exp <= now ? 'exp' : x.st, exp: x.exp, at: x.created, done: x.st === 'done' ? x.updated : 0, tk: x.tk || 0 })) };
   }
   const all = o.to === '*';      // 全員あて（署名の対象に to が入っているので、宛先を書き換えると署名が合わない）
   const to = all ? '*' : farmId(o.to); const id = String(o.id || ''); if (!/^[a-z0-9]{6,12}$/.test(id) || typeof o.g !== 'string' || !/^[a-z0-9-]{2,40}$/.test(o.g) || String(o.m || '').length > 200) throw bad('プレゼントの内容が正しくありません');
@@ -370,8 +371,12 @@ async function giftAdmin(req, env, path) {
   const c = await db.prepare("SELECT COUNT(*) AS n FROM gifts WHERE st = 'wait'").first(); if (c && c.n >= GIFT_LIVE) throw new Err(503, 'busy', '受け取り待ちのプレゼントが多すぎます');
   if (all && !o.exp) throw bad('全員あてのプレゼントには受け取り期限を付けてください');
   if (o.c != null && o.c !== '' && (!all || typeof o.c !== 'string' || !GIFT_COND.test(o.c))) throw bad('受け取りの条件が正しくありません');
+  if (o.fr != null && o.fr !== '') { if (typeof o.fr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(o.fr)) throw bad('受け取り開始日の形式が正しくありません'); if (o.exp && o.fr > o.exp) throw bad('受け取り開始日が期限より後です'); if (!o.exp && Date.parse(o.fr + 'T00:00:00+09:00') > now + 30 * DAY) throw bad('開始日が30日より先のときは、期限を付けてください'); }
+  if (o.pp != null && o.pp !== '' && !(Number.isInteger(o.pp) && o.pp >= 1 && o.pp <= 100000)) throw bad('プレゼントポイントは1〜100000で指定してください');
+  if (o.oc != null && o.oc !== '' && (typeof o.oc !== 'string' || !/^[a-z]{2,12}$/.test(o.oc))) throw bad('記念日の指定が正しくありません');
+  if (o.g === 'pt' && !o.pp) throw bad('ポイントだけのプレゼントには、ポイントの数を入れてください');
   const farm = all ? null : await db.prepare('SELECT n FROM farms WHERE id = ?').bind(to).first();
-  const data = JSON.stringify({ t: 'train', n: 'プレゼント', g: o.g, m: String(o.m || ''), id, to, exp: o.exp || undefined, c: o.c || undefined, s2: o.s2 });
+  const data = JSON.stringify({ t: 'train', n: 'プレゼント', g: o.g, m: String(o.m || ''), id, to, exp: o.exp || undefined, c: o.c || undefined, fr: o.fr || undefined, pp: o.pp || undefined, oc: o.oc || undefined, s2: o.s2 });
   const r = await db.prepare("INSERT OR IGNORE INTO gifts (id, to_id, data, st, exp, created, updated) VALUES (?, ?, ?, 'wait', ?, ?, ?)").bind(id, to, data, exp, now, now).run();
   if (!r.meta.changes) throw new Err(409, 'dup', 'このプレゼントはすでに届けてあります');
   if (all) { const fc = await db.prepare('SELECT COUNT(*) AS n FROM farms').first(); return { ok: true, all: true, farms: fc ? fc.n : 0 }; }

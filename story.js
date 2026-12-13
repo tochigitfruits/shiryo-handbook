@@ -316,7 +316,7 @@ function headHtml(e, lab, cls, text) {
   <div style="text-align:center;padding:10px 14px 12px">${H.pic(e.img, emo(e), 'spr lg', e.title)}<div class="evtitle" style="font-size:22px;margin-top:6px">${esc(e.title)}</div><p style="margin:6px 0 0">${esc(fill(text))}</p></div></div>`;
 }
 const outHtml = r => `${r.guard ? `<p class="say">🛡️ 「${esc(r.guard)}」のおかげで、この被害は防げました。</p>` : ''}${r.out && r.out.length ? `<ul class="stout">${r.out.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : r.guard ? '' : '<p class="small muted">牧場への影響はありませんでした。</p>'}`;
-const costHtml = n => n ? `<br><span class="small muted">費用 ${n}LP${H.f.lp < n ? '（足りない分はつけになります）' : ''}</span>` : '';
+const costHtml = n => n ? `<br><span class="small muted">費用 ${n}LP${(H.f.lp + (H.f.pp || 0)) < n ? '（足りない分はつけになります）' : ''}</span>` : '';
 const avail = o => (!o.needFac || asArr(o.needFac).every(k => H.f.fac[k])) && (!o.needItem || H.hasItem(o.needItem));
 const toFarm = '<a class="btn pri block" href="#farm" id="stdone">農場へ</a>';
 

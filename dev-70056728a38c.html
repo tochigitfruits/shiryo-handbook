@@ -19,14 +19,16 @@
   <label class="small">発行用キー（贈る人だけが持つキー。キーがないと発行できません）</label><input type="password" id="gk" placeholder="SHKEY1.…" autocomplete="off">
   <label class="small row" style="align-items:center"><input type="checkbox" id="gks"> この端末にキーを保存する（自分専用の端末だけ）</label>
   <div id="form" hidden>
+  <label class="small">記念日（選ぶと、メッセージと受け取り期間が入ります。あとで変えられます）</label><select id="goc"><option value="">なし（ふだんのプレゼント）</option></select><p class="muted small" id="gocd"></p>
   <label class="small">贈る品（支援の金額に合わせて選ぶ。目安は自由に変えてよい）</label><select id="gg"></select><p class="muted small" id="gd"></p>
+  <label class="small">プレゼントポイント（PP。任意）</label><div class="row" style="align-items:center;flex-wrap:wrap;gap:6px"><input type="number" id="gpp" min="0" max="100000" step="10" inputmode="numeric" value="0" style="width:120px"><span class="small">PP</span><button type="button" class="btn" data-pp="100">100</button><button type="button" class="btn" data-pp="300">300</button><button type="button" class="btn" data-pp="500">500</button><button type="button" class="btn" data-pp="1000">1000</button><button type="button" class="btn" data-pp="0">なし</button></div><p class="muted small">学習ポイント（LP）と同じように設備の購入などに使えるポイントです。相手の牧場では学習ポイントとは別に数えます（支払いはPPから先に使われます）。品と一緒にも、「ポイントだけ」でも送れます。</p>
   <label class="small">メッセージ</label><select id="gmSel"><option>がんばるあなたに運営からのプレゼントです</option><option>いつも牧場を開いてくださり、ありがとうございます</option><option>毎日のお世話、おつかれさまです。ささやかですがお贈りします</option><option>クイズをたくさん解いてくださったお礼です</option><option>ご協力ありがとうございました。お礼にお贈りします</option><option>ご寄付ありがとうございました。お礼にお贈りします。</option><option>おめでとうございます！お祝いにお贈りします</option><option value="__free">自由に書く…</option></select><input type="text" id="gm" maxlength="60" value="がんばるあなたに運営からのプレゼントです" hidden placeholder="メッセージを入力（60文字まで）" style="margin-top:6px">
   <label class="small">宛先</label>
   <div class="row" style="align-items:center"><label class="small"><input type="radio" name="gw" id="gw1" value="one" checked> 一つの牧場に（牧場ID）</label><label class="small"><input type="radio" name="gw" id="gwa" value="all"> 全員あて</label></div>
   <div id="gtBox"><label class="small">相手の牧場ID（届いたLINEのメッセージをまるごと貼り付けてもOK）</label><input type="text" id="gt" placeholder="例：K3X9QA" style="text-transform:uppercase"></div>
   <p class="small" id="gaInfo" hidden></p>
   <div id="gcBox" hidden><label class="small">受け取りの条件（全員あてのときだけ。条件を満たした牧場にだけ、満たした時点で届きます）</label><div class="row" style="align-items:center;flex-wrap:nowrap"><select id="gcK" style="flex:2"><option value="">条件なし（全員にすぐ届く）</option><option value="ld">ログインした日数が</option><option value="cd">お世話をした日数が</option><option value="lv">牧場レベルが</option><option value="qn">クイズの回答数が</option><option value="fs">肥育牛を出荷した頭数が</option></select><input type="number" id="gcN" min="1" max="999999" inputmode="numeric" style="flex:1;min-width:70px" placeholder="数"><span class="small" style="white-space:nowrap">以上</span></div><p class="muted small">条件を満たすまで、相手の画面には何も出ません（予告なし）。期限を過ぎると、条件を満たしても届きません。</p></div>
-  <label class="small" id="geLab">受け取り期限（任意）</label><input type="date" id="ge">
+  <label class="small">受け取り期間</label><div class="row" style="align-items:center;flex-wrap:nowrap;gap:6px"><input type="date" id="gfr" style="flex:1;min-width:0" aria-label="受け取り開始日"><span class="small">〜</span><input type="date" id="ge" style="flex:1;min-width:0" aria-label="受け取り期限"></div><p class="muted small" id="geLab">開始日（任意）：その日になるまで相手の画面には何も出ません。期限（任意）：その日まで受け取れます。</p>
   <button class="btn pri block" id="gs" style="margin-top:8px">🚀 直接届ける（相手がアプリを開くと届く）</button>
   <button class="btn block" id="gb" style="margin-top:6px">コードを作る（QR・LINEで渡す）</button><div id="go2"></div></div>
 <div class="card"><b>全員あてのプレゼント</b><div id="gall" class="small muted">発行用キーを入れると表示されます。</div></div>
@@ -50,9 +52,30 @@ const esc = SH.esc;
   const farmCfg = await SH.load('farm');
   const gifts = farmCfg.shop.filter(s => s.gift);
   const tiers = farmCfg.giftTiers || {};
-  document.getElementById('gg').innerHTML = Object.keys(tiers).map(t => `<optgroup label="${esc(tiers[t])}">${gifts.filter(s => String(s.tier) === t).map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join('')}</optgroup>`).join('');
-  const gdesc = () => { const g = gifts.find(x => x.id === document.getElementById('gg').value); document.getElementById('gd').textContent = g ? g.desc : ''; };
+  const OCC = farmCfg.occasions || [];
+  const PT = { id: 'pt', label: 'ポイントだけ（品なし）', desc: '品は付けず、プレゼントポイントだけを送ります。下でポイントの数を入れてください。' };
+  document.getElementById('gg').innerHTML = `<optgroup label="ポイント"><option value="pt">${esc(PT.label)}</option></optgroup>` + Object.keys(tiers).map(t => `<optgroup label="${esc(tiers[t])}">${gifts.filter(s => String(s.tier) === t).map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join('')}</optgroup>`).join('');
+  const gdesc = () => { const v = document.getElementById('gg').value; const g = v === 'pt' ? PT : gifts.find(x => x.id === v); document.getElementById('gd').textContent = g ? g.desc : ''; };
   document.getElementById('gg').onchange = gdesc; gdesc();
+  document.getElementById('gg').value = (gifts[0] || PT).id; gdesc();
+  document.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { document.getElementById('gpp').value = b.dataset.pp; });
+  /* 記念日：選ぶと、メッセージのひな形と受け取り期間（次に来るその日）が入る。どれもあとで書き換えられる */
+  const ymdJ = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const todayJ = () => ymdJ(new Date());
+  document.getElementById('goc').innerHTML += OCC.map(o => `<option value="${esc(o.id)}">${esc(o.emoji + ' ' + o.label)}${o.from ? `（${+o.from.slice(0, 2)}/${+o.from.slice(3)}${o.to && o.to !== o.from ? `〜${+o.to.slice(0, 2)}/${+o.to.slice(3)}` : ''}）` : ''}</option>`).join('');
+  const setMsg = t => { const sel = document.getElementById('gmSel'), gm = document.getElementById('gm'); let op = [...sel.options].find(x => x.value === t); if (!op) { op = new Option(t, t); sel.insertBefore(op, sel.querySelector('[value="__free"]')); } sel.value = t; gm.value = t; gm.hidden = true; };
+  document.getElementById('goc').onchange = () => {
+    const o = OCC.find(x => x.id === document.getElementById('goc').value); const el = document.getElementById('gocd');
+    if (!o) { el.textContent = ''; return; }
+    setMsg(o.msg);
+    if (o.from) {
+      const y = new Date().getFullYear(); let fr = `${y}-${o.from}`, to = `${y}-${o.to || o.from}`;
+      if (to < fr) to = `${y + 1}-${o.to}`;             // 年をまたぐ期間
+      if (to < todayJ()) { fr = `${y + 1}-${o.from}`; to = `${(o.to || o.from) < o.from ? y + 2 : y + 1}-${o.to || o.from}`; }   // 今年の分が過ぎていれば来年
+      document.getElementById('gfr').value = fr; document.getElementById('ge').value = to;
+    }
+    el.textContent = `届いたカードは${o.emoji}の${o.label}の見た目になります。${o.from ? '受け取り期間を入れました（変えられます）。' : '日付が決まっていない記念日です。受け取り期間を入れてください。'}`;
+  };
   const gm = /gift=([A-Za-z0-9]{6})/.exec(location.hash);
   if (gm) { document.getElementById('gt').value = gm[1].toUpperCase(); const d = new Date(); d.setDate(d.getDate() + 30); document.getElementById('ge').value = d.toISOString().slice(0, 10);  }
   try { const k = localStorage.getItem('shiryo.giftkey'); if (k) { document.getElementById('gk').value = k; document.getElementById('gks').checked = true; } } catch (e) {}
@@ -70,8 +93,8 @@ const esc = SH.esc;
   const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   let srvList = [], farmsN = null; const memos = LS.get('shiryo.giftmemo') || {}; const localLog = LS.get('shiryo.giftlog') || [];
   const ONCE = ['fac', 'grant', 'sire'];      // 一度届けば二つは入らないもの
-  const gname = id => (gifts.find(g => g.id === id) || {}).label || id;
-  const allSent = () => srvList.filter(x => x.to !== '*').map(x => ({ to: x.to, n: x.n, g: x.g, st: x.st, at: x.at, via: '直接' })).concat(localLog.map(x => ({ to: x.to, n: '', g: x.g, st: 'code', at: x.at, via: 'コード' })));
+  const gname = id => id === 'pt' ? 'ポイントだけ' : (gifts.find(g => g.id === id) || {}).label || id;
+  const allSent = () => srvList.filter(x => x.to !== '*').map(x => ({ to: x.to, n: x.n, g: x.g, st: x.st, at: x.at, via: '直接', ex: extraLabel(x) })).concat(localLog.map(x => ({ to: x.to, n: '', g: x.g, st: 'code', at: x.at, via: 'コード', ex: extraLabel(x) })));
   const sentBefore = (to, gid) => allSent().find(x => x.to === to && x.g === gid && x.st !== 'exp');
   const blockMsg = (to, g) => { if (!g || !ONCE.includes(g.kind)) return ''; const b = sentBefore(to, g.id); return b ? `牧場ID ${to}${memos[to] ? `（${memos[to]}）` : ''} には、「${g.label}」を ${new Date(b.at).toLocaleDateString('ja-JP')} に送っています（${b.st === 'done' ? '受け取り済み' : b.st === 'wait' ? '受け取り待ち' : 'コードで発行'}）。設備などは2つ入らないので、送れません。` : ''; };
   const render = () => {
@@ -79,11 +102,11 @@ const esc = SH.esc;
     const lab = { wait: '⏳待ち', done: '✅済み', exp: '⌛期限切れ', code: '📄コード' };
     const ga = document.getElementById('gall'); const bl = srvList.filter(x => x.to === '*');
     const stL = { wait: '⏳受け取り受付中', exp: '⌛期限切れ' };
-    ga.innerHTML = (farmsN != null ? `<p>登録されている牧場：<b>${farmsN}</b>軒</p>` : '') + (bl.length ? '<div class="tw"><table><tr><th>送った日</th><th>品</th><th>条件</th><th>期限</th><th>状況</th><th>受け取った牧場</th></tr>' + bl.map(x => `<tr><td>${new Date(x.at).toLocaleDateString('ja-JP')}</td><td>${esc(gname(x.g))}</td><td>${esc(condLabel(x.c) || 'なし')}</td><td>${new Date(x.exp).toLocaleDateString('ja-JP')}</td><td>${stL[x.st] || esc(x.st)}</td><td><b>${x.tk}</b>${farmsN ? ` / ${farmsN}軒` : '軒'}</td></tr>`).join('') + '</table></div>' : '<p>まだありません。</p>');
+    ga.innerHTML = (farmsN != null ? `<p>登録されている牧場：<b>${farmsN}</b>軒</p>` : '') + (bl.length ? '<div class="tw"><table><tr><th>送った日</th><th>品</th><th>条件</th><th>期限</th><th>状況</th><th>受け取った牧場</th></tr>' + bl.map(x => `<tr><td>${new Date(x.at).toLocaleDateString('ja-JP')}</td><td>${esc(gname(x.g))}${extraLabel(x) ? `<br><span class="small">${esc(extraLabel(x))}</span>` : ''}</td><td>${esc(condLabel(x.c) || 'なし')}</td><td>${new Date(x.exp).toLocaleDateString('ja-JP')}</td><td>${stL[x.st] || esc(x.st)}</td><td><b>${x.tk}</b>${farmsN ? ` / ${farmsN}軒` : '軒'}</td></tr>`).join('') + '</table></div>' : '<p>まだありません。</p>');
     if (!ids.length) { el.textContent = 'まだありません。'; return; }
     ids.sort((a, b) => Math.max(0, ...rows.filter(x => x.to === b).map(x => x.at)) - Math.max(0, ...rows.filter(x => x.to === a).map(x => x.at)));
     el.innerHTML = '<div class="tw"><table><tr><th>牧場ID・牧場名</th><th>メモ（だれの牧場か）</th><th>送ったもの</th><th></th></tr>' + ids.map(id => { const rs = rows.filter(x => x.to === id).sort((a, b) => b.at - a.at); const nm = (rs.find(x => x.n) || {}).n || '';
-      return `<tr><td><b>${esc(id)}</b><br>${nm ? esc(nm) : '<span class="muted">（未登録か、コードのみ）</span>'}</td><td><input data-memo="${esc(id)}" value="${esc(memos[id] || '')}" maxlength="40" placeholder="例：〇〇さん" style="min-width:120px"></td><td>${rs.map(x => `${new Date(x.at).toLocaleDateString('ja-JP')} ${esc(gname(x.g))} ${lab[x.st] || ''}`).join('<br>') || '—'}</td><td><button class="btn" data-pick="${esc(id)}">この人に送る</button></td></tr>`; }).join('') + '</table></div>';
+      return `<tr><td><b>${esc(id)}</b><br>${nm ? esc(nm) : '<span class="muted">（未登録か、コードのみ）</span>'}</td><td><input data-memo="${esc(id)}" value="${esc(memos[id] || '')}" maxlength="40" placeholder="例：〇〇さん" style="min-width:120px"></td><td>${rs.map(x => `${new Date(x.at).toLocaleDateString('ja-JP')} ${esc(gname(x.g))}${x.ex ? `（${esc(x.ex)}）` : ''} ${lab[x.st] || ''}`).join('<br>') || '—'}</td><td><button class="btn" data-pick="${esc(id)}">この人に送る</button></td></tr>`; }).join('') + '</table></div>';
     el.querySelectorAll('[data-memo]').forEach(i => i.onchange = () => { const v = i.value.trim(); if (v) memos[i.dataset.memo] = v; else delete memos[i.dataset.memo]; LS.set('shiryo.giftmemo', memos); });
     el.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { document.getElementById('gt').value = b.dataset.pick; document.getElementById('gt').scrollIntoView({ block: 'center' }); });
   };
@@ -96,9 +119,22 @@ const esc = SH.esc;
   document.getElementById('gl2').onclick = loadList;
   /* 宛先：一つの牧場／全員あて */
   const isAll = () => document.getElementById('gwa').checked;
+  /* 記念日・受け取り開始日・プレゼントポイントを obj に入れる（署名の前に）。問題があれば文を返す */
+  function addExtra(obj) {
+    const oc = document.getElementById('goc').value, fr = document.getElementById('gfr').value, exp = document.getElementById('ge').value;
+    const pp = Math.floor(+document.getElementById('gpp').value || 0);
+    if (pp < 0 || pp > 100000) return 'プレゼントポイントは0〜100000で入れてください';
+    if (obj.g === 'pt' && !pp) return '「ポイントだけ」のときは、プレゼントポイントの数を入れてください';
+    if (fr && exp && fr > exp) return '受け取りの開始日が期限より後になっています';
+    if (fr && !exp) { const lim = new Date(); lim.setDate(lim.getDate() + 30); if (fr > ymdJ(lim)) return '開始日が30日より先のときは、期限も入れてください'; }
+    if (exp && exp < todayJ()) return '期限が過ぎています';
+    if (oc) obj.oc = oc; if (fr && fr > todayJ()) obj.fr = fr; if (pp) obj.pp = pp;
+    return '';
+  }
+  const extraLabel = o => [o.oc ? (x => x ? x.emoji + x.label : o.oc)(OCC.find(x => x.id === o.oc)) : '', o.pp ? `🎁${o.pp}PP` : '', o.fr ? `${o.fr}から` : ''].filter(Boolean).join('・');
   const COND = { ld: ['ログイン', '日'], cd: ['お世話', '日'], lv: ['牧場レベル', ''], qn: ['クイズの回答', '問'], fs: ['肥育牛の出荷', '頭'] };
   function condLabel(c) { const m = /^([a-z]{2}):(\d+)$/.exec(c || ''); const L = m && COND[m[1]]; return L ? `${L[0]}${m[2]}${L[1]}以上` : ''; }
-  const allInfo = () => { const on = isAll(); document.getElementById('gtBox').hidden = on; document.getElementById('gcBox').hidden = !on; document.getElementById('gb').style.display = on ? 'none' : ''; document.getElementById('geLab').textContent = on ? '受け取り期限（全員あてでは必須）' : '受け取り期限（任意）';
+  const allInfo = () => { const on = isAll(); document.getElementById('gtBox').hidden = on; document.getElementById('gcBox').hidden = !on; document.getElementById('gb').style.display = on ? 'none' : ''; document.getElementById('geLab').textContent = '開始日（任意）：その日になるまで相手の画面には何も出ません。期限' + (on ? '（全員あてでは必須）' : '（任意）') + '：その日まで受け取れます。';
     const el = document.getElementById('gaInfo'); el.hidden = !on; el.innerHTML = on ? `登録されている牧場：<b>${farmsN != null ? farmsN + '軒' : '（取得できませんでした）'}</b>。期限までにアプリを開いた牧場が、1回ずつ受け取れます。期限より後に登録した牧場には届きません。` : ''; };
   document.querySelectorAll('[name="gw"]').forEach(r => r.onchange = () => { if (isAll() && !document.getElementById('ge').value) { const d = new Date(); d.setDate(d.getDate() + 14); document.getElementById('ge').value = d.toISOString().slice(0, 10); } allInfo(); });
   document.getElementById('gs').onclick = async () => {
@@ -109,15 +145,16 @@ const esc = SH.esc;
     if (!apiBase) { alert('サーバーが設定されていません'); return; }
     const obj = { t: 'train', n: 'プレゼント', g: document.getElementById('gg').value, m: document.getElementById('gm').value.trim(), id: Math.random().toString(36).slice(2, 10), to };
     const exp = document.getElementById('ge').value; if (exp) obj.exp = exp;
+    { const er = addExtra(obj); if (er) { alert(er); return; } }
     const ck = all ? document.getElementById('gcK').value : '', cn = Math.floor(+document.getElementById('gcN').value || 0);
     if (ck && !(cn >= 1 && cn <= 999999)) { alert('条件の数を入れてください（1以上）'); return; }
     if (ck) obj.c = `${ck}:${cn}`;
     try { obj.s2 = await SH.giftSign(obj, keyText); } catch (e) { alert('発行用キーが正しくありません'); return; }
-    const g = gifts.find(x => x.id === obj.g);
+    const g = obj.g === 'pt' ? PT : gifts.find(x => x.id === obj.g);
     await loadList(); const bm = all ? '' : blockMsg(to, g); if (bm) { alert(bm); return; }
-    if (!confirm(all ? `全員あてに「${g ? g.label : obj.g}」を届けます（${obj.c ? '条件：' + condLabel(obj.c) + '。' : ''}登録されている牧場 ${farmsN != null ? farmsN + '軒' : '数は不明'}、期限 ${exp}）。取り消しはできません。よろしいですか？` : `牧場ID ${to} に「${g ? g.label : obj.g}」を届けます。よろしいですか？`)) return;
+    if (!confirm(all ? `全員あてに「${g ? g.label : obj.g}」${obj.pp ? `＋プレゼントポイント${obj.pp}PP` : ''}を届けます（${obj.oc ? '記念日：' + extraLabel({ oc: obj.oc }) + '。' : ''}${obj.fr ? '受け取り開始：' + obj.fr + '。' : ''}${obj.c ? '条件：' + condLabel(obj.c) + '。' : ''}登録されている牧場 ${farmsN != null ? farmsN + '軒' : '数は不明'}、期限 ${exp}）。取り消しはできません。よろしいですか？` : `牧場ID ${to} に「${g ? g.label : obj.g}」${obj.pp ? `＋プレゼントポイント${obj.pp}PP` : ''}を届けます${obj.oc ? `（${extraLabel({ oc: obj.oc })}）` : ''}。${obj.fr ? `${obj.fr}になると相手の画面に出ます。` : ''}${exp ? `期限は${exp}です。` : ''}よろしいですか？`)) return;
     try { const j = await post('/v1/gift/send', obj); if (!j.ok) throw new Error(j.msg || '届けられませんでした');
-      out.innerHTML = `<div class="say" style="margin-top:8px">✅ 届けました。${j.all ? `全員あて（いま登録されている牧場 ${j.farms}軒）。それぞれの牧場がアプリを開くと、農場のいちばん上に出ます。` : j.known ? `宛先：${esc(j.n || to)}（${esc(to)}）。相手がアプリを開くと、農場のいちばん上に出ます。` : `<b style="color:#b00">牧場ID ${esc(to)} は、まだサーバーに登録がありません。</b>IDの打ち間違いでなければ、相手がアプリの「🤝 提携する」を一度開くと登録され、届きます。`}${exp ? `受け取り期限 ${esc(exp)}。` : '期限は30日です。'}</div>`;
+      out.innerHTML = `<div class="say" style="margin-top:8px">✅ 届けました。${j.all ? `全員あて（いま登録されている牧場 ${j.farms}軒）。それぞれの牧場がアプリを開くと、農場のいちばん上に出ます。` : j.known ? `宛先：${esc(j.n || to)}（${esc(to)}）。相手がアプリを開くと、農場のいちばん上に出ます。` : `<b style="color:#b00">牧場ID ${esc(to)} は、まだサーバーに登録がありません。</b>IDの打ち間違いでなければ、相手がアプリの「🤝 提携する」を一度開くと登録され、届きます。`}${obj.fr ? `${esc(obj.fr)}から受け取れます（それまでは相手の画面に何も出ません）。` : ''}${exp ? `受け取り期限 ${esc(exp)}。` : '期限は30日です。'}</div>`;
       loadList();
     } catch (e) { out.innerHTML = `<p class="small" style="color:#b00">${esc(e.message || '届けられませんでした（通信を確かめてください）')}</p>`; }
   };
@@ -132,13 +169,14 @@ const esc = SH.esc;
     obj.to = to;
     { await loadList(); const bm = blockMsg(to, gifts.find(x => x.id === obj.g)); if (bm) { alert(bm); return; } }
     const exp = document.getElementById('ge').value; if (exp) obj.exp = exp;
+    { const er = addExtra(obj); if (er) { alert(er); return; } }
     try { obj.s2 = await SH.giftSign(obj, keyText); } catch (e) { alert('発行用キーが正しくありません'); return; }
     if (!(await SH.giftVerify(obj, farmCfg.giftPub))) { alert('発行用キーが正しくありません（このアプリ用のキーではありません）'); return; }
     const code = (await SH.encode(obj)).replace(/^SH1/, 'SHT1');
-    localLog.push({ to, g: obj.g, at: Date.now() }); LS.set('shiryo.giftlog', localLog); render();
+    localLog.push({ to, g: obj.g, at: Date.now(), oc: obj.oc, pp: obj.pp, fr: obj.fr }); LS.set('shiryo.giftlog', localLog); render();
     const url = location.href.replace(/[^/]*$/, '') + '#farm/swap/' + code;
     let qr = ''; try { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = `<div style="background:#fff;padding:8px;border-radius:8px;margin-top:8px;text-align:center;max-width:320px">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div>`; } catch (e) {}
-    const msg = `【牛指導マスター】プレゼントが届きました🎁\n${obj.m}\n\n下のリンクを開いて「受け取る」を押してください${exp ? `（受け取り期限 ${exp}）` : ''}\n${url}\n\n※ホーム画面のアイコンからアプリを使っている人は、このメッセージをコピーして、アプリの「農場 → 交流」の欄に貼り付けて「読み込む」を押してください。`;
+    const msg = `【牛指導マスター】プレゼントが届きました🎁\n${obj.m}\n\n下のリンクを開いて「受け取る」を押してください${obj.fr ? `（${obj.fr}から受け取れます）` : ''}${exp ? `（受け取り期限 ${exp}）` : ''}\n${url}\n\n※ホーム画面のアイコンからアプリを使っている人は、このメッセージをコピーして、アプリの「農場 → 交流」の欄に貼り付けて「読み込む」を押してください。`;
     document.getElementById('go2').innerHTML = qr + `<div class="row" style="margin-top:8px"><button class="btn pri" id="gl">LINEで送る</button><button class="btn" id="gc">リンクをコピー</button></div>
       <div class="code" style="margin-top:6px">${esc(url)}</div>
       <p class="muted small">${to ? `牧場ID ${esc(to)} だけが受け取れます。` : '牧場IDなし：コードを知っている人は誰でも受け取れます（1端末1回）。'}${exp ? `期限 ${esc(exp)}。` : ''}スマホのカメラで読むか、リンクを開くとアプリが開きます。</p>`;
