@@ -1133,6 +1133,27 @@ ZL = [
  ("ev-student-thanks", "できごと 実習生からのお礼", "a thank-you card with a group photo of smiling university students in coveralls with a cow, pinned on a barn wall with a few small drawings (no readable text)"),
  ("ev-biosec", "できごと 牛舎で病気が広がった", "a farmer in protective coveralls and boots disinfecting the barn floor with a sprayer, a few cows separated in a pen with a rope barrier, a footbath at the entrance"),
  ("ev-patrol", "できごと 獣害の一斉見回り", "a group of farmers with flashlights and walking sticks patrolling along an electric fence at the edge of fields at dusk, a deer silhouette far away in the forest"),
+ # ---- ZX 聞かれた（栽培の質問）専用の絵 1 ----
+ ("qa-z01", "聞かれた トウモロコシの除草はいつが基本？", "a farmer walking with a boom sprayer over a freshly sown bare corn field before any sprouts appear, neat seed rows in dark soil"),
+ ("qa-z02", "聞かれた 外来雑草が減らない", "a corn field invaded by tall velvetleaf with heart-shaped soft leaves and small yellow flowers and a climbing bur cucumber vine with spiky round fruits, a troubled farmer looking on"),
+ ("qa-z03", "聞かれた ワルナスビが出た", "a farmer wearing thick gloves carefully digging out a spiny weed with pale purple star-shaped flowers and small yellow berries, pulling up its long white root"),
+ ("qa-z04", "聞かれた 草地のギシギシ対策は？", "a mown grass meadow with clumps of broad-leaved dock weeds with long leaves and reddish-brown seed stalks, a farmer pointing at them"),
+ ("qa-z05", "聞かれた ソルガムの除草剤で気をつけることは？", "young sorghum plants in a row, a few with yellowed curled leaves, a farmer holding a small hand sprayer and pausing with a cautious face"),
+ ("qa-z06", "聞かれた 稲WCSで雑草が多いとどうなる？", "a paddy field of rice for whole-crop silage overgrown with barnyard grass, next to it a wrapped round bale with a sad face"),
+ ("qa-s01", "聞かれた トウモロコシの施肥量の目安は？", "a farmer spreading granular fertilizer from a tractor-mounted spreader over a bare field before corn sowing, three colored fertilizer bags (no readable text) at the edge"),
+ ("qa-s02", "聞かれた イタリアンライグラスの施肥量と追肥は？", "a green ryegrass field after the first cutting, a farmer scattering a small amount of top-dressing fertilizer by hand from a bucket"),
+ ("qa-s03", "聞かれた 堆肥を入れたら化学肥料を減らせる？", "a balance scale with a pile of dark manure compost on one side and a smaller fertilizer bag on the other side, a field in the background"),
+ ("qa-s04", "聞かれた 施肥設計の順番", "a farmer at a desk with a soil sample bag, a soil test report sheet, a calculator and a notebook with arrows drawn step by step (no readable text)"),
+ ("qa-s05", "聞かれた カリをやりすぎると？", "a grazing cow looking wobbly and unsteady in a lush deep-green pasture, a fertilizer bag tipped over spilling too much, a worried farmer running over"),
+ ("qa-s06", "聞かれた WCS用稲は多肥でいい？", "a rice paddy for whole-crop silage, a farmer holding a fertilizer scoop and checking a measuring cup carefully instead of pouring a lot"),
+ ("qa-h01", "聞かれた トウモロコシはどの品種を選ぶ？", "a farmer comparing three rows of corn plants of different heights and maturity side by side, a simple map of flatland and mountains on a clipboard (no readable text)"),
+ ("qa-h02", "聞かれた 品種によって除草剤の注意はある？", "a corn seed bag and a herbicide sprayer side by side on a table with a big caution triangle sign between them (no readable text), a farmer reading a leaflet"),
+ ("qa-h03", "聞かれた イタリアンライグラスはどの品種？", "three small pots of Italian ryegrass at different growth stages on a bench, one flowering early and one still leafy, a farmer comparing them (no readable text)"),
+ ("qa-h04", "聞かれた WCS用稲はどの品種？", "three rice plants for silage side by side: one already heading, one midway, one still tall and green, in a paddy with a farmer taking notes"),
+ ("qa-h05", "聞かれた オーチャードグラスの品種は？", "a hay meadow of orchardgrass with tall clumped stems and small clustered seed heads, a farmer kneeling to look at the tufts"),
+ ("qa-k01", "聞かれた トウモロコシの収穫適期は？", "a farmer breaking a corn ear in half to check the kernels at the yellow ripe dough stage, a forage harvester waiting at the field edge"),
+ ("qa-k02", "聞かれた イタリアンライグラスの刈取り適期は？", "a spring ryegrass field just beginning to show ears, a mower tractor starting to cut, a farmer giving a thumbs up"),
+ ("qa-k03", "聞かれた 稲WCSの収穫適期は？", "a paddy of yellowing rice for silage, a farmer looking at a calendar with days counted after heading, a whole-crop harvester ready to start (no readable text)"),
 ]
 
 for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD, ZI, WE, ZJ, ZK, ZL):
