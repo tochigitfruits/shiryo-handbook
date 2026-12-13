@@ -5114,62 +5114,62 @@
   "st-insurance-review": {
    "no": "1023",
    "ja": "ニュース 農業共済の掛金の見直し",
-   "ready": false
+   "ready": true
   },
   "st-subsidy-notice": {
    "no": "1024",
    "ja": "ニュース 補助事業の公募の予告",
-   "ready": false
+   "ready": true
   },
   "st-farm-inspect": {
    "no": "1025",
    "ja": "ニュース 飼養衛生管理の一斉点検",
-   "ready": false
+   "ready": true
   },
   "st-solar-lease": {
    "no": "1026",
    "ja": "ニュース 太陽光業者が農地を借りたい",
-   "ready": false
+   "ready": true
   },
   "st-smart-price": {
    "no": "1027",
    "ja": "ニュース スマート機器の値下がり",
-   "ready": false
+   "ready": true
   },
   "st-homecoming": {
    "no": "1028",
    "ja": "くらし 配偶者の実家に帰省",
-   "ready": false
+   "ready": true
   },
   "st-guarantor": {
    "no": "1029",
    "ja": "くらし 親戚に保証人を頼まれた",
-   "ready": false
+   "ready": true
   },
   "ev-festival-thanks": {
    "no": "1030",
    "ja": "お祭りのお礼",
-   "ready": false
+   "ready": true
   },
   "st-milk-talk": {
    "no": "1031",
    "ja": "ニュース 乳価の交渉",
-   "ready": false
+   "ready": true
   },
   "st-vet-short": {
    "no": "1032",
    "ja": "ニュース 獣医師が足りない",
-   "ready": false
+   "ready": true
   },
   "st-helper-short": {
    "no": "1033",
    "ja": "ニュース ヘルパーの担い手不足",
-   "ready": false
+   "ready": true
   },
   "st-farm-safety": {
    "no": "1034",
    "ja": "ニュース 農作業の事故に注意",
-   "ready": false
+   "ready": true
   },
   "st-quit-farm": {
    "no": "1035",

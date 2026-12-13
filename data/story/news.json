@@ -957,7 +957,7 @@
    "cat": "money",
    "w": 2,
    "needLv": 3,
-   "img": "item-insurance",
+   "img": "st-insurance-review",
    "title": "農業共済の掛金が見直される",
    "text": "農業共済の掛金が見直され、補償の内容も変わります。更新の案内が届きました。",
    "lead": [
@@ -1277,7 +1277,7 @@
    "cat": "industry",
    "w": 2,
    "needLv": 2,
-   "img": "milk-price-up",
+   "img": "st-milk-talk",
    "title": "来年度の乳価の交渉が始まる",
    "text": "生産者団体と乳業のあいだで、来年度の乳価の交渉が始まりました。",
    "lead": [
@@ -1619,7 +1619,7 @@
    "cat": "industry",
    "w": 2,
    "needLv": 2,
-   "img": "vet",
+   "img": "st-vet-short",
    "title": "獣医師が足りず、往診が遅れがち",
    "text": "地域で獣医師の不足が続き、往診までに時間がかかるようになっています。",
    "lead": [
@@ -1708,7 +1708,7 @@
    "cat": "industry",
    "w": 2,
    "needLv": 2,
-   "img": "helper",
+   "img": "st-helper-short",
    "title": "ヘルパーの担い手が足りない",
    "text": "酪農ヘルパーの人手不足で、予約が取りにくくなっています。",
    "lead": [
@@ -1937,7 +1937,7 @@
    "cat": "policy",
    "w": 2,
    "needLv": 2,
-   "img": "subsidy",
+   "img": "st-subsidy-notice",
    "title": "新しい補助事業の公募が予告される",
    "text": "新しい補助事業の公募が、近く始まるという予告が出ました。",
    "lead": [
@@ -2023,7 +2023,7 @@
    "cat": "policy",
    "w": 2,
    "needLv": 2,
-   "img": "admin-guidance",
+   "img": "st-farm-inspect",
    "title": "飼養衛生管理の一斉点検が行われる",
    "text": "県が、すべての畜産農家に飼養衛生管理の点検を行うと発表しました。",
    "lead": [
@@ -3452,7 +3452,7 @@
    "cat": "disaster",
    "w": 2,
    "needLv": 2,
-   "img": "tractor",
+   "img": "st-farm-safety",
    "title": "農作業の事故が相次ぐ",
    "text": "農作業中の事故が、各地で相次いでいると報じられています。",
    "lead": [
@@ -4124,7 +4124,7 @@
    "cat": "local",
    "w": 2,
    "needLv": 3,
-   "img": "solar",
+   "img": "st-solar-lease",
    "title": "太陽光パネルの業者が農地を借りたいと言う",
    "text": "太陽光発電を計画する業者が、農地を借りたいと申し出ました。",
    "lead": [
@@ -4601,7 +4601,7 @@
    "cat": "tech",
    "w": 2,
    "needLv": 3,
-   "img": "sensor-collar",
+   "img": "st-smart-price",
    "title": "スマート機器が値下がりへ",
    "text": "スマート機器の価格が下がり、補助の制度も見直されるという見方が出ています。",
    "lead": [
