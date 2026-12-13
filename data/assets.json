@@ -4764,52 +4764,52 @@
   "agm-w-group": {
    "no": "953",
    "ja": "たより（冬） 寒い日は、牛も仲間とくっついて過ごしています",
-   "ready": false
+   "ready": true
   },
   "agm-w-weigh": {
    "no": "954",
    "ja": "たより（冬） 冬の体重測定をしました。牛も、順調に大きくな",
-   "ready": false
+   "ready": true
   },
   "agm-w-night": {
    "no": "955",
    "ja": "たより（冬） 夜の見回りです。牛は、静かに反すうしていまし",
-   "ready": false
+   "ready": true
   },
   "agm-g-run": {
    "no": "956",
    "ja": "たより（良い） 牛は、群れの中でもひときわ元気です。足取りが",
-   "ready": false
+   "ready": true
   },
   "agm-g-rest": {
    "no": "957",
    "ja": "たより（良い） 牛は、よく食べてよく休んでいます。体に張りが",
-   "ready": false
+   "ready": true
   },
   "agm-g-measure": {
    "no": "958",
    "ja": "たより（良い） 体の大きさをはかりました。牛は、標準よりよく",
-   "ready": false
+   "ready": true
   },
   "agm-butterfly": {
    "no": "959",
    "ja": "たより 牛の鼻先に、ちょうちょがとまりました。",
-   "ready": false
+   "ready": true
   },
   "agm-bird": {
    "no": "960",
    "ja": "たより 牛の背中に、小鳥がとまっていました。",
-   "ready": false
+   "ready": true
   },
   "agm-rainbow": {
    "no": "961",
    "ja": "たより 雨あがりに、にじが出ました。牛も草地に出てき",
-   "ready": false
+   "ready": true
   },
   "agm-puddle": {
    "no": "962",
    "ja": "たより 牛は、水たまりをのぞきこんでいました。",
-   "ready": false
+   "ready": true
   },
   "agm-tallgrass": {
    "no": "963",
@@ -4824,37 +4824,37 @@
   "agm-lie-sun": {
    "no": "965",
    "ja": "たより 牛は、日なたで足をのばして横になっていました",
-   "ready": false
+   "ready": true
   },
   "agm-yawn": {
    "no": "966",
    "ja": "たより 牛が、大きなあくびをしていました。",
-   "ready": false
+   "ready": true
   },
   "agm-tail": {
    "no": "967",
    "ja": "たより 牛は、しっぽを元気にふって、虫を追いはらって",
-   "ready": false
+   "ready": true
   },
   "agm-three": {
    "no": "968",
    "ja": "たより 牛は、いつも同じ3頭で行動しています。",
-   "ready": false
+   "ready": true
   },
   "agm-ridge": {
    "no": "969",
    "ja": "たより 牛たちが、尾根の上に並んでいました。",
-   "ready": false
+   "ready": true
   },
   "agm-forest": {
    "no": "970",
    "ja": "たより 牛は、林のふちで草を食べていました。",
-   "ready": false
+   "ready": true
   },
   "agm-feedtrough": {
    "no": "971",
    "ja": "たより 牛は、補助のえさも残さず食べています。",
-   "ready": false
+   "ready": true
   },
   "agm-truckfeed": {
    "no": "972",
