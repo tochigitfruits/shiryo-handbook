@@ -37,7 +37,9 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS gifts_to ON gifts (to_id, st)`,
   `CREATE TABLE IF NOT EXISTS gift_takes (gift_id TEXT NOT NULL, farm_id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (gift_id, farm_id))`,
   `CREATE TABLE IF NOT EXISTS usage (id TEXT NOT NULL, d TEXT NOT NULL, ld INTEGER NOT NULL, cd INTEGER NOT NULL, lv INTEGER NOT NULL, lp INTEGER NOT NULL, db INTEGER NOT NULL, qn INTEGER NOT NULL, qc INTEGER NOT NULL, qd INTEGER NOT NULL, ss INTEGER NOT NULL, kl INTEGER NOT NULL, ka INTEGER NOT NULL, cat TEXT NOT NULL, g TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (id, d))`,
-  `CREATE INDEX IF NOT EXISTS usage_d ON usage (d)`
+  `CREATE INDEX IF NOT EXISTS usage_d ON usage (d)`,
+  `CREATE TABLE IF NOT EXISTS backups (id TEXT PRIMARY KEY, data TEXT NOT NULL, lv INTEGER NOT NULL, size INTEGER NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS restores (to_id TEXT PRIMARY KEY, fr TEXT NOT NULL, at INTEGER NOT NULL)`
 ];
 let schemaReady = false;    // 同じ実行環境では1回だけ（テーブルが無ければ作る）
 
@@ -164,8 +166,11 @@ async function syncData(env, me) {
     const o = { id: r.pid, n: r.n, lv: r.lv, ti: r.ti, d: r.created };
     if (r.st === 'ok') { o.d = r.updated; partners.push(o); } else if (r.by === me.id) reqOut.push(o); else reqIn.push(o);
   });
+  // 運営が用意した牧場の復元（この端末あて）があれば知らせる。中身は受け取るときに渡す
+  const rs = await db.prepare('SELECT r.fr, r.at, b.lv, b.at AS bat, f.n FROM restores r LEFT JOIN backups b ON b.id = r.fr LEFT JOIN farms f ON f.id = r.fr WHERE r.to_id = ?').bind(me.id).first();
   return {
     me: { id: me.id },
+    restore: rs ? { id: rs.fr, n: rs.n || '', lv: rs.lv || 0, at: rs.bat || rs.at } : null,
     gifts, partners, reqIn, reqOut,
     inbox: inbox.results.map(r => ({ id: r.id, fr: r.fr, fn: r.fn || '', m: r.m, cow: JSON.parse(r.cow), d: r.created, exp: r.exp })),
     sent: sent.results.map(r => {
@@ -221,6 +226,8 @@ async function handle(req, env, ctx, path) {
   if (path === '/v1/move/put' || path === '/v1/move/get') return moveHandle(req, env, path);
   if (path === '/v1/gift/send' || path === '/v1/gift/list') return giftAdmin(req, env, path);
   if (path === '/v1/usage/list') return usageAdmin(req, env);
+  if (path === '/v1/backup/admin') return backupAdmin(req, env);
+  if (path === '/v1/backup/put') return backupPut(req, env, path);
   const len = Number(req.headers.get('Content-Length') || 0);
   if (len > MAX_BODY) throw new Err(413, 'size', '送るデータが大きすぎます');
   const text = await req.text();
@@ -254,6 +261,20 @@ async function handle(req, env, ctx, path) {
         return { ok: true, st: r };
       }
       return { ok: true, res };
+    }
+    case '/v1/backup/claim': {     // 復元の受け取り：元の牧場IDをこの端末の鍵に付け替え、控えを渡す（1回だけ）
+      const r = await db.prepare('SELECT fr FROM restores WHERE to_id = ?').bind(me.id).first();
+      if (!r) throw new Err(404, 'none', '復元の用意がありません');
+      const b = await db.prepare('SELECT data FROM backups WHERE id = ?').bind(r.fr).first();
+      if (!b) throw new Err(404, 'none', '牧場の控えが見つかりません');
+      const row = me.row;
+      await db.batch([
+        db.prepare("INSERT INTO farms (id, n, lv, ti, x, y, created, seen) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7) ON CONFLICT(id) DO UPDATE SET x = ?5, y = ?6, seen = ?7").bind(r.fr, row.n, row.lv, row.ti, row.x, row.y, now),
+        db.prepare('DELETE FROM links WHERE lo = ?1 OR hi = ?1').bind(me.id),
+        db.prepare('DELETE FROM farms WHERE id = ?').bind(me.id),
+        db.prepare('DELETE FROM restores WHERE to_id = ?').bind(me.id)
+      ]);
+      return { ok: true, id: r.fr, data: b.data };
     }
     case '/v1/gift/take': {
       const id = String(body.id || '');
@@ -444,6 +465,48 @@ async function usageAdmin(req, env) {
   return { ok: true, from, to, rows, farms, total: (fc.results[0] || {}).n || 0, more, next: more ? skip + USAGE_PAGE : 0 };
 }
 
+/* 牧場の控え（引き継ぎ失敗の救済用）
+   アプリが1日1回、牧場と学習の記録（鍵・メモを除いたもの）を送る。牧場IDごとに最新の1つだけ。
+   運営が発行用キーで「元の牧場ID → 新しい牧場ID」を指定すると、新しい端末が次の同期で受け取れる。 */
+const BK_MAX = 900000;                 // 控えの上限（文字数）
+const BK_DATA = /^SH1[zj]\.[A-Za-z0-9_-]+$/;
+const BK_GAP = 6 * 60 * 60 * 1000;     // 6時間以内の送り直しは保存しない（書き込み回数を抑える）
+async function backupPut(req, env, path) {
+  const text = await req.text();
+  if (text.length > BK_MAX + 200) throw new Err(413, 'size', '控えが大きすぎます');
+  const me = await auth(req, env, path, text, null);
+  if (!me.row) throw new Err(401, 'unknown', 'この牧場はまだ登録されていません');
+  let body; try { body = JSON.parse(text); } catch (e) { throw bad('JSONが正しくありません'); }
+  const d = body && body.d;
+  if (typeof d !== 'string' || d.length > BK_MAX || !BK_DATA.test(d)) throw bad('控えのデータが正しくありません');
+  const now = Date.now(); const db = env.DB;
+  const ex = await db.prepare('SELECT at FROM backups WHERE id = ?').bind(me.id).first();
+  if (ex && now - ex.at < BK_GAP) return { ok: true, skip: 1 };
+  await db.prepare('INSERT INTO backups (id, data, lv, size, at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(id) DO UPDATE SET data = ?2, lv = ?3, size = ?4, at = ?5')
+    .bind(me.id, d, me.row.lv || 1, d.length, now).run();
+  return { ok: true };
+}
+/* 管理：o.g = '__backup'、o.m = "時刻|操作|元の牧場ID|新しい牧場ID"（すべて署名の対象）。操作は info / restore / cancel */
+async function backupAdmin(req, env) {
+  const o = await issuerBody(req); const db = env.DB; const now = Date.now();
+  if (!timeOk(o, '__backup', now)) throw new Err(403, 'time', '時刻がずれています。もう一度お試しください');
+  const [, op, a, b] = String(o.m).split('|');
+  const fr = farmId(a); const to = b ? farmId(b) : '';
+  const farm = async id => id ? db.prepare('SELECT id, n, lv, created, seen FROM farms WHERE id = ?').bind(id).first() : null;
+  const bk = await db.prepare('SELECT lv, size, at FROM backups WHERE id = ?').bind(fr).first();
+  if (op === 'info') {
+    const rq = to ? await db.prepare('SELECT fr, at FROM restores WHERE to_id = ?').bind(to).first() : null;
+    return { ok: true, from: { farm: await farm(fr), backup: bk }, to: to ? { farm: await farm(to), pending: rq } : null };
+  }
+  if (!to || to === fr) throw bad('新しい牧場IDを正しく入れてください');
+  if (op === 'cancel') { await db.prepare('DELETE FROM restores WHERE to_id = ?').bind(to).run(); return { ok: true }; }
+  if (op !== 'restore') throw bad('操作が正しくありません');
+  if (!bk) throw new Err(404, 'none', '元の牧場の控えがありません');
+  if (!(await farm(to))) throw new Err(404, 'none', '新しい牧場IDが見つかりません（新しい端末でアプリの「農場」を一度開いてもらってください）');
+  await db.prepare('INSERT INTO restores (to_id, fr, at) VALUES (?1, ?2, ?3) ON CONFLICT(to_id) DO UPDATE SET fr = ?2, at = ?3').bind(to, fr, now).run();
+  return { ok: true };
+}
+
 /* 記録の引き継ぎ（合言葉方式）
    端末側で暗号化したセーブを10分だけ預かり、受け取られたら消す。合言葉はサーバーに届かない
    （届くのは合言葉から計算した置き場所の番号と、暗号文だけ）ので、サーバー側では中身を読めない。 */
@@ -483,7 +546,9 @@ async function cleanup(env) {
     db.prepare("DELETE FROM links WHERE lo IN (SELECT id FROM farms WHERE seen < ?1) OR hi IN (SELECT id FROM farms WHERE seen < ?1)").bind(now - 400 * DAY),
     db.prepare('DELETE FROM farms WHERE seen < ?').bind(now - 400 * DAY),
     db.prepare('DELETE FROM usage WHERE d < ?').bind(ymdUtc(now - U_KEEP * DAY)),
-    db.prepare('DELETE FROM gift_takes WHERE gift_id NOT IN (SELECT id FROM gifts)')
+    db.prepare('DELETE FROM gift_takes WHERE gift_id NOT IN (SELECT id FROM gifts)'),
+    db.prepare('DELETE FROM backups WHERE at < ?').bind(now - 400 * DAY),
+    db.prepare('DELETE FROM restores WHERE at < ?').bind(now - 30 * DAY)
   ]);
 }
 

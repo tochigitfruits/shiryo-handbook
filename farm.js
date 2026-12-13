@@ -505,7 +505,7 @@ function viewHome() {
   ${KIDS ? '' : `<div class="search" style="position:static"><form id="qf"><input type="search" id="qq" placeholder="聞かれたことを検索（例：WCS 水分）" enterkeyhint="search"></form></div>`}
   ${welcomeCard()}
   ${fatGiftCard()}
-  ${(f.net && f.net.gifts || []).length && apiBase() ? (g0 => (o => `<a class="card tap evcard evtop good major${o ? ' occ occ-' + o.id : ''}" href="#farm/gift"><div class="evhead">${o ? `${o.emoji} ${esc(o.head || o.label)}！` : '🎁 プレゼントが届きました！'}</div><div class="evbody">${o ? giftPic(g0, 'spr md') : '<span style="font-size:44px">🎁</span>'}<div><div class="evtitle">${f.net.gifts.length}件 届いています</div><div class="small">${esc(g0.m || '')}</div>${g0.pp ? `<div class="small"><b>${esc(giftPtLabel(g0.pp))}</b></div>` : ''}</div></div><div class="evgo">タップして受け取る →</div></a>`)(giftOcc(g0)))(f.net.gifts[0]) : ''}
+  ${f.restore && apiBase() ? `<div class="card evcard evtop good major"><div class="evhead">🛟 牧場の復元が届いています</div><div class="evbody"><span style="font-size:40px">🛟</span><div><div class="evtitle">${esc(f.restore.n || '元の牧場')}（Lv${f.restore.lv || '?'}）</div><div class="small">${f.restore.at ? esc(ymd(f.restore.at)) + ' の控え。' : ''}復元すると、この端末の今の牧場と記録は置きかわります。</div></div></div><button class="btn pri block" id="rsGo" style="margin-top:6px">復元する</button></div>` : ''}${(f.net && f.net.gifts || []).length && apiBase() ? (g0 => (o => `<a class="card tap evcard evtop good major${o ? ' occ occ-' + o.id : ''}" href="#farm/gift"><div class="evhead">${o ? `${o.emoji} ${esc(o.head || o.label)}！` : '🎁 プレゼントが届きました！'}</div><div class="evbody">${o ? giftPic(g0, 'spr md') : '<span style="font-size:44px">🎁</span>'}<div><div class="evtitle">${f.net.gifts.length}件 届いています</div><div class="small">${esc(g0.m || '')}</div>${g0.pp ? `<div class="small"><b>${esc(giftPtLabel(g0.pp))}</b></div>` : ''}</div></div><div class="evgo">タップして受け取る →</div></a>`)(giftOcc(g0)))(f.net.gifts[0]) : ''}
   ${f.pendingBreed === today() && canBreed(f.cow) ? `<a class="card tap evcard evtop good" href="#farm/breed/main" style="display:block;text-decoration:none;color:inherit"><b>💕 ${KIDS ? 'お父さん牛をえらびましょう' : '発情を見つけました。種雄牛を選びます'}</b><div class="small muted">今日のうちに決めます →</div></a>` : ''}
   ${(() => { const tut = showTutOk(); if (!tut && !(showOpen && f.showWatch !== showKey())) return ''; const img = asset('show-venue');
     return `<a class="showtop" href="#farm/show">${img ? `<img src="${img}" alt="">` : ''}<span class="st-in"><b>🏆 共進会が開催されます</b><span>${tut ? '見学できます。牛を見て、順位を予想してみましょう →' : `${esc(F.show.levels[f.qual].label)}・${mon(fToday())}月${F.show.lastDay}日まで。出品も見学もできます →`}</span></span></a>`; })()}
@@ -568,6 +568,11 @@ function viewHome() {
   const tourGo = () => { if (tourSt || !document.querySelector('.grid3')) return; if (document.getElementById('agree')) { setTimeout(tourGo, 600); return; } tourStart(); };
   if (f.tourAgain) { f.tourAgain = 0; setTimeout(tourGo, 350); } else if (!f.tour && f.careDays === 0 && !f.needSucc) setTimeout(tourGo, 350);
   if ($('tourNewGo')) { $('tourNewGo').onclick = () => { tourStart(); }; $('tourNewX').onclick = () => { f.tourV = TOUR_V; A.save(); viewHome(); }; }
+  const rsg = $('rsGo'); if (rsg) rsg.onclick = async () => {
+    if (!await askOk('運営が用意した控えで、この端末の牧場と記録を置きかえます。よろしいですか？')) return;
+    rsg.disabled = true; rsg.textContent = '復元しています…';
+    try { await restoreClaim(); } catch (e) { rsg.disabled = false; rsg.textContent = '復元する'; A.toast(e.message || 'うまくいきませんでした'); }
+  };
   const tsk = $('tutskip'); if (tsk) tsk.onclick = ev => { ev.preventDefault(); f.tut = Object.assign(f.tut || {}, { skip: 1 }); A.save(); viewHome(); };
   if ($('qf')) $('qf').onsubmit = e => { e.preventDefault(); const q = $('qq').value.trim(); A.setAsk(q); location.hash = '#ask'; };
   annRun();
@@ -3326,6 +3331,7 @@ function sync(force) {
       if (f.linkMig && f.linkMig.ids.length) d = await migrateLinks(d);
       await afterSync(d);
       NET.data = d; NET.at = Date.now();
+      backupSend();
       return d;
     } finally { NET.busy = null; }
   })();
@@ -3345,6 +3351,28 @@ async function migrateLinks(d) {
   if (!f.linkMig.ids.length || today() > f.linkMig.until) delete f.linkMig;
   A.save();
   return changed ? api('/v1/sync', {}) : d;
+}
+/* 牧場の控え（引き継ぎに失敗したときに運営が戻せるように）：1日1回。鍵とメモは送らない。子ども用では送らない */
+async function backupSend() {
+  if (KIDS || !f.reg || f.bkDay === today()) return;
+  try {
+    const s = JSON.parse(JSON.stringify(S()));
+    if (s.farm) delete s.farm.key;
+    (s.take || []).forEach(t => { t.memo = ''; });
+    const code = await SH.encode({ at: new Date().toISOString(), s, bk: 1 });
+    if (code.length > 880000) return;
+    await api('/v1/backup/put', { d: code });
+    f.bkDay = today(); A.save();
+  } catch (e) { /* 送れなければ次の同期で */ }
+}
+/* 運営が用意した復元を受け取る：元の牧場IDがこの端末に付け替わり、控えで上書きする */
+async function restoreClaim() {
+  const r = await api('/v1/backup/claim', {});
+  const obj = await SH.decode(r.data); const s = obj && obj.s;
+  if (!s || !s.farm) throw new Error('控えの中身が読めません');
+  s.farm.key = f.key; s.farm.uid = r.id; s.farm.reg = 1; s.farm.bkDay = today();
+  localStorage.setItem('shiryo.v1', JSON.stringify(s));
+  location.hash = '#farm'; location.reload();
 }
 async function afterSync(d) {
   if (KIDS) {   // ほかの牧場から届く名前に、使えない言葉があれば伏せ字にする
@@ -3378,6 +3406,7 @@ async function afterSync(d) {
       d.inbox = d.inbox.filter(x => x !== it);
     } catch (e) { if (e.code === 'net') break; }
   }
+  f.restore = d.restore && !KIDS ? d.restore : null;
   f.net = { p: d.partners.length, rq: d.reqIn.length, cw: d.inbox.length, d: today(), gifts: [], giftsRaw: (d.gifts || []).filter(g => !(f.giftIds || []).includes(g.id)) }; giftRefresh();
   A.save();
 }
@@ -3433,7 +3462,7 @@ function homeSync() {
   if (!apiBase()) return;
   sync(false).then(d => {
     if (!d || (location.hash || '#farm') !== '#farm' || !$('tI')) return;
-    if (d.ret || ((f.net.gifts || []).length && !V().querySelector('[href="#farm/gift"].evtop'))) { d.ret = 0; keep(viewHome); return; }
+    if (d.ret || (f.restore && !$('rsGo')) || ((f.net.gifts || []).length && !V().querySelector('[href="#farm/gift"].evtop'))) { d.ret = 0; keep(viewHome); return; }
     const t = tileText(); Object.keys(t).forEach(k => { const e = $(k); if (e) e.innerHTML = t[k]; });
   }).catch(() => { /* 通信できなくても、ほかの機能には影響させない */ });
 }

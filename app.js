@@ -723,6 +723,7 @@ function viewAbout(gate) {
   <p class="muted small">版 ${esc(M.version)}。出典ごとの確認日は「資料」タブに表示しています。</p></div>
   <div class="card"><h3 style="margin-top:0">サーバーに送る情報</h3><ul class="dots">
     <li>農場の交流（提携・牛の預け合い・プレゼント）のため、牧場ID・牧場名・牧場Lv・称号を送ります。牧場名に本名や所属は入れないでください。</li>
+    <li>引き継ぎに失敗したときに戻せるよう、牧場と学習の記録の控えを送ります。</li>
     <li>サービスの向上とアプリの改善のため、利用状況の統計的なデータを、個人が特定できない形で送ります。</li></ul></div>
   ${gate ? '<button class="btn pri block" id="agree">内容を確認しました。使い始める</button>' : `<p class="muted small">同意日：${esc(S.agreed)}</p><p class="small"><a href="review.html">校閲用一覧</a>・<a href="admin.html">集計（専門員向け）</a></p>`}`;
   const a = document.getElementById('agree');

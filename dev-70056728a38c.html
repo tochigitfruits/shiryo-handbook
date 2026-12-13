@@ -36,6 +36,10 @@
   <p class="muted small">牧場IDごとに、これまで送ったものと状況が出ます。メモ（だれの牧場か）はこの端末だけに保存され、サーバーにも相手にも送られません。</p>
   <div id="glist" class="small muted">発行用キーを入れると表示されます。</div></div>
   <button class="btn block" id="unlock" style="margin-top:8px">キーを確認して開く</button></div>
+  <div class="card" id="restore" hidden><b>牧場の復元（引き継ぎに失敗した人）</b>
+    <p class="muted small">アプリが1日1回送っている牧場の控えを、新しい端末に戻します。新しい端末で一度「農場」を開いてもらい、表示された牧場IDを聞いてください。</p>
+    <div class="row" style="align-items:flex-end"><label class="small">元の牧場ID<input id="rfr" autocapitalize="characters" style="width:9em"></label><label class="small">新しい牧場ID<input id="rto" autocapitalize="characters" style="width:9em"></label><button class="btn" id="rinfo">確かめる</button></div>
+    <div id="rout" class="small" style="margin-top:6px"></div></div>
   <div class="card" id="usage" hidden><b>利用状況</b>
     <p class="muted small">アプリの同期で届く、牧場IDごとの1日1行の数値です（その日の最後の同期の値）。牧場名は取得しません。子ども用サイトからは届きません。「最後の日のLP」はその日の最後の同期の時点の学習ポイント、「期間に増えた回答」は期間の最初と最後の記録の差です。</p>
     <div class="row" style="align-items:flex-end"><label class="small">開始日<input type="date" id="uf"></label><label class="small">終了日<input type="date" id="ut"></label><button class="btn pri" id="ug">取得</button><button class="btn" id="ucsv" disabled>CSVで保存</button></div>
@@ -81,7 +85,7 @@ const esc = SH.esc;
   try { const k = localStorage.getItem('shiryo.giftkey'); if (k) { document.getElementById('gk').value = k; document.getElementById('gks').checked = true; } } catch (e) {}
   const form = document.getElementById('form');
   async function tryUnlock(k, quiet) {
-    try { const t = { g: 'x', m: 'x', id: 'x' }; t.s2 = await SH.giftSign(t, k); if (await SH.giftVerify(t, farmCfg.giftPub)) { form.hidden = false; document.getElementById('usage').hidden = false; document.getElementById('unlock').hidden = true; setTimeout(() => loadList(), 0); return true; } } catch (e) {}
+    try { const t = { g: 'x', m: 'x', id: 'x' }; t.s2 = await SH.giftSign(t, k); if (await SH.giftVerify(t, farmCfg.giftPub)) { form.hidden = false; document.getElementById('usage').hidden = false; document.getElementById('restore').hidden = false; document.getElementById('unlock').hidden = true; setTimeout(() => loadList(), 0); return true; } } catch (e) {}
     if (!quiet) alert('発行用キーが正しくありません'); return false;
   }
   document.getElementById('unlock').onclick = () => tryUnlock(document.getElementById('gk').value.trim());
@@ -231,6 +235,37 @@ const esc = SH.esc;
       <div class="tw"><table><tr><th>日付</th><th>開いた日数</th><th>お世話</th><th>Lv</th><th>LP</th><th>つけ</th><th>回答</th><th>正解</th><th>問題の種類</th><th>クイズ回数</th><th>検定</th></tr>
       ${f.rs.slice().reverse().map(r => `<tr><td>${r.d}</td><td>${r.ld}</td><td>${r.cd}</td><td>${r.lv}</td><td>${r.lp}</td><td>${r.db}</td><td>${r.qn}</td><td>${r.qc}</td><td>${r.qd}</td><td>${r.ss}</td><td>${r.kl}${r.ka ? '+' + r.ka : ''}</td></tr>`).join('')}</table></div></div>`;
   }
+  /* 牧場の復元：元の牧場の控えと新しい牧場を確かめてから、復元を用意する（新しい端末が次に開いたときに受け取る） */
+  async function restoreCall(op) {
+    const keyText = document.getElementById('gk').value.trim();
+    const fr = document.getElementById('rfr').value.trim().toUpperCase(), to = document.getElementById('rto').value.trim().toUpperCase();
+    const o = { g: '__backup', m: `${Date.now()}|${op}|${fr}|${to}`, id: Math.random().toString(36).slice(2, 10) }; o.s2 = await SH.giftSign(o, keyText);
+    return post('/v1/backup/admin', o);
+  }
+  const dt = ms => ms ? new Date(ms).toLocaleString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+  document.getElementById('rinfo').onclick = async () => {
+    const out = document.getElementById('rout');
+    if (!apiBase) { out.innerHTML = '<p style="color:#b00">サーバーが設定されていません</p>'; return; }
+    out.textContent = '確かめています…';
+    try {
+      const j = await restoreCall('info'); if (!j.ok) throw new Error(j.msg || 'うまくいきませんでした');
+      const a = j.from, b = j.to; const bk = a.backup;
+      let h = `<div class="tw"><table><tr><th></th><th>元の牧場</th><th>新しい牧場</th></tr>
+        <tr><td>牧場名</td><td>${esc(a.farm ? a.farm.n : '（登録なし）')}</td><td>${esc(b && b.farm ? b.farm.n : '（見つかりません）')}</td></tr>
+        <tr><td>Lv</td><td>${a.farm ? a.farm.lv : '—'}</td><td>${b && b.farm ? b.farm.lv : '—'}</td></tr>
+        <tr><td>最後に開いた</td><td>${a.farm ? dt(a.farm.seen) : '—'}</td><td>${b && b.farm ? dt(b.farm.seen) : '—'}</td></tr>
+        <tr><td>控え</td><td>${bk ? `${dt(bk.at)}（Lv${bk.lv}・${Math.round(bk.size / 1024)}KB）` : '<b style="color:#b00">なし</b>'}</td><td>${b && b.pending ? '復元の用意あり（' + esc(b.pending.fr) + '）' : ''}</td></tr></table></div>`;
+      if (bk && b && b.farm) h += `<button class="btn pri block" id="rgo" style="margin-top:6px">この控えで復元を用意する</button>`;
+      if (b && b.pending) h += `<button class="btn block" id="rcancel" style="margin-top:6px">用意した復元を取り消す</button>`;
+      h += '<p class="muted small">牧場名・Lv・最後に開いた日が、相談してきた人の話と合っているか確かめてから進めてください。</p>';
+      out.innerHTML = h;
+      const go = document.getElementById('rgo'); if (go) go.onclick = async () => {
+        if (!confirm('新しい端末の今の牧場は消えて、元の牧場に置きかわります。用意しますか？')) return;
+        const r = await restoreCall('restore'); out.innerHTML = r.ok ? '<p><b>用意しました。</b>新しい端末でアプリの「農場」を開くと、いちばん上に「牧場の復元」が出ます。「復元する」を押してもらってください。</p>' : `<p style="color:#b00">${esc(r.msg || 'うまくいきませんでした')}</p>`;
+      };
+      const cn = document.getElementById('rcancel'); if (cn) cn.onclick = async () => { const r = await restoreCall('cancel'); out.innerHTML = r.ok ? '<p>取り消しました。</p>' : `<p style="color:#b00">${esc(r.msg || '')}</p>`; };
+    } catch (e) { out.innerHTML = `<p style="color:#b00">${esc(e.message)}</p>`; }
+  };
   async function fetchUsage() {
     const out = document.getElementById('uout'); const keyText = document.getElementById('gk').value.trim();
     const from = document.getElementById('uf').value, to = document.getElementById('ut').value;

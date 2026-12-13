@@ -1,5 +1,5 @@
 -- 飼料作物 現場ハンドブック「農場ゲーム」オンライン交流 API（Cloudflare D1）
--- サーバーに置くのは、牧場ID・牧場名・Lv・称号・公開鍵・提携関係・移動中の牛データ・プレゼントと、
+-- サーバーに置くのは、牧場ID・牧場名・Lv・称号・公開鍵・提携関係・移動中の牛データ・プレゼント・牧場の控え（鍵・メモを除く）と、
 -- 牧場IDごとの利用状況（usage：1日1行の回数・数値だけ。牧場名は入れない）。
 -- まちがえた問題・メモ・個人名は置かない（引き継ぎ用の暗号文を10分だけ預かる moves は中身を読めない）。時刻はすべて UNIX ミリ秒。
 -- アプリのAPIは、最初のリクエストで下のテーブルが無ければ作る（src/index.js の SCHEMA。ここと同じ内容）。
@@ -98,3 +98,18 @@ CREATE TABLE IF NOT EXISTS usage (
   PRIMARY KEY (id, d)
 );
 CREATE INDEX IF NOT EXISTS usage_d ON usage (d);
+
+-- 牧場の控え（引き継ぎ失敗の救済用）：アプリが1日1回送る牧場と学習の記録（鍵・メモは除く）。牧場IDごとに最新の1つだけ。
+CREATE TABLE IF NOT EXISTS backups (
+  id   TEXT PRIMARY KEY,           -- 牧場ID
+  data TEXT NOT NULL,              -- 記録（SH1 形式の圧縮文字列）
+  lv   INTEGER NOT NULL,
+  size INTEGER NOT NULL,
+  at   INTEGER NOT NULL
+);
+-- 運営が用意した復元：to_id の端末が次の同期で受け取ると、fr の牧場IDがその端末の鍵に付け替わる
+CREATE TABLE IF NOT EXISTS restores (
+  to_id TEXT PRIMARY KEY,          -- 新しい端末の牧場ID
+  fr    TEXT NOT NULL,             -- 元の牧場ID
+  at    INTEGER NOT NULL
+);
