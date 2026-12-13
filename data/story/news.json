@@ -3789,7 +3789,7 @@
    "cat": "local",
    "w": 2,
    "needLv": 3,
-   "img": "newfarmer",
+   "img": "st-quit-farm",
    "title": "隣の農家が離農を考えている",
    "text": "隣の農家が、高齢のため離農を考えています。農地や牛の引き受け手を探しています。",
    "lead": [
@@ -4365,7 +4365,7 @@
    "cat": "tech",
    "w": 2,
    "needLv": 2,
-   "img": "cheese",
+   "img": "st-cheese-boom",
    "title": "チーズが大ブーム",
    "text": "チーズを使った料理や商品が、大きな話題になっています。",
    "lead": [

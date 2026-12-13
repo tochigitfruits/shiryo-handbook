@@ -5174,42 +5174,42 @@
   "st-quit-farm": {
    "no": "1035",
    "ja": "ニュース 隣の農家が離農を考えている",
-   "ready": false
+   "ready": true
   },
   "st-cheese-boom": {
    "no": "1036",
    "ja": "ニュース チーズが大ブーム",
-   "ready": false
+   "ready": true
   },
   "st-club": {
    "no": "1037",
    "ja": "くらし 部活の遠征費・道具代",
-   "ready": false
+   "ready": true
   },
   "st-rebel": {
    "no": "1038",
    "ja": "くらし 反抗期",
-   "ready": false
+   "ready": true
   },
   "st-partner-meet": {
    "no": "1039",
    "ja": "くらし 恋人を連れてくる",
-   "ready": false
+   "ready": true
   },
   "st-anniv-forgot": {
    "no": "1040",
    "ja": "くらし 結婚記念日を忘れていた",
-   "ready": false
+   "ready": true
   },
   "st-chores": {
    "no": "1041",
    "ja": "くらし 家事の分担でけんか",
-   "ready": false
+   "ready": true
   },
   "ev-newfarmer-thanks": {
    "no": "1042",
    "ja": "就農の知らせ",
-   "ready": false
+   "ready": true
   }
  }
 }
