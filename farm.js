@@ -1033,7 +1033,9 @@ function fatGrade(score, letter) {   // [下限の点, 表示（B4 など）, �
   const T = FT(); if (!T.numGrades || !T.yld || !letter) return T.grades.find(([lo]) => score >= lo);
   const n = T.numGrades.find(([lo]) => score >= lo); return [n[0], letter + n[1], Math.round(n[2] * T.yld.mult[letter] * 1000) / 1000];
 }
-const fatGradePic = g => { const t = String(g || ''); const k = t[1] === '5' ? (t[0] === 'A' ? 'a5' : 'b5') : t[1] === '4' ? 'b4' : t[1] === '3' ? 'b3' : t[0] === 'C' ? 'c2' : 'b2'; return asset('fat-g-' + k) ? 'fat-g-' + k : 'fat-carcass'; };
+function fatBms(score) { const B = FT().bms; if (!B) return null; return B.find(([lo]) => score >= lo)[1];
+}
+const fatGradePic = g => { const t = String(g || ''); const k = t[1] === '5' ? (t[0] === 'A' ? 'a5' : 'b5') : t[1] === '4' ? 'b4' : t[1] === '3' ? 'b3' : t[0] === 'C' || t[1] === '1' ? 'c2' : 'b2'; return asset('fat-g-' + k) ? 'fat-g-' + k : 'fat-carcass'; };
 function fatShip(c, log, auto, o = {}) {
   const T = FT(); const mo = Math.floor(fatMonth(c)); const R = fatScore(c, mo);
   const sr = sireById(c.sire);
@@ -1050,7 +1052,7 @@ function fatShip(c, log, auto, o = {}) {
   const ratio = c.days ? c.okDays / c.days : 0;
   const good = R.sick === T.pts.sick ? '病気を出さずに育てました' : ratio >= 0.9 ? '段階に合う飼料をよく選べました' : R.blood >= 28 ? '父の育種価が高く、血統の点が高くなりました' : mo >= 24 && mo <= 26 ? '仕上げの期間がちょうど良い月齢でした' : '最後まで育てて出荷できました';
   const fix = ratio < 0.8 ? '段階ごとの飼料の選び方を見直してみましょう' : c.va === 'ship' ? 'ビタミンAの調整のしかたを見直してみましょう' : R.sick < T.pts.sick ? '病気が出た原因を考えてみましょう' : R.fin < 20 ? '出荷する月齢を見直してみましょう' : R.blood < 20 ? '父にする種雄牛の選び方を見直してみましょう' : '今の飼い方を続けましょう';   // 答えは書かない（指導員が自分で考える）
-  const rec = { id: c.id, name: c.name, sex: c.sex, sire: c.sire, m: ym(fToday()), mo, score: R.total, grade: g[1], mult: g[2], cw, w: Math.round(c.w), income, eco, calf, cost: r1(c.cost), days: c.days, parts: { blood: R.blood, feed: R.feed, fin: R.fin, sick: R.sick }, cwSire: r1(cwSire), cwDam: r1(cwDam), yld: Y, vaDef: R.vaDef, sick: c.sick.map(x => x.id), va: c.va || 'none', mode: c.mode === 'group' ? 'group' : 'solo', good, fix, auto: !!auto, d: f.careDays };
+  const rec = { id: c.id, name: c.name, sex: c.sex, sire: c.sire, m: ym(fToday()), mo, score: R.total, grade: g[1], mult: g[2], cw, w: Math.round(c.w), income, eco, calf, cost: r1(c.cost), days: c.days, parts: { blood: R.blood, feed: R.feed, fin: R.fin, sick: R.sick }, cwSire: r1(cwSire), cwDam: r1(cwDam), yld: Y, bms: Y ? fatBms(R.total) : null, vaDef: R.vaDef, sick: c.sick.map(x => x.id), va: c.va || 'none', mode: c.mode === 'group' ? 'group' : 'solo', good, fix, auto: !!auto, d: f.careDays };
   if (c.mode === 'group') { rec.ind = R.ind; if (o.pk) rec.pk = o.pk; }
   if (c.buy != null) rec.bought = 1;
   f.fat.hist.unshift(rec); f.fat.hist = f.fat.hist.slice(0, 50); f.fat.last = rec.id; f.fat.nShip = (f.fat.nShip || 0) + 1;
@@ -1250,9 +1252,9 @@ function viewFat(sub) {
     <div class="card" id="fatres"><div class="row" style="align-items:center;flex-wrap:nowrap">${pic(fatGradePic(r.grade), '🥩', 'spr md', '枝肉の格付け')}<div style="flex:1"><b>${esc(r.name)}</b>（${r.sex === 'M' ? '去勢' : 'めす'}・${r.mo}か月齢・父 ${esc(s ? s.name : '黒毛和種')}）<div class="big" id="fatgrade">${esc(r.grade)}</div><div class="small">${r.score}点</div></div></div>
     <table class="small" style="width:100%;margin-top:6px"><tr><td>血統</td><td>${r.parts.blood} / ${T.pts.blood}点</td></tr><tr><td>飼料</td><td>${r.parts.feed} / ${T.pts.feed + T.pts.va.mid}点</td></tr><tr><td>仕上げ期間</td><td>${r.parts.fin} / 20点</td></tr><tr><td>病気</td><td>${r.parts.sick} / ${T.pts.sick}点</td></tr>
     ${r.vaDef ? `<tr><td>ビタミンA欠乏症</td><td>−${T.pts.vaDefMinus}点</td></tr>` : ''}${r.sex === 'F' ? `<tr><td>めす</td><td>+${T.heiferPlus}点</td></tr>` : ''}</table>
-    <p class="small">出荷体重 ${r.w}kg・枝肉重量 <b>${Math.round(r.cw)}kg</b>${r.sex === 'M' ? '（去勢は枝肉重量が大きめ）' : ''}${r.cwSire ? `・うち遺伝のぶん ${r.cwSire > 0 ? '+' : ''}${Math.round(r.cwSire)}kg` : ''}${r.cwDam ? `・母ゆずりの体格のぶん ${r.cwDam > 0 ? '+' : ''}${Math.round(r.cwDam)}kg` : ''}${r.yld ? `<br><span id="fatyld">ロース芯面積 ${r.yld.rea}cm²・バラの厚さ ${r.yld.rib}cm・皮下脂肪の厚さ ${r.yld.sf}cm → 歩留基準値 <b>${r.yld.v}</b>（歩留等級 <b>${r.yld.letter}</b>）</span>` : ''}<br>収入 <b>+${r.income}LP</b>（格付けの倍率 ×${r.mult}）・かかった飼料費 ${Math.round(r.cost)}LP・子牛のまま売った場合 ${r.calf}LP<br>経済肥育額（1日あたり）<b>${r.eco}LP</b></p>
+    <p class="small">出荷体重 ${r.w}kg・枝肉重量 <b>${Math.round(r.cw)}kg</b>${r.sex === 'M' ? '（去勢は枝肉重量が大きめ）' : ''}${r.cwSire ? `・うち遺伝のぶん ${r.cwSire > 0 ? '+' : ''}${Math.round(r.cwSire)}kg` : ''}${r.cwDam ? `・母ゆずりの体格のぶん ${r.cwDam > 0 ? '+' : ''}${Math.round(r.cwDam)}kg` : ''}${r.yld ? `<br><span id="fatyld">ロース芯面積 ${r.yld.rea}cm²・バラの厚さ ${r.yld.rib}cm・皮下脂肪の厚さ ${r.yld.sf}cm → 歩留基準値 <b>${r.yld.v}</b>（歩留等級 <b>${r.yld.letter}</b>）</span>${r.bms ? `<br><span id="fatbms">脂肪交雑 BMS No.<b>${r.bms}</b>（肉質等級 <b>${String(r.grade).slice(1)}</b>）</span>` : ''}` : ''}<br>収入 <b>+${r.income}LP</b>（格付けの倍率 ×${r.mult}）・かかった飼料費 ${Math.round(r.cost)}LP・子牛のまま売った場合 ${r.calf}LP<br>経済肥育額（1日あたり）<b>${r.eco}LP</b></p>
     <div class="say">👍 ${esc(r.good)}</div><div class="say" style="margin-top:6px">💡 ${esc(r.fix)}</div></div>
-    <p class="muted small">格付けは、歩留等級（A・B・C）と肉質等級（5〜2。このゲームでは点数で決まる）の組み合わせです。${T.yld ? esc(T.yld.note) : ''}<br>${esc(T.src)}</p>`;
+    <p class="muted small">格付けは、歩留等級（A・B・C）と肉質等級（5〜1）の組み合わせです。${T.yld ? esc(T.yld.note) : ''}<br>出典：${T.yld ? T.yld.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('／') : ''}<br>${esc(T.src)}</p>`;
     return;
   }
   if (sub === 'q') { fatShowResult(); return; }

@@ -4914,42 +4914,42 @@
   "agm-w-window": {
    "no": "983",
    "ja": "たより（冬） 牛は、窓からさす日の光の中で休んでいました。",
-   "ready": false
+   "ready": true
   },
   "agm-w-feedcart": {
    "no": "984",
    "ja": "たより（冬） えさの時間です。牛は、台車が来るのを待ってい",
-   "ready": false
+   "ready": true
   },
   "agm-w-play": {
    "no": "985",
    "ja": "たより（冬） 牛は、雪の中で仲間とじゃれ合っていました。",
-   "ready": false
+   "ready": true
   },
   "agm-w-evening": {
    "no": "986",
    "ja": "たより（冬） 冬の夕方です。牛は、牛舎へもどってきました。",
-   "ready": false
+   "ready": true
   },
   "agm-w-check": {
    "no": "987",
    "ja": "たより（冬） 健康チェックをしました。牛は、冬毛がふさふさ",
-   "ready": false
+   "ready": true
   },
   "agm-w-thaw": {
    "no": "988",
    "ja": "たより（冬） 雪がとけはじめました。牛は、日なたで草の芽を",
-   "ready": false
+   "ready": true
   },
   "agm-g-shine": {
    "no": "989",
    "ja": "たより（良い） 牛は、ほかの牛より毛がつやつやです。えさがよ",
-   "ready": false
+   "ready": true
   },
   "agm-g-praise": {
    "no": "990",
    "ja": "たより（良い） 牛は、看視の人からも「よく育っている」とほめ",
-   "ready": false
+   "ready": true
   }
  }
 }
