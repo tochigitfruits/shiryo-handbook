@@ -908,7 +908,7 @@
   },
   {
    "id": "tool-clipper",
-   "img": "clipping",
+   "img": "tool-clipper",
    "emoji": "✂️",
    "label": "バリカン",
    "cost": 60,
@@ -1019,7 +1019,7 @@
   },
   {
    "id": "gift-hay",
-   "img": "good-hay",
+   "img": "item-hay-gift",
    "emoji": "🌾",
    "label": "応援の良質乾草セット",
    "gift": true,
@@ -1063,7 +1063,7 @@
   },
   {
    "id": "gift-feed",
-   "img": "feed-bag",
+   "img": "item-feed-gift",
    "emoji": "🥣",
    "label": "配合飼料ひと月分",
    "gift": true,
@@ -1077,7 +1077,7 @@
   },
   {
    "id": "gift-advice",
-   "img": "farmer-old",
+   "img": "item-field-tip",
    "emoji": "🌾",
    "label": "名人の栽培アドバイス（3回）",
    "gift": true,
@@ -1102,7 +1102,7 @@
   },
   {
    "id": "gift-vet",
-   "img": "vetbag",
+   "img": "item-vet-ticket",
    "emoji": "🩺",
    "label": "獣医の往診券（3枚）",
    "gift": true,
@@ -1116,7 +1116,7 @@
   },
   {
    "id": "gift-show",
-   "img": "clipping",
+   "img": "item-show-pro",
    "emoji": "✂️",
    "label": "共進会の仕上げ職人（2回）",
    "gift": true,
@@ -1130,7 +1130,7 @@
   },
   {
    "id": "gift-beast",
-   "img": "efence",
+   "img": "item-beast-guard",
    "emoji": "🧯",
    "label": "獣害撃退セット（3回）",
    "gift": true,
@@ -1172,7 +1172,7 @@
   },
   {
    "id": "gift-repro",
-   "img": "ai-tech",
+   "img": "item-repro-set",
    "emoji": "💉",
    "label": "繁殖サポートセット",
    "gift": true,
@@ -1349,7 +1349,7 @@
   },
   {
    "id": "gift-staff",
-   "img": "staff",
+   "img": "item-welfare-pack",
    "emoji": "🎁",
    "label": "福利厚生パック＋ヘルパー券",
    "gift": true,
@@ -1923,7 +1923,7 @@
    "id": "prank",
    "type": "social",
    "w": 2,
-   "img": "broken-fence",
+   "img": "ev-prank",
    "emoji": "😠",
    "title": "いたずら",
    "text": "誰かに看板と道具をいたずらされました。地域とのつながりが薄いのかもしれません。",
@@ -3074,7 +3074,7 @@
   {
    "id": "genki-sho",
    "type": "later",
-   "img": "award-tochigi",
+   "img": "genki-sho",
    "emoji": "🥈",
    "title": "とちぎ元気賞",
    "text": "元気な農業コンクールで、とちぎ元気賞（知事賞）に選ばれました。大賞まであと一歩です。",
@@ -3086,7 +3086,7 @@
   {
    "id": "genki-shorei",
    "type": "later",
-   "img": "award-tochigi",
+   "img": "genki-shorei",
    "emoji": "🎗️",
    "title": "元気な農業コンクール 奨励賞",
    "text": "元気な農業コンクールで奨励賞をいただきました。審査員からの講評を、来年の挑戦に生かしましょう。",
@@ -3098,7 +3098,7 @@
   {
    "id": "genki-none",
    "type": "later",
-   "img": "award-tochigi",
+   "img": "genki-none",
    "emoji": "📄",
    "title": "元気な農業コンクールの結果",
    "text": "今年は入賞を逃しました。講評を参考に、来年また挑戦しましょう。",
@@ -3107,7 +3107,7 @@
   {
    "id": "genki-invite",
    "type": "later",
-   "img": "award-tochigi",
+   "img": "genki-invite",
    "emoji": "🏆",
    "title": "元気な農業コンクールのお誘い",
    "text": "農業振興事務所の普及指導員から「今年の元気な農業コンクール（経営活性化部門・畜産の部）に出てみませんか」と声がかかりました。結果は11月に届きます。",
@@ -4822,7 +4822,7 @@
     9
    ],
    "label": "台風シーズン",
-   "img": "typhoon",
+   "img": "season-typhoon",
    "emoji": "🌀",
    "text": "収穫前のトウモロコシは倒伏に注意。適期を逃さず収穫を。"
   },
@@ -5011,7 +5011,7 @@
    "id": "vet-call",
    "label": "獣医の往診券",
    "emoji": "🩺",
-   "img": "vetbag",
+   "img": "item-vet-ticket",
    "use": "manual",
    "desc": "手当て中に使うと、手当て問題が1問減る（最低1問は解く）"
   },
@@ -5035,7 +5035,7 @@
    "id": "beast-guard",
    "label": "獣害撃退セット",
    "emoji": "🧯",
-   "img": "efence",
+   "img": "item-beast-guard",
    "use": "auto",
    "desc": "獣害のできごとを1回、被害なしで追い払う"
   },
@@ -5043,7 +5043,7 @@
    "id": "feed-guard",
    "label": "飼料の長期契約",
    "emoji": "📑",
-   "img": "feed-bag",
+   "img": "item-feed-contract",
    "use": "auto",
    "desc": "輸入飼料の値上がりを1回、受けずに済む"
   },
@@ -5051,7 +5051,7 @@
    "id": "show-pro",
    "label": "共進会の仕上げ職人",
    "emoji": "✂️",
-   "img": "clipping",
+   "img": "item-show-pro",
    "use": "auto",
    "desc": "共進会の当日の仕上げ点が+15（出品1回）"
   },
@@ -5059,7 +5059,7 @@
    "id": "field-tip",
    "label": "名人の栽培アドバイス",
    "emoji": "🌾",
-   "img": "farmer-old",
+   "img": "item-field-tip",
    "use": "auto",
    "desc": "次の圃場作業の出来が+30%"
   },
@@ -5067,7 +5067,7 @@
    "id": "ai-program",
    "label": "定時授精プログラム",
    "emoji": "💉",
-   "img": "ai-tech",
+   "img": "item-ai-program",
    "use": "auto",
    "desc": "主役の牛の授精1回、受胎率+20%"
   },
@@ -5075,7 +5075,7 @@
    "id": "sexed-free",
    "label": "性選別精液（記念品）",
    "emoji": "🧪",
-   "img": "straw",
+   "img": "item-sexed-free",
    "use": "auto",
    "desc": "授精1回、性選別精液が無料（雌が約9割）"
   },
@@ -5091,7 +5091,7 @@
    "id": "welfare-pack",
    "label": "福利厚生パック",
    "emoji": "🎁",
-   "img": "rest-room",
+   "img": "item-welfare-pack",
    "use": "manual",
    "desc": "使うと従業員のやる気+30（法人のとき）"
   },

@@ -2301,7 +2301,7 @@ function viewShop() {
       <br><span class="muted">${KIDS ? 'いまの牧場' : '今の規模'}（${esc(measureLabel(by))}）${okIds.length ? `${KIDS ? 'にちょうどよいのは' : 'に合うのは'}：${okIds.map(esc).join('・')}` : ''}</span></div>`; };
   V().innerHTML = back() + `<h2>🏗️ 設備・機械</h2>
   ${KIDS ? '' : '<!--'}<div class="card small"><b>規模と設備</b>：頭数が増えると、それに見合う設備が必要になります（堆肥の保管・搾乳・給餌・暑熱）。${iss.length ? `<br><span style="color:var(--red)">今足りないもの：${iss.map(r => esc(r.label)).join('、')}</span>` : '<br>今の規模に必要な設備はそろっています。'}<br><span class="muted">頭数の目安：10頭で堆肥舎（家畜排せつ物法）、搾乳牛3頭でバケットミルカ・6頭でパイプラインミルカ・11頭でパーラー、10頭で小型のミキサー・13頭でけん引式・21頭で自走式、8頭で送風機、20頭で堆肥化施設</span></div>${KIDS ? '' : '-->'}<div class="card small"><b>🚜 ${KIDS ? '機械は大きさをえらぶ' : '機械は規模に合わせて選ぶ'}</b>：${KIDS ? '牧場が小さいうちは小さい機械で十分です。小さすぎると しごとに時間がかかり、大きすぎると 毎月おかねがかかります。中古は安いけれど、こわれやすいです。' : '小さすぎる機械は作業に時間がかかり（圃場作業の出来・搾乳・給餌の効果が下がる）、大きすぎる機械は毎月の維持費がかさみます。トラクタ・ロールベーラ・ミキサーは中古（約6割の価格）も選べますが、故障しやすくなります。'}</div>
-  <p class="small">💰 ${moneyStr()}${f.debt ? `（つけ ${lpStr(f.debt)}。返済が先です）` : ''}・牧場Lv${lv}</p>${(f.pp || 0) > 0 && !KIDS ? '<p class="small muted">🎁PP（プレゼントポイント）は運営からのプレゼントで届いたポイントです。学習ポイントと同じように使え、支払いではPPから先に使います。</p>' : ''}
+  <p class="small">💰 ${moneyStr()}${f.debt ? `（つけ ${lpStr(f.debt)}。返済が先です）` : ''}・牧場Lv${lv}</p>${(f.pp || 0) > 0 && !KIDS ? '<p class="small muted" style="display:flex;gap:8px;align-items:center">' + pic('item-pp', '🎁', 'spr md', 'プレゼントポイント') + '<span>🎁PP（プレゼントポイント）は運営からのプレゼントで届いたポイントです。学習ポイントと同じように使え、支払いではPPから先に使います。</span></p>' : ''}
   ${(() => { let lastGrp = null, lastLine = null; return F.shop.filter(s => (!s.gift || (s.kind === 'fac' && f.fac[s.id])) && !(KIDS && s.kidsHide)).map(s => {
     if (s.gift) { lastLine = null; return `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}</div></div><span class="badge b-ok">非売品</span></div>`; }
     const isDown = !!(f.mt[s.id] && f.mt[s.id].down); const wt = waiting(s.id); const owned = isDown || wt || (s.tool ? (f.tools[s.id] || 0) > 0 : s.multi ? (f.fields.length - 1) >= s.multi : !!f.fac[s.id]);
@@ -3422,8 +3422,8 @@ function giftRefresh() { if (!f.net) return; const raw = f.net.giftsRaw || f.net
 /* 受け取り開始日（fr）：その日（実際の日付）になるまでは、届いていても見せない */
 function giftDateOk(g) { return !g || !g.fr || today() >= g.fr; }
 /* プレゼントの品：ショップの gift か、「ポイントだけ」（g = 'pt'） */
-const GIFT_PT = { id: 'pt', kind: 'pt', img: 'ann-gift', emoji: '🎁', label: 'プレゼントポイント', desc: '' };
-function giftItem(g) { return g && g.g === 'pt' ? GIFT_PT : g && g.g ? F.shop.find(s => s.id === g.g && s.gift) : null; }
+const GIFT_PT = { id: 'pt', kind: 'pt', img: 'item-pp', emoji: '🎁', label: 'プレゼントポイント', desc: '' };
+function giftItem(g) { return g && g.g === 'pt' ? Object.assign({}, GIFT_PT, { img: +g.pp >= 1000 ? 'item-pp-big' : 'item-pp' }) : g && g.g ? F.shop.find(s => s.id === g.g && s.gift) : null; }
 /* 記念日（oc）：届いたカードの見た目・見出し・絵 */
 function giftOcc(g) { return g && g.oc ? (F.occasions || []).find(o => o.id === g.oc) || null : null; }
 const giftPtLabel = n => KIDS ? `ポイント ${n}` : `プレゼントポイント ${Number(n).toLocaleString()}PP`;
