@@ -25,6 +25,16 @@ ok_cats = OLD | {c["id"] for c in CATS}
 import random
 items = []; seen = set(); nfact = 0
 def H(x): return hashlib.md5(x.encode()).hexdigest()[:8]
+def _dayori():
+    out = []
+    for fp in sorted((ROOT / "tools" / "facts").glob("dayori*.txt")):
+        for line in fp.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line[0] in "#@": continue
+            p = [x.strip() for x in line.split("|")]
+            out.append(dict(cat=p[0], ch=p[3:7], st=p[7], h=H(fp.stem + p[2])))
+    return out
+DAYORI = _dayori()
 for fp in sorted((ROOT / "tools" / "facts").glob("*.txt")):
     src = url = ""; facts = []
     for ln, line in enumerate(fp.read_text(encoding="utf-8").splitlines(), 1):
@@ -51,6 +61,8 @@ for fp in sorted((ROOT / "tools" / "facts").glob("*.txt")):
             add("t", q="○か×か：" + T, c=["○（正しい）", "×（誤り）"], a=0)      # ② 正しい文
             add("f", q="○か×か：" + Fz, c=["○（正しい）", "×（誤り）"], a=1, ex=f"正しくは「{ok}」。" + f["ex"])   # ③ 誤った文
             others = [g for g in facts if g is not f and g["st"]]
+            if fp.stem.startswith("dayori"):   # センターだより：話題がばらばらなので、同じ分野の文（全号）だけを混ぜる
+                others = [g for g in DAYORI if g["h"] != f["h"] and g["st"] and g["cat"] == f["cat"] and g["ch"][0] != ok]
             if len(others) >= 3:
                 o3 = rnd.sample(others, 3)
                 # ④ 誤っているものを選ぶ（この事実だけ誤りにする）
