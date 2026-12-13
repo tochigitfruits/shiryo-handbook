@@ -4954,62 +4954,62 @@
   "occ-xmas": {
    "no": "991",
    "ja": "記念日 クリスマス",
-   "ready": false
+   "ready": true
   },
   "occ-newyear": {
    "no": "992",
    "ja": "記念日 お正月",
-   "ready": false
+   "ready": true
   },
   "occ-setsubun": {
    "no": "993",
    "ja": "記念日 節分",
-   "ready": false
+   "ready": true
   },
   "occ-kodomo": {
    "no": "994",
    "ja": "記念日 こどもの日",
-   "ready": false
+   "ready": true
   },
   "occ-milkday": {
    "no": "995",
    "ja": "記念日 牛乳の日",
-   "ready": false
+   "ready": true
   },
   "occ-tanabata": {
    "no": "996",
    "ja": "記念日 七夕",
-   "ready": false
+   "ready": true
   },
   "occ-obon": {
    "no": "997",
    "ja": "記念日 お盆",
-   "ready": false
+   "ready": true
   },
   "occ-tsukimi": {
    "no": "998",
    "ja": "記念日 お月見",
-   "ready": false
+   "ready": true
   },
   "occ-halloween": {
    "no": "999",
    "ja": "記念日 ハロウィン",
-   "ready": false
+   "ready": true
   },
   "occ-kinro": {
    "no": "1000",
    "ja": "記念日 勤労感謝の日",
-   "ready": false
+   "ready": true
   },
   "occ-niku": {
    "no": "1001",
    "ja": "記念日 いい肉の日",
-   "ready": false
+   "ready": true
   },
   "occ-anniv": {
    "no": "1002",
    "ja": "記念日 その他の記念日",
-   "ready": false
+   "ready": true
   }
  }
 }
