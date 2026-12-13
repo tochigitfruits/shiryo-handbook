@@ -736,12 +736,13 @@ function agistPick(a) {   // 次に届くたよりの中身を決める（悪い
       const sr = sireById(f.sire) || F.sires[0]; breed(c, sr, f.sexed && !sr.beef, true); a.aiAt = f.careDays; return { kind: 'ai', ...M.preg.ai };
     }
   }
-  if (a.fit === 'good' && (M.good || []).length && (a.mailed || 0) % 2 === 1) { const x = M.good[(a.good || 0) % M.good.length]; a.good = (a.good || 0) + 1; return { kind: 'good', img: x.img, text: x.text }; }
+  if (a.fit === 'good' && (M.good || []).length && (a.mailed || 0) % 2 === 1) { const G = M.good.filter(y => asset(y.img) || !M.good.some(z => asset(z.img))); f.mailGood = (f.mailGood || 0) + 1; const x = G[(f.mailGood - 1) % G.length]; a.good = (a.good || 0) + 1; return { kind: 'good', img: x.img, text: x.text }; }
   const winter = [12, 1, 2, 3].includes(mon(fToday()));
-  const all0 = M.list.filter(x => (x.sea === 'w') === winter); if (!all0.length) return null;
-  a.rec = (a.rec || []).filter(k => all0.some(x => x.img === k)).slice(-(all0.length - 1));   // ひととおり届くまで、同じ写真はくり返さない
-  const pool = all0.filter(x => !a.rec.includes(x.img)); const x = pool[Math.floor(rnd() * pool.length)] || all0[0];
-  a.rec.push(x.img); return { kind: 'norm', img: x.img, text: x.text };
+  const okPic = x => asset(x.img) || !M.list.some(y => asset(y.img));   // 絵のそろったものだけ使う（1枚もない間は全部）
+  const all0 = M.list.filter(x => (x.sea === 'w') === winter && okPic(x)); if (!all0.length) return null;
+  f.mailRec = (f.mailRec || []).filter(k => all0.some(x => x.img === k)).slice(-(all0.length - 1));   // 牧場全体で、ひととおり届くまで同じ写真はくり返さない
+  const pool = all0.filter(x => !f.mailRec.includes(x.img)); const x = pool[Math.floor(rnd() * pool.length)] || all0[0];
+  f.mailRec.push(x.img); const tx = x.texts || [x.text]; return { kind: 'norm', img: x.img, text: tx[Math.floor(rnd() * tx.length)] };
 }
 function agistMail(log) {
   const M = F.agistMail; if (!M || !(f.away || []).length) return;
