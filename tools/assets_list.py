@@ -1091,6 +1091,27 @@ ZL = [
  ("st-anniv-forgot", "くらし 結婚記念日を忘れていた", "a farmer in work clothes hurriedly holding out a small bouquet of flowers behind his back, a wall calendar with a heart-marked date, his spouse with hands on hips (no readable text)"),
  ("st-chores", "くらし 家事の分担でけんか", "a kitchen sink piled with dishes and a laundry basket, a farming couple arguing with cartoon puff clouds, a cat hiding under the table"),
  ("ev-newfarmer-thanks", "就農の知らせ", "a young new farmer in fresh work clothes standing proudly in front of a small new barn holding up a thank-you letter, a calf beside them (no readable text)"),
+ # ---- ZV 物語の天気・くらし・アイテムの共用の解消 ----
+ ("st-heatwave", "ニュース 猛暑が続く予報", "a TV-style weather forecast board showing a row of blazing sun icons and a tall red thermometer, a farmer wiping sweat and looking at it, a fan and a water bottle nearby (no readable text or numbers)"),
+ ("st-heavy-snow", "ニュース 大雪の予報", "a farmer on a ladder bracing a barn roof with extra wooden props while dark snow clouds gather, a snow shovel leaning on the wall, first snowflakes falling"),
+ ("st-linear-rain", "ニュース 線状降水帯の恐れ", "a farmer checking a smartphone weather radar showing a long band of heavy rain, sandbags stacked at the barn entrance, dark clouds lined up in a row in the sky (no readable text)"),
+ ("st-quake-alert", "ニュース 大きな地震の注意情報", "a farmhouse shelf being secured with straps, an emergency kit with a flashlight, water bottles and a radio packed on the floor, a farmer checking a list (no readable text)"),
+ ("st-typhoon-forecast", "ニュース 大型の台風が多くなる予報", "a weather map on a TV screen with a large spiral typhoon symbol approaching islands, a farmer and spouse watching it seriously from a sofa (no readable text)"),
+ ("st-election-b", "ニュース 選挙と農業の予算", "a row of blank election poster boards on a rural roadside with only simple colored rectangles on them (no faces, no text), a farmer on a light truck passing by with a curious look"),
+ ("st-visit-class", "くらし 授業参観と搾乳の時間が重なる", "a parent in work clothes standing at the back of a classroom glancing nervously at a wristwatch, children at desks, a small thought bubble with a cow (no readable text)"),
+ ("st-friends", "くらし 友だちが牧場に遊びに来る", "a group of three teenage friends with backpacks laughing and petting a calf over a fence, the farmer's child proudly showing them around"),
+ ("st-souvenir", "くらし 修学旅行のおみやげ", "a teenager in a school uniform handing a wrapped box of souvenir sweets and a small keychain to smiling parents at the farmhouse door, a travel bag on the floor"),
+ ("st-leave-home", "くらし 進学で家を出る", "a young adult with a suitcase waving goodbye at a small rural train station, parents in work clothes waving back, cherry blossoms on the platform"),
+ ("st-successor-talk", "くらし「牧場は継がない」", "a family dinner table where a young adult child speaks seriously with a hand raised, the parents listening quietly with chopsticks paused, a window showing the barn at dusk"),
+ ("st-spouse-sick", "くらし 配偶者が体調をくずす", "a spouse resting in bed with a cooling sheet on the forehead, the farmer in work clothes bringing a tray with rice porridge and tea, gentle and caring mood"),
+ ("st-parent-back", "くらし 親が腰を痛める", "an elderly parent sitting on a chair holding the lower back with a pained but smiling face, a pitchfork leaning on the wall, the farmer gently telling them to rest"),
+ ("st-license-return", "くらし 親の免許返納", "an elderly parent at a kitchen table sliding car keys toward the farmer child, a light truck visible through the window, warm and bittersweet mood"),
+ ("st-old-way", "くらし 親が昔のやり方にこだわる", "an elderly parent holding an old handwritten farm notebook and the farmer holding a tablet showing a cow icon, both arguing politely in front of the barn (no readable text)"),
+ ("st-care", "くらし 介護と仕事のあいだで", "a farmer in work clothes helping an elderly parent walk with a cane along the farmhouse hallway, while glancing at the clock and the barn through the window"),
+ ("st-checkup", "くらし 健康診断で再検査", "a farmer sitting at a table reading a health checkup result sheet with a worried face, a calendar with a circled day for a re-examination (no readable text)"),
+ ("st-ledger", "くらし 家計簿を見て「機械を買いすぎ」", "a spouse pointing at a household account book while the farmer hides a farm machinery catalog behind his back with a sheepish grin (no readable text)"),
+ ("st-sign-paper", "アイテム ロケ記念のサイン色紙", "a square autograph board with a simple scribbled signature and a cow drawing, standing on a small easel with a film clapperboard beside it (no readable text)"),
+ ("st-onsen-ticket", "アイテム 温泉の回数券", "a small strip of hot spring bathhouse coupon tickets with a steam symbol, a towel and a small wooden bucket beside them (no readable text)"),
 ]
 
 for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD, ZI, WE, ZJ, ZK, ZL):
