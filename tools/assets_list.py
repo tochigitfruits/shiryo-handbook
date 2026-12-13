@@ -1070,6 +1070,27 @@ ZL = [
  ("item-sexed-free", "性選別精液（記念品）", "a small commemorative presentation box lined with velvet holding a few thin colored straws, with a gold ribbon (no text)"),
  ("tool-clipper", "バリカン", "a pair of electric livestock clippers with a coiled cord lying beside a small brush (no text)"),
  ("season-typhoon", "台風シーズン", "a farm barn with its doors shut and hay covered with a tied-down tarp, dark swirling clouds and slanting rain approaching from the distance, trees bending in the wind"),
+ # ---- ZU 物語・できごとの共用の解消 ----
+ ("st-insurance-review", "ニュース 農業共済の掛金の見直し", "a farmer at a kitchen table comparing two insurance papers with a calculator and a cow-shaped shield emblem on the papers (no readable text)"),
+ ("st-subsidy-notice", "ニュース 補助事業の公募の予告", "a community bulletin board with a new notice pinned up showing a cow drawing and a calendar mark, a farmer looking at it with interest (no readable text)"),
+ ("st-farm-inspect", "ニュース 飼養衛生管理の一斉点検", "two inspectors in plain work clothes, boot covers and caps checking a clipboard at a barn entrance next to a footbath tray for disinfecting boots (no readable text)"),
+ ("st-solar-lease", "ニュース 太陽光業者が農地を借りたい", "a man in a plain business jacket holding a rolled plan and pointing at an empty field, a small solar panel model under his arm, a farmer listening with arms crossed"),
+ ("st-smart-price", "ニュース スマート機器の値下がり", "a small display table with a cow neck sensor collar and a tablet showing a simple cow icon, a price tag with a downward arrow (no readable numbers or text)"),
+ ("st-homecoming", "くらし 配偶者の実家に帰省", "a farming couple loading a small suitcase and a gift box into a car trunk in front of their farmhouse, a Holstein cow watching from the barn"),
+ ("st-guarantor", "くらし 親戚に保証人を頼まれた", "a relative bowing slightly and sliding a document across a low Japanese table toward a hesitant farmer, a pen on the table (no readable text)"),
+ ("ev-festival-thanks", "お祭りのお礼", "a small local summer festival stand with paper lanterns, a happi-coat organizer handing a thank-you gift bag to a farmer, a cow-shaped balloon in the background"),
+ ("st-milk-talk", "ニュース 乳価の交渉", "a meeting table with milk bottles in the middle, people in plain work clothes and plain jackets discussing over papers with simple bar charts (no readable text)"),
+ ("st-vet-short", "ニュース 獣医師が足りない", "a busy veterinarian in plain coveralls hurrying from a small car with a doctor's bag, a wall clock and a long list of farm visits pinned on the car door (no readable text)"),
+ ("st-helper-short", "ニュース ヘルパーの担い手不足", "an empty milking parlor at dawn with one tired dairy helper in plain coveralls and many cows waiting, a calendar with many circled days on the wall (no readable text)"),
+ ("st-farm-safety", "ニュース 農作業の事故に注意", "a small tractor with a roll-over protection frame parked safely on flat ground, a yellow warning triangle sign and a seat belt highlighted, a farmer giving a careful thumbs up (no text, nothing dangerous happening)"),
+ ("st-quit-farm", "ニュース 隣の農家が離農を考えている", "an elderly neighbor farmer leaning on a fence looking at his quiet empty barn at sunset, a few hay bales left, a younger farmer listening beside him"),
+ ("st-cheese-boom", "ニュース チーズが大ブーム", "a cheese shop counter crowded with happy customers, wheels and wedges of cheese on display, a cow drawing on the shop awning (no readable text)"),
+ ("st-club", "くらし 部活の遠征費・道具代", "a teenager's sports bag overflowing with new cleats, a ball, a uniform and a water bottle, a parent counting money from a household envelope beside it (no readable text or numbers)"),
+ ("st-rebel", "くらし 反抗期", "a teenager sitting on a hay bale with headphones on and arms crossed, looking away, while a parent in work clothes holds a pitchfork and sighs in front of the barn"),
+ ("st-partner-meet", "くらし 恋人を連れてくる", "a grown-up child introducing a smiling partner holding a gift box to surprised and happy parents at the farmhouse entrance, a cow peeking from the barn"),
+ ("st-anniv-forgot", "くらし 結婚記念日を忘れていた", "a farmer in work clothes hurriedly holding out a small bouquet of flowers behind his back, a wall calendar with a heart-marked date, his spouse with hands on hips (no readable text)"),
+ ("st-chores", "くらし 家事の分担でけんか", "a kitchen sink piled with dishes and a laundry basket, a farming couple arguing with cartoon puff clouds, a cat hiding under the table"),
+ ("ev-newfarmer-thanks", "就農の知らせ", "a young new farmer in fresh work clothes standing proudly in front of a small new barn holding up a thank-you letter, a calf beside them (no readable text)"),
 ]
 
 for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD, ZI, WE, ZJ, ZK, ZL):
