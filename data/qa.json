@@ -3415,7 +3415,7 @@
    ],
    "review": "draft",
    "short": "2年続けて播くと、協議会が妥当性を確認します。",
-   "img": "subsidy"
+   "img": "qa-resow"
   },
   {
    "id": "kz03",
@@ -3924,7 +3924,7 @@
    ],
    "review": "draft",
    "short": "発生源を減らし、除ふん・清掃は最低でも週1回。",
-   "img": "flies"
+   "img": "qa-fly-control"
   },
   {
    "id": "zk12",
@@ -3957,7 +3957,7 @@
    ],
    "review": "draft",
    "short": "まず産卵場所を取り除き、IGR剤入りTMRも使います。",
-   "img": "ev-flies"
+   "img": "qa-stable-fly"
   },
   {
    "id": "zk13",
@@ -3991,7 +3991,7 @@
    ],
    "review": "draft",
    "short": "通れない網目のネットを開口部すべてに張ります。",
-   "img": "bird-net"
+   "img": "qa-bird-feed"
   },
   {
    "id": "zk14",
@@ -4067,7 +4067,7 @@
    "review": "draft",
    "short": "自分の農地・必要不可欠・200㎡未満なら許可不要。",
    "legal": true,
-   "img": "compost-shed"
+   "img": "qa-compost-permit"
   },
   {
    "id": "nt02",
@@ -4142,7 +4142,7 @@
    "review": "draft",
    "short": "誤って建てると罰則のおそれ。事前に必ず相談します。",
    "legal": true,
-   "img": "admin-guidance"
+   "img": "qa-violation"
   },
   {
    "id": "nt04",
@@ -4496,7 +4496,7 @@
    "review": "draft",
    "short": "飼い主が賠償責任を負います。柵の点検と保険を。",
    "legal": true,
-   "img": "broken-fence"
+   "img": "qa-escape-damage"
   },
   {
    "id": "sm01",
@@ -4539,7 +4539,7 @@
    "short": "話を聞いて記録し、原因作業を見直して伝えます。",
    "legal": true,
    "caution": "正解が一つの話ではありません。地域の事情に合わせて、市町・普及と一緒に対応してください。",
-   "img": "smell-complaint"
+   "img": "qa-smell-first"
   },
   {
    "id": "sm02",

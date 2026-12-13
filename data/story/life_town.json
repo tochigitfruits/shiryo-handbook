@@ -154,7 +154,7 @@
    "kind": "life",
    "cat": "neighbor",
    "w": 2,
-   "img": "smell-complaint",
+   "img": "st-new-resident-smell",
    "emoji": "👃",
    "title": "新しい住民から臭いの苦情",
    "text": "スーパーの周りに住み始めた人から、牛舎の臭いが気になると言われました。",
@@ -4643,7 +4643,7 @@
    "id": "ti-year-notes",
    "label": "年末のふりかえりノート",
    "emoji": "📓",
-   "img": "lookback",
+   "img": "st-year-notes",
    "desc": "一年の記録。持っているとうれしい",
    "use": "keep"
   },
@@ -4675,7 +4675,7 @@
    "id": "ti-trip-photo",
    "label": "旅の写真",
    "emoji": "🖼️",
-   "img": "trip",
+   "img": "st-trip-photo",
    "desc": "旅の思い出。持っているとうれしい",
    "use": "keep"
   },

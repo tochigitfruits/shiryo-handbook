@@ -5314,102 +5314,102 @@
   "qa-smell-first": {
    "no": "1063",
    "ja": "聞かれた 臭いの苦情にまず何をする",
-   "ready": false
+   "ready": true
   },
   "st-new-resident-smell": {
    "no": "1064",
    "ja": "くらし 新しい住民から臭いの苦情",
-   "ready": false
+   "ready": true
   },
   "st-corn-variety": {
    "no": "1065",
    "ja": "ニュース 新しい飼料用トウモロコシの品種",
-   "ready": false
+   "ready": true
   },
   "st-calf-name": {
    "no": "1066",
    "ja": "くらし 子どもが牛の名前をつける",
-   "ready": false
+   "ready": true
   },
   "st-birthday-cake": {
    "no": "1067",
    "ja": "くらし 家族で誕生日ケーキ",
-   "ready": false
+   "ready": true
   },
   "st-veg-gift": {
    "no": "1068",
    "ja": "くらし 親戚が野菜や米を持ってくる",
-   "ready": false
+   "ready": true
   },
   "st-trip-photo": {
    "no": "1069",
    "ja": "アイテム 旅の写真",
-   "ready": false
+   "ready": true
   },
   "st-year-notes": {
    "no": "1070",
    "ja": "アイテム 年末のふりかえりノート",
-   "ready": false
+   "ready": true
   },
   "st-child-letter": {
    "no": "1071",
    "ja": "くらし 子どもの手紙",
-   "ready": false
+   "ready": true
   },
   "qa-resow": {
    "no": "1072",
    "ja": "聞かれた 毎年播き直せば毎年もらえる？",
-   "ready": false
+   "ready": true
   },
   "qa-fly-control": {
    "no": "1073",
    "ja": "聞かれた 牛舎のハエがひどい",
-   "ready": false
+   "ready": true
   },
   "qa-stable-fly": {
    "no": "1074",
    "ja": "聞かれた サシバエで牛が落ち着かない",
-   "ready": false
+   "ready": true
   },
   "qa-bird-feed": {
    "no": "1075",
    "ja": "聞かれた スズメやカラスが飼料を食べる",
-   "ready": false
+   "ready": true
   },
   "qa-compost-permit": {
    "no": "1076",
    "ja": "聞かれた 田んぼに小さな堆肥舎を建てたい",
-   "ready": false
+   "ready": true
   },
   "qa-violation": {
    "no": "1077",
    "ja": "聞かれた あとで違反と言われた",
-   "ready": false
+   "ready": true
   },
   "qa-escape-damage": {
    "no": "1078",
    "ja": "聞かれた 牛が逃げて近所に被害",
-   "ready": false
+   "ready": true
   },
   "ev-staff-massquit": {
    "no": "1079",
    "ja": "できごと 従業員が一斉に辞めた",
-   "ready": false
+   "ready": true
   },
   "ev-student-thanks": {
    "no": "1080",
    "ja": "できごと 実習生からのお礼",
-   "ready": false
+   "ready": true
   },
   "ev-biosec": {
    "no": "1081",
    "ja": "できごと 牛舎で病気が広がった",
-   "ready": false
+   "ready": true
   },
   "ev-patrol": {
    "no": "1082",
    "ja": "できごと 獣害の一斉見回り",
-   "ready": false
+   "ready": true
   }
  }
 }
