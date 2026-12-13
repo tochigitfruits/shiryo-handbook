@@ -4814,12 +4814,12 @@
   "agm-tallgrass": {
    "no": "963",
    "ja": "たより 草がよくのびました。牛は、草にうもれるように",
-   "ready": false
+   "ready": true
   },
   "agm-slope": {
    "no": "964",
    "ja": "たより 牛は、急な坂も平気でのぼります。足腰が強くな",
-   "ready": false
+   "ready": true
   },
   "agm-lie-sun": {
    "no": "965",
