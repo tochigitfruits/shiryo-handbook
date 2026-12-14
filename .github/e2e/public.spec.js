@@ -1,10 +1,12 @@
 // 公開中のページ（GitHub Pages）を開いて確かめる（オンライン交流への通信は止めている）
-const { test, expect, expectNotStuck, settleServiceWorker, safeEval } = require('./harness');
+const { test, expect, expectNotStuck, settleServiceWorker, safeEval, checkServedFiles } = require('./harness');
+const ROOT = require('path').resolve(__dirname, '..', '..');
 test.use({ siteOrigin: 'https://tochigitfruits.github.io' });
 
 test('公開ページ：牛指導マスター', async ({ page, watch }) => {
   const res = await page.goto('https://tochigitfruits.github.io/shiryo-handbook/', { waitUntil: 'load' });
   expect(res && res.status(), '公開ページが開ける').toBeLessThan(400);
+  await checkServedFiles(page, watch, ROOT);
   await expect(page).toHaveTitle(/牛指導マスター/);
   await expectNotStuck(page, watch, '読み込み中…', 20000);
   await settleServiceWorker(page, watch, { required: true });
