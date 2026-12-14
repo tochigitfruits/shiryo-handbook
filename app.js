@@ -752,7 +752,9 @@ function simInit() {
   return S.sim;
 }
 function simLine(crop) { return { crop, area: 100, pos: 'main', qty: '', price: '', eff: true, local: false, high: false, muni: [], cost: {} }; }
-function rate(k) { const sm = S.sim; const o = sm.rates[sm.year] || {}; return o[k] !== undefined ? o[k] : SIM_RATES[sm.year][k]; }
+/* 試算に使う数：数でないもの・負の数・けた外れに大きい数（Infinityになる入力など）は 0〜10億に収める（結果が NaN にならないように） */
+const simNum = v => { const n = Number(v); return Number.isFinite(n) ? Math.min(Math.max(n, 0), 1e9) : (n === Infinity ? 1e9 : 0); };
+function rate(k) { const sm = S.sim; const o = sm.rates[sm.year] || {}; return simNum(o[k] !== undefined ? o[k] : SIM_RATES[sm.year][k]); }
 function muniItems(city) {
   const c = D.muni.cities.find(x => x.name === city);
   const central = c ? c.items.map((it, i) => ({ ...it, uid: 'c' + i, mine: false })) : [];
@@ -769,10 +771,10 @@ function simCalc(l) {
   if (l.pos === 'main' && l.eff && l.crop === 'feedrice') pref += rate('prefRice');
   if (l.pos === 'main' && l.local && l.crop === 'feedrice') pref += rate('prefLocal');
   per10.pref = pref;
-  per10.muni = muniItems(S.sim.city).filter(it => l.muni.includes(it.uid) && (it.crop === 'any' || it.crop === ct.key) && (it.position === 'both' || it.position === l.pos)).reduce((a, it) => a + (Number(it.amount) || 0), 0);
-  per10.sale = (Number(l.qty) || 0) * (Number(l.price) || 0);
-  per10.cost = COSTS.reduce((a, [k]) => a + (Number(l.cost[k]) || 0), 0);
-  const f = (Number(l.area) || 0) / 10;
+  per10.muni = muniItems(S.sim.city).filter(it => l.muni.includes(it.uid) && (it.crop === 'any' || it.crop === ct.key) && (it.position === 'both' || it.position === l.pos)).reduce((a, it) => a + simNum(it.amount), 0);
+  per10.sale = simNum(l.qty) * simNum(l.price);
+  per10.cost = COSTS.reduce((a, [k]) => a + simNum(l.cost[k]), 0);
+  const f = simNum(l.area) / 10;
   const sub = per10.national + per10.pref + per10.muni;
   return { per10, sub, f, total: { sub: sub * f, sale: per10.sale * f, cost: per10.cost * f, net: (sub + per10.sale - per10.cost) * f } };
 }
@@ -783,7 +785,7 @@ function viewSim() {
   const items = muniItems(city);
   const res = sm.lines.map(simCalc);
   const T = res.reduce((a, r) => ({ sub: a.sub + r.total.sub, sale: a.sale + r.total.sale, cost: a.cost + r.total.cost, net: a.net + r.total.net }), { sub: 0, sale: 0, cost: 0, net: 0 });
-  const area = sm.lines.reduce((a, l) => a + (Number(l.area) || 0), 0);
+  const area = sm.lines.reduce((a, l) => a + simNum(l.area), 0);
   const inp = (path, v, ph = '', w = '') => `<input type="text" inputmode="decimal" data-p="${path}" value="${esc(v ?? '')}" placeholder="${esc(ph)}" ${w ? `style="width:${w}"` : ''}>`;
   $view.innerHTML = `<a class="back" href="#sub">← 交付金へ</a><h2>経営シミュレーション</h2>
   ${S.simFrom ? `<div class="card small" style="border:2px solid var(--amber)"><b>📞 相談の条件を読み込みました</b><br>「${esc(S.simFrom.q)}」${S.simFrom.note ? `<br>${esc(S.simFrom.note)}` : ''}<div class="row" style="margin-top:6px"><button class="btn" id="simBack">元の入力に戻す</button><button class="btn" id="simKeep">このまま使う</button></div></div>` : ''}
