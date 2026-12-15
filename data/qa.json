@@ -47,6 +47,7 @@
  "cards": [
   {
    "id": "z01",
+   "img": "qa-z01",
    "cat": "zasso",
    "crop": "corn",
    "ask": [
@@ -81,6 +82,7 @@
   },
   {
    "id": "z02",
+   "img": "qa-z02",
    "cat": "zasso",
    "crop": "corn",
    "ask": [
@@ -115,6 +117,7 @@
   },
   {
    "id": "z03",
+   "img": "qa-z03",
    "cat": "zasso",
    "crop": "grass",
    "ask": [
@@ -147,6 +150,7 @@
   },
   {
    "id": "z04",
+   "img": "qa-z04",
    "cat": "zasso",
    "crop": "grass",
    "ask": [
@@ -179,6 +183,7 @@
   },
   {
    "id": "z05",
+   "img": "qa-z05",
    "cat": "zasso",
    "crop": "sorghum",
    "ask": [
@@ -211,6 +216,7 @@
   },
   {
    "id": "z06",
+   "img": "qa-z06",
    "cat": "zasso",
    "crop": "wcs",
    "ask": [
@@ -241,6 +247,7 @@
   },
   {
    "id": "s01",
+   "img": "qa-s01",
    "cat": "sehi",
    "crop": "corn",
    "ask": [
@@ -279,6 +286,7 @@
   },
   {
    "id": "s02",
+   "img": "qa-s02",
    "cat": "sehi",
    "crop": "italian",
    "ask": [
@@ -314,6 +322,7 @@
   },
   {
    "id": "s03",
+   "img": "qa-s03",
    "cat": "sehi",
    "crop": "all",
    "ask": [
@@ -347,6 +356,7 @@
   },
   {
    "id": "s04",
+   "img": "qa-s04",
    "cat": "sehi",
    "crop": "all",
    "ask": [
