@@ -113,3 +113,65 @@ CREATE TABLE IF NOT EXISTS restores (
   fr    TEXT NOT NULL,             -- 元の牧場ID
   at    INTEGER NOT NULL
 );
+
+-- 交流（大人用のアプリだけ）：贈り物・手伝い・機械の貸し借り。相手は提携が成立している牧場だけ。時刻は UNIX ミリ秒、day は日本時間の YYYY-MM-DD。
+-- 贈り物：送る側がアプリの中で学習ポイントを払い、相手には品の効果だけが届く。同じ相手へは1日1回（presents_pair）。受け取りは1回だけ（条件付きUPDATE）、期限は14日。
+CREATE TABLE IF NOT EXISTS presents (
+  id      TEXT PRIMARY KEY,        -- 送る側の端末が作るID（二重送信を防ぐ）
+  fr      TEXT NOT NULL,           -- 送り主の牧場ID
+  to_id   TEXT NOT NULL,           -- 宛先の牧場ID
+  g       TEXT NOT NULL,           -- 品目ID（onigiri / card / veg / drink / cheese / straw / grass / conc / month / bed / svc / fix / staff / semen / embryo / mach / pp）
+  a       TEXT NOT NULL DEFAULT '',-- 品目の補足（中古の機械の種類）
+  own     INTEGER NOT NULL DEFAULT 0, -- 1=自分の在庫から送った
+  pp      INTEGER NOT NULL DEFAULT 0, -- g='pp' のときのプレゼントポイント（1回70まで）
+  msg     INTEGER NOT NULL DEFAULT 0, -- ひとこと（定型文の番号）
+  tier    INTEGER NOT NULL,        -- 段階（1 気軽〜4 特別、0 はPP）
+  day     TEXT NOT NULL,           -- 送った日（日本時間）
+  st      TEXT NOT NULL,           -- wait / taken
+  created INTEGER NOT NULL,
+  exp     INTEGER NOT NULL,        -- 受け取り期限（送った14日後）
+  updated INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS presents_pair ON presents (fr, to_id, day);
+CREATE INDEX IF NOT EXISTS presents_to ON presents (to_id, st);
+CREATE INDEX IF NOT EXISTS presents_fr ON presents (fr, day);
+
+-- 手伝い：k='go' は手伝いに行く（承認不要。届いた側が同期で受け取ると done）、k='ask' は手伝いを頼む（相手が引き受けると ok、頼んだ側が受け取ると done、断ると no）
+CREATE TABLE IF NOT EXISTS helps (
+  id      TEXT PRIMARY KEY,
+  fr      TEXT NOT NULL,
+  to_id   TEXT NOT NULL,
+  k       TEXT NOT NULL,
+  day     TEXT NOT NULL,
+  st      TEXT NOT NULL,           -- wait / ok / done / no
+  created INTEGER NOT NULL,
+  exp     INTEGER NOT NULL,        -- go は14日、ask は3日
+  updated INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS helps_pair ON helps (fr, to_id, k, day);
+CREATE INDEX IF NOT EXISTS helps_to ON helps (to_id, st);
+CREATE INDEX IF NOT EXISTS helps_fr ON helps (fr, st);
+
+-- 機械の貸し借り：相手の同じ系統の機械が故障中のときだけ貸せる。
+-- st: wait=相手の受け取り待ち use=使ってもらっている back=返ってきた（days=使った日数）recl=貸した側が引き上げた fin=貸した側が受け取った
+CREATE TABLE IF NOT EXISTS loans (
+  id      TEXT PRIMARY KEY,
+  fr      TEXT NOT NULL,           -- 貸した牧場
+  to_id   TEXT NOT NULL,           -- 借りた牧場
+  mid     TEXT NOT NULL,           -- 機械のID（data/farm.json の shop）
+  st      TEXT NOT NULL,
+  days    INTEGER NOT NULL DEFAULT 0,
+  created INTEGER NOT NULL,
+  taken   INTEGER NOT NULL DEFAULT 0, -- 相手が受け取った時刻
+  updated INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS loans_to ON loans (to_id, st);
+CREATE INDEX IF NOT EXISTS loans_fr ON loans (fr, st);
+
+-- 交流のための牧場の様子（提携牧場にだけ見せる）：故障中の機械の系統と、法人かどうか
+CREATE TABLE IF NOT EXISTS fext (
+  id  TEXT PRIMARY KEY,            -- 牧場ID
+  dn  TEXT NOT NULL,               -- 故障中の機械の系統（JSON の配列）
+  cp  INTEGER NOT NULL,            -- 1=法人
+  at  INTEGER NOT NULL
+);

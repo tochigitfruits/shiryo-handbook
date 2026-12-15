@@ -39,7 +39,19 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS usage (id TEXT NOT NULL, d TEXT NOT NULL, ld INTEGER NOT NULL, cd INTEGER NOT NULL, lv INTEGER NOT NULL, lp INTEGER NOT NULL, db INTEGER NOT NULL, qn INTEGER NOT NULL, qc INTEGER NOT NULL, qd INTEGER NOT NULL, ss INTEGER NOT NULL, kl INTEGER NOT NULL, ka INTEGER NOT NULL, cat TEXT NOT NULL, g TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (id, d))`,
   `CREATE INDEX IF NOT EXISTS usage_d ON usage (d)`,
   `CREATE TABLE IF NOT EXISTS backups (id TEXT PRIMARY KEY, data TEXT NOT NULL, lv INTEGER NOT NULL, size INTEGER NOT NULL, at INTEGER NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS restores (to_id TEXT PRIMARY KEY, fr TEXT NOT NULL, at INTEGER NOT NULL)`
+  `CREATE TABLE IF NOT EXISTS restores (to_id TEXT PRIMARY KEY, fr TEXT NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS presents (id TEXT PRIMARY KEY, fr TEXT NOT NULL, to_id TEXT NOT NULL, g TEXT NOT NULL, a TEXT NOT NULL DEFAULT '', own INTEGER NOT NULL DEFAULT 0, pp INTEGER NOT NULL DEFAULT 0, msg INTEGER NOT NULL DEFAULT 0, tier INTEGER NOT NULL, day TEXT NOT NULL, st TEXT NOT NULL, created INTEGER NOT NULL, exp INTEGER NOT NULL, updated INTEGER NOT NULL)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS presents_pair ON presents (fr, to_id, day)`,
+  `CREATE INDEX IF NOT EXISTS presents_to ON presents (to_id, st)`,
+  `CREATE INDEX IF NOT EXISTS presents_fr ON presents (fr, day)`,
+  `CREATE TABLE IF NOT EXISTS helps (id TEXT PRIMARY KEY, fr TEXT NOT NULL, to_id TEXT NOT NULL, k TEXT NOT NULL, day TEXT NOT NULL, st TEXT NOT NULL, created INTEGER NOT NULL, exp INTEGER NOT NULL, updated INTEGER NOT NULL)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS helps_pair ON helps (fr, to_id, k, day)`,
+  `CREATE INDEX IF NOT EXISTS helps_to ON helps (to_id, st)`,
+  `CREATE INDEX IF NOT EXISTS helps_fr ON helps (fr, st)`,
+  `CREATE TABLE IF NOT EXISTS loans (id TEXT PRIMARY KEY, fr TEXT NOT NULL, to_id TEXT NOT NULL, mid TEXT NOT NULL, st TEXT NOT NULL, days INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, taken INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS loans_to ON loans (to_id, st)`,
+  `CREATE INDEX IF NOT EXISTS loans_fr ON loans (fr, st)`,
+  `CREATE TABLE IF NOT EXISTS fext (id TEXT PRIMARY KEY, dn TEXT NOT NULL, cp INTEGER NOT NULL, at INTEGER NOT NULL)`
 ];
 let schemaReady = false;    // 同じ実行環境では1回だけ（テーブルが無ければ作る）
 
@@ -245,10 +257,14 @@ async function handle(req, env, ctx, path) {
     if (path === '/v1/farm') return { ok: true };
     let us;     // 利用状況：正しくなければ記録しないだけで、同期は続ける
     if (body.u !== undefined) { const u = readUsage(body.u, now); us = u ? 'ok' : 'bad'; if (u) await saveUsage(env, me.id, u, now); }
-    return Object.assign({ ok: true }, us ? { us } : {}, await syncData(env, me));
+    if (body.x !== undefined) { const x = readExt(body.x); if (x) await saveExt(env, me.id, x, now); }
+    const sd = await syncData(env, me);
+    if (body.x !== undefined) sd.kr = await kouryuData(env, me, sd.partners);    // 交流（贈り物・手伝い・機械の貸し借り）：大人用のアプリだけが x を付けて送る
+    return Object.assign({ ok: true }, us ? { us } : {}, sd);
   }
 
   const me = await auth(req, env, path, text, null);
+  if (path.startsWith('/v1/pr/') || path.startsWith('/v1/help/') || path.startsWith('/v1/lend/')) return kouryuHandle(env, me, path, body, now);
   switch (path) {
     case '/v1/link/request': {
       const ids = Array.isArray(body.ids) ? body.ids.slice(0, 8) : [body.to];
@@ -348,6 +364,178 @@ async function handle(req, env, ctx, path) {
         WHERE id = ?2 AND fr = ?3 AND m = 'give' AND (st = 'no' OR (st = 'wait' AND exp <= ?1)) RETURNING cow`).bind(now, tid, me.id).first();
       if (!r) throw new Err(409, 'gone', 'この牛は戻せません（戻し済みか、受け取られています）');
       return { ok: true, cow: JSON.parse(r.cow) };
+    }
+  }
+  throw new Err(404, 'path', 'ありません');
+}
+
+/* ---------- 交流：贈り物・手伝い・機械の貸し借り（大人用のアプリだけ） ----------
+   - 相手は提携が成立している牧場だけ。贈り物は同じ相手へ1日1回（日付は日本時間）。
+   - 送る側の学習ポイントはアプリの中で払う（サーバーは品目・回数・PPの上限だけを確かめる）。
+   - 受け取りは cow/take と同じく、条件付きUPDATEで1回だけ成立する。 */
+const PR_TIER = { onigiri: 1, card: 1, veg: 1, drink: 2, cheese: 2, straw: 2, grass: 2, conc: 2, month: 3, bed: 3, svc: 3, fix: 3, staff: 3, semen: 4, embryo: 4, mach: 4, pp: 0 };
+const PR_OWN = ['straw', 'grass', 'cheese'];        // 自分の在庫から送れる品
+const PR_MACH = ['tractor', 'rollbaler-s', 'mixer-s'];   // 中古の機械として贈れるもの
+const PR_MSG = 12;                                  // ひとこと（定型文）の数
+const PR_HOLD = 14 * DAY;                           // 受け取り期限
+const PR_RCV_DAY = 5;                               // 1つの牧場に1日に届けられる贈り物の数
+const PR_T4_MONTH = 2;                              // 特別な品（段階4）：送る側・受け取る側それぞれ1か月に2回まで
+const PP_ONE = 70, PP_SEND_DAY = 140, PP_SEND_MONTH = 700, PP_RCV_DAY = 70, PP_RCV_MONTH = 350;   // LP→PP（LP100→PP70）の上限
+const HELP_HOLD = 3 * DAY;                          // 手伝いの頼みの期限
+const LEND_RECL = 14 * DAY;                         // 貸した機械を、相手の返事がなくても引き上げられるまで
+/* 機械の系統（同じ系統の機械なら代わりに使える）。持ち運べる機械だけ貸せる */
+const MACH_SYS = { fan: 'fan', mist: 'mist', tunnel: 'tunnel', mixer: 'feed', autofeeder: 'feed', 'calf-feeder': 'calf-feeder', 'cow-brush': 'cow-brush', 'robot-rake': 'robot-rake', parlor: 'milk', robot: 'milk', 'robot-gift': 'milk', 'bucket-milker': 'milk', pipeline: 'milk', 'mixer-s': 'feed', 'mixer-sp': 'feed', sensor: 'sensor', solar: 'solar', biogas: 'biogas', 'compost-plant': 'compost-plant', tractor: 'tractor', 'tractor-m': 'tractor', 'tractor-l': 'tractor', frontloader: 'frontloader', 'rollbaler-s': 'hay', 'harvest-set': 'hay', harvester: 'harvester', 'auto-tractor': 'tractor', 'field-rake': 'hay', drone: 'drone' };
+const LENDABLE = ['tractor', 'tractor-m', 'tractor-l', 'auto-tractor', 'frontloader', 'rollbaler-s', 'harvest-set', 'harvester', 'drone', 'mixer', 'mixer-sp', 'bucket-milker'];
+const KID_RE = /^[A-Za-z0-9]{8,24}$/;
+const kid = v => { if (typeof v !== 'string' || !KID_RE.test(v)) throw bad('IDが正しくありません'); return v; };
+const ymJst = ms => ymdJst(ms).slice(0, 7);
+function readExt(x) {
+  if (!isObj(x)) return null;
+  const dn = Array.isArray(x.dn) ? [...new Set(x.dn.filter(k => typeof k === 'string' && MACH_SYS[k]).map(k => MACH_SYS[k]))].slice(0, 12).sort() : [];
+  return { dn: JSON.stringify(dn), cp: x.cp ? 1 : 0 };
+}
+async function saveExt(env, id, x, now) {
+  await env.DB.prepare(`INSERT INTO fext (id, dn, cp, at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(id) DO UPDATE SET dn = excluded.dn, cp = excluded.cp, at = excluded.at
+    WHERE fext.dn <> excluded.dn OR fext.cp <> excluded.cp`).bind(id, x.dn, x.cp, now).run();
+}
+async function linked(db, a, b) { const [lo, hi] = pair(a, b); return !!(await db.prepare("SELECT 1 AS k FROM links WHERE lo = ? AND hi = ? AND st = 'ok'").bind(lo, hi).first()); }
+async function kouryuData(env, me, partners) {
+  const db = env.DB; const now = Date.now(); const id = me.id;
+  const [pin, pout, hin, hmine, lin, lout, ext] = await db.batch([
+    db.prepare(`SELECT p.id, p.fr, p.g, p.a, p.own, p.pp, p.msg, p.created, p.exp, f.n AS fn FROM presents p LEFT JOIN farms f ON f.id = p.fr
+      WHERE p.to_id = ? AND p.st = 'wait' AND p.exp > ? ORDER BY p.created LIMIT 30`).bind(id, now),
+    db.prepare(`SELECT p.id, p.to_id, p.g, p.pp, p.tier, p.day, p.st, p.created, f.n AS tn FROM presents p LEFT JOIN farms f ON f.id = p.to_id
+      WHERE p.fr = ? AND p.created > ? ORDER BY p.created DESC LIMIT 60`).bind(id, now - 32 * DAY),
+    db.prepare(`SELECT h.id, h.fr, h.k, h.created, h.exp, f.n AS fn FROM helps h LEFT JOIN farms f ON f.id = h.fr
+      WHERE h.to_id = ? AND h.st = 'wait' AND h.exp > ? ORDER BY h.created LIMIT 30`).bind(id, now),
+    db.prepare(`SELECT h.id, h.to_id, h.k, h.st, h.day, h.created, h.exp, f.n AS tn FROM helps h LEFT JOIN farms f ON f.id = h.to_id
+      WHERE h.fr = ? AND h.created > ? ORDER BY h.created DESC LIMIT 30`).bind(id, now - 7 * DAY),
+    db.prepare(`SELECT l.id, l.fr, l.mid, l.st, l.created, l.taken, f.n AS fn FROM loans l LEFT JOIN farms f ON f.id = l.fr
+      WHERE l.to_id = ? AND l.st IN ('wait', 'use', 'recl') ORDER BY l.created LIMIT 20`).bind(id),
+    db.prepare(`SELECT l.id, l.to_id, l.mid, l.st, l.days, l.created, l.taken, l.updated, f.n AS tn FROM loans l LEFT JOIN farms f ON f.id = l.to_id
+      WHERE l.fr = ? AND (l.st <> 'fin' OR l.updated > ?) ORDER BY l.created DESC LIMIT 20`).bind(id, now - 7 * DAY),
+    db.prepare(`SELECT e.id, e.dn, e.cp FROM fext e WHERE e.id IN (SELECT CASE WHEN l.lo = ?1 THEN l.hi ELSE l.lo END FROM links l WHERE (l.lo = ?1 OR l.hi = ?1) AND l.st = 'ok')`).bind(id)
+  ]);
+  const ex = {}; ext.results.forEach(r => { let dn = []; try { dn = JSON.parse(r.dn); } catch (e) { /* なし */ } ex[r.id] = { dn, cp: r.cp }; });
+  (partners || []).forEach(p => { const e = ex[p.id]; p.dn = e ? e.dn : []; p.cp = e ? e.cp : 0; p.x = e ? 1 : 0; });
+  return {
+    day: ymdJst(now),
+    pin: pin.results.map(r => ({ id: r.id, fr: r.fr, fn: r.fn || '', g: r.g, a: r.a, own: r.own, pp: r.pp, msg: r.msg, d: r.created, exp: r.exp })),
+    pout: pout.results.map(r => ({ id: r.id, to: r.to_id, tn: r.tn || '', g: r.g, pp: r.pp, tier: r.tier, day: r.day, st: r.st === 'wait' && r.created + PR_HOLD <= now ? 'exp' : r.st, d: r.created })),
+    hin: hin.results.map(r => ({ id: r.id, fr: r.fr, fn: r.fn || '', k: r.k, d: r.created, exp: r.exp })),
+    hout: hmine.results.map(r => ({ id: r.id, to: r.to_id, tn: r.tn || '', k: r.k, st: r.st === 'wait' && r.exp <= now ? 'exp' : r.st, day: r.day, d: r.created })),
+    lin: lin.results.map(r => ({ id: r.id, fr: r.fr, fn: r.fn || '', mid: r.mid, st: r.st, d: r.created, tk: r.taken })),
+    lout: lout.results.map(r => ({ id: r.id, to: r.to_id, tn: r.tn || '', mid: r.mid, st: r.st, days: r.days, d: r.created, tk: r.taken, u: r.updated, recl: r.st === 'wait' || (r.st === 'use' && r.taken + LEND_RECL <= now) }))
+  };
+}
+async function kouryuHandle(env, me, path, body, now) {
+  const db = env.DB; const day = ymdJst(now); const month = ymJst(now);
+  switch (path) {
+    case '/v1/pr/send': {
+      const id = kid(body.id); const to = farmId(body.to); if (to === me.id) throw bad('自分の牧場には送れません');
+      const g = typeof body.g === 'string' && Object.prototype.hasOwnProperty.call(PR_TIER, body.g) ? body.g : null; if (!g) throw bad('この品は送れません', 'item');
+      const tier = PR_TIER[g]; const own = body.own ? 1 : 0; if (own && !PR_OWN.includes(g)) throw bad('この品は在庫からは送れません', 'item');
+      const msg = Number.isInteger(body.msg) && body.msg >= 0 && body.msg < PR_MSG ? body.msg : null; if (msg === null) throw bad('ひとことを選んでください');
+      let a = ''; if (g === 'mach') { a = PR_MACH.includes(body.a) ? body.a : ''; if (!a) throw bad('この機械は贈れません', 'item'); }
+      let pp = 0; if (g === 'pp') { pp = Number.isInteger(body.pp) && body.pp >= 1 && body.pp <= PP_ONE ? body.pp : 0; if (!pp) throw bad(`プレゼントポイントは1回${PP_ONE}PPまでです`, 'pp'); }
+      const dup = await db.prepare('SELECT id, to_id FROM presents WHERE id = ?').bind(id).first();
+      if (dup) { if (dup.to_id === to) return { ok: true, id, again: true }; throw bad('IDが重複しています'); }
+      if (!(await linked(db, me.id, to))) throw new Err(403, 'nolink', '提携している牧場にだけ送れます');
+      const [mine, theirs, ext] = await db.batch([
+        db.prepare(`SELECT SUM(CASE WHEN day = ?2 THEN pp ELSE 0 END) AS ppd, SUM(pp) AS ppm, SUM(CASE WHEN tier = 4 THEN 1 ELSE 0 END) AS t4,
+          SUM(CASE WHEN day = ?2 AND to_id = ?3 THEN 1 ELSE 0 END) AS pairn FROM presents WHERE fr = ?1 AND substr(day, 1, 7) = ?4`).bind(me.id, day, to, month),
+        db.prepare(`SELECT SUM(CASE WHEN day = ?2 THEN 1 ELSE 0 END) AS n, SUM(CASE WHEN day = ?2 THEN pp ELSE 0 END) AS ppd, SUM(pp) AS ppm, SUM(CASE WHEN tier = 4 THEN 1 ELSE 0 END) AS t4
+          FROM presents WHERE to_id = ?1 AND substr(day, 1, 7) = ?3`).bind(to, day, month),
+        db.prepare('SELECT cp FROM fext WHERE id = ?').bind(to)
+      ]);
+      const m = mine.results[0] || {}, t = theirs.results[0] || {};
+      if ((m.pairn || 0) >= 1) throw new Err(409, 'day', '同じ牧場への贈り物は1日1回です');
+      if ((t.n || 0) >= PR_RCV_DAY) throw new Err(409, 'full', '相手の牧場には、今日はもう贈り物が届けられません');
+      if (tier === 4 && ((m.t4 || 0) >= PR_T4_MONTH || (t.t4 || 0) >= PR_T4_MONTH)) throw new Err(409, 't4', '特別な品は1か月に2回までです');
+      if (pp && ((m.ppd || 0) + pp > PP_SEND_DAY || (m.ppm || 0) + pp > PP_SEND_MONTH)) throw new Err(409, 'pp', 'プレゼントポイントを送れる上限を超えます');
+      if (pp && ((t.ppd || 0) + pp > PP_RCV_DAY || (t.ppm || 0) + pp > PP_RCV_MONTH)) throw new Err(409, 'pp2', '相手が受け取れるプレゼントポイントの上限を超えます');
+      if (g === 'staff') { const e = ext.results[0]; if (!e || !e.cp) throw new Err(409, 'corp', '従業員への差し入れは、法人の牧場にだけ送れます'); }
+      const r = await db.prepare(`INSERT INTO presents (id, fr, to_id, g, a, own, pp, msg, tier, day, st, created, exp, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'wait', ?, ?, ?) ON CONFLICT DO NOTHING`)
+        .bind(id, me.id, to, g, a, own, pp, msg, tier, day, now, now + PR_HOLD, now).run();
+      if (!r.meta.changes) throw new Err(409, 'day', '同じ牧場への贈り物は1日1回です');
+      return { ok: true, id, exp: now + PR_HOLD, day };
+    }
+    case '/v1/pr/take': {      // 受け取り：1回だけ成立（条件付きUPDATE）
+      const id = kid(body.id);
+      const r = await db.prepare(`UPDATE presents SET st = 'taken', updated = ?1 WHERE id = ?2 AND to_id = ?3 AND st = 'wait' AND exp > ?1 RETURNING fr, g, a, own, pp, msg`).bind(now, id, me.id).first();
+      if (!r) throw new Err(409, 'gone', 'この贈り物は受け取れません（受け取り済みか、期限が切れています）');
+      const f = await db.prepare('SELECT n FROM farms WHERE id = ?').bind(r.fr).first();
+      return { ok: true, fr: r.fr, fn: f ? f.n : '', g: r.g, a: r.a, own: r.own, pp: r.pp, msg: r.msg };
+    }
+    case '/v1/help/send': {
+      const id = kid(body.id); const to = farmId(body.to); if (to === me.id) throw bad('自分の牧場には送れません');
+      const k = body.k === 'go' ? 'go' : body.k === 'ask' ? 'ask' : null; if (!k) throw bad('手伝いの種類が正しくありません');
+      const dup = await db.prepare('SELECT id, to_id FROM helps WHERE id = ?').bind(id).first();
+      if (dup) { if (dup.to_id === to) return { ok: true, id, again: true }; throw bad('IDが重複しています'); }
+      if (!(await linked(db, me.id, to))) throw new Err(403, 'nolink', '提携している牧場にだけ送れます');
+      const c = await db.prepare("SELECT COUNT(*) AS n FROM helps WHERE fr = ? AND day = ? AND k = ?").bind(me.id, day, k).first();
+      if (c && c.n >= 2) throw new Err(409, 'many', k === 'go' ? '手伝いに行けるのは1日2軒までです' : '手伝いを頼めるのは1日2軒までです');
+      const r = await db.prepare(`INSERT INTO helps (id, fr, to_id, k, day, st, created, exp, updated) VALUES (?, ?, ?, ?, ?, 'wait', ?, ?, ?) ON CONFLICT DO NOTHING`)
+        .bind(id, me.id, to, k, day, now, now + (k === 'go' ? PR_HOLD : HELP_HOLD), now).run();
+      if (!r.meta.changes) throw new Err(409, 'day', '同じ牧場には1日1回です');
+      return { ok: true, id };
+    }
+    case '/v1/help/take':        // 手伝いに来てもらう（承認不要。届いた側が同期で受け取る）
+    case '/v1/help/accept':      // 頼まれた手伝いを引き受ける
+    case '/v1/help/decline': {
+      const id = kid(body.id); const k = path === '/v1/help/take' ? 'go' : 'ask'; const st = path === '/v1/help/decline' ? 'no' : path === '/v1/help/take' ? 'done' : 'ok';
+      const r = await db.prepare(`UPDATE helps SET st = ?1, updated = ?2 WHERE id = ?3 AND to_id = ?4 AND k = ?5 AND st = 'wait' AND exp > ?2 RETURNING fr`).bind(st, now, id, me.id, k).first();
+      if (!r) throw new Err(409, 'gone', 'この手伝いは、もう受けられません');
+      return { ok: true, fr: r.fr };
+    }
+    case '/v1/help/fin': {       // 頼んだ手伝いを引き受けてもらえた：頼んだ側が1回だけ受け取る
+      const id = kid(body.id);
+      const r = await db.prepare(`UPDATE helps SET st = 'done', updated = ?1 WHERE id = ?2 AND fr = ?3 AND k = 'ask' AND st = 'ok' RETURNING to_id`).bind(now, id, me.id).first();
+      if (!r) throw new Err(409, 'gone', '受け取り済みです');
+      return { ok: true, to: r.to_id };
+    }
+    case '/v1/lend/send': {
+      const id = kid(body.id); const to = farmId(body.to); if (to === me.id) throw bad('自分の牧場には貸せません');
+      const mid = LENDABLE.includes(body.mid) ? body.mid : null; if (!mid) throw bad('この機械は貸せません', 'item');
+      const dup = await db.prepare('SELECT id, to_id FROM loans WHERE id = ?').bind(id).first();
+      if (dup) { if (dup.to_id === to) return { ok: true, id, again: true }; throw bad('IDが重複しています'); }
+      if (!(await linked(db, me.id, to))) throw new Err(403, 'nolink', '提携している牧場にだけ貸せます');
+      const [busy, ext, inn] = await db.batch([
+        db.prepare("SELECT COUNT(*) AS n FROM loans WHERE fr = ? AND mid = ? AND st IN ('wait', 'use', 'back', 'recl')").bind(me.id, mid),
+        db.prepare('SELECT dn FROM fext WHERE id = ?').bind(to),
+        db.prepare("SELECT COUNT(*) AS n FROM loans WHERE to_id = ? AND st IN ('wait', 'use')").bind(to)
+      ]);
+      if ((busy.results[0] || {}).n) throw new Err(409, 'dup', 'この機械は、いま貸し出し中です');
+      let dn = []; try { dn = JSON.parse((ext.results[0] || {}).dn || '[]'); } catch (e) { /* なし */ }
+      if (!dn.includes(MACH_SYS[mid])) throw new Err(409, 'nodown', '相手の牧場で、この系統の機械は故障していません');
+      if (((inn.results[0] || {}).n || 0) >= 3) throw new Err(409, 'many', '相手はもう機械を3台借りています');
+      await db.prepare("INSERT INTO loans (id, fr, to_id, mid, st, days, created, taken, updated) VALUES (?, ?, ?, ?, 'wait', 0, ?, 0, ?)").bind(id, me.id, to, mid, now, now).run();
+      return { ok: true, id };
+    }
+    case '/v1/lend/take': {
+      const id = kid(body.id);
+      const r = await db.prepare(`UPDATE loans SET st = 'use', taken = ?1, updated = ?1 WHERE id = ?2 AND to_id = ?3 AND st = 'wait' RETURNING fr, mid`).bind(now, id, me.id).first();
+      if (!r) throw new Err(409, 'gone', 'この機械は受け取れません');
+      return { ok: true, fr: r.fr, mid: r.mid };
+    }
+    case '/v1/lend/back': {      // 借りた側が返す（使った日数を添えて）
+      const id = kid(body.id); const days = int(body.days, 0, 60, 0);
+      const r = await db.prepare(`UPDATE loans SET st = 'back', days = ?1, updated = ?2 WHERE id = ?3 AND to_id = ?4 AND st = 'use' RETURNING fr`).bind(days, now, id, me.id).first();
+      if (!r) throw new Err(409, 'gone', 'この機械は、もう返してあります');
+      return { ok: true, fr: r.fr };
+    }
+    case '/v1/lend/recl': {      // 貸した側が引き上げる（受け取られる前はいつでも、使われていれば14日たってから）
+      const id = kid(body.id);
+      const r = await db.prepare(`UPDATE loans SET st = 'recl', days = CASE WHEN st = 'use' THEN MIN(60, (?1 - taken) / 86400000) ELSE 0 END, updated = ?1
+        WHERE id = ?2 AND fr = ?3 AND (st = 'wait' OR (st = 'use' AND taken + ?4 <= ?1)) RETURNING mid, days`).bind(now, id, me.id, LEND_RECL).first();
+      if (!r) throw new Err(409, 'gone', 'まだ引き上げられません');
+      return { ok: true, mid: r.mid, days: r.days };
+    }
+    case '/v1/lend/fin': {       // 返ってきた機械を、貸した側が1回だけ受け取る
+      const id = kid(body.id);
+      const r = await db.prepare(`UPDATE loans SET st = 'fin', updated = ?1 WHERE id = ?2 AND fr = ?3 AND st IN ('back', 'recl') RETURNING mid, days`).bind(now, id, me.id).first();
+      if (!r) throw new Err(409, 'gone', '受け取り済みです');
+      return { ok: true, mid: r.mid, days: r.days };
     }
   }
   throw new Err(404, 'path', 'ありません');
@@ -548,7 +736,11 @@ async function cleanup(env) {
     db.prepare('DELETE FROM usage WHERE d < ?').bind(ymdUtc(now - U_KEEP * DAY)),
     db.prepare('DELETE FROM gift_takes WHERE gift_id NOT IN (SELECT id FROM gifts)'),
     db.prepare('DELETE FROM backups WHERE at < ?').bind(now - 400 * DAY),
-    db.prepare('DELETE FROM restores WHERE at < ?').bind(now - 30 * DAY)
+    db.prepare('DELETE FROM restores WHERE at < ?').bind(now - 30 * DAY),
+    db.prepare("DELETE FROM presents WHERE (st <> 'wait' AND updated < ?1) OR exp < ?1").bind(now - 40 * DAY),
+    db.prepare("DELETE FROM helps WHERE updated < ? OR exp < ?").bind(now - 30 * DAY, now - 30 * DAY),
+    db.prepare("DELETE FROM loans WHERE (st IN ('fin', 'no') AND updated < ?1) OR updated < ?2").bind(now - 30 * DAY, now - 400 * DAY),
+    db.prepare('DELETE FROM fext WHERE id NOT IN (SELECT id FROM farms)')
   ]);
 }
 

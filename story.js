@@ -63,6 +63,8 @@ function onAnswer(ok) {
   s.qday.n += up; addMood(up);
 }
 function bump(kind) { if (!on()) return; const v = C().mood[kind]; if (v) addMood(v); }
+/* やる気を1段階上げる（提携牧場からの栄養ドリンク）。次の段階の下限まで、少なくとも半段階ぶん */
+function moodUp() { if (!on()) return false; const s = st(); const cut = C().mood.cut; const nx = cut[moodLv()]; const half = cut.length > 1 ? Math.round((cut[1] - cut[0]) / 2) : 10; addMood(nx != null ? Math.max(half, nx - s.mood) : half); return true; }
 /* 実際の日が変わったとき（病気の手当て中は1日ごとにやる気が下がる） */
 function tick() {
   if (!on()) return; const s = st(); const t = H.today();
@@ -444,6 +446,6 @@ function devAuto(o = {}) {
 }
 function setRng(seed) { if (seed == null) { rng = null; return; } let a = seed >>> 0; rng = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-return { bind, on, st: () => (on() ? st() : null), items, isItem, useItem, mult, helperOff, milkMult, accW, onAnswer, bump, tick, day, busy, due, draw,
+return { bind, on, st: () => (on() ? st() : null), items, isItem, useItem, mult, helperOff, milkMult, accW, onAnswer, bump, moodUp, moodAdd: n => { if (on()) addMood(n); }, tick, day, busy, due, draw,
   cardHtml, ann, moodLine, homeHtml, bindHome, view, logHtml, devAuto, setRng, cfg: () => (S ? S.cfg : null), moodLv: () => (on() ? moodLv() : null), ev: id => EV[id] };
 })();
