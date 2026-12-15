@@ -398,7 +398,20 @@ function kidsMask(t) { return KIDS && badName(t) ? '＊＊＊' : t; }
 function onAnswer(ok, first) {
   if (!f || f.dead) return;
   if (SY()) STORY.onAnswer(ok);
-  if (ok) { earn(F.lp.correct + (first ? F.lp.firstCorrect : 0), 'クイズの正解'); f.month.q = (f.month.q || 0) + 1; if (!f.ail) { f.cow.gp++; f.xp++; } }
+  if (ok) { earn(F.lp.correct + (first ? F.lp.firstCorrect : 0), 'クイズの正解'); awayBonus(); f.month.q = (f.month.q || 0) + 1; if (!f.ail) { f.cow.gp++; f.xp++; } }
+}
+/* 久しぶりのボーナス：前にお世話・クイズをした日から2日あいたら1.5倍、3日以上なら2倍（正解の基本ポイントに上乗せ。その日の最初の20問まで）。
+   毎日来られない人でも、来た日にまとめて解けば1週間の稼ぎが毎日の人に近づくように */
+function awayGapDays() {
+  const t = today(); const prev = f.careLog.filter(d => d < t).slice(-1)[0];
+  if (!prev) return 0;
+  return Math.max(0, SH.daysBetween(prev, t) - restDaysBetween(prev, t));
+}
+function awayMult() { const g = awayGapDays(); return g >= 3 ? 2 : g >= 2 ? 1.5 : 1; }
+function awayBonus() {
+  const t = today(); const ab = f.awayB && f.awayB.d === t ? f.awayB : (f.awayB = { d: t, n: 0, m: awayMult() });
+  if (ab.m <= 1 || ab.n >= F.lp.awayMax) return;
+  ab.n++; earn(F.lp.correct * (ab.m - 1), '久しぶりのボーナス');
 }
 function careMark() {
   const t = today();
@@ -411,6 +424,7 @@ function onSession(n, ok, bonus = true) {
   const msgs = [];
   if (n >= 5) { careMark(); if (bonus) earn(F.lp.session, 'クイズの正解'); f.today.quiz = today(); }
   if (f.ail) msgs.push(`牛は「${ailName(f.ail.id)}」で弱っています。農場で手当てすると、また育つようになります。`);
+  if (f.awayB && f.awayB.d === today() && f.awayB.m > 1 && f.awayB.n > 0 && !f.awayB.told) { f.awayB.told = 1; msgs.push(`久しぶりのボーナス：今日の最初の${F.lp.awayMax}問は、正解のポイントが${f.awayB.m}倍です（あと${Math.max(0, F.lp.awayMax - f.awayB.n)}問）`); }
   missionCheck(msgs); A.save();
   return msgs;
 }
