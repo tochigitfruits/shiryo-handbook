@@ -1,0 +1,296 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>わぎゅう そだて めいじん</title><link rel="stylesheet" href="labs_common.css"><style>
+.game{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;gap:max(8px,calc(var(--u)*.9));
+  padding:max(8px,calc(var(--u)*1)) max(8px,calc(var(--u)*1.2));background:linear-gradient(#efebe9,#fff8e1);overflow:auto}
+.hd{flex:0 0 auto;font-weight:900;font-size:max(calc(var(--u)*2.3),13px);background:#6d4c41;color:#fff;border-radius:99px;padding:.15em 1em;align-self:center;line-height:1.8}
+.row{flex:1 1 0;min-height:0;display:flex;gap:max(8px,calc(var(--u)*1))}
+@media (max-aspect-ratio:1/1){.row{flex-direction:column;flex:0 0 auto}}
+.cardc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fff;border:4px solid #8d6e63;border-radius:calc(var(--u)*2);
+  padding:calc(var(--u)*.8);font-weight:900;font-size:max(calc(var(--u)*1.9),11px);line-height:1.7;text-align:center}
+.cardc .pic{width:min(100%,calc(var(--u)*20));height:calc(var(--u)*10);min-height:50px}
+.cardc .pic svg{width:100%;height:100%}
+.cardc .nm{font-size:1.15em;color:#4e342e}
+.cardc .ped{font-size:.85em;font-weight:700;color:#6d4c41}
+.cardc .cm{font-size:.85em;font-weight:700;color:#00695c}
+.tr{display:grid;grid-template-columns:auto auto;gap:0 .6em;text-align:left;white-space:nowrap}
+.tr .s{color:#f9a825;letter-spacing:.05em}
+.tr .s i{color:#d7ccc8;font-style:normal}
+button.cardc{cursor:pointer;border-color:#f9a825;box-shadow:0 .2em 0 #f9a825}
+button.cardc *{pointer-events:none}
+button.cardc.warn{border-color:#e53935;box-shadow:0 .2em 0 #e53935}
+.warnt{color:#c62828;font-size:.85em}
+.cardc.dam{flex:0 0 auto;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:.2em 1.5em;border-color:#ad1457}
+.cardc.dam .pic{width:calc(var(--u)*14);height:calc(var(--u)*8)}
+.bl{flex:1 1 0;display:grid;gap:max(8px,calc(var(--u)*1));grid-template-columns:repeat(auto-fit,minmax(min(100%,max(150px,calc(var(--u)*20))),1fr));align-content:start}
+.bl .cardc{justify-content:center}
+.plus{align-self:center;font-size:calc(var(--u)*4);font-weight:900;color:#8d6e63;flex:0 0 auto}
+.pen{flex:1.2 1 0;min-width:0;min-height:calc(var(--u)*16);position:relative;background:linear-gradient(#fffde7 0 64%,#bcaaa4 64%);border:4px solid #8d6e63;border-radius:calc(var(--u)*2);overflow:hidden}
+.pen .cw{position:absolute;left:4%;right:4%;top:14%;bottom:3%;display:flex;align-items:flex-end;justify-content:center}
+.pen .cw svg{width:100%;height:100%;transform-origin:50% 100%;transition:transform .6s}
+.pen .age{position:absolute;left:.6em;top:.4em;font-weight:900;font-size:max(calc(var(--u)*2.2),13px);background:#fff;border-radius:99px;padding:.05em .8em;border:3px solid #8d6e63}
+.pen .ph{position:absolute;right:.6em;top:.4em;font-weight:900;font-size:max(calc(var(--u)*2),12px);color:#fff;border-radius:99px;padding:.15em .8em}
+.stats{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:space-around;gap:.2em;background:#fff;border:4px solid #d7ccc8;border-radius:calc(var(--u)*2);padding:calc(var(--u)*1) calc(var(--u)*1.4)}
+.st{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.5em;font-weight:900;font-size:max(calc(var(--u)*2),11px)}
+.st .gb{height:max(calc(var(--u)*1.8),10px);border-radius:99px;background:#eceff1;border:2px solid #90a4ae;overflow:hidden}
+.st .gb b{display:block;height:100%;width:0;transition:width .6s}
+.beef{display:flex;align-items:center;gap:.6em;font-weight:900;font-size:max(calc(var(--u)*2),11px)}
+.beef svg{height:max(calc(var(--u)*7.5),44px);width:auto;display:block}
+.choices{flex:0 0 auto;display:grid;gap:max(8px,calc(var(--u)*1));grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.ch{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:.1em .5em;background:#fff;border:4px solid var(--c);border-radius:calc(var(--u)*2);
+  cursor:pointer;padding:.2em .4em;text-align:center;font-weight:900;font-size:max(calc(var(--u)*2.1),11px);line-height:1.5;box-shadow:0 .2em 0 var(--c);min-height:max(56px,calc(var(--u)*8))}
+.ch *{pointer-events:none}
+.ch .ic{font-size:calc(var(--u)*3.4);line-height:1}
+.ch small{flex:1 0 100%;font-weight:700;color:#5d4037;font-size:.78em;line-height:1.35}
+.ch.on{background:var(--c);color:#fff}.ch.on small{color:#fff}
+.ch.star::after{content:"⭐ おすすめ";font-size:.7em;color:#e65100}
+.msg{flex:0 0 auto;min-height:calc(var(--u)*5.6);display:flex;align-items:center;justify-content:center;text-align:center;
+  border-radius:calc(var(--u)*1.6);background:#fff;border:3px solid #cfd8dc;padding:calc(var(--u)*.3) calc(var(--u)*1.5);
+  font-weight:900;font-size:max(calc(var(--u)*2.05),12px);line-height:1.8}
+.msg.ok{border-color:#43a047;color:#1b5e20;background:#e8f5e9}.msg.ng{border-color:#e53935;color:#b71c1c;background:#ffebee}
+.go{flex:0 0 auto;align-self:center}
+</style></head>
+<body><main id="stage"></main>
+<script src="labs_common.js"></script><script src="chikusan_art.js"></script>
+<script>
+"use strict";
+const R_ = t => t.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => LAB.r(k, y));
+/* 種雄牛（お父さん牛）。名前は ゲーム用の 架空の もの。g：大きく育つ力、m：サシ（肉質）、h：じょうぶさ（各 1〜5） */
+const BULLS = {
+  /* 実在の 種雄牛（血統は 公表されている もの。★は ゲーム用に かんたんに した めやす） */
+  hira:  { nm: "{平茂勝|ひらしげかつ}", g: 5,   m: 2.5, h: 3, sire: "{第20平茂|だい20ひらしげ}", cm: ["", "{気高系|けだかけい}。{体|からだ}が {大|おお}きく {育|そだ}つ"] },
+  yasu:  { nm: "{安福久|やすふくひさ}", g: 2,   m: 5,   h: 3, sire: "{安福|やすふく}165の9", cm: ["", "{栃木|とちぎ}・{那須|なす}{生|う}まれ。サシが よく {入|はい}る"] },
+  hana:  { nm: "{第1花国|だいいちはなくに}", g: 4, m: 3.5, h: 3, sire: "{北国|きたぐに}7の8", cm: ["", "{糸桜系|いとざくらけい}。{育|そだ}ちと {肉質|にくしつ}の バランス"] },
+  kachu: { nm: "{勝忠平|かつただひら}", g: 4,   m: 4,   h: 3, sire: "hira", cm: ["", "{平茂勝|ひらしげかつ}の {息子|むすこ}"] },
+  yoshi: { nm: "{美国桜|よしくにざくら}", g: 3.5, m: 4.5, h: 3, sire: "hana", cm: ["", "{栃木|とちぎ}・{那須|なす}{生|う}まれ。{第1花国|だいいちはなくに}の {息子|むすこ}"] },
+  /* イージー用（ゲームの中だけの 牛） */
+  ace:   { nm: "エースごう", g: 5, m: 5, h: 4, sire: "", cm: ["なんでも すごい！", ""] },
+  nonki: { nm: "のんきごう", g: 2, m: 2, h: 3, sire: "", cm: ["のんびりや", ""] }
+};
+const LV = {
+  easy:   { gens: 1, bulls: ["ace", "nonki"], dam: { g: 3, m: 3, h: 3 }, va: false, inb: false, noise: 0, star: true },
+  normal: { gens: 2, bulls: ["hira", "yasu", "hana"], dam: { g: 2, m: 2, h: 3.5 }, va: false, inb: false, noise: .2 },
+  hard:   { gens: 3, bulls: ["hira", "yasu", "hana", "kachu", "yoshi"], dam: { g: 2, m: 2, h: 3.5, sire: "hira" }, va: true, inb: true, noise: .25 },
+  super:  { gens: 3, bulls: ["hira", "yasu", "hana", "kachu", "yoshi"], dam: { g: 1.5, m: 2, h: 3.5, sire: "hana" }, va: true, inb: true, noise: .5, num: true, hidePed: true }
+};
+const PH = [
+  { k: "pre",  c: "#7cb342", e: "ぜんき", n: "{肥育前期|ひいくぜんき}", m: 10, goal: ["おなかを そだてる じき", "{胃|い}（ルーメン）を {育|そだ}てる {時期|じき}"] },
+  { k: "mid",  c: "#ef6c00", e: "ちゅうき", n: "{肥育中期|ひいくちゅうき}", m: 16, goal: ["からだを おおきく する じき", "{体|からだ}を {大|おお}きく、サシを {入|い}れる {時期|じき}"] },
+  { k: "late", c: "#c62828", e: "こうき", n: "{肥育後期|ひいくこうき}", m: 23, goal: ["しあげの じき", "しあげの {時期|じき}。{食欲|しょくよく}を {保|たも}とう"] }
+];
+const FEED = {
+  rough: { ic: "🌾", c: "#7cb342", e: "わら・ほしくさ たっぷり", n: "わら・{乾草|かんそう} たっぷり", x: "{粗飼料|そしりょう}{多給|たきゅう}", s: "おなかが じょうぶに" },
+  mix:   { ic: "⚖️", c: "#8d6e63", e: "はんぶんずつ", n: "バランスよく", x: "{粗濃|そのう}バランス", s: "ほどほど" },
+  conc:  { ic: "🌽", c: "#f9a825", e: "こくもつ たっぷり", n: "{穀物|こくもつ} たっぷり", x: "{濃厚飼料|のうこうしりょう}{多給|たきゅう}", s: "ぐんぐん ふとる" }
+};
+/* 牛マス：絵（it-mg-wagyu-<キー>）が届いていれば、絵文字の代わりに使う */
+Object.keys(FEED).forEach(k => { const o = FEED[k]; Object.defineProperty(o, "ic", { get: (e => () => LAB.pic("it-mg-wagyu-" + k, e))(o.ic), configurable: true }); });
+const VA = {
+  give: { ic: "🥕", c: "#26a69a", n: "ビタミンA ふつう", s: "{元気|げんき}を {保|たも}つ" },
+  cut:  { ic: "✂️", c: "#7e57c2", n: "ビタミンA ひかえめ", s: "サシが {入|はい}りやすい。やりすぎ{注意|ちゅうい}" }
+};
+let G = null;
+const T = (e, n) => R_(G.kj ? n : (e || n));
+const clamp = v => Math.max(1, Math.min(5, v));
+const stars = v => { const n = Math.round(v); return `<span class="s">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>` + (G.lv.num ? ` ${v.toFixed(1)}` : ""); };
+const traits = o => `<div class="tr"><span>${T("おおきさ", "{大|おお}きく {育|そだ}つ")}</span>${stars(o.g)}<span>${T("サシ", "サシ（{肉質|にくしつ}）")}</span>${stars(o.m)}<span>${T("じょうぶさ", "{丈夫|じょうぶ}さ")}</span>${stars(o.h)}</div>`;
+const bname = id => R_(id && BULLS[id] ? BULLS[id].nm : id || "—");
+
+function onStart(level) {
+  const lv = LV[level];
+  G = { level, lv, kj: LAB.kanji, exp: LAB.expert, gen: 0, total: 0, dam: Object.assign({ sire: "", mgs: "" }, lv.dam), last: null };
+  G.el = LAB.el(`<div class="game"></div>`); LAB.stage.append(G.el);
+  mate();
+}
+/* 近親交配の チェック：母牛の お父さん・おじいさんと 同じ 牛、または 同じ お父さんを もつ 牛 */
+function inbreed(id) {
+  if (!G.lv.inb) return 0;
+  const b = BULLS[id], d = G.dam;
+  if (d.sire === id) return 2;
+  if (d.mgs === id || (b.sire && (b.sire === d.sire || b.sire === d.mgs)) ) return 1;
+  return 0;
+}
+/* ---- 1. 交配：お父さん牛を えらぶ ---- */
+function mate() {
+  const e = G.el, d = G.dam;
+  LAB.setInfo(`${G.gen + 1} / ${G.lv.gens} ${G.kj ? "代目" : "だいめ"}`);
+  const ped = G.lv.inb ? `<div class="ped">${R_("{父|ちち}")}：${bname(d.sire)}${d.mgs ? `　${R_("{母|はは}の{父|ちち}")}：${bname(d.mgs)}` : ""}</div>` : "";
+  e.innerHTML = `<div class="hd">${T("おとうさん うしを えらぼう", `${G.gen + 1}{代目|だいめ}：{交配|こうはい}する お{父|とう}さん{牛|うし}（{種雄牛|しゅゆうぎゅう}）を {選|えら}ぼう`)}</div>
+    <div class="cardc dam"><div class="pic">${ART.cow({ kind: "wagyu", fat: .3 })}</div><div><div class="nm">🐄 ${T("おかあさん うし", "お{母|かあ}さん{牛|うし}")}</div>${ped}</div>${traits(d)}</div>
+    <div class="msg"></div><div class="bl"></div>`;
+  const bl = e.querySelector(".bl");
+  for (const id of G.lv.bulls) {
+    const b = BULLS[id], ib = inbreed(id);
+    const showWarn = ib && !G.lv.hidePed;
+    const c = LAB.el(`<button class="cardc${showWarn ? " warn" : ""}"><div class="nm">${R_(b.nm)}</div>${traits(b)}
+      ${G.lv.inb ? `<div class="ped">${R_("{父|ちち}")}：${bname(b.sire)}</div>` : ""}<div class="cm">${T(b.cm[0], b.cm[1])}</div>
+      ${showWarn ? `<div class="warnt">⚠ ${R_("{血|ち}が {近|ちか}い")}</div>` : ""}</button>`);
+    c.addEventListener("click", () => born(id));
+    bl.append(c);
+  }
+  say(T("ほしが おおい おとうさんの こは、よく そだつよ", G.lv.inb ? "{子|こ}は {両親|りょうしん}の {中間|ちゅうかん}くらいに。{血統|けっとう}（{父|ちち}・{母|はは}の{父|ちち}）が {重|かさ}なると {血|ち}が {濃|こ}くなり、{体|からだ}が {弱|よわ}く なるよ" : "{子|こ}は {両親|りょうしん}の {中間|ちゅうかん}くらいの {能力|のうりょく}に なるよ。お{母|かあ}さんの {弱|よわ}い ところを おぎなおう"));
+}
+/* ---- 2. 子牛が 生まれる ---- */
+function born(id) {
+  if (G.calf && G.calf.gen === G.gen) return;
+  LAB.sfx("start");
+  const b = BULLS[id], d = G.dam, ib = inbreed(id), nz = () => (Math.random() * 2 - 1) * G.lv.noise;
+  const calf = { g: clamp((d.g + b.g) / 2 + nz() - (ib === 2 ? .7 : 0)), m: clamp((d.m + b.m) / 2 + nz()), h: clamp((d.h + b.h) / 2 + nz() - ib * 1.1), sire: id, mgs: d.sire, ib, gen: G.gen };
+  G.calf = calf;
+  G.el.innerHTML = `<div class="hd">🎉 ${T("こうしが うまれた！", "{子牛|こうし}が {生|う}まれた！")}</div>
+    <div class="row"><div class="cardc"><div class="nm">${T("こうし", "{子牛|こうし}")}（${R_(G.kj ? "{父|ちち}" : "おとうさん")}：${R_(b.nm)}）</div><div class="pic">${ART.cow({ kind: "wagyu", fat: 0 })}</div>${traits(calf)}
+    ${ib ? `<div class="warnt">⚠ ${R_(ib === 2 ? "{近親交配|きんしんこうはい}（{父|ちち}と {娘|むすめ}）で、{体|からだ}が {弱|よわ}く {育|そだ}ちも わるい" : "{血|ち}が {近|ちか}い {交配|こうはい}で、{体|からだ}が {少|すこ}し {弱|よわ}い")}</div>` : ""}</div></div>
+    <div class="msg"><span>${T("この こを おおきく そだてよう！", "この{子|こ}を {肥育|ひいく}しよう。" + (G.gen + 1 < G.lv.gens ? "{同|おな}じ {両親|りょうしん}の メスは、つぎの お{母|かあ}さん{牛|うし}に するよ" : ""))}</span></div>
+    <button class="btn orange go">${T("そだてる ▶", "{肥育|ひいく}スタート ▶")}</button>`;
+  G.el.querySelector(".go").addEventListener("click", () => { if (G.f && G.f.gen === G.gen) return; LAB.sfx("tap"); fatten(); });
+}
+/* ---- 3. 肥育：前期・中期・後期の えさを えらぶ ---- */
+function fatten() {
+  const c = G.calf;
+  G.f = { turn: 0, w: 280, rumen: 40, bms: 2, hp: 50 + 10 * c.h, app: 60 + 8 * c.h, vaLow: 0, feed: null, va: null, gen: G.gen };
+  const e = G.el;
+  e.innerHTML = `<div class="row"><div class="pen"><div class="cw"></div><div class="age"></div><div class="ph"></div></div>
+      <div class="stats">
+        <div class="st"><span>⚖️ ${T("たいじゅう", "{体重|たいじゅう}")}</span><span class="gb"><b class="gw" style="background:#8d6e63"></b></span><span class="vw"></span></div>
+        <div class="st"><span>🫃 ${T("おなか", "おなか（{胃|い}）")}</span><span class="gb"><b class="gr" style="background:#7cb342"></b></span><span class="vr"></span></div>
+        <div class="st"><span>😊 ${T("げんき", "{元気|げんき}")}</span><span class="gb"><b class="gh" style="background:#26a69a"></b></span><span class="vh"></span></div>
+        <div class="beef"><span class="bsvg"></span><span class="bt"></span></div>
+      </div></div>
+    <div class="msg"></div><div class="choices cf" style="--n:3"></div>${G.lv.va ? `<div class="choices cv" style="--n:2"></div>` : ""}
+    <button class="btn orange go" disabled>${T("この えさで そだてる ▶", "この えさで {育|そだ}てる ▶")}</button>`;
+  const cf = e.querySelector(".cf");
+  for (const k of ["rough", "mix", "conc"]) {
+    const f = FEED[k];
+    const b = LAB.el(`<button class="ch" style="--c:${f.c}" data-k="${k}"><span class="ic">${f.ic}</span><span>${R_(G.exp ? f.x : G.kj ? f.n : f.e)}</span><small>${f.s}</small></button>`);
+    b.addEventListener("click", () => { LAB.sfx("tap"); G.f.feed = k; cf.querySelectorAll(".ch").forEach(x => x.classList.toggle("on", x === b)); ready(); });
+    cf.append(b);
+  }
+  if (G.lv.va) {
+    const cv = e.querySelector(".cv");
+    for (const k of ["give", "cut"]) {
+      const f = VA[k];
+      const b = LAB.el(`<button class="ch" style="--c:${f.c}" data-k="${k}"><span class="ic">${f.ic}</span><span>${f.n}</span><small>${R_(f.s)}</small></button>`);
+      b.addEventListener("click", () => { LAB.sfx("tap"); G.f.va = k; cv.querySelectorAll(".ch").forEach(x => x.classList.toggle("on", x === b)); ready(); });
+      cv.append(b);
+    }
+  }
+  e.querySelector(".go").addEventListener("click", step);
+  draw(); prompt();
+}
+function ready() { G.el.querySelector(".go").disabled = !(G.f.feed && (!G.lv.va || G.f.va)); }
+function say(t, cls) { const m = G.el.querySelector(".msg"); m.innerHTML = "<span>" + t + "</span>"; m.className = "msg" + (cls ? " " + cls : ""); }
+function prompt() {
+  const p = PH[G.f.turn];
+  G.f.feed = null; G.f.va = null;
+  G.el.querySelectorAll(".ch").forEach(b => b.classList.remove("on", "star"));
+  if (G.lv.star) G.el.querySelector(`.cf .ch[data-k="${p.k === "pre" ? "rough" : "conc"}"]`).classList.add("star");
+  ready();
+  say(T(p.e, p.n) + "：" + T(p.goal[0], p.goal[1]) + T("。えさを えらぼう", "。えさを {選|えら}ぼう"));
+}
+function step() {
+  const F = G.f, c = G.calf;
+  if (F.turn >= 3 || G.el.querySelector(".go").disabled) return;
+  const ph = PH[F.turn].k, f = F.feed, va = G.lv.va ? F.va : (ph === "mid" ? "cut" : "give");   // ハード未満は ビタミンAを 自動で 適切に
+  const gF = .7 + .1 * c.g, mF = .55 + .15 * c.m;       // 血統（遺伝）の 力
+  const appF = Math.max(.3, Math.min(1, F.app / 85)), rumF = .6 + F.rumen / 250;
+  let dw = 0, dr = 0, db = 0, dh = 0, msg = "", good = true;
+  if (ph === "pre") {
+    if (f === "rough") { dr = 45; dw = 150; db = .3; msg = T("わらを しっかり たべて、おなかが じょうぶに！", "わらを しっかり {食|た}べて、{胃|い}（ルーメン）が {大|おお}きく {育|そだ}った！"); }
+    else if (f === "mix") { dr = 22; dw = 165; db = .5; msg = T("まあまあ。もっと わらを たべると おなかが そだつよ", "まあまあ。もう{少|すこ}し わらを {食|た}べさせると {胃|い}が {育|そだ}つよ"); }
+    else { dr = -15; dw = 180; db = .6; dh = -12; good = false; msg = T("こくもつ ばかりで おなかを こわした…", "{穀物|こくもつ}ばかりで {胃|い}が {育|そだ}たず、おなかの {調子|ちょうし}が わるく なった…"); }
+    if (va === "cut") { dh -= 15; db += .2; good = false; msg += R_("。{前期|ぜんき}から ビタミンAを ひかえるのは {早|はや}すぎ！"); F.vaLow++; }
+  } else if (ph === "mid") {
+    if (f === "conc") { dw = 210 * rumF * appF; db = 3.0 * rumF; msg = T("こくもつで ぐんぐん おおきく！ サシも はいってきた", "{穀物|こくもつ}で ぐんぐん {大|おお}きく！ サシも {入|はい}ってきた"); }
+    else if (f === "mix") { dw = 165 * rumF * appF; db = 1.8 * rumF; msg = T("ほどほどに そだった", "ほどほどに {成長|せいちょう}。サシは ゆっくり"); }
+    else { dw = 100 * appF; db = .6; good = false; msg = T("わらだけ では おおきく ならないよ", "わらだけでは {栄養|えいよう}が たりず、あまり {大|おお}きく ならない"); }
+    if (va === "cut") { db += 1.6; F.vaLow++; if (G.lv.va) msg += R_("。ビタミンAを ひかえて サシが {入|はい}りやすく なった"); }
+  } else {
+    if (f === "conc") { dw = 160 * rumF * appF; db = 1.0; msg = T("しっかり たべて おおきく なった", "しあげの {時期|じき}。しっかり {食|た}べて {体重|たいじゅう}が のびた"); }
+    else if (f === "mix") { dw = 140 * rumF * appF; db = .7; msg = T("バランスよく しあげた", "バランスよく しあげた"); }
+    else { dw = 80 * appF; db = .2; good = false; msg = T("わらだけ だと おおきく ならないよ", "{後期|こうき}に わらだけ だと {体重|たいじゅう}が {伸|の}びないよ"); }
+    if (va === "cut") { F.vaLow++; db += .3; if (F.vaLow >= 2) { dh -= 45; db -= .3; good = false; msg += R_("。ビタミンA{不足|ぶそく}が {長|なが}すぎて {体調|たいちょう}を くずした！"); } }
+    else if (G.lv.va) { dh += 5; msg += R_("。ビタミンAを もどして {元気|げんき}に しあげ"); }
+    if (F.rumen < 35) { dw *= .7; dh -= 8; msg += T("（おなかが よわくて たべられない…）", "（{胃|い}が {小|ちい}さくて {食|た}べ{止|ど}まり…）"); }
+  }
+  F.w += dw * gF; F.rumen = Math.max(0, Math.min(100, F.rumen + dr)); F.bms += db * mF;
+  F.hp = Math.max(0, Math.min(100, F.hp + dh + (good ? 3 : 0)));
+  F.app = Math.max(20, Math.min(100, F.app + (good ? 4 : -6)));
+  F.turn++;
+  say(`${good ? "◯" : "△"} ${msg}（+${Math.round(dw * gF)}kg）`, good ? "ok" : "ng"); LAB.sfx(good ? "ok" : "ng");
+  draw();
+  const go = G.el.querySelector(".go");
+  if (F.turn >= 3) {
+    G.el.querySelectorAll(".choices").forEach(x => x.remove());
+    const n = LAB.el(`<button class="btn orange go">${T("けっかを みる ▶", "{出荷|しゅっか}して {結果|けっか}を {見|み}る ▶")}</button>`);
+    n.addEventListener("click", () => { LAB.sfx("tap"); result(); }); go.replaceWith(n); return;
+  }
+  go.disabled = true;
+  G.el.querySelectorAll(".ch").forEach(b => b.classList.remove("on", "star"));
+  if (G.lv.star) G.el.querySelector(`.cf .ch[data-k="conc"]`).classList.add("star");
+  F.feed = null; F.va = null;
+  setTimeout(() => { if (G && G.f === F && F.turn < 3) G.el.querySelector(".msg span").innerHTML += "<br>" + T("つぎ：", "つぎ：") + T(PH[F.turn].e, PH[F.turn].n) + " — " + T(PH[F.turn].goal[0], PH[F.turn].goal[1]); }, 50);
+}
+const bmsN = () => Math.max(1, Math.min(12, Math.round(G.f.bms)));
+/* 牛肉の 断面（ロース）。BMS が 高いほど 白い サシが 多い */
+function beefSVG(b) {
+  let s = 7, sashi = "";
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, n = Math.round(b * 110);
+  for (let i = 0; i < n; i++) {
+    const x = 22 + rnd() * 76, y = 18 + rnd() * 44, l = 4 + rnd() * 10, a = rnd() * 180;
+    sashi += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(l / 2).toFixed(1)}" ry="${(.9 + b * .9).toFixed(2)}" transform="rotate(${a.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#fff4f0"/>`;
+  }
+  return `<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><clipPath id="bf"><ellipse cx="60" cy="40" rx="48" ry="28"/></clipPath>
+    <ellipse cx="60" cy="40" rx="56" ry="34" fill="#fbe9e7" stroke="#d7a89a" stroke-width="2"/>
+    <ellipse cx="60" cy="40" rx="48" ry="28" fill="#c62828"/><g clip-path="url(#bf)">${sashi}</g></svg>`;
+}
+function draw() {
+  const e = G.el, F = G.f, fat = Math.min(1, (F.w - 280) / 520), p = PH[Math.min(F.turn, 2)];
+  e.querySelector(".cw").innerHTML = ART.cow({ kind: "wagyu", fat });
+  e.querySelector(".cw svg").style.transform = `scale(${(.7 + fat * .3).toFixed(2)})`;
+  e.querySelector(".age").innerHTML = T(`${F.turn >= 3 ? 28 : p.m}かげつ`, `${F.turn >= 3 ? 28 : p.m}か{月|げつ}`);
+  const ph = e.querySelector(".ph"); ph.innerHTML = F.turn >= 3 ? T("しゅっか", "{出荷|しゅっか}") : T(p.e, p.n); ph.style.background = p.c;
+  e.querySelector(".gw").style.width = Math.min(100, (F.w - 200) / 7) + "%"; e.querySelector(".vw").textContent = Math.round(F.w) + "kg";
+  e.querySelector(".gr").style.width = F.rumen + "%"; e.querySelector(".vr").textContent = Math.round(F.rumen);
+  e.querySelector(".gh").style.width = F.hp + "%"; e.querySelector(".vh").textContent = Math.round(F.hp);
+  e.querySelector(".bsvg").innerHTML = beefSVG(bmsN() / 12);
+  e.querySelector(".bt").innerHTML = T("サシ（しもふり）", `サシ（{霜降|しもふ}り）${G.exp ? `<br>BMS No.${bmsN()}` : ""}`);
+}
+/* ---- 4. 1代ぶんの 結果 → つぎの 代へ ---- */
+function result() {
+  const F = G.f, b = bmsN();
+  if (F.done) return; F.done = true;
+  const meat = b >= 8 ? 5 : b >= 5 ? 4 : b >= 3 ? 3 : b >= 2 ? 2 : 1;          // 肉質等級（BMS No.8〜12 が 5 等級）
+  const yieldG = F.w >= 770 && F.hp >= 55 ? "A" : F.w >= 660 ? "B" : "C";    // 歩留等級は 体重と 健康で かんたんに
+  const grade = yieldG + meat, pts = Math.max(0, Math.round((F.w - 280) * .6 + b * 35 + F.hp * 2 + (grade === "A5" ? 100 : 0)));
+  G.total += pts; LAB.setScore(G.total); G.last = { grade, w: F.w, b };
+  G.gen++;
+  if (G.gen >= G.lv.gens) return end();
+  const c = G.calf;
+  G.dam = { g: c.g, m: c.m, h: c.h, sire: c.sire, mgs: c.mgs };
+  say(T(`ランク ${grade}！`, `${G.gen}{代目|だいめ}は ランク <b>${grade}</b>（${Math.round(F.w)}kg）。この{牛|うし}の {姉妹|しまい}が つぎの お{母|かあ}さん{牛|うし}に なるよ`), grade === "A5" ? "ok" : "");
+  LAB.sfx("clear");
+  const n = LAB.el(`<button class="btn orange go">${T("つぎへ ▶", "つぎの {世代|せだい}へ ▶")}</button>`);
+  n.addEventListener("click", () => { if (n.used) return; n.used = true; LAB.sfx("tap"); mate(); }); G.el.querySelector(".go").replaceWith(n);
+}
+function end() {
+  const g = G, L = g.last;
+  const st = L.grade === "A5" ? 3 : L.grade[1] >= "4" && L.grade[0] !== "C" ? 2 : L.grade[1] >= "3" ? 1 : 0;
+  const message = st === 3 ? T(`さいこうランク <b>A5</b>！ わぎゅう めいじん！`, `{最高|さいこう}ランク <b>A5</b>！ わぎゅう{名人|めいじん}！`) : T(`ランク <b>${L.grade}</b> の わぎゅうに そだったよ`, `{最後|さいご}の {世代|せだい}は ランク <b>${L.grade}</b> の {和牛|わぎゅう}に {育|そだ}ったよ`);
+  const tips = [R_("ランクの アルファベット（A〜C）は とれる {肉|にく}の {量|りょう}、{数字|すうじ}（1〜5）は {肉|にく}の {質|しつ}。「A5」が いちばん {上|うえ}だよ。")].concat(LAB.shuffle(TIPS).slice(0, 1));
+  LAB.finish({ score: g.total, stars: st, message, detail: T(`たいじゅう ${Math.round(L.w)}kg`, `{体重|たいじゅう} ${Math.round(L.w)}kg${g.exp ? ` ／ BMS No.${L.b}` : ""}`), tips });
+}
+const TIPS = ["{和牛|わぎゅう}は、{能力|のうりょく}の {高|たか}い お{父|とう}さん{牛|うし}（{種雄牛|しゅゆうぎゅう}）を {選|えら}んで {交配|こうはい}し、{何世代|なんせだい}も かけて {改良|かいりょう}されて きたよ。",
+  "{血|ち}の {近|ちか}い {牛|うし}どうしを かけあわせると、{体|からだ}が {弱|よわ}く なりやすい。だから {血統|けっとう}を しらべて {交配|こうはい}を {決|き}めるんだ。",
+  "いまは {遺伝子|いでんし}の {情報|じょうほう}を つかって、{子牛|こうし}の うちに {能力|のうりょく}を {予測|よそく}する {研究|けんきゅう}も すすんでいるよ。",
+  "{肥育|ひいく}の はじめは、わらや {乾草|かんそう}で {牛|うし}の {大|おお}きな {胃|い}（ルーメン）を じょうぶに {育|そだ}てるのが だいじ。",
+  "{肥育|ひいく}の なかごろに ビタミンAを ひかえると サシが {入|はい}りやすく なるけど、ひかえすぎると {病気|びょうき}に なってしまうよ。"].map(R_);
+LAB.init({
+  id: "wagyu", title: "わぎゅう そだて めいじん", lab: "", icon: "🥩", color: "#6d4c41",
+  how: ["まず <b>お{父|とう}さん{牛|うし}</b>を {選|えら}んで {交配|こうはい}。{生|う}まれた {子牛|こうし}を、{時期|じき}に {合|あ}った <b>えさ</b>で {育|そだ}てよう",
+        "{何世代|なんせだい}も かけて {改良|かいりょう}。中級{以上|いじょう}は <b>{血統|けっとう}</b>（{近親交配|きんしんこうはい}）にも {注意|ちゅうい}",
+        "ねらえ「A5」！（{時間|じかん}{制限|せいげん}なし。お{父|とう}さん{牛|うし}は {実在|じつざい}の {名牛|めいぎゅう}。★は ゲーム{用|よう}の めやすだよ）"].map(R_),
+  tips: TIPS,
+  onStart
+});
+</script></body></html>

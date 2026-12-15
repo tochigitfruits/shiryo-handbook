@@ -5410,6 +5410,451 @@
    "no": "1082",
    "ja": "できごと 獣害の一斉見回り",
    "ready": true
+  },
+  "qa-z01": {
+   "no": "1083",
+   "ja": "聞かれた トウモロコシの除草はいつが基本？",
+   "ready": false
+  },
+  "qa-z02": {
+   "no": "1084",
+   "ja": "聞かれた 外来雑草が減らない",
+   "ready": false
+  },
+  "qa-z03": {
+   "no": "1085",
+   "ja": "聞かれた ワルナスビが出た",
+   "ready": false
+  },
+  "qa-z04": {
+   "no": "1086",
+   "ja": "聞かれた 草地のギシギシ対策は？",
+   "ready": false
+  },
+  "qa-z05": {
+   "no": "1087",
+   "ja": "聞かれた ソルガムの除草剤で気をつけることは？",
+   "ready": false
+  },
+  "qa-z06": {
+   "no": "1088",
+   "ja": "聞かれた 稲WCSで雑草が多いとどうなる？",
+   "ready": false
+  },
+  "qa-s01": {
+   "no": "1089",
+   "ja": "聞かれた トウモロコシの施肥量の目安は？",
+   "ready": false
+  },
+  "qa-s02": {
+   "no": "1090",
+   "ja": "聞かれた イタリアンライグラスの施肥量と追肥は？",
+   "ready": false
+  },
+  "qa-s03": {
+   "no": "1091",
+   "ja": "聞かれた 堆肥を入れたら化学肥料を減らせる？",
+   "ready": false
+  },
+  "qa-s04": {
+   "no": "1092",
+   "ja": "聞かれた 施肥設計の順番",
+   "ready": false
+  },
+  "qa-s05": {
+   "no": "1093",
+   "ja": "聞かれた カリをやりすぎると？",
+   "ready": false
+  },
+  "qa-s06": {
+   "no": "1094",
+   "ja": "聞かれた WCS用稲は多肥でいい？",
+   "ready": false
+  },
+  "qa-h01": {
+   "no": "1095",
+   "ja": "聞かれた トウモロコシはどの品種を選ぶ？",
+   "ready": false
+  },
+  "qa-h02": {
+   "no": "1096",
+   "ja": "聞かれた 品種によって除草剤の注意はある？",
+   "ready": false
+  },
+  "qa-h03": {
+   "no": "1097",
+   "ja": "聞かれた イタリアンライグラスはどの品種？",
+   "ready": false
+  },
+  "qa-h04": {
+   "no": "1098",
+   "ja": "聞かれた WCS用稲はどの品種？",
+   "ready": false
+  },
+  "qa-h05": {
+   "no": "1099",
+   "ja": "聞かれた オーチャードグラスの品種は？",
+   "ready": false
+  },
+  "qa-k01": {
+   "no": "1100",
+   "ja": "聞かれた トウモロコシの収穫適期は？",
+   "ready": false
+  },
+  "qa-k02": {
+   "no": "1101",
+   "ja": "聞かれた イタリアンライグラスの刈取り適期は？",
+   "ready": false
+  },
+  "qa-k03": {
+   "no": "1102",
+   "ja": "聞かれた 稲WCSの収穫適期は？",
+   "ready": false
+  },
+  "it-gf-onigiri": {
+   "no": "1103",
+   "ja": "贈り物 おにぎり",
+   "ready": false
+  },
+  "it-gf-card": {
+   "no": "1104",
+   "ja": "贈り物 季節のカード",
+   "ready": false
+  },
+  "it-gf-veg": {
+   "no": "1105",
+   "ja": "贈り物 野菜",
+   "ready": false
+  },
+  "it-gf-drink": {
+   "no": "1106",
+   "ja": "贈り物 栄養ドリンク",
+   "ready": false
+  },
+  "it-gf-cheese": {
+   "no": "1107",
+   "ja": "贈り物 手作りチーズ",
+   "ready": false
+  },
+  "it-gf-grass-roll": {
+   "no": "1108",
+   "ja": "贈り物 牧草ロール",
+   "ready": false
+  },
+  "it-gf-feed-month": {
+   "no": "1109",
+   "ja": "贈り物 飼料1か月分",
+   "ready": false
+  },
+  "it-gf-service": {
+   "no": "1110",
+   "ja": "贈り物 保守点検の出張",
+   "ready": false
+  },
+  "it-gf-repair": {
+   "no": "1111",
+   "ja": "贈り物 修理代の肩代わり",
+   "ready": false
+  },
+  "it-gf-staff": {
+   "no": "1112",
+   "ja": "贈り物 従業員への差し入れセット",
+   "ready": false
+  },
+  "it-gf-semen": {
+   "no": "1113",
+   "ja": "贈り物 精液ストロー",
+   "ready": false
+  },
+  "it-gf-embryo": {
+   "no": "1114",
+   "ja": "贈り物 受精卵",
+   "ready": false
+  },
+  "it-gf-used-machine": {
+   "no": "1115",
+   "ja": "贈り物 中古の機械",
+   "ready": false
+  },
+  "mg-t-ushi": {
+   "no": "1116",
+   "ja": "あそぶ 牛を暑さから守れ！",
+   "ready": false
+  },
+  "mg-t-makiba": {
+   "no": "1117",
+   "ja": "あそぶ 牧場の刈り取り名人",
+   "ready": false
+  },
+  "mg-t-taihi": {
+   "no": "1118",
+   "ja": "あそぶ 堆肥工場",
+   "ready": false
+  },
+  "mg-t-cheese": {
+   "no": "1119",
+   "ja": "あそぶ チーズ工房",
+   "ready": false
+  },
+  "mg-t-wagyu": {
+   "no": "1120",
+   "ja": "あそぶ 和牛育て名人",
+   "ready": false
+  },
+  "mg-t-buta": {
+   "no": "1121",
+   "ja": "あそぶ 豚の健康パトロール",
+   "ready": false
+  },
+  "mg-t-houboku": {
+   "no": "1122",
+   "ja": "あそぶ 放牧 牛追い",
+   "ready": false
+  },
+  "mg-t-pairs": {
+   "no": "1123",
+   "ja": "あそぶ 牛・豚 神経衰弱",
+   "ready": false
+  },
+  "mg-pig-lw": {
+   "no": "1124",
+   "ja": "あそぶ 豚（LW・交雑種）",
+   "ready": false
+  },
+  "mg-pig-landrace": {
+   "no": "1125",
+   "ja": "あそぶ 豚（ランドレース）",
+   "ready": false
+  },
+  "mg-pig-yorkshire": {
+   "no": "1126",
+   "ja": "あそぶ 豚（大ヨークシャー）",
+   "ready": false
+  },
+  "mg-pig-duroc": {
+   "no": "1127",
+   "ja": "あそぶ 豚（デュロック）",
+   "ready": false
+  },
+  "mg-pig-berkshire": {
+   "no": "1128",
+   "ja": "あそぶ 豚（バークシャー・黒豚）",
+   "ready": false
+  },
+  "mg-pig-piglet": {
+   "no": "1129",
+   "ja": "あそぶ 子豚",
+   "ready": false
+  },
+  "it-mg-ushi-fan": {
+   "no": "1130",
+   "ja": "あそぶ 暑さ対策：送風機",
+   "ready": false
+  },
+  "it-mg-ushi-water": {
+   "no": "1131",
+   "ja": "あそぶ 暑さ対策：きれいで冷たい水",
+   "ready": false
+  },
+  "it-mg-ushi-shade": {
+   "no": "1132",
+   "ja": "あそぶ 暑さ対策：日よけ",
+   "ready": false
+  },
+  "it-mg-ushi-mist": {
+   "no": "1133",
+   "ja": "あそぶ 暑さ対策：細霧（ミスト）",
+   "ready": false
+  },
+  "it-mg-ushi-shower": {
+   "no": "1134",
+   "ja": "あそぶ 暑さ対策：牛の体に散水",
+   "ready": false
+  },
+  "it-mg-ushi-roof": {
+   "no": "1135",
+   "ja": "あそぶ 暑さ対策：屋根に散水",
+   "ready": false
+  },
+  "it-mg-ushi-night": {
+   "no": "1136",
+   "ja": "あそぶ 暑さ対策：夜も送風",
+   "ready": false
+  },
+  "it-mg-ushi-feed": {
+   "no": "1137",
+   "ja": "あそぶ 暑さ対策：涼しい時間にえさ",
+   "ready": false
+  },
+  "it-mg-cheese-heat": {
+   "no": "1138",
+   "ja": "あそぶ チーズ：牛乳を温めて殺菌",
+   "ready": false
+  },
+  "it-mg-cheese-cool": {
+   "no": "1139",
+   "ja": "あそぶ チーズ：30℃くらいに冷ます",
+   "ready": false
+  },
+  "it-mg-cheese-lab": {
+   "no": "1140",
+   "ja": "あそぶ チーズ：乳酸菌を入れる",
+   "ready": false
+  },
+  "it-mg-cheese-rennet": {
+   "no": "1141",
+   "ja": "あそぶ チーズ：レンネット",
+   "ready": false
+  },
+  "it-mg-cheese-cut": {
+   "no": "1142",
+   "ja": "あそぶ チーズ：固まりを切る",
+   "ready": false
+  },
+  "it-mg-cheese-cook": {
+   "no": "1143",
+   "ja": "あそぶ チーズ：混ぜながら温める",
+   "ready": false
+  },
+  "it-mg-cheese-whey": {
+   "no": "1144",
+   "ja": "あそぶ チーズ：ホエーを出す",
+   "ready": false
+  },
+  "it-mg-cheese-mold": {
+   "no": "1145",
+   "ja": "あそぶ チーズ：型に入れる",
+   "ready": false
+  },
+  "it-mg-cheese-press": {
+   "no": "1146",
+   "ja": "あそぶ チーズ：型に入れて押す",
+   "ready": false
+  },
+  "it-mg-cheese-stretch": {
+   "no": "1147",
+   "ja": "あそぶ チーズ：熱湯で練ってのばす",
+   "ready": false
+  },
+  "it-mg-cheese-salt": {
+   "no": "1148",
+   "ja": "あそぶ チーズ：塩をつける",
+   "ready": false
+  },
+  "it-mg-cheese-brine": {
+   "no": "1149",
+   "ja": "あそぶ チーズ：塩水につける",
+   "ready": false
+  },
+  "it-mg-cheese-ripen": {
+   "no": "1150",
+   "ja": "あそぶ チーズ：ねかせて熟成",
+   "ready": false
+  },
+  "it-mg-buta-vet": {
+   "no": "1151",
+   "ja": "あそぶ 豚：獣医さんに連絡",
+   "ready": false
+  },
+  "it-mg-buta-heat": {
+   "no": "1152",
+   "ja": "あそぶ 豚：ヒーターであたためる",
+   "ready": false
+  },
+  "it-mg-buta-cool": {
+   "no": "1153",
+   "ja": "あそぶ 豚：風・ミストで冷やす",
+   "ready": false
+  },
+  "it-mg-buta-toy": {
+   "no": "1154",
+   "ja": "あそぶ 豚：おもちゃを入れる",
+   "ready": false
+  },
+  "it-mg-taihi-mix": {
+   "no": "1155",
+   "ja": "あそぶ 堆肥：もみがらを混ぜる",
+   "ready": false
+  },
+  "it-mg-taihi-turn": {
+   "no": "1156",
+   "ja": "あそぶ 堆肥：切り返し",
+   "ready": false
+  },
+  "it-mg-taihi-water": {
+   "no": "1157",
+   "ja": "あそぶ 堆肥：水を足す",
+   "ready": false
+  },
+  "it-mg-taihi-wait": {
+   "no": "1158",
+   "ja": "あそぶ 堆肥：そのまま待つ",
+   "ready": false
+  },
+  "it-mg-taihi-cover": {
+   "no": "1159",
+   "ja": "あそぶ 堆肥：シートをかける",
+   "ready": false
+  },
+  "it-mg-wagyu-rough": {
+   "no": "1160",
+   "ja": "あそぶ 和牛：わら・乾草たっぷり",
+   "ready": false
+  },
+  "it-mg-wagyu-mix": {
+   "no": "1161",
+   "ja": "あそぶ 和牛：バランスよく",
+   "ready": false
+  },
+  "it-mg-wagyu-conc": {
+   "no": "1162",
+   "ja": "あそぶ 和牛：穀物たっぷり",
+   "ready": false
+  },
+  "it-mg-wagyu-give": {
+   "no": "1163",
+   "ja": "あそぶ 和牛：ビタミンA ふつう",
+   "ready": false
+  },
+  "it-mg-wagyu-cut": {
+   "no": "1164",
+   "ja": "あそぶ 和牛：ビタミンA ひかえめ",
+   "ready": false
+  },
+  "it-mg-makiba-mow": {
+   "no": "1165",
+   "ja": "あそぶ 牧草：刈る",
+   "ready": false
+  },
+  "it-mg-makiba-bale": {
+   "no": "1166",
+   "ja": "あそぶ 牧草：ロールにする",
+   "ready": false
+  },
+  "it-mg-makiba-carry": {
+   "no": "1167",
+   "ja": "あそぶ 牧草：運ぶ",
+   "ready": false
+  },
+  "it-mg-makiba-seed": {
+   "no": "1168",
+   "ja": "あそぶ 牧草：種まき",
+   "ready": false
+  },
+  "it-mg-makiba-fert": {
+   "no": "1169",
+   "ja": "あそぶ 牧草：肥料",
+   "ready": false
+  },
+  "it-mg-makiba-corn": {
+   "no": "1170",
+   "ja": "あそぶ 牧草：コーン収穫",
+   "ready": false
+  },
+  "it-mg-houboku-drone": {
+   "no": "1171",
+   "ja": "あそぶ 放牧：ドローン",
+   "ready": false
   }
  }
 }

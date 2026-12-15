@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>チーズ こうぼう</title><link rel="stylesheet" href="labs_common.css"><style>
+.game{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;gap:max(8px,calc(var(--u)*.9));
+  padding:max(8px,calc(var(--u)*1)) max(8px,calc(var(--u)*1.2));background:linear-gradient(#fff8e1,#fffde7)}
+.top{flex:0 0 auto;display:flex;gap:calc(var(--u)*1.5);align-items:stretch;min-height:calc(var(--u)*13)}
+.pot{flex:0 0 calc(var(--u)*22);background:#fff;border:3px solid #ffcc80;border-radius:calc(var(--u)*2);display:flex;align-items:center;justify-content:center}
+.pot svg{width:92%;height:92%}
+.order{flex:1 1 0;min-width:0;background:#fff;border:3px solid #ffcc80;border-radius:calc(var(--u)*2);padding:calc(var(--u)*.8) calc(var(--u)*1.2);display:flex;flex-direction:column;gap:.4em}
+.order .goal{font-weight:900;font-size:max(calc(var(--u)*2.4),13px);color:#e65100}
+.line{display:flex;flex-wrap:wrap;gap:.35em;align-items:center}
+.slot{min-width:calc(var(--u)*5.5);height:calc(var(--u)*5.5);border-radius:calc(var(--u)*1.2);border:3px dashed #ffcc80;display:flex;align-items:center;justify-content:center;
+  font-size:calc(var(--u)*3.2);background:#fffde7}
+.slot.done{border-style:solid;border-color:#43a047;background:#e8f5e9}
+.slot.cur{border-color:#ff6f00;animation:pulse .7s ease-in-out infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 .3em rgba(255,111,0,.35)}}
+.cards{flex:1 1 0;min-height:0;display:grid;gap:max(8px,calc(var(--u)*.9));grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.card2{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:.4em;text-align:left;background:#fff;border:4px solid #ffb74d;border-radius:calc(var(--u)*2);
+  cursor:pointer;padding:.2em .5em;font-weight:900;font-size:max(calc(var(--u)*2.05),11px);line-height:1.55;box-shadow:0 .2em 0 #ffb74d;min-height:0;overflow:hidden}
+.card2 .ic{font-size:calc(var(--u)*3.6);line-height:1;flex:0 0 auto}
+.card2 .tx{display:flex;flex-direction:column;min-width:0}
+.card2 small{font-weight:700;color:#6d4c41;font-size:.8em;line-height:1.4}
+.card2.used{visibility:hidden}
+@media (max-aspect-ratio:3/4){.cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.card2:active{transform:translateY(.15em)}
+.msg{flex:0 0 auto;min-height:calc(var(--u)*5.6);display:flex;align-items:center;justify-content:center;text-align:center;
+  border-radius:calc(var(--u)*1.6);background:#fff;border:3px solid #cfd8dc;padding:calc(var(--u)*.3) calc(var(--u)*1.5);
+  font-weight:900;font-size:max(calc(var(--u)*2.1),12px);line-height:1.7}
+.msg.ok{border-color:#43a047;color:#1b5e20;background:#e8f5e9}.msg.ng{border-color:#e53935;color:#b71c1c;background:#ffebee}
+</style></head>
+<body><main id="stage"></main>
+<script src="labs_common.js"></script>
+<script>
+"use strict";
+const R_ = t => t.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => LAB.r(k, y));
+/* 工程カード。e＝イージー、n＝ノーマル、x＝ハード以上。d＝説明 */
+const ST = {
+  heat:   { ic: "🔥", e: "ぎゅうにゅうを あたためる", n: "{牛乳|ぎゅうにゅう}を {温|あたた}めて {殺菌|さっきん}", x: "{殺菌|さっきん}（63℃・30{分|ぷん}）", d: "わるい {菌|きん}を やっつける" },
+  cool:   { ic: "❄️", e: "すこし さます", n: "30℃くらいに {冷|さ}ます", x: "{冷却|れいきゃく}（{約|やく}30℃）", d: "{乳酸菌|にゅうさんきん}が はたらく {温度|おんど}に" },
+  lab:    { ic: "🦠", e: "にゅうさんきんを いれる", n: "{乳酸菌|にゅうさんきん}を {入|い}れる", x: "スターター（{乳酸菌|にゅうさんきん}）{添加|てんか}", d: "すっぱく して {風味|ふうみ}を つくる" },
+  labmold:{ ic: "🦠", e: "にゅうさんきんと しろカビ", n: "{乳酸菌|にゅうさんきん}と {白|しろ}カビを {入|い}れる", x: "{乳酸菌|にゅうさんきん}＋{白|しろ}カビ{添加|てんか}", d: "カマンベールの {白|しろ}い {皮|かわ}の もと" },
+  rennet: { ic: "🧪", e: "かためる もとを いれる", n: "レンネット（{固|かた}める {酵素|こうそ}）", x: "レンネット{添加|てんか}・{凝固|ぎょうこ}", d: "{牛乳|ぎゅうにゅう}が とうふの ように かたまる" },
+  cut:    { ic: "🔪", e: "かたまりを きる", n: "{固|かた}まりを {切|き}る", x: "カッティング", d: "さいの{目|め}に {切|き}って ホエーを {出|だ}す" },
+  cook:   { ic: "🥄", e: "まぜながら あたためる", n: "{混|ま}ぜながら {温|あたた}める", x: "{加温|かおん}・{撹拌|かくはん}（クッキング）", d: "カードが ひきしまる" },
+  whey:   { ic: "💧", e: "みず（ホエー）を だす", n: "ホエー（{水分|すいぶん}）を {出|だ}す", x: "ホエー{排出|はいしゅつ}", d: "{黄色|きいろ}っぽい {水分|すいぶん}を とる" },
+  mold:   { ic: "🧀", e: "かたに いれる", n: "{型|かた}に {入|い}れる", x: "{型詰|かたづ}め", d: "チーズの かたちに する" },
+  press:  { ic: "🗜️", e: "かたに いれて おす", n: "{型|かた}に {入|い}れて {押|お}す", x: "{型詰|かたづ}め・{圧搾|あっさく}", d: "おもしで のこりの ホエーを しぼる" },
+  stretch:{ ic: "♨️", e: "おゆで のばす", n: "{熱|あつ}い お{湯|ゆ}で のばす", x: "{熱湯|ねっとう}で {練|ね}って のばす", d: "モッツァレラの のびる ひみつ" },
+  salt:   { ic: "🧂", e: "しおを ふる", n: "{塩|しお}を つける", x: "{加塩|かえん}", d: "あじと ほぞんの ため" },
+  brine:  { ic: "🫙", e: "しおみずに つける", n: "{塩水|しおみず}に つける", x: "{加塩|かえん}（ブライン{浸漬|しんせき}）", d: "{飽和食塩水|ほうわしょくえんすい}に つける" },
+  ripen:  { ic: "⏳", e: "ねかせる", n: "ねかせて {熟成|じゅくせい}", x: "{熟成|じゅくせい}", d: "{時間|じかん}を かけて あじが ふかく なる" },
+  ripenW: { ic: "⏳", e: "ねかせる", n: "{白|しろ}カビで {熟成|じゅくせい}", x: "{白|しろ}カビ{熟成|じゅくせい}", d: "{白|しろ}カビが ふえて やわらかく なる" }
+};
+/* 牛マス：絵（it-mg-cheese-<キー>）が届いていれば、絵文字の代わりに使う */
+Object.keys(ST).forEach(k => { const o = ST[k]; Object.defineProperty(o, "ic", { get: (e => () => LAB.pic("it-mg-cheese-" + k, e))(o.ic), configurable: true }); });
+/* まちがいカード（ひっかけ） */
+const BAD = {
+  sugar:  { ic: "🍬", e: "さとうを いれる", n: "{砂糖|さとう}を {入|い}れる", x: "{砂糖|さとう}{添加|てんか}", why: "チーズに {砂糖|さとう}は {入|い}れないよ" },
+  boil:   { ic: "🌋", e: "ぐつぐつ にる", n: "ぐつぐつ {煮|に}る（100℃）", x: "{煮沸|しゃふつ}（100℃）", why: "{煮|に}すぎると {固|かた}まりにくく なるよ" },
+  freeze: { ic: "🧊", e: "こおらせる", n: "{凍|こお}らせる", x: "{凍結|とうけつ}", why: "{凍|こお}らせると {乳酸菌|にゅうさんきん}が はたらけないよ" },
+  shake:  { ic: "🥤", e: "ふる", n: "びんに {入|い}れて ふる", x: "{振|ふ}とう", why: "それは バターを つくる ときの やり{方|かた}だよ" }
+};
+const GOUDA = { nm: "ゴーダチーズ", nmE: "ゴーダ", st: ["heat", "cool", "lab", "rennet", "cut", "cook", "whey", "press", "brine", "ripen"], pt: "{温|あたた}めながら {混|ま}ぜ、{強|つよ}く {押|お}して {長|なが}く {熟成|じゅくせい}する かたい チーズ" };
+const MOZZA = { nm: "モッツァレラ", nmE: "モッツァレラ", st: ["heat", "cool", "lab", "rennet", "cut", "whey", "stretch", "brine"], pt: "{熱|あつ}い お{湯|ゆ}で {練|ね}って のばす。{熟成|じゅくせい}しない フレッシュチーズ" };
+const CAMEM = { nm: "カマンベール", nmE: "カマンベール", st: ["heat", "cool", "labmold", "rennet", "cut", "mold", "salt", "ripenW"], pt: "{白|しろ}カビを つかう。{押|お}さずに {型|かた}に {入|い}れるだけの やわらかい チーズ" };
+const RECIPES = {
+  easy:   [{ nm: "チーズ", nmE: "チーズ", st: ["heat", "lab", "rennet", "cut", "mold"] }],
+  normal: [{ nm: "チーズ", nmE: "チーズ", st: ["heat", "lab", "rennet", "cut", "whey", "mold", "salt"] }, { nm: "モッツァレラ", nmE: "モッツァレラ", st: ["heat", "lab", "rennet", "cut", "whey", "stretch", "salt"], pt: MOZZA.pt }],
+  hard:   [MOZZA, GOUDA],
+  super:  [GOUDA, MOZZA, CAMEM]
+};
+const LV = { easy: { bad: 0, cols: 2, unit: 40, pen: 0 }, normal: { bad: 1, cols: 3, unit: 30, pen: 10 },
+             hard: { bad: 2, cols: 3, unit: 25, pen: 10, desc: true }, super: { bad: 3, cols: 4, unit: 25, pen: 15 } };
+let G = null;
+const L = o => R_(G.exp ? o.x : G.kj ? o.n : o.e);
+
+function potSVG(stage, rec) {
+  // stage：0 牛乳 → だんだん チーズに
+  const p = stage / rec.st.length;
+  const milk = p < .3 ? "#fffdf5" : "#fff6d6";
+  let inside;
+  if (p < .3) inside = `<rect x="22" y="44" width="76" height="34" fill="${milk}"/>`;
+  else if (p < .55) inside = `<rect x="22" y="44" width="76" height="34" fill="#fff3c4"/><path d="M22 52h76M22 62h76M22 72h76M40 44v34M60 44v34M80 44v34" stroke="#e0c27a" stroke-width="2"/>`;
+  else if (p < .8) inside = `<rect x="22" y="58" width="76" height="20" fill="#f3e6a0" opacity=".7"/>` + [30, 44, 58, 72, 86].map((x, i) => `<rect x="${x - 6}" y="${46 + (i % 2) * 6}" width="12" height="12" rx="3" fill="#fff1b8" stroke="#d9b75a"/>`).join("");
+  else inside = `<ellipse cx="60" cy="58" rx="34" ry="14" fill="#ffd54f" stroke="#c49000" stroke-width="2"/><rect x="26" y="58" width="68" height="16" fill="#ffca28"/><ellipse cx="60" cy="74" rx="34" ry="8" fill="#ffb300"/><circle cx="48" cy="64" r="3" fill="#e6a800"/><circle cx="72" cy="66" r="2.4" fill="#e6a800"/>`;
+  return `<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg"><path d="M14 36h92l-6 46q-2 8-10 8H30q-8 0-10-8z" fill="#cfd8dc" stroke="#607d8b" stroke-width="3"/>
+    <clipPath id="pc"><path d="M18 40h84l-5 40q-2 6-8 6H31q-6 0-8-6z"/></clipPath><g clip-path="url(#pc)">${p >= .8 ? "" : inside}</g>${p >= .8 ? inside : ""}
+    <path d="M8 36h104" stroke="#607d8b" stroke-width="5" stroke-linecap="round"/></svg>`;
+}
+function onStart(level) {
+  const lv = LV[level];
+  G = { level, lv, kj: LAB.kanji, exp: LAB.expert, score: 0, made: 0, miss: 0, round: 0 };
+  const el = LAB.el(`<div class="game"><div class="top"><div class="pot"></div><div class="order"><div class="goal"></div><div class="line"></div></div></div>
+    <div class="cards" style="--cols:${lv.cols}"></div><div class="msg"></div></div>`);
+  LAB.stage.append(el); G.el = el;
+  newRound();
+}
+function newRound() {
+  const list = RECIPES[G.level], rec = list[G.round];
+  LAB.setInfo(`${G.round + 1} / ${list.length} こめ`);
+  G.rec = rec; G.pos = 0; G.round++;
+  const el = G.el;
+  el.querySelector(".goal").innerHTML = R_(G.kj ? `${G.round}こ{目|め}：<b>${rec.nm}</b>を {作|つく}ろう！ {順番|じゅんばん}に タッチ` : `${G.round}こめ：${rec.nmE}を つくろう！ じゅんばんに タッチ`);
+  const line = el.querySelector(".line"); line.innerHTML = "";
+  rec.st.forEach((s, i) => line.append(LAB.el(`<div class="slot${i === 0 ? " cur" : ""}">${i + 1}</div>`)));
+  el.querySelector(".pot").innerHTML = potSVG(0, rec);
+  const bads = LAB.shuffle(Object.keys(BAD)).slice(0, G.lv.bad);
+  const cards = LAB.shuffle(rec.st.map(k => ({ k, good: true })).concat(bads.map(k => ({ k, good: false }))));
+  const box = el.querySelector(".cards"); box.innerHTML = "";
+  for (const c of cards) {
+    const o = c.good ? ST[c.k] : BAD[c.k];
+    const showD = c.good && (G.level !== "super");
+    const b = LAB.el(`<button class="card2"><span class="ic">${o.ic}</span><span class="tx"><span>${L(o)}</span>${showD && o.d ? `<small>${R_(o.d)}</small>` : ""}</span></button>`);
+    b.addEventListener("click", () => pick(c, b));
+    box.append(b);
+  }
+  say(R_(rec.pt && G.kj ? `<b>${rec.nm}</b>：${rec.pt}` : G.kj ? "{牛乳|ぎゅうにゅう}を チーズに するには？ 1ばん{目|め}の {作業|さぎょう}を {選|えら}ぼう" : "ぎゅうにゅうを チーズに するには？ 1ばんめを えらぼう"));
+}
+function say(t, cls) { const m = G.el.querySelector(".msg"); m.innerHTML = "<span>" + t + "</span>"; m.className = "msg" + (cls ? " " + cls : ""); }
+function pick(c, b) {
+  if (!G || G.over) return;
+  const want = G.rec.st[G.pos];
+  if (!c.good) {
+    G.miss++; G.score = Math.max(0, G.score - G.lv.pen); LAB.setScore(G.score);
+    say(R_(BAD[c.k].why), "ng"); LAB.sfx("ng"); b.classList.add("shake"); setTimeout(() => b.classList.remove("shake"), 260); b.classList.add("used");
+    return;
+  }
+  if (c.k !== want) {
+    G.miss++; G.score = Math.max(0, G.score - G.lv.pen); LAB.setScore(G.score);
+    const idx = G.rec.st.indexOf(c.k);
+    say(R_(idx < G.pos ? "それは もう おわったよ" : (G.kj ? "それは もっと {後|あと}で やるよ。いまは なにを する？" : "それは もっと あとで やるよ")), "ng");
+    LAB.sfx("ng"); b.classList.add("shake"); setTimeout(() => b.classList.remove("shake"), 260);
+    return;
+  }
+  b.classList.add("used");
+  const slots = G.el.querySelectorAll(".slot");
+  slots[G.pos].classList.remove("cur"); slots[G.pos].classList.add("done"); slots[G.pos].textContent = ST[c.k].ic;
+  G.pos++;
+  G.score += G.lv.unit; LAB.setScore(G.score); LAB.sfx("ok");
+  G.el.querySelector(".pot").innerHTML = potSVG(G.pos, G.rec);
+  say(R_("◯ " + L(ST[c.k]) + (ST[c.k].d ? "：" + ST[c.k].d : "")), "ok");
+  if (G.pos < G.rec.st.length) { slots[G.pos].classList.add("cur"); return; }
+  G.made++; G.score += 50; LAB.setScore(G.score); LAB.sfx("clear");
+  LAB.toast(R_(G.kj ? `🧀 ${G.rec.nm} {完成|かんせい}！ +50` : `🧀 ${G.rec.nmE} できた！ +50`), true, 1300);
+  setTimeout(() => { if (!G || G.over) return; if (G.round >= RECIPES[G.level].length) end(); else newRound(); }, 1400);
+}
+function end() {
+  if (!G || G.over) return; G.over = true;
+  const g = G;
+  const n = RECIPES[g.level].length, stars = g.miss <= n ? 3 : g.miss <= n * 3 ? 2 : 1;
+  const message = stars === 3 ? R_(g.kj ? "チーズ{職人|しょくにん}！" : "チーズ しょくにん！") : stars ? R_(g.kj ? "おいしい チーズが できたね！" : "おいしい チーズが できたね！") : R_(g.kj ? "{工程|こうてい}を おぼえて もう{一回|いっかい}！" : "じゅんばんを おぼえて もういっかい！");
+  LAB.finish({ score: g.score, stars, message, detail: R_(g.kj ? `{完成|かんせい}した チーズ：<b>${g.made}</b>こ ／ まちがい：${g.miss}{回|かい}` : `できた チーズ：<b>${g.made}</b>こ ／ まちがい：${g.miss}かい`) });
+}
+LAB.init({
+  id: "cheese", title: "チーズ こうぼう", lab: "", icon: "🧀", color: "#f9a825",
+  how: ["{牛乳|ぎゅうにゅう}が チーズに なるまでの {作業|さぎょう}を、<b>{順番|じゅんばん}に タッチ</b>しよう",
+        "ひっかけの カードも あるよ。まちがえると {点|てん}が へるよ",
+        "{時間|じかん}{制限|せいげん}なし。中級{以上|いじょう}は チーズの {種類|しゅるい}で {作|つく}り{方|かた}が {変|か}わるよ"].map(R_),
+  tips: ["チーズは、{牛乳|ぎゅうにゅう}を {乳酸菌|にゅうさんきん}と {酵素|こうそ}（レンネット）で {固|かた}めて、{水分|すいぶん}（ホエー）を {抜|ぬ}いて {作|つく}るよ。",
+         "レンネットは もともと、{子牛|こうし}の {胃|い}に ある {酵素|こうそ}。いまは カビや {植物|しょくぶつ}から とった ものも あるよ。",
+         "モッツァレラが よく のびるのは、{固|かた}まり（カード）を {熱|あつ}い お{湯|ゆ}の {中|なか}で {練|ね}って のばすから。",
+         "チーズを {作|つく}るときに {出|で}る ホエーにも たんぱく{質|しつ}が あり、リコッタという チーズの {材料|ざいりょう}に なるよ。",
+         "{栃木県|とちぎけん}は {生乳|せいにゅう}の {生産量|せいさんりょう}が {全国|ぜんこく}{2位|にい}。{那須|なす}の {涼|すず}しい {気候|きこう}が {酪農|らくのう}に {向|む}いているよ。"].map(R_),
+  onStart
+});
+</script></body></html>

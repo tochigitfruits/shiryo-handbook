@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>ほうぼく うしおい</title><link rel="stylesheet" href="labs_common.css"><style>
+.game{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;gap:max(6px,calc(var(--u)*.7));padding:max(6px,calc(var(--u)*.8))}
+.field{flex:1 1 0;min-height:0;position:relative;overflow:hidden;border-radius:calc(var(--u)*2);border:4px solid #558b2f;touch-action:none;cursor:crosshair;
+  background:radial-gradient(circle at 20% 30%,#aed581 0 8%,transparent 9%),radial-gradient(circle at 60% 70%,#aed581 0 10%,transparent 11%),radial-gradient(circle at 40% 85%,#9ccc65 0 6%,transparent 7%),#8bc34a}
+.field *{pointer-events:none}
+.barn{position:absolute;right:0;top:0;bottom:0;width:13%;background:#8d6e63;border-left:6px solid #5d4037}
+.barn .roof{position:absolute;left:0;right:0;top:0;height:9%;background:#c62828}
+.gate{position:absolute;right:13%;width:8px;background:#ffeb3b;border-radius:4px;margin-right:-7px}
+.barn .door{position:absolute;left:-6px;right:0;background:#3e2723;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:calc(var(--u)*2.4);writing-mode:vertical-rl}
+.barn .cnt{position:absolute;left:0;right:0;bottom:2%;text-align:center;color:#fff;font-weight:900;font-size:max(calc(var(--u)*2.2),12px)}
+.sp{position:absolute;left:0;top:0;will-change:transform}
+.sp svg{width:100%;height:100%;display:block}
+.cowsp{width:var(--cw);height:calc(var(--cw)*.61)}
+.cowsp.calf{width:calc(var(--cw)*.7);height:calc(var(--cw)*.43)}
+.her{width:var(--hw);height:var(--hw);font-size:calc(var(--hw)*.8);line-height:1;text-align:center}
+.her .ring{position:absolute;left:50%;top:50%;border:3px dashed rgba(255,255,255,.7);border-radius:50%;transform:translate(-50%,-50%)}
+.pond{position:absolute;border-radius:50%;background:#4fc3f7;border:4px solid #0288d1}
+.yum{position:absolute;border-radius:50%;background:#33691e;opacity:.55}
+.pick{position:absolute;inset:0;z-index:20;background:rgba(255,253,231,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2);text-align:center;font-weight:900;font-size:max(calc(var(--u)*2.6),14px);pointer-events:auto}
+.pick *{pointer-events:auto}
+.pick .row{display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;justify-content:center}
+.pick .btn{display:flex;flex-direction:column;align-items:center;line-height:1.6}
+.pick .btn span{font-size:calc(var(--u)*6);line-height:1.2}
+.pick .btn small{font-size:.6em}
+.msg{flex:0 0 auto;text-align:center;border-radius:calc(var(--u)*1.6);background:#fff;border:3px solid #cfd8dc;padding:calc(var(--u)*.2) calc(var(--u)*1.5);
+  font-weight:900;font-size:max(calc(var(--u)*2),12px);line-height:1.8}
+</style></head>
+<body><main id="stage"></main>
+<script src="labs_common.js"></script><script src="chikusan_art.js"></script>
+<script>
+"use strict";
+const R_ = t => t.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => LAB.r(k, y));
+/* おあそび ゲーム：放牧した 牛を 追って、夕方までに 牛舎へ 帰す（このゲームだけ 時間制限あり） */
+const LV = {
+  easy:   { cows: 3, calves: 0, gate: .6,  time: 60, pond: false, yum: false },
+  normal: { cows: 5, calves: 0, gate: .45, time: 80, pond: true,  yum: false },
+  hard:   { cows: 6, calves: 2, gate: .36, time: 100, pond: true,  yum: true },
+  super:  { cows: 7, calves: 3, gate: .3, time: 120, pond: true,  yum: true, stubborn: 2 }
+};
+const HER = {
+  person: { ic: "🧑‍🌾", sp: 45, r: 16, push: 1.15,   e: "ひと", n: "{人|ひと}", d: ["ゆっくり。うしは おちついて うごく", "ゆっくり {歩|ある}く。{牛|うし}は {落|お}ち{着|つ}いて {動|うご}く"] },
+  drone:  { ic: "🛸", sp: 70, r: 22, push: 1.7, e: "ドローン", n: "ドローン", d: ["はやい！ でも うしが びっくりして ちらばる", "{速|はや}い！ でも {牛|うし}が おどろいて {散|ち}らばりやすい"] }
+};
+/* 牛マス：絵（it-mg-houboku-<キー>）が届いていれば、絵文字の代わりに使う */
+Object.keys(HER).forEach(k => { const o = HER[k]; Object.defineProperty(o, "ic", { get: (e => () => LAB.pic("it-mg-houboku-" + k, e))(o.ic), configurable: true }); });
+let G = null;
+const T = (e, n) => R_(G.kj ? n : (e || n));
+
+function onStart(level) {
+  const lv = LV[level];
+  G = { level, lv, kj: LAB.kanji, cows: [], home: 0, over: false, started: false };
+  const el = LAB.el(`<div class="game"><div class="field"><div class="barn"><div class="roof"></div><div class="door">${T("おうち", "{牛舎|ぎゅうしゃ}")}</div><div class="cnt"></div></div><div class="gate"></div>
+    <div class="pick"><div>${T("だれが うしを おいかける？", "だれが {牛|うし}を {追|お}う？")}</div><div class="row"></div></div></div><div class="msg"></div></div>`);
+  LAB.stage.append(el); G.el = el; G.fd = el.querySelector(".field");
+  for (const k of ["person", "drone"]) {
+    const h = HER[k];
+    const b = LAB.el(`<button class="btn ${k === "drone" ? "blue" : ""}"><span>${h.ic}</span>${T(h.e, h.n)}<small>${T(h.d[0], h.d[1])}</small></button>`);
+    b.addEventListener("click", (e) => { e.stopPropagation(); LAB.sfx("start"); begin(k); });
+    el.querySelector(".pick .row").append(b);
+  }
+  say(T("うしの うしろに まわって、おうちの ほうへ おそう", "{牛|うし}の {後|うし}ろに {回|まわ}りこんで、{牛舎|ぎゅうしゃ}の {入口|いりぐち}へ {追|お}いこもう"));
+}
+function say(t) { G.el.querySelector(".msg").innerHTML = t; }
+function size() { const r = G.fd.getBoundingClientRect(); G.W = r.width; G.H = r.height; G.U = Math.min(r.width, r.height) / 100; G.bx = r.width * .87; G.left = r.left; G.top = r.top; }
+function begin(kind) {
+  if (G.started) return; G.started = true;
+  const lv = G.lv, fd = G.fd;
+  fd.querySelector(".pick").remove();
+  size();
+  G.h = Object.assign({ x: G.W * .7, y: G.H * .5, tx: G.W * .7, ty: G.H * .5 }, HER[kind]);
+  // 入口（牛舎の ドア）
+  G.g0 = G.H * (.5 - lv.gate / 2); G.g1 = G.H * (.5 + lv.gate / 2);
+  const door = fd.querySelector(".door"); door.style.top = (50 - lv.gate * 50) + "%"; door.style.height = lv.gate * 100 + "%";
+  const gt = fd.querySelector(".gate"); gt.style.top = door.style.top; gt.style.height = door.style.height;
+  fd.style.setProperty("--cw", Math.max(54, G.U * 15) + "px"); fd.style.setProperty("--hw", Math.max(36, G.U * 9) + "px");
+  if (lv.pond) { G.pond = { x: .45, y: .5, r: .11 }; const p = LAB.el(`<div class="pond"></div>`); fd.append(p); G.pondEl = p; }
+  if (lv.yum) { G.yum = { x: .12, y: .2, r: .1 }; const p = LAB.el(`<div class="yum"></div>`); fd.append(p); G.yumEl = p; }
+  const mk = (calf, i) => {
+    const kind = calf ? "calf" : (i % 4 === 3 ? "jersey" : "holstein");
+    const c = { x: G.W * LAB.rand(.06, .55), y: G.H * LAB.rand(.1, .9), vx: 0, vy: 0, a: LAB.rand(0, 6.28), calf, stub: false, dir: 1,
+      d: LAB.el(`<div class="sp cowsp${calf ? " calf" : ""}">${ART.cow({ kind, noTag: true })}</div>`) };
+    fd.append(c.d); G.cows.push(c);
+  };
+  for (let i = 0; i < lv.cows; i++) mk(false, i);
+  for (let i = 0; i < lv.calves; i++) mk(true, i);
+  for (let i = 0; i < (lv.stubborn || 0); i++) G.cows[i].stub = true;
+  G.hEl = LAB.el(`<div class="sp her">${G.h.ic}<div class="ring"></div></div>`); fd.append(G.hEl);
+  const aim = (e) => { if (G.over) return; G.h.tx = e.clientX - G.left; G.h.ty = e.clientY - G.top; };
+  fd.style.pointerEvents = "auto";
+  fd.addEventListener("pointerdown", (e) => { size(); aim(e); G.down = true; try { fd.setPointerCapture(e.pointerId); } catch (x) {} });
+  fd.addEventListener("pointermove", (e) => { if (G.down || e.pointerType === "mouse") aim(e); });
+  fd.addEventListener("pointerup", () => { G.down = false; });
+  G.onRes = () => size(); window.addEventListener("resize", G.onRes);
+  G.total = G.cows.length; G.started = true; G.last = performance.now();
+  G.tm = LAB.timer(lv.time, (left) => { G.left_ = left; }, () => end(false));
+  count();
+  G.raf = requestAnimationFrame(loop);
+}
+function count() { G.fd.querySelector(".cnt").textContent = `🐄 ${G.home} / ${G.total}`; LAB.setScore(G.home * 100); }
+function loop(now) {
+  if (!G || G.over) return;
+  const dt = Math.min(.05, (now - G.last) / 1000); G.last = now;
+  const h = G.h, U = G.U, W = G.W, H = G.H;
+  // 追う人／ドローンを 目標へ 動かす
+  let dx = h.tx - h.x, dy = h.ty - h.y, d = Math.hypot(dx, dy), st = h.sp * U * dt;
+  if (d > st) { h.x += dx / d * st; h.y += dy / d * st; } else { h.x = h.tx; h.y = h.ty; }
+  h.x = Math.max(0, Math.min(G.bx - U * 2, h.x)); h.y = Math.max(0, Math.min(H, h.y));
+  const hw = G.hEl.offsetWidth; G.hEl.style.transform = `translate(${h.x - hw / 2}px,${h.y - hw / 2}px)`;
+  const ring = G.hEl.querySelector(".ring"); ring.style.width = ring.style.height = h.r * U * 2 + "px";
+  if (G.pondEl) { const p = G.pond, r = p.r * Math.min(W, H); Object.assign(G.pondEl.style, { left: p.x * W - r + "px", top: p.y * H - r + "px", width: r * 2 + "px", height: r * 2 + "px" }); }
+  if (G.yumEl) { const p = G.yum, r = p.r * Math.min(W, H); Object.assign(G.yumEl.style, { left: p.x * W - r + "px", top: p.y * H - r + "px", width: r * 2 + "px", height: r * 2 + "px" }); }
+  for (const c of G.cows) {
+    if (c.in) continue;
+    let ax = 0, ay = 0;
+    dx = c.x - h.x; dy = c.y - h.y; d = Math.hypot(dx, dy) || 1;
+    const R = h.r * U * (c.stub ? .6 : 1);
+    if (d < R) { const f = (1 - d / R) * 60 * U * h.push * (c.calf ? 1.4 : 1); ax += dx / d * f; ay += dy / d * f; }
+    else {       // のんびり 草を 食べながら うろうろ
+      c.a += (Math.random() - .5) * 2 * dt; ax += Math.cos(c.a) * 3 * U; ay += Math.sin(c.a) * 3 * U;
+      if (G.yum) { const yx = G.yum.x * W - c.x, yy = G.yum.y * H - c.y, yd = Math.hypot(yx, yy) || 1; ax += yx / yd * 2.5 * U; ay += yy / yd * 2.5 * U; }
+    }
+    for (const o of G.cows) {      // 牛どうしは 重ならない
+      if (o === c || o.in) continue;
+      const ox = c.x - o.x, oy = c.y - o.y, od = Math.hypot(ox, oy) || 1, m = U * 9;
+      if (od < m) { ax += ox / od * (m - od) * 6; ay += oy / od * (m - od) * 6; }
+    }
+    c.vx = (c.vx + ax * dt) * (1 - 2.2 * dt); c.vy = (c.vy + ay * dt) * (1 - 2.2 * dt);
+    const vmax = (c.calf ? 36 : 30) * U * h.push, v = Math.hypot(c.vx, c.vy);
+    if (v > vmax) { c.vx *= vmax / v; c.vy *= vmax / v; }
+    c.x += c.vx * dt; c.y += c.vy * dt;
+    if (G.pond) {      // 池には 入れない
+      const px = G.pond.x * W, py = G.pond.y * H, pr = G.pond.r * Math.min(W, H) + U * 4, qx = c.x - px, qy = c.y - py, qd = Math.hypot(qx, qy) || 1;
+      if (qd < pr) { c.x = px + qx / qd * pr; c.y = py + qy / qd * pr; }
+    }
+    const mg = U * 5;
+    if (c.x < mg) { c.x = mg; c.vx = Math.abs(c.vx) * .5; } if (c.y < mg) { c.y = mg; c.vy = Math.abs(c.vy) * .5; } if (c.y > H - mg) { c.y = H - mg; c.vy = -Math.abs(c.vy) * .5; }
+    if (c.x > G.bx - mg) {
+      if (c.y > G.g0 && c.y < G.g1) { c.in = true; c.d.remove(); G.home++; count(); LAB.sfx("ok"); LAB.toast(T("おかえり！", "おかえり！"), true, 600); if (G.home >= G.total) return end(true); continue; }
+      c.x = G.bx - mg; c.vx = -Math.abs(c.vx) * .5;
+    }
+    if (Math.abs(c.vx) > U) c.dir = c.vx > 0 ? 1 : -1;
+    const w = c.d.offsetWidth, hh = c.d.offsetHeight;
+    c.d.style.transform = `translate(${c.x - w / 2}px,${c.y - hh / 2}px) scaleX(${c.dir})`;
+  }
+  G.raf = requestAnimationFrame(loop);
+}
+function end(clear) {
+  if (!G || G.over) return; G.over = true; cancelAnimationFrame(G.raf); window.removeEventListener("resize", G.onRes);
+  const g = G, left = clear ? Math.ceil(g.left_ || 0) : 0, score = g.home * 100 + left * 10;
+  const stars = clear ? (left >= g.lv.time * .35 ? 3 : 2) : g.home >= g.total / 2 ? 1 : 0;
+  const message = clear ? T("ぜんいん おうちに かえったよ！", "{全頭|ぜんとう}、{牛舎|ぎゅうしゃ}に {帰|かえ}れた！") : T("ひが くれちゃった… もういっかい！", "{日|ひ}が {暮|く}れてしまった… もう{一回|いっかい}！");
+  LAB.finish({ score, stars, message, detail: T(`かえった うし：<b>${g.home}</b> / ${g.total}`, `{帰|かえ}った {牛|うし}：<b>${g.home}</b> / ${g.total}{頭|とう}${clear ? `　のこり {時間|じかん} ボーナス +${left * 10}` : ""}`) });
+}
+LAB.init({
+  id: "houboku", title: "ほうぼく うしおい", lab: "", icon: "🐄", color: "#558b2f",
+  how: ["{放牧|ほうぼく}して いた {牛|うし}を、{夕方|ゆうがた}までに <b>{牛舎|ぎゅうしゃ}</b>へ {帰|かえ}そう",
+        "{画面|がめん}を タッチ（なぞる）と、そこへ {人|ひと}や ドローンが {動|うご}く。{牛|うし}は {近|ちか}づくと {反対|はんたい}がわへ {逃|に}げるよ",
+        "{牛|うし}の <b>{後|うし}ろ</b>に {回|まわ}りこんで、{右|みぎ}の {入口|いりぐち}へ {追|お}いこもう！"].map(R_),
+  tips: ["{牛|うし}は {広|ひろ}い {草地|そうち}に {放|はな}す「{放牧|ほうぼく}」で、{自分|じぶん}で {草|くさ}を {食|た}べて {運動|うんどう}も できるよ。",
+         "{牛|うし}は {群|む}れで {動|うご}く {動物|どうぶつ}。{後|うし}ろから しずかに {近|ちか}づくと、{落|お}ち{着|つ}いて {前|まえ}へ {進|すす}むよ。",
+         "ドローンや GPSを つかって、{放牧|ほうぼく}している {牛|うし}を {見守|みまも}ったり {集|あつ}めたり する {技術|ぎじゅつ}も {研究|けんきゅう}されているよ。",
+         "{牛|うし}を おどろかせると ストレスに なる。ゆっくり {追|お}うのが じょうずな {牛飼|うしか}いの コツ。"].map(R_),
+  onStart
+});
+</script></body></html>

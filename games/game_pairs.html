@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>うし・ぶた しんけいすいじゃく</title><link rel="stylesheet" href="labs_common.css"><style>
+.game{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;gap:max(8px,calc(var(--u)*.9));
+  padding:max(8px,calc(var(--u)*1)) max(8px,calc(var(--u)*1.2));background:linear-gradient(#e8f5e9,#fffde7)}
+.board{flex:1 1 0;min-height:0;display:grid;gap:max(6px,calc(var(--u)*.8));grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr))}
+.cd{position:relative;min-width:0;min-height:0;perspective:800px;cursor:pointer}
+.cd .in{position:absolute;inset:0;transition:transform .35s;transform-style:preserve-3d}
+.cd.open .in,.cd.got .in{transform:rotateY(180deg)}
+.cd .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:calc(var(--u)*1.6);border:4px solid #2e7d32;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;padding:.2em;text-align:center;font-weight:900;line-height:1.45}
+.cd .bk{background:#2e7d32 url(img/pairs/back.webp) center/cover no-repeat;color:#fff;font-size:calc(var(--u)*5)}
+.cd .fr{transform:rotateY(180deg);background:#fff;font-size:max(calc(var(--u)*1.9),10.5px)}
+.cd .fr .pic{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*6);line-height:1}
+.cd .fr .pic svg{width:92%;height:100%}
+.cd .fr .pic img{max-width:96%;max-height:100%;object-fit:contain;display:block}
+.cd .fr .nm{flex:0 0 auto}
+.cd .fr.txt{font-size:max(calc(var(--u)*1.75),10px);background:#fffde7;border-color:#f9a825;justify-content:center}
+.cd .fr.ft{background:#fffde7;border-color:#f9a825;font-size:max(calc(var(--u)*1.55),9.5px)}
+.cd .fr.ft .pic{flex:0 0 38%}
+.cd *{pointer-events:none}
+.cd.got .fr{border-color:#ff8f00;box-shadow:inset 0 0 0 3px #ffe082}
+.cd.got{animation:labpop .3s}
+.msg{flex:0 0 auto;min-height:calc(var(--u)*5.6);display:flex;align-items:center;justify-content:center;text-align:center;
+  border-radius:calc(var(--u)*1.6);background:#fff;border:3px solid #cfd8dc;padding:calc(var(--u)*.3) calc(var(--u)*1.5);
+  font-weight:900;font-size:max(calc(var(--u)*2.05),12px);line-height:1.7}
+.msg.ok{border-color:#43a047;color:#1b5e20;background:#e8f5e9}.msg.ng{border-color:#e53935;color:#b71c1c;background:#ffebee}
+</style></head>
+<body><main id="stage"></main>
+<script src="labs_common.js"></script><script src="chikusan_art.js"></script>
+<script>
+"use strict";
+const R_ = t => t.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => LAB.r(k, y));
+function grassArt() {
+  let s = "";
+  for (let i = 0; i < 16; i++) { const x = 20 + i * 10, h = 50 + (i * 37 % 20); s += `<path d="M${x} 110Q${x + 3} ${110 - h / 2} ${x + (i % 3 - 1) * 6} ${110 - h}" stroke="#43a047" stroke-width="4" fill="none" stroke-linecap="round"/>` + (i % 2 ? `<ellipse cx="${x + (i % 3 - 1) * 6}" cy="${104 - h}" rx="3" ry="8" fill="#8bc34a"/>` : ""); }
+  return `<svg viewBox="0 0 200 122">${s}</svg>`;
+}
+function riceArt() {
+  return `<svg viewBox="0 0 200 122"><ellipse cx="100" cy="72" rx="44" ry="40" fill="#eceff1" stroke="#90a4ae" stroke-width="3"/><ellipse cx="100" cy="72" rx="20" ry="18" fill="#cfd8dc"/>
+    <path d="M30 118q10-40 4-70M44 118q6-38 12-64M160 118q-6-38 -12-64M172 118q-10-40 -4-70" stroke="#9ccc65" stroke-width="4" fill="none"/><path d="M36 50q-8 6-6 16M54 56q8 6 6 16M150 56q-8 6-6 16M166 50q8 6 6 16" stroke="#d4b14a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+}
+/* ペアの なかま。f＝特ちょう（e：ひらがな、n：ふりがなつき） */
+const ITEMS = [
+  { id: "holstein", nm: "ホルスタイン", art: () => IMG("holstein"), e: "しろくろ もよう。ぎゅうにゅうが たくさん とれる", n: "{白黒|しろくろ}もよう。{牛乳|ぎゅうにゅう}が たくさん とれる{乳牛|にゅうぎゅう}" },
+  { id: "jersey",   nm: "ジャージー", art: () => IMG("jersey"), e: "ちゃいろい うし。こい ぎゅうにゅう", n: "{茶色|ちゃいろ}の {乳牛|にゅうぎゅう}。{脂肪分|しぼうぶん}の {多|おお}い こい {牛乳|ぎゅうにゅう}" },
+  { id: "wagyu",    nm: "{黒毛和種|くろげわしゅ}", nmE: "くろげわしゅ", art: () => IMG("wagyu"), e: "くろい わぎゅう。しもふりの おにく", n: "{黒|くろ}い {和牛|わぎゅう}。サシ（{霜降|しもふ}り）が {入|はい}る" },
+  { id: "f1",       nm: "F1（{交雑種|こうざつしゅ}）", nmE: "F1（こうざつしゅ）", art: () => IMG("f1"), e: "わぎゅうの おとうさんと にゅうぎゅうの おかあさん", n: "{和牛|わぎゅう}の {父|ちち}と {乳牛|にゅうぎゅう}の {母|はは}から {生|う}まれる {肉牛|にくうし}" },
+  { id: "slick",    nm: "SLICK{牛|ぎゅう}", nmE: "スリックぎゅう", art: () => IMG("slick"), e: "けが みじかくて あつさに つよい", n: "{毛|け}が {短|みじか}く、{暑|あつ}さに {強|つよ}いと {期待|きたい}される{乳牛|にゅうぎゅう}" },
+  { id: "landrace", nm: "ランドレース", art: () => IMG("landrace"), e: "しろい ぶた。おおきな みみが まえに たれる", n: "{白|しろ}い{豚|ぶた}。{大|おお}きな {耳|みみ}が {前|まえ}に たれる" },
+  { id: "yorkshire",nm: "{大|だい}ヨークシャー", nmE: "だいヨークシャー", art: () => IMG("yorkshire"), e: "しろい ぶた。みみが ピンと たつ", n: "{白|しろ}い{豚|ぶた}。{耳|みみ}が ピンと {立|た}つ" },
+  { id: "duroc",    nm: "デュロック", art: () => IMG("duroc"), e: "あかちゃいろの ぶた", n: "{赤茶色|あかちゃいろ}の {豚|ぶた}。{肉|にく}の {味|あじ}が よい" },
+  { id: "berkshire",nm: "バークシャー", art: () => IMG("berkshire"), e: "くろぶた。はなさき・あしさきが しろい", n: "「{黒豚|くろぶた}」。{鼻先|はなさき}・{足先|あしさき}・しっぽの {先|さき}が {白|しろ}い" },
+  { id: "lwd",      nm: "{三元豚|さんげんとん}", nmE: "さんげんとん", art: () => IMG("lwd"), e: "3つの しゅるいを かけあわせた ぶた", n: "3つの {品種|ひんしゅ}を かけあわせた {豚|ぶた}（LWD など）" },
+  { id: "grass",    nm: "{牧草|ぼくそう}", nmE: "ぼくそう", art: () => IMG("grass"), e: "うしの ごはんに なる くさ", n: "イタリアンライグラスなど、{牛|うし}が {食|た}べる {草|くさ}" },
+  { id: "corn",     nm: "{飼料用|しりょうよう}トウモロコシ", nmE: "えさの とうもろこし", art: () => IMG("corn"), e: "くきも はも まるごと うしの えさに", n: "{茎|くき}や{葉|は}ごと {発酵|はっこう}させて サイレージに" },
+  { id: "wcs",      nm: "{稲|いね}WCS", nmE: "いね WCS", art: () => IMG("wcs"), e: "いねを まるごと ラップした うしの えさ", n: "{稲|いね}を まるごと {発酵|はっこう}させた {牛|うし}の えさ（{田|た}んぼを {活用|かつよう}）" }
+];
+/* どの カードにも 絵が ある。ペアは「絵＋名前」と「絵＋特ちょう」（イージーは 同じ カード 2まい）。時間制限なし */
+const LV = {
+  easy:   { pairs: 4,  mode: "same", cols: 4, rows: 2, pool: ["holstein", "jersey", "wagyu", "landrace", "duroc", "berkshire", "grass", "corn"] },
+  normal: { pairs: 6,  mode: "same", cols: 4, rows: 3 },
+  hard:   { pairs: 8,  mode: "feat", cols: 4, rows: 4 },
+  super:  { pairs: 10, mode: "feat", cols: 5, rows: 4 }
+};
+let G = null;
+const nmOf = it => G.kj ? R_(it.nm) : (it.nmE || it.nm);
+const ftOf = it => G.kj ? R_(it.n) : it.e;
+
+const IMG = id => `<img src="img/pairs/${id}.webp" alt="" draggable="false">`;
+// 画像を先読み
+for (const id of ["back", ...ITEMS.map(i => i.id)]) { new Image().src = `img/pairs/${id}.webp`; }
+function onStart(level) {
+  const lv = LV[level];
+  G = { level, lv, kj: LAB.kanji, exp: LAB.expert, score: 0, got: 0, miss: 0, open: [], lock: false };
+  const pool = lv.pool ? ITEMS.filter(i => lv.pool.includes(i.id)) : ITEMS;
+  const picks = LAB.shuffle(pool).slice(0, lv.pairs);
+  const cards = [];
+  for (const it of picks) cards.push({ it, side: "name" }, { it, side: lv.mode === "same" ? "name" : "feat" });
+  const el = LAB.el(`<div class="game"><div class="board" style="--cols:${lv.cols};--rows:${lv.rows}"></div><div class="msg"></div></div>`);
+  LAB.stage.append(el); G.el = el;
+  const board = el.querySelector(".board");
+  for (const c of LAB.shuffle(cards)) {
+    const face = `<div class="fc fr${c.side === "feat" ? " ft" : ""}"><div class="pic">${c.it.art()}</div><div class="nm"><span>${c.side === "feat" ? ftOf(c.it) : nmOf(c.it)}</span></div></div>`;
+    c.d = LAB.el(`<div class="cd"><div class="in"><div class="fc bk"></div>${face}</div></div>`);
+    c.d.addEventListener("click", () => flip(c));
+    board.append(c.d);
+  }
+  say(R_(lv.mode === "same" ? (G.kj ? "{同|おな}じ カードを 2まい {探|さが}そう！" : "おなじ カードを 2まい さがそう！") : "{同|おな}じ {絵|え}の「{名前|なまえ}」と「{特|とく}ちょう」の ペアを {探|さが}そう！"));
+  LAB.setInfo(`0 / ${lv.pairs} ペア`);
+}
+function say(t, cls) { const m = G.el.querySelector(".msg"); m.innerHTML = "<span>" + t + "</span>"; m.className = "msg" + (cls ? " " + cls : ""); }
+function flip(c) {
+  if (!G || G.over || G.lock || c.d.classList.contains("open") || c.d.classList.contains("got")) return;
+  LAB.sfx("tap");
+  c.d.classList.add("open"); G.open.push(c);
+  if (G.open.length < 2) return;
+  const [a, b] = G.open; G.open = [];
+  if (a.it.id === b.it.id) {
+    G.lock = true;
+    setTimeout(() => {
+      a.d.classList.add("got"); b.d.classList.add("got"); a.d.classList.remove("open"); b.d.classList.remove("open");
+      G.got++; G.score += 100; LAB.setScore(G.score); LAB.sfx("ok");
+      LAB.setInfo(`${G.got} / ${G.lv.pairs} ペア`);
+      say("◯ " + nmOf(a.it) + "：" + ftOf(a.it), "ok");
+      G.lock = false;
+      if (G.got >= G.lv.pairs) end(true);
+    }, 350);
+  } else {
+    G.lock = true; G.miss++;
+    setTimeout(() => { LAB.sfx("ng"); }, 300);
+    setTimeout(() => { a.d.classList.remove("open"); b.d.classList.remove("open"); G.lock = false; }, 1000);
+  }
+}
+function end(clear) {
+  if (!G || G.over) return; G.over = true;
+  const g = G;
+  let bonus = 0;
+  if (clear) { bonus = Math.max(0, 300 - g.miss * 15); g.score += bonus; }
+  const stars = clear && g.miss <= g.lv.pairs ? 3 : clear ? 2 : g.got >= g.lv.pairs / 2 ? 1 : 0;
+  clear = true; const message = R_(clear ? (stars === 3 ? (g.kj ? "ぜんぶ そろった！ {家畜|かちく}はかせ！" : "ぜんぶ そろった！ はかせ！") : "ぜんぶ そろった！") : (g.kj ? "{時間|じかん}{切|ぎ}れ！ もう{一回|いっかい}！" : "じかんぎれ！ もういっかい！"));
+  LAB.finish({ score: g.score, stars, message, detail: R_(g.kj ? `そろえた ペア：<b>${g.got}</b> ／ まちがい：${g.miss}{回|かい}${bonus ? ` ／ ボーナス +${bonus}` : ""}` : `そろえた ペア：<b>${g.got}</b>`) });
+}
+LAB.init({
+  id: "pairs", title: "うし・ぶた しんけいすいじゃく", lab: "", icon: "🃏", color: "#2e7d32",
+  how: ["カードを 2まい めくって、<b>ペア</b>を {探|さが}そう",
+        "中級{以上|いじょう}は、{絵|え}と {名前|なまえ}の カードと、{絵|え}と {特|とく}ちょうの カードが ペア（{時間|じかん}{制限|せいげん}なし）",
+        "{牛|うし}・{豚|ぶた}・えさの {作物|さくもつ}の なかまを おぼえよう！"].map(R_),
+  tips: ["{牛乳|ぎゅうにゅう}を とる {牛|うし}を「{乳牛|にゅうぎゅう}」、お{肉|にく}に なる {牛|うし}を「{肉牛|にくうし}」というよ。",
+         "{豚|ぶた}は、いくつかの {品種|ひんしゅ}を かけあわせて、{育|そだ}てやすく おいしい {豚|ぶた}を つくることが {多|おお}いよ。",
+         "{豚|ぶた}の {肉質|にくしつ}は、えさに {含|ふく}まれる {穀物|こくもつ}の {種類|しゅるい}でも {変|か}わるよ。{麦|むぎ}を {多|おお}く {与|あた}えると、{脂|あぶら}が {白|しろ}く しまりやすいと いわれているよ。",
+         "{田|た}んぼで {育|そだ}てた {稲|いね}を {牛|うし}の えさに する（{稲|いね}WCS）など、{田|た}んぼと {畜産|ちくさん}を つなぐ くふうも あるよ。",
+         "{栃木県|とちぎけん}は {生乳|せいにゅう}の {生産量|せいさんりょう}が {北海道|ほっかいどう}に つぐ {全国|ぜんこく}2{位|い}だよ。"].map(R_),
+  onStart
+});
+</script></body></html>

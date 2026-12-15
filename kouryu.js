@@ -135,7 +135,7 @@ function prPaid(p) {
   const ff = f();
   if (p.lp) { H.spendLP(p.lp, '提携牧場へのプレゼントポイント'); }
   else if (p.own === 'rough') { ff.stock.rough = Math.max(0, ff.stock.rough - p.n); }
-  else if (p.own === 'cheese') { const k = kr0(); k.stock.cheese = Math.max(0, (k.stock.cheese || 0) - 1); }
+  else if (p.own === 'cheese') { const k = kr0(); k.stock.cheese = Math.max(0, (k.stock.cheese || 0) - 2); }
   else if (p.cost) H.spend(p.cost, '贈り物');
   const up = gwUp(1);
   logAdd(`${p.tn || '提携牧場'}へ ${p.label}を送った${up ? '（地域の信頼 +1）' : ''}`);
@@ -190,10 +190,10 @@ function renderPresent(d, el, redraw, st) {
     const t4 = tierNow(kr, 4); const ppD = ppNow(kr, false), ppM = ppNow(kr, true);
     const canBuy = c => H.money() >= c && !ff.debt;
     const row = (it, a) => { const c = price(it, a); const lock = (it.tier === 4 && t4 >= T4_MONTH) || (it.corp && !tp.cp);
-      const own = it.own === 'rough' ? ff.stock.rough >= it.n : it.own === 'cheese' ? (kr0().stock.cheese || 0) > 0 : false;
+      const own = it.own === 'rough' ? ff.stock.rough >= it.n : it.own === 'cheese' ? (kr0().stock.cheese || 0) >= 2 : false;
       const key = it.id + (a ? ':' + a : '');
       return `<div class="row" style="align-items:center;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0">${itemPic(it)}<div style="flex:1;min-width:0" class="small"><b>${esc(it.label)}${a ? `（${esc(shopIt(a).label || a)}）` : ''}</b><br>${esc(it.eff())}${lock ? `<br><span class="muted">${it.corp ? '法人の牧場にだけ送れます' : '今月はもう送れません（1か月に2回まで）'}</span>` : ''}</div>
-        <div style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto"><button class="btn${lock || done || !canBuy(c) ? '' : ' pri'}" data-buy="${key}" ${lock || done || !canBuy(c) ? 'disabled' : ''} style="min-width:64px;padding:6px 8px;line-height:1.2">${c}LP<br><span class="small">で送る</span></button>${it.own && own && !lock && !done ? `<button class="btn" data-own="${key}" style="min-width:64px;padding:6px 8px;line-height:1.2;font-size:12px">${it.own === 'cheese' ? '作った<br>チーズで' : `在庫から<br>（−${it.n}）`}</button>` : ''}</div></div>`; };
+        <div style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto"><button class="btn${lock || done || !canBuy(c) ? '' : ' pri'}" data-buy="${key}" ${lock || done || !canBuy(c) ? 'disabled' : ''} style="min-width:64px;padding:6px 8px;line-height:1.2">${c}LP<br><span class="small">で送る</span></button>${it.own && own && !lock && !done ? `<button class="btn" data-own="${key}" style="min-width:64px;padding:6px 8px;line-height:1.2;font-size:12px">${it.own === 'cheese' ? '作った<br>チーズ2つで' : `在庫から<br>（−${it.n}）`}</button>` : ''}</div></div>`; };
     const groups = [1, 2, 3, 4].map(t => `<h3 style="margin:10px 0 2px">${TIER[t]}</h3>${ITEMS.filter(it => it.tier === t).flatMap(it => it.id === 'mach' ? MACH.map(a => row(it, a)) : [row(it)]).join('')}`).join('');
     const ppLeft = Math.min(PP_SEND_DAY - ppD, PP_SEND_MONTH - ppM);
     h.push(`<div class="card"><b>🎁 贈り物を送る</b>
@@ -225,7 +225,7 @@ function renderPresent(d, el, redraw, st) {
     go(b, p, `${p.tn}へ「${p.label}」を送ります（${c}LP）。\n相手に届く効果：${it.eff()}\n送ったあとは取り消せません。`); });
   el.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { const [g] = b.dataset.own.split(':'); const it = item(g);
     const p = Object.assign(base(), { g, own: it.own, n: it.n || 1, label: it.label });
-    go(b, p, `${p.tn}へ「${it.label}」を${it.own === 'cheese' ? '作ったチーズから' : `自分の在庫から（粗飼料 −${it.n}）`}送ります。\n送ったあとは取り消せません。`); });
+    go(b, p, `${p.tn}へ「${it.label}」を${it.own === 'cheese' ? '「🎮 チーズ工房」で作ったチーズ2つで' : `自分の在庫から（粗飼料 −${it.n}）`}送ります。\n送ったあとは取り消せません。`); });
   const pg = el.querySelector('#ppgo'); if (pg) pg.onclick = () => { const lp = +el.querySelector('#pplp').value; if (!lp) return;
     if (ff.lp < lp || ff.debt) { H.A.toast('学習ポイントが足りません（プレゼントポイントでは払えません）'); return; }
     const pp = Math.round(lp * PP_RATE); const p = Object.assign(base(), { g: 'pp', pp, lp, label: `プレゼントポイント ${pp}PP` });

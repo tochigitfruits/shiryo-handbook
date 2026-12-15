@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>たいひ こうじょう</title><link rel="stylesheet" href="labs_common.css"><style>
+.game{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;gap:max(8px,calc(var(--u)*.9));
+  padding:max(8px,calc(var(--u)*1)) max(8px,calc(var(--u)*1.2));background:linear-gradient(#efebe9,#fff8e1);overflow:auto}
+.top{flex:0 0 auto;display:flex;align-items:center;flex-wrap:wrap;gap:.2em calc(var(--u)*2);padding:calc(var(--u)*.5) calc(var(--u)*1.6);border-radius:calc(var(--u)*2);
+  background:#fff;border:3px solid #bcaaa4;font-weight:900;font-size:max(calc(var(--u)*2.1),12px);line-height:1.8}
+.top .wk{margin-left:auto;background:#795548;color:#fff;border-radius:99px;padding:0 .9em}
+.mid{flex:1 1 0;min-height:0;display:flex;gap:max(8px,calc(var(--u)*1))}
+@media (max-aspect-ratio:1/1){.mid{flex-direction:column;flex:0 0 auto}.mid .art{height:calc(var(--u)*30)}}
+.art{flex:1.1 1 0;min-width:0;min-height:calc(var(--u)*16);background:#fff;border:4px solid #a1887f;border-radius:calc(var(--u)*2);overflow:hidden;position:relative}
+.art svg{width:100%;height:100%;display:block}
+.gs{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:space-around;gap:.3em;background:#fff;border:4px solid #d7ccc8;border-radius:calc(var(--u)*2);padding:calc(var(--u)*1) calc(var(--u)*1.4)}
+.g{display:grid;grid-template-columns:6.2em 1fr 3.4em;align-items:center;gap:.4em;font-weight:900;font-size:max(calc(var(--u)*2),11px);white-space:nowrap}
+.g .gb{position:relative;height:max(calc(var(--u)*1.8),10px);border-radius:99px;background:#eceff1;border:2px solid #90a4ae;overflow:hidden}
+.g .gb b{display:block;height:100%;width:0;transition:width .5s}
+.g .gb .z{position:absolute;top:0;bottom:0;background:rgba(76,175,80,.28);border-left:2px solid #43a047;border-right:2px solid #43a047}
+.acts{flex:0 0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(30%,calc(var(--u)*18)),1fr));gap:max(8px,calc(var(--u)*1))}
+.act{min-height:max(56px,calc(var(--u)*9));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05em;background:#fff;border:4px solid var(--c);
+  border-radius:calc(var(--u)*1.8);cursor:pointer;font-weight:900;font-size:max(calc(var(--u)*2),11px);line-height:1.5;box-shadow:0 .2em 0 var(--c);text-align:center}
+.act *{pointer-events:none}
+.act .ic{font-size:calc(var(--u)*3.6);line-height:1}
+.act.hint{animation:hint .7s ease-in-out infinite alternate}
+@keyframes hint{to{box-shadow:0 .2em 0 var(--c),0 0 0 .4em rgba(255,193,7,.75)}}
+.msg{flex-wrap:wrap;flex:0 0 auto;min-height:calc(var(--u)*5.6);display:flex;align-items:center;justify-content:center;text-align:center;
+  border-radius:calc(var(--u)*1.6);background:#fff;border:3px solid #cfd8dc;padding:calc(var(--u)*.3) calc(var(--u)*1.5);
+  font-weight:900;font-size:max(calc(var(--u)*2.05),12px);line-height:1.8}
+.msg.ok{border-color:#43a047;color:#1b5e20;background:#e8f5e9}.msg.ng{border-color:#e53935;color:#b71c1c;background:#ffebee}
+.steam path{animation:st 1.6s ease-in-out infinite}.steam path:nth-child(2){animation-delay:.5s}.steam path:nth-child(3){animation-delay:1s}
+@keyframes st{0%{opacity:0;transform:translateY(8px)}40%{opacity:.85}100%{opacity:0;transform:translateY(-14px)}}
+</style></head>
+<body><main id="stage"></main>
+<script src="labs_common.js"></script>
+<script>
+"use strict";
+const R_ = t => t.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => LAB.r(k, y));
+const WET = [55, 70];          // 堆肥化に ちょうど よい 水分（%）
+const MAXW = 10;               // 1やま 10週間まで
+/* ふんの 種類：はじめの 水分が ちがう */
+const SRC = {
+  dairy: { ic: "🐄", wet: 84, e: "にゅうぎゅうの ふん（びしょびしょ）", n: "{乳牛|にゅうぎゅう}の ふん（{水分|すいぶん}が とても {多|おお}い）" },
+  pig:   { ic: "🐖", wet: 74, e: "ぶたの ふん", n: "{豚|ぶた}の ふん（{水分|すいぶん}は やや {多|おお}い）" },
+  beef:  { ic: "🐂", wet: 62, e: "", n: "{肉牛|にくうし}の ふん（おがくずの {敷料|しきりょう}が {混|ま}ざっている）" }
+};
+const LV = {
+  easy:   { piles: ["dairy"], o2: false, hot: false, hint: true },
+  normal: { piles: ["dairy", "pig"], o2: true, hot: false },
+  hard:   { piles: ["dairy", "beef"], o2: true, hot: true },
+  super:  { piles: ["pig", "beef", "dairy"], o2: true, hot: true, rain: true, nozone: true }
+};
+const ACTS = {
+  mix:   { ic: "🌾", c: "#a1887f", e: "もみがらを まぜる", n: "もみがらを {混|ま}ぜる", x: "{副資材|ふくしざい}を {混合|こんごう}" },
+  turn:  { ic: "🚜", c: "#ef6c00", e: "かきまぜる", n: "{切|き}り{返|かえ}し", x: "{切|き}り{返|かえ}し" },
+  water: { ic: "💧", c: "#1e88e5", e: "みずを たす", n: "{水|みず}を {足|た}す", x: "{加水|かすい}" },
+  wait:  { ic: "⏳", c: "#78909c", e: "そのまま まつ", n: "そのまま {待|ま}つ", x: "{静置|せいち}" },
+  cover: { ic: "⛺", c: "#00897b", e: "", n: "シートを かける", x: "シート{被覆|ひふく}" }
+};
+/* 牛マス：絵（it-mg-taihi-<キー>）が届いていれば、絵文字の代わりに使う */
+Object.keys(ACTS).forEach(k => { const o = ACTS[k]; Object.defineProperty(o, "ic", { get: (e => () => LAB.pic("it-mg-taihi-" + k, e))(o.ic), configurable: true }); });
+let G = null;
+const T = (e, n, x) => R_(G.exp && x ? x : G.kj ? n : (e || n));
+
+function onStart(level) {
+  const lv = LV[level];
+  G = { level, lv, kj: LAB.kanji, exp: LAB.expert, score: 0, idx: 0, made: 0, good: 0 };
+  const zone = lv.nozone ? "" : `<span class="z" style="left:${WET[0]}%;width:${WET[1] - WET[0]}%"></span>`;
+  const el = LAB.el(`<div class="game"><div class="top"><span class="src"></span><span class="wx"></span><span class="wk"></span></div>
+    <div class="mid"><div class="art"></div><div class="gs">
+      <div class="g"><span>💧${T("みず", "{水分|すいぶん}")}</span><span class="gb">${zone}<b class="bw" style="background:#42a5f5"></b></span><span class="vw"></span></div>
+      <div class="g"><span>🌡${T("おんど", "{温度|おんど}")}</span><span class="gb">${lv.hot && !lv.nozone ? `<span class="z" style="left:75%;width:25%"></span>` : ""}<b class="bt" style="background:linear-gradient(90deg,#ffca28,#e53935)"></b></span><span class="vt"></span></div>
+      ${lv.o2 ? `<div class="g"><span>🫧${T("くうき", "{空気|くうき}", "{酸素|さんそ}")}</span><span class="gb"><b class="bo" style="background:#80cbc4"></b></span><span class="vo"></span></div>` : ""}
+      <div class="g"><span>👃${T("におい", "におい")}</span><span class="gb"><b class="bs" style="background:#9ccc65"></b></span><span class="vs"></span></div>
+      <div class="g"><span>✨${T("できぐあい", "でき{具合|ぐあい}", "{熟度|じゅくど}")}</span><span class="gb"><b class="bm" style="background:#8d6e63"></b></span><span class="vm"></span></div>
+    </div></div><div class="msg"></div><div class="acts"></div></div>`);
+  LAB.stage.append(el); G.el = el;
+  for (const k of ["mix", "turn", "water", "wait"].concat(lv.rain ? ["cover"] : [])) {
+    const a = ACTS[k];
+    const b = LAB.el(`<button class="act" style="--c:${a.c}" data-k="${k}"><span class="ic">${a.ic}</span><span>${T(a.e, a.n, a.x)}</span></button>`);
+    b.addEventListener("click", () => act(k));
+    el.querySelector(".acts").append(b);
+  }
+  newPile();
+}
+function newPile() {
+  const s = SRC[G.lv.piles[G.idx]];
+  G.p = { wet: s.wet, temp: 20, o2: 55, mat: 0, smell: 20, hotW: 0, week: 0, cover: false, smellSum: 0 };
+  G.rainNext = false;
+  LAB.setInfo(`${G.idx + 1} / ${G.lv.piles.length} ${G.kj ? "山目" : "やまめ"}`);
+  G.el.querySelector(".src").innerHTML = s.ic + " " + T(s.e, s.n);
+  forecast(); draw();
+  say(T("ふんは みずが おおすぎ！ まず どうする？ 1しゅうかんに 1つ えらぼう", `1{週間|しゅうかん}に 1つ、{作業|さぎょう}を {選|えら}ぼう。{水分|すいぶん}${G.lv.nozone ? "55〜70%" : "を {緑|みどり}の はんい"}に して、{空気|くうき}を {入|い}れると {発酵|はっこう}が すすむよ`));
+}
+function forecast() {
+  if (!G.lv.rain) return;
+  G.rainNext = Math.random() < .35;
+  G.el.querySelector(".wx").innerHTML = G.rainNext ? "🌧️ " + R_("{今週|こんしゅう}は {大雨|おおあめ}の {予報|よほう}") : "☀️ " + R_("{今週|こんしゅう}は {晴|は}れ");
+}
+function say(t, cls) { const m = G.el.querySelector(".msg"); m.innerHTML = "<span>" + t + "</span>"; m.className = "msg" + (cls ? " " + cls : ""); }
+function act(k) {
+  const p = G.p; if (!p || p.fin) return;
+  LAB.sfx("tap");
+  let msg = "", good = true;
+  p.cover = false;
+  if (k === "mix") {
+    if (p.wet <= WET[1]) { p.wet -= 6; good = false; msg = T("もう みずは ちょうど よかったよ。まぜすぎ", "{水分|すいぶん}は もう {十分|じゅうぶん} {低|ひく}い。もみがらが もったいない"); }
+    else { p.wet -= 9; p.o2 = Math.min(100, p.o2 + 20); msg = T("もみがらで ふかふかに！", "もみがらが {水分|すいぶん}を すい、すきまが できて {空気|くうき}も {入|はい}りやすく なった"); }
+  } else if (k === "turn") {
+    if (p.wet > WET[1] + 4) { p.smell += 10; good = false; msg = T("びしょびしょで くうきが はいらないよ。さきに もみがらを", "べちゃべちゃで、まぜても {空気|くうき}が {入|はい}らない。{先|さき}に {水分|すいぶん}を {減|へ}らそう"); }
+    else { good = !G.lv.o2 || p.o2 < 60; p.o2 = 100; p.temp = Math.max(20, p.temp - 10);
+      msg = good ? T("かきまぜて くうきを いれた！ びせいぶつが げんきに", "{切|き}り{返|かえ}して {空気|くうき}を {入|い}れた。{微生物|びせいぶつ}が {元気|げんき}に はたらく") : R_("{空気|くうき}は まだ {足|た}りていた。まぜすぎると {温度|おんど}が {下|さ}がってしまう"); }
+  } else if (k === "water") {
+    if (p.wet >= WET[0]) { p.wet += 6; good = false; msg = T("みずは たりてるよ", "{水|みず}は {足|た}りていた。{多|おお}すぎると {空気|くうき}が {入|はい}らない"); }
+    else { p.wet += 10; msg = T("みずを たして びせいぶつが また はたらける", "かわきすぎると {微生物|びせいぶつ}が はたらけない。{水|みず}を {足|た}して {回復|かいふく}"); }
+  } else if (k === "cover") { p.cover = true; good = G.rainNext; msg = R_(G.rainNext ? "シートで {雨|あめ}を ふせいだ！" : "{晴|は}れの {週|しゅう}に シートは いらなかったね"); }
+  else msg = T("そのまま ようすを みた", "そのまま ようすを {見|み}た");
+  week(msg, good);
+}
+/* 1週間ぶん すすめる */
+function week(msg, good) {
+  const p = G.p, lv = G.lv;
+  if (lv.rain && G.rainNext && !p.cover) { p.wet = Math.min(92, p.wet + 12); msg += R_("　☔ {雨|あめ}で ぬれて {水分|すいぶん}が {増|ふ}えた！"); good = false; }
+  const wetOK = p.wet >= WET[0] - 2 && p.wet <= WET[1] + 2 ? 1 : p.wet > WET[1] + 2 ? .15 : .3;
+  const o2 = lv.o2 ? p.o2 / 100 : 1, a = wetOK * Math.max(.1, Math.min(1, o2 * 1.3));
+  const target = 22 + 50 * a * (p.mat < 65 ? 1 : 1 - (p.mat - 65) / 35 * .8);
+  p.temp += (target - p.temp) * .75;
+  if (lv.o2) p.o2 = Math.max(0, p.o2 - 22 - a * 14);
+  p.wet -= p.temp > 45 ? 3 : .5;
+  if (p.temp >= 60) p.hotW++;
+  const cap = lv.hot && p.hotW < 2 ? 70 : 100;       // ハード以上：60℃以上が 2週間 ないと 仕上がらない
+  p.mat = Math.min(cap, p.mat + 17 * a * (p.temp >= 50 ? 1.25 : 1));
+  const anaer = p.wet > WET[1] + 2 || (lv.o2 && p.o2 < 20);
+  p.smell = Math.max(0, Math.min(100, p.smell + (anaer ? 25 : -12)));
+  p.smellSum += p.smell; p.week++;
+  if (p.temp >= 60 && good) msg += R_("　♨ 60℃を こえた！ {雑草|ざっそう}の {種|たね}や {病原菌|びょうげんきん}が {死|し}ぬ {温度|おんど}");
+  else if (anaer && good) { msg += T("　くさく なってきた…", "　{空気|くうき}が {足|た}りず、くさい においが {出|で}てきた"); }
+  else if (lv.hot && p.mat >= 70 && p.hotW < 2) msg += R_("　※ 60℃{以上|いじょう}の {週|しゅう}が {足|た}りず、しあがらない");
+  say(msg, good ? "ok" : "ng"); LAB.sfx(good ? "ok" : "ng");
+  draw();
+  if (p.mat >= 100) return done(true);
+  if (p.week >= MAXW) return done(false);
+  forecast();
+}
+function hint() {
+  const p = G.p; let k = "wait";
+  if (p.wet > WET[1]) k = "mix"; else if (p.wet < WET[0]) k = "water"; else if (G.lv.o2 ? p.o2 < 45 : p.temp < 40 && p.week % 2 === 0) k = "turn";
+  G.el.querySelectorAll(".act").forEach(b => b.classList.toggle("hint", G.lv.hint && !p.fin && b.dataset.k === k));
+}
+function done(ok) {
+  const p = G.p; p.fin = true;
+  const avgSmell = p.smellSum / p.week, clean = avgSmell < 35;
+  let pts = 0;
+  if (ok) { pts = 100 + (MAXW - p.week) * 25 + (clean ? 50 : 0); G.made++; if (clean) G.good++; }
+  G.score += pts; LAB.setScore(G.score); LAB.sfx(ok ? "clear" : "ng");
+  hint(); draw();
+  const m = G.el.querySelector(".msg");
+  m.className = "msg " + (ok ? "ok" : "ng");
+  m.innerHTML = "<span>" + (ok ? T(`${p.week}しゅうかんで たいひが できた！ +${pts}`, `${p.week}{週間|しゅうかん}で {堆肥|たいひ}が {完成|かんせい}！${clean ? "においも {少|すく}ない" : "ただ、においが {多|おお}かった"}（+${pts}）`)
+    : T("10しゅうかん たっても できなかった…", "10{週間|しゅうかん}では {完成|かんせい}しなかった…")) + "</span>";
+  const last = G.idx + 1 >= G.lv.piles.length;
+  const b = LAB.el(`<button class="btn orange" style="margin-left:1em">${last ? T("けっか ▶", "{結果|けっか} ▶") : T("つぎの やま ▶", "つぎの {山|やま} ▶")}</button>`);
+  b.addEventListener("click", () => { if (b.used) return; b.used = true; LAB.sfx("tap"); G.idx++; if (last) end(); else newPile(); });
+  m.append(b);
+}
+function pileSVG(p) {
+  const col = p.mat >= 100 ? "#4e342e" : p.mat > 60 ? "#6d4c41" : p.wet > WET[1] ? "#8d7b4a" : "#7b5e3b";
+  const steam = p.temp >= 45 ? `<g class="steam" stroke="#b0bec5" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"><path d="M70 40q-6-8 0-16t0-16"/><path d="M100 34q-6-8 0-16t0-16"/><path d="M130 40q-6-8 0-16t0-16"/></g>` : "";
+  const stink = p.smell > 45 ? `<text x="24" y="40" font-size="18">💨</text><text x="156" y="34" font-size="18">💨</text><text x="92" y="20" font-size="14">🪰</text>` : "";
+  const straw = p.wet <= WET[1] + 6 ? `<g stroke="#e6c46a" stroke-width="2">${[50, 70, 92, 110, 130, 150].map((x, i) => `<path d="M${x} ${80 - (i % 3) * 6}l8 -4"/>`).join("")}</g>` : "";
+  const wetS = p.wet > WET[1] + 2 ? `<ellipse cx="100" cy="110" rx="86" ry="6" fill="#4e6b3a" opacity=".55"/>` : "";
+  const cover = p.cover ? `<path d="M6 110Q28 44 100 38Q172 44 194 110Z" fill="#26a69a" opacity=".55" stroke="#00695c" stroke-width="2"/>` : "";
+  const fin = p.mat >= 100 ? `<text x="100" y="26" font-size="16" text-anchor="middle" font-weight="900" fill="#2e7d32">✨ ${G.kj ? "完成" : "できた"} ✨</text>` : "";
+  return `<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">${wetS}<path d="M10 110Q30 50 100 44Q170 50 190 110Z" fill="${col}" stroke="#3e2723" stroke-width="3"/>${straw}${cover}${steam}${stink}${fin}
+    <rect x="0" y="108" width="200" height="12" fill="#9e9e9e"/></svg>`;
+}
+function draw() {
+  const p = G.p, d = G.el;
+  d.querySelector(".art").innerHTML = pileSVG(p);
+  d.querySelector(".wk").innerHTML = T(`${p.week}しゅうめ`, `${p.week} / ${MAXW}{週|しゅう}`);
+  d.querySelector(".bw").style.width = p.wet + "%"; d.querySelector(".vw").textContent = Math.round(p.wet) + "%";
+  d.querySelector(".bt").style.width = Math.min(100, p.temp / 80 * 100) + "%"; d.querySelector(".vt").textContent = Math.round(p.temp) + "℃";
+  if (G.lv.o2) { d.querySelector(".bo").style.width = p.o2 + "%"; d.querySelector(".vo").textContent = Math.round(p.o2); }
+  d.querySelector(".bs").style.width = p.smell + "%"; d.querySelector(".bs").style.background = p.smell > 45 ? "#e53935" : "#9ccc65"; d.querySelector(".vs").textContent = Math.round(p.smell);
+  d.querySelector(".bm").style.width = p.mat + "%"; d.querySelector(".vm").textContent = Math.round(p.mat) + "%";
+  hint();
+}
+function end() {
+  const g = G, n = g.lv.piles.length;
+  const stars = g.good >= n && g.score >= n * 225 ? 3 : g.made >= n ? 2 : g.made >= 1 ? 1 : 0;
+  const message = stars === 3 ? T("さいこうの たいひ こうじょう！", "{最高|さいこう}の {堆肥|たいひ}{工場|こうじょう}！") : stars ? T("たいひが できたね！", "{堆肥|たいひ}が できたね！") : T("みずと くうきが ポイント！ もういっかい！", "{水分|すいぶん}と {空気|くうき}が ポイントだよ。もう{一回|いっかい}！");
+  LAB.finish({ score: g.score, stars, message, detail: T(`できた たいひ：<b>${g.made}</b>やま`, `できた {堆肥|たいひ}：<b>${g.made}</b>{山|やま}（においの {少|すく}ない {堆肥|たいひ} ${g.good}）`) });
+}
+LAB.init({
+  id: "taihi", title: "たいひ こうじょう", lab: "", icon: "♨️", color: "#795548",
+  how: ["{牛|うし}や {豚|ぶた}の ふんを、{微生物|びせいぶつ}の ちからで <b>{堆肥|たいひ}</b>（{畑|はたけ}の えいよう）に しよう",
+        "<b>1{週間|しゅうかん}に 1つ</b> {作業|さぎょう}を {選|えら}ぶ（{時間|じかん}{制限|せいげん}なし）。メーターを {見|み}て、いま {必要|ひつよう}な ことを {考|かんが}えよう",
+        "はやく、においを {少|すく}なく {完成|かんせい}させると {高得点|こうとくてん}。中級{以上|いじょう}は 60℃{以上|いじょう}の {週|しゅう}が 2{回|かい} {必要|ひつよう}"].map(R_),
+  tips: ["{生|なま}の ふんは {水分|すいぶん}が {約|やく}80%。もみがらや おがくずを {混|ま}ぜて、55〜70%くらいに すると {発酵|はっこう}が すすむよ。",
+         "{堆肥|たいひ}の {中|なか}は {微生物|びせいぶつ}の はたらきで 60℃{以上|いじょう}に なる。この {熱|ねつ}で {雑草|ざっそう}の {種|たね}や {病原菌|びょうげんきん}が {死|し}ぬんだ。",
+         "{切|き}り{返|かえ}し（かきまぜ）で {空気|くうき}を {入|い}れないと、{表面|ひょうめん}しか {発酵|はっこう}せず、くさい においの もとに なるよ。",
+         "{家畜|かちく}の ふんから つくった {堆肥|たいひ}を {畑|はたけ}で つかうと、{資源|しげん}を めぐらせる「{循環|じゅんかん}」に なるよ。",
+         "においを はかる {新|あたら}しい {方法|ほうほう}や、{堆肥|たいひ}を {肥料|ひりょう}の {原料|げんりょう}に する {研究|けんきゅう}も すすんでいるよ。"].map(R_),
+  onStart
+});
+</script></body></html>

@@ -390,8 +390,8 @@ window.ECHO_GAME = (() => {
 
   /* ---------- 出題の組み立て ---------- */
   const MODES = {
-    basic: { name: '基本', id: 'echo', desc: 'BMS推定8問＋知識2問＋画像トラブル2問', n: 12 },
-    trouble: { name: '画像トラブル', id: 'echo_t', desc: '撮り方・設定の失敗の原因と直し方を8問', n: 8 },
+    basic: { name: '初級', id: 'echo', desc: 'BMS推定8問＋知識2問＋画像トラブル2問', n: 12 },
+    trouble: { name: '中級：画像トラブル', id: 'echo_t', desc: '撮り方・設定の失敗の原因と直し方を8問', n: 8 },
     hard: { name: '上級', id: 'echo_h', desc: '手がかりを組み合わせて読む8問（上級6問を含む）', n: 8 }
   };
   function build(mode) {

@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>ぶたさん けんこう パトロール</title><link rel="stylesheet" href="labs_common.css"><style>
+.game{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;gap:max(8px,calc(var(--u)*.9));
+  padding:max(8px,calc(var(--u)*1)) max(8px,calc(var(--u)*1.2));background:linear-gradient(#fce4ec,#fff8e1)}
+.pen{flex:1 1 0;min-height:0;position:relative;border:5px solid #a1887f;border-radius:calc(var(--u)*2);overflow:hidden;
+  background:repeating-linear-gradient(90deg,#d7ccc8 0 2px,#efebe9 2px 60px)}
+.pen.sensor{background:repeating-linear-gradient(90deg,#263238 0 2px,#37474f 2px 60px)}
+.pig{position:absolute;width:var(--pw);aspect-ratio:200/122;transition:left 2.2s ease-in-out,top 2.2s ease-in-out;cursor:pointer}
+.pig svg{width:100%;height:100%;display:block;transition:transform .3s}
+.pig *{pointer-events:none}
+.pig.flip svg{transform:scaleX(-1)}
+.pig.sleep svg{transform:rotate(8deg) translateY(10%)}
+.pig.sel{filter:drop-shadow(0 0 .35em #ff6f00) drop-shadow(0 0 .2em #ff6f00)}
+.pig .sg{position:absolute;left:50%;top:-30%;transform:translateX(-50%);font-size:calc(var(--px)*.26);line-height:1;pointer-events:none;
+  animation:bob .8s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translate(-50%,-12%)}}
+.pig .tg{position:absolute;left:50%;bottom:-8%;transform:translateX(-50%);display:none;white-space:nowrap;font-weight:900;
+  font-size:max(calc(var(--px)*.1),10px);padding:.05em .5em;border-radius:99px;background:#fff;color:#263238;line-height:1.4}
+.pen.sensor .pig .tg{display:block}
+.pen.sensor .pig svg{filter:hue-rotate(var(--hue,0deg)) saturate(2.2) brightness(1.05)}
+.pig .tg.hot{background:#e53935;color:#fff}.pig .tg.lo{background:#1e88e5;color:#fff}
+.pig .zz{position:absolute;right:-4%;top:-14%;font-weight:900;color:#5c6bc0;font-size:calc(var(--px)*.14)}
+.float{position:absolute;transform:translateX(-50%);z-index:5;pointer-events:none;font-weight:900;white-space:nowrap;
+  font-size:max(calc(var(--u)*3),15px);color:#2e7d32;text-shadow:0 0 4px #fff,0 0 4px #fff;animation:fl 1.1s ease-out forwards}
+.float.ng{color:#c62828}
+@keyframes fl{0%{opacity:0;margin-top:10px}15%{opacity:1}100%{opacity:0;margin-top:-40px}}
+.msg{flex:0 0 auto;min-height:calc(var(--u)*5.6);display:flex;align-items:center;justify-content:center;text-align:center;
+  border-radius:calc(var(--u)*1.6);background:#fff;border:3px solid #cfd8dc;padding:calc(var(--u)*.3) calc(var(--u)*1.5);
+  font-weight:900;font-size:max(calc(var(--u)*2.05),12px);line-height:1.7}
+.msg.ok{border-color:#43a047;color:#1b5e20;background:#e8f5e9}.msg.ng{border-color:#e53935;color:#b71c1c;background:#ffebee}
+.tools{flex:0 0 auto;display:flex;gap:max(8px,calc(var(--u)*1))}
+.tool{flex:1 1 0;min-width:0;min-height:max(56px,calc(var(--u)*9));display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.1em;padding:.15em;background:#fff;border:4px solid var(--c);border-radius:calc(var(--u)*2);cursor:pointer;text-align:center;line-height:1.15;
+  font-weight:900;font-size:max(calc(var(--u)*1.9),10.5px);box-shadow:0 .2em 0 var(--c)}
+.tool .ic{font-size:calc(var(--u)*4);line-height:1}
+.tool.hint{animation:hint .7s ease-in-out infinite alternate}
+@keyframes hint{to{box-shadow:0 .2em 0 var(--c),0 0 0 .5em rgba(255,193,7,.75)}}
+.tool.sensor{--c:#37474f}.tool.sensor.on{background:#37474f;color:#fff}
+</style></head>
+<body><main id="stage"></main>
+<script src="labs_common.js"></script><script src="chikusan_art.js"></script>
+<script>
+"use strict";
+const R_ = t => t.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, k, y) => LAB.r(k, y));
+/* 時間内に 見回る ゲーム。レベルが 上がっても 豚の 数や いそがしさは ほぼ 同じで、「見分けの むずかしさ」が 上がる */
+const LV = {
+  easy:   { pigs: 6, iss: ["fever", "cold", "hot"], sign: "big", grace: 12, every: 4.5, maxSim: 2, unit: 50, pen: 0, hint: true },
+  normal: { pigs: 8, iss: ["fever", "cold", "hot", "diarrhea", "tail"], sign: "big", grace: 12, every: 4.5, maxSim: 2, unit: 50, pen: 10 },
+  hard:   { pigs: 8, iss: ["fever", "cold", "hot", "diarrhea", "tail", "cough"], sign: "subtle", grace: 13, every: 4.5, maxSim: 2, unit: 50, pen: 10, sensor: true },
+  super:  { pigs: 8, iss: ["fever", "cold", "hot", "diarrhea", "tail", "cough"], sign: "subtle", grace: 13, every: 4.5, maxSim: 2, unit: 50, pen: 15, sensor: true, sleepers: true }
+};
+const ACT = {
+  vet:  { ic: "🩺", c: "#d81b60", e: "じゅういさん", n: "{獣医|じゅうい}さんに {連絡|れんらく}", x: "{獣医師|じゅういし}に {連絡|れんらく}・{隔離|かくり}" },
+  heat: { ic: "💡", c: "#ef6c00", e: "ヒーター", n: "ヒーターで あたためる", x: "{保温|ほおん}（ヒーター）" },
+  cool: { ic: "🌀", c: "#0288d1", e: "かぜ", n: "{風|かぜ}・ミストで ひやす", x: "{送風|そうふう}・{細霧|さいむ}" },
+  toy:  { ic: "🧸", c: "#7cb342", e: "おもちゃ", n: "おもちゃを {入|い}れる", x: "{環境|かんきょう}エンリッチメント" },
+  ok:   { ic: "👍", c: "#78909c", e: "げんき", n: "{元気|げんき}だよ", x: "{異常|いじょう}なし" }
+};
+/* 牛マス：絵（it-mg-buta-<キー>）が届いていれば、絵文字の代わりに使う */
+Object.keys(ACT).forEach(k => { const o = ACT[k]; Object.defineProperty(o, "ic", { get: (e => () => LAB.pic("it-mg-buta-" + k, e))(o.ic), configurable: true }); });
+/* こまりごと：sg＝見た目の しるし（big）／ sub＝ハード以上の しるし（なければ センサーで 見る） */
+const ISS = {
+  fever:    { act: "vet",  sg: "🤒", sub: "",  temp: [40.6, 41.4], e: "ねつが ある", n: "{熱|ねつ}が ある", x: "40℃{以上|いじょう}の {発熱|はつねつ}・{食欲不振|しょくよくふしん}", eat: 20 },
+  cold:     { act: "heat", sg: "🥶", sub: "",  temp: [37.6, 38.1], e: "さむくて ふるえて いる", n: "{寒|さむ}くて ふるえている", x: "{低温|ていおん}で ふるえ・{寄|よ}り{集|あつ}まり", eat: 70, look: "cold" },
+  hot:      { act: "cool", sg: "🥵", sub: "",  temp: [40.0, 40.4], e: "あつくて ハアハア", n: "{暑|あつ}くて ハアハア", x: "{開口呼吸|かいこうこきゅう}（{暑熱|しょねつ}ストレス）", eat: 50, look: "hot" },
+  diarrhea: { act: "vet",  sg: "💩", sub: "", temp: [39.6, 40.2], e: "おなかを こわした", n: "{下痢|げり}を している", x: "{下痢|げり}・{脱水|だっすい}", eat: 40, look: "diarrhea" },
+  tail:     { act: "toy",  sg: "😣", sub: "", temp: [39.0, 39.4], e: "しっぽを かじられた", n: "しっぽを かじられた", x: "{尾|お}かじり（ストレス）", eat: 90, look: "tail" },
+  cough:    { act: "vet",  sg: "💨", sub: "💨", temp: [40.1, 40.8], e: "せきを している", n: "せきを している", x: "{咳|せき}（{呼吸器病|こきゅうきびょう}の {疑|うたが}い）", eat: 50 }
+};
+const KINDS = ["lw", "lw", "landrace", "yorkshire", "lw"];
+let G = null;
+const L = o => R_(G.exp ? o.x : G.kj ? o.n : o.e);
+const rnd2 = (a, b) => (a + Math.random() * (b - a));
+
+function onStart(level) {
+  const lv = LV[level];
+  G = { level, lv, kj: LAB.kanji, exp: LAB.expert, score: 0, ok: 0, acc: 0, wrong: 0, pigs: [], sel: null, sensor: false };
+  const el = LAB.el(`<div class="game"><div class="pen"></div><div class="msg"></div><div class="tools"></div></div>`);
+  LAB.stage.append(el); G.el = el;
+  const pen = el.querySelector(".pen");
+  const pw = lv.pigs > 8 ? 15 : 18;
+  pen.style.setProperty("--pw", pw + "%");
+  const fit = () => pen.style.setProperty("--px", (pen.clientWidth * pw / 100) + "px");
+  requestAnimationFrame(fit); window.addEventListener("resize", fit); G.fit = fit;
+  for (let i = 0; i < lv.pigs; i++) {
+    const kind = KINDS[i % KINDS.length];
+    const p = { i, kind, iss: null, left: 0, sleep: false, temp: rnd2(38.6, 39.4), eat: Math.round(rnd2(85, 100)), d: LAB.el(`<div class="pig"></div>`) };
+    p.d.addEventListener("click", (e) => { e.stopPropagation(); tapPig(p); });
+    pen.append(p.d); G.pigs.push(p); drawPig(p); move(p, true);
+  }
+  const tb = el.querySelector(".tools");
+  const acts = ["ok", "vet", "heat", "cool"].concat(lv.iss.includes("tail") ? ["toy"] : []);
+  for (const k of acts) {
+    const a = ACT[k];
+    const b = LAB.el(`<button class="tool" style="--c:${a.c}" data-k="${k}"><span class="ic">${a.ic}</span><span>${L(a)}</span></button>`);
+    b.addEventListener("click", () => act(k));
+    tb.append(b);
+  }
+  if (lv.sensor) {
+    const b = LAB.el(`<button class="tool sensor"><span class="ic">📡</span><span>${R_(G.exp ? "ICTセンサー" : "センサー")}</span></button>`);
+    b.addEventListener("click", () => { LAB.sfx("tap"); G.sensor = !G.sensor; b.classList.toggle("on", G.sensor); pen.classList.toggle("sensor", G.sensor); });
+    tb.prepend(b);
+  }
+  say(R_(G.kj ? "{豚|ぶた}を よく {見|み}て、{具合|ぐあい}の わるい {豚|ぶた}を タッチ → {合|あ}う {対応|たいおう}を タッチ！" : "ぐあいの わるい ぶたを タッチ → あう ボタンを タッチ！"));
+  G.next = 1.5; G.last = performance.now();
+  G.moveT = setInterval(() => G.pigs.forEach(p => { if (!p.sleep && Math.random() < .5) move(p); }), 2400);
+  LAB.timer(60, null, end);
+  G.raf = requestAnimationFrame(loop);
+}
+function move(p, first) {
+  // それぞれの 豚に「なわばり」（マス）を わりあて、その 中で うろうろ させる（重なりすぎない ように）
+  const n = G.lv.pigs, cols = n <= 6 ? 3 : 4, rows = Math.ceil(n / cols);
+  const pw = parseFloat(G.el.querySelector(".pen").style.getPropertyValue("--pw"));
+  const cw = 100 / cols, rh = 82 / rows, c = p.i % cols, r = Math.floor(p.i / cols);
+  const x = c * cw + rnd2(0, Math.max(0, cw - pw)), y = 10 + r * rh + rnd2(0, Math.max(0, rh - 14));
+  if (!first) p.d.classList.toggle("flip", x < parseFloat(p.d.style.left || "0"));
+  p.d.style.left = x + "%"; p.d.style.top = y + "%";
+}
+function drawPig(p) {
+  const is = p.iss ? ISS[p.iss] : null;
+  const sick = is && is.look ? is.look : (p.iss === "fever" && G.lv.sign === "big" ? "fever" : null);
+  let sg = "";
+  if (is) sg = G.lv.sign === "big" ? is.sg : is.sub;
+  const hue = p.temp >= 40.5 ? "0deg" : p.temp < 38.3 ? "180deg" : "60deg";
+  p.d.style.setProperty("--hue", hue);
+  const tcls = p.temp >= 40 ? "hot" : p.temp < 38.3 ? "lo" : "";
+  p.d.innerHTML = ART.pig({ kind: p.kind, sick }) + (sg ? `<span class="sg">${sg}</span>` : "") + (p.sleep ? `<span class="zz">Zz</span>` : "") +
+    `<span class="tg ${tcls}">${p.temp.toFixed(1)}℃ ・ 🍽${p.eat}%</span>`;
+  p.d.classList.toggle("sleep", p.sleep || p.iss === "fever");
+}
+function say(t, cls) { const m = G.el.querySelector(".msg"); m.innerHTML = "<span>" + t + "</span>"; m.className = "msg" + (cls ? " " + cls : ""); }
+function loop(now) {
+  if (!G || G.over) return;
+  const dt = Math.min(.1, (now - G.last) / 1000); G.last = now;
+  G.next -= dt;
+  if (G.next <= 0) {
+    G.next = G.lv.every * rnd2(.8, 1.2);
+    const free = G.pigs.filter(p => !p.iss && !p.sleep);
+    if (G.pigs.filter(p => p.iss).length < G.lv.maxSim && free.length) {
+      const p = LAB.pick(free), k = LAB.pick(G.lv.iss), is = ISS[k];
+      p.iss = k; p.left = G.lv.grace; p.temp = rnd2(is.temp[0], is.temp[1]); p.eat = Math.round(is.eat * rnd2(.8, 1.1));
+      drawPig(p);
+    }
+    // スーパーハード：ねむっている だけの 元気な 豚（ひっかけ）
+    if (G.lv.sleepers && Math.random() < .35) {
+      const c = G.pigs.filter(p => !p.iss && !p.sleep);
+      if (c.length) { const s = LAB.pick(c); s.sleep = true; drawPig(s); setTimeout(() => { if (G && !G.over) { s.sleep = false; drawPig(s); } }, 6000); }
+    }
+  }
+  for (const p of G.pigs) {
+    if (!p.iss) continue;
+    p.left -= dt;
+    if (p.left <= 0) {
+      const k = p.iss; heal(p);
+      G.acc++; G.score = Math.max(0, G.score - G.lv.pen); LAB.setScore(G.score);
+      float(p, "⚠", true);
+      say(R_(G.kj ? `{見落|みお}とし！ ${L(ISS[k])} {豚|ぶた}が いたよ` : `みおとし！ ${L(ISS[k])} ぶたが いたよ`), "ng"); LAB.sfx("ng");
+    }
+  }
+  G.raf = requestAnimationFrame(loop);
+}
+function heal(p) { p.iss = null; p.temp = rnd2(38.6, 39.4); p.eat = Math.round(rnd2(85, 100)); if (G.sel === p) G.sel = null; drawPig(p); p.d.classList.remove("sel"); }
+function float(p, t, ng) {
+  const f = LAB.el(`<div class="float${ng ? " ng" : ""}">${t}</div>`);
+  f.style.left = (parseFloat(p.d.style.left) + 9) + "%"; f.style.top = p.d.style.top;
+  G.el.querySelector(".pen").append(f); setTimeout(() => f.remove(), 1100);
+}
+function tapPig(p) {
+  if (!G || G.over) return;
+  LAB.sfx("tap");
+  G.pigs.forEach(q => q.d.classList.toggle("sel", q === p)); G.sel = p;
+  G.el.querySelectorAll(".tool").forEach(b => b.classList.remove("hint"));
+  if (G.lv.hint && p.iss) { const b = G.el.querySelector(`.tool[data-k="${ISS[p.iss].act}"]`); if (b) b.classList.add("hint"); }
+  if (G.lv.hint) say(p.iss ? L(ISS[p.iss]) + R_(G.kj ? " → {対応|たいおう}を {選|えら}ぼう" : " → ボタンを えらぼう") : R_(G.kj ? "この{豚|ぶた}は {元気|げんき}そう" : "この ぶたは げんきそう"));
+  else say(R_(G.kj ? "この{豚|ぶた}は どう？ {対応|たいおう}を {選|えら}ぼう" : "この ぶたは どう？"));
+}
+function act(k) {
+  if (!G || G.over) return;
+  const p = G.sel;
+  if (!p) { say(R_(G.kj ? "さきに {豚|ぶた}を タッチしてね" : "さきに ぶたを タッチしてね"), "ng"); LAB.sfx("ng"); return; }
+  G.el.querySelectorAll(".tool").forEach(b => b.classList.remove("hint"));
+  p.d.classList.remove("sel"); G.sel = null;
+  if (!p.iss) {
+    if (k === "ok") { say(R_(p.sleep ? (G.kj ? "ねているだけ！ {元気|げんき}な {豚|ぶた}を ちゃんと {見分|みわ}けたね" : "ねている だけ！ よく みたね") : (G.kj ? "そのとおり、{元気|げんき}な {豚|ぶた}だよ" : "そのとおり、げんきだよ")), "ok"); LAB.sfx("ok"); if (p.sleep) { G.score += 15; LAB.setScore(G.score); float(p, "+15"); } return; }
+    G.wrong++; G.score = Math.max(0, G.score - G.lv.pen); LAB.setScore(G.score);
+    say(R_(G.kj ? "この{豚|ぶた}は {元気|げんき}だったよ。{薬|くすり}や {手当|てあ}ては ひつような ときだけ" : "この ぶたは げんき だったよ"), "ng"); LAB.sfx("ng"); return;
+  }
+  const is = ISS[p.iss];
+  if (k !== is.act) {
+    G.wrong++; G.score = Math.max(0, G.score - G.lv.pen); LAB.setScore(G.score);
+    let why = k === "ok" ? (G.kj ? "よく {見|み}て！ この{豚|ぶた}は {具合|ぐあい}が わるいよ" : "よく みて！ ぐあいが わるいよ") : (G.kj ? "{対応|たいおう}が ちがうよ" : "ちがうよ");
+    if (G.lv.sensor && !G.sensor && k === "ok") why += "。センサーで {体温|たいおん}を {見|み}てみよう";
+    say(R_(why), "ng"); LAB.sfx("ng");
+    if (!G.lv.hint) p.left -= 1.5;
+    return;
+  }
+  G.ok++; G.score += G.lv.unit; LAB.setScore(G.score); float(p, "+" + G.lv.unit);
+  const OKM = { vet: "{獣医|じゅうい}さんに みてもらって、ほかの {豚|ぶた}に うつるのも ふせいだ！", heat: "あたたかく なって ふるえが とまった！", cool: "すずしく なって {呼吸|こきゅう}が おちついた！", toy: "おもちゃで あそべば、しっぽを かじらなくなるよ" };
+  say(R_(OKM[k]), "ok"); LAB.sfx("ok");
+  heal(p);
+}
+function end() {
+  if (!G || G.over) return;
+  G.over = true; cancelAnimationFrame(G.raf); clearInterval(G.moveT); window.removeEventListener("resize", G.fit);
+  const g = G;
+  const stars = g.acc === 0 && g.wrong <= 1 && g.ok > 0 ? 3 : g.acc <= 2 ? 2 : g.acc <= 4 ? 1 : 0;
+  const message = R_(stars === 3 ? (g.kj ? "{見落|みお}とし ゼロ！ {豚舎|とんしゃ}の まもりがみ！" : "みおとし ゼロ！ すごい！") : stars ? (g.kj ? "よく {見|み}まわったね！" : "よく みまわったね！") : (g.kj ? "{豚|ぶた}の ようすを よく {見|み}よう。もう{一回|いっかい}！" : "ぶたの ようすを よく みよう！"));
+  LAB.finish({ score: g.score, stars, message, detail: R_(g.kj ? `{助|たす}けた {豚|ぶた}：<b>${g.ok}</b>{頭|とう} ／ {見落|みお}とし：${g.acc} ／ まちがい：${g.wrong}` : `たすけた ぶた：<b>${g.ok}</b>とう ／ みおとし：${g.acc}`) });
+}
+LAB.init({
+  id: "buta", title: "ぶたさん けんこう パトロール", lab: "", icon: "🐖", color: "#e57373",
+  how: ["{豚舎|とんしゃ}を {見|み}まわって、<b>{具合|ぐあい}の わるい {豚|ぶた}</b>を タッチ → {合|あ}う <b>{対応|たいおう}</b>を タッチ！",
+        "60{秒|びょう}の {見回|みまわ}り。レベルが {上|あ}がっても {豚|ぶた}の {数|かず}は {同|おな}じで、{見分|みわ}けが むずかしく なるよ",
+        "中級{以上|いじょう}は しるしが わかりにくい。<b>センサー</b>で {体温|たいおん}と {食|た}べた {量|りょう}を チェック！"].map(R_),
+  tips: ["{豚|ぶた}の {平熱|へいねつ}は 39℃{前後|ぜんご}。40℃{以上|いじょう}の {熱|ねつ}や {食欲|しょくよく}が ない ときは {病気|びょうき}の サインかも。",
+         "{生|う}まれたばかりの {子豚|こぶた}は {寒|さむ}さに {弱|よわ}く、30℃{前後|ぜんご}の あたたかさが {必要|ひつよう}。ヒーターで あたためるよ。",
+         "{豚|ぶた}は {汗|あせ}を かけないので {暑|あつ}さが にがて。{口|くち}を あけて ハアハア するのは {暑|あつ}い サイン。",
+         "おもちゃなどで {豚|ぶた}が {退屈|たいくつ}しない くふう（アニマルウェルフェア）は、しっぽかじりを {減|へ}らすのに {役立|やくだ}つよ。",
+         "カメラや センサーなどの ICTで、{具合|ぐあい}の わるい {豚|ぶた}を はやく {見|み}つける {研究|けんきゅう}が すすんでいるよ。"].map(R_),
+  onStart
+});
+</script></body></html>

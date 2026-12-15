@@ -1156,10 +1156,86 @@ ZL = [
  ("qa-k03", "聞かれた 稲WCSの収穫適期は？", "a paddy of yellowing rice for silage, a farmer looking at a calendar with days counted after heading, a whole-crop harvester ready to start (no readable text)"),
 ]
 
-for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD, ZI, WE, ZJ, ZK, ZL):
+# ---- ZM 交流の贈り物（kouryu.js の ITEMS の img） ----
+ZM = [
+ ("it-gf-onigiri", "贈り物 おにぎり", "two rice balls wrapped in dried seaweed on a bamboo leaf, with a small pickled plum"),
+ ("it-gf-card", "贈り物 季節のカード", "a folded greeting card with a simple pressed-flower and leaf decoration and a red envelope beside it (no text)"),
+ ("it-gf-veg", "贈り物 野菜", "a small woven basket full of fresh vegetables: a cabbage, carrots, a green onion and tomatoes"),
+ ("it-gf-drink", "贈り物 栄養ドリンク", "a small brown glass energy drink bottle with a plain yellow label (no letters) and a lightning-shaped sparkle beside it"),
+ ("it-gf-cheese", "贈り物 手作りチーズ", "a small round farmhouse cheese wrapped in wax paper and tied with twine, with a wedge cut out"),
+ ("it-gf-grass-roll", "贈り物 牧草ロール", "a round bale of fresh green high-quality hay tied with string"),
+ ("it-gf-feed-month", "贈り物 飼料1か月分", "a stack of several paper sacks of cattle feed on a wooden pallet, with a bundle of hay leaning beside them (no text)"),
+ ("it-gf-service", "贈り物 保守点検の出張", "an open red mechanic's toolbox with wrenches, a grease gun and an oil can"),
+ ("it-gf-repair", "贈り物 修理代の肩代わり", "a large wrench and a gear crossed over a small envelope with a gold coin peeking out (no letters)"),
+ ("it-gf-staff", "贈り物 従業員への差し入れセット", "a square lunch box set with rice and side dishes, a bottle of tea and a pack of sweets on a tray"),
+ ("it-gf-semen", "贈り物 精液ストロー", "a small steel liquid-nitrogen canister with frosty vapor and a few thin colored straws sticking out of a goblet holder"),
+ ("it-gf-embryo", "贈り物 受精卵", "a small laboratory petri dish with a tiny round embryo cell drawn large inside a magnifying circle, next to a thin straw"),
+ ("it-gf-used-machine", "贈り物 中古の機械", "a small used green farm tractor with a few patches of worn paint and a red ribbon bow tied on the hood"),
+]
+# ---- ZN 🎮 あそぶ（games/ のミニゲーム：題名の絵・豚の品種・選択肢の絵） ----
+ZN = [
+ ("mg-t-ushi", "あそぶ 牛を暑さから守れ！", f"{HOL} standing under a large electric fan in a summer barn, cool wind lines blowing, a bright sun outside"),
+ ("mg-t-makiba", "あそぶ 牧場の刈り取り名人", "a small tractor pulling a round baler across a mown green meadow, a few round bales lying behind it"),
+ ("mg-t-taihi", "あそぶ 堆肥工場", "a steaming dark-brown compost pile under a simple roofed shed, a thermometer stuck in it and a pitchfork leaning on the side"),
+ ("mg-t-cheese", "あそぶ チーズ工房", "a stainless steel cheese vat with white curds, a cheese harp knife and a few round cheeses on a wooden shelf"),
+ ("mg-t-wagyu", "あそぶ 和牛育て名人", "a sturdy black Japanese Wagyu beef cow standing proudly next to a feed trough with hay, a small gold star above"),
+ ("mg-t-buta", "あそぶ 豚の健康パトロール", "a clean pig pen with three pink pigs, one lying down looking unwell with a small thermometer icon above it"),
+ ("mg-t-houboku", "あそぶ 放牧 牛追い", "a few Holstein cows walking in a line toward an open barn door across a green pasture at sunset"),
+ ("mg-t-pairs", "あそぶ 牛・豚 神経衰弱", "a few face-down playing cards with a green back pattern and two face-up cards showing a cow and a pig"),
+ ("mg-pig-lw", "あそぶ 豚（LW・交雑種）", "a pink pig (not a cow) seen from the side facing right, white-pink body, semi-erect ears, curly tail, friendly face"),
+ ("mg-pig-landrace", "あそぶ 豚（ランドレース）", "a long-bodied white-pink Landrace pig (not a cow) seen from the side facing right, large drooping ears covering the eyes, curly tail"),
+ ("mg-pig-yorkshire", "あそぶ 豚（大ヨークシャー）", "a large white Yorkshire pig (not a cow) seen from the side facing right, upright pointed ears, curly tail"),
+ ("mg-pig-duroc", "あそぶ 豚（デュロック）", "a reddish-brown Duroc pig (not a cow) seen from the side facing right, drooping-forward ears, sturdy body, curly tail"),
+ ("mg-pig-berkshire", "あそぶ 豚（バークシャー・黒豚）", "a black Berkshire pig (not a cow) seen from the side facing right, with white feet, white snout tip and white tail tip, upright ears"),
+ ("mg-pig-piglet", "あそぶ 子豚", "a small pink piglet (not a calf) seen from the side facing right, big head, short legs, curly tail"),
+ ("it-mg-ushi-fan", "あそぶ 暑さ対策：送風機", "a large barn ventilation fan in a metal frame with wind lines"),
+ ("it-mg-ushi-water", "あそぶ 暑さ対策：きれいで冷たい水", "a stainless steel livestock water trough filled with clear cool water and a few ice cubes"),
+ ("it-mg-ushi-shade", "あそぶ 暑さ対策：日よけ", "a dark green shade net stretched over a simple metal frame, casting a shadow"),
+ ("it-mg-ushi-mist", "あそぶ 暑さ対策：細霧（ミスト）", "a row of fine mist spray nozzles on a pipe spraying white mist"),
+ ("it-mg-ushi-shower", "あそぶ 暑さ対策：牛の体に散水", "a sprinkler nozzle on a hose spraying large water drops downward"),
+ ("it-mg-ushi-roof", "あそぶ 暑さ対策：屋根に散水", "a barn roof section with a sprinkler pipe on the ridge spraying water down the roof"),
+ ("it-mg-ushi-night", "あそぶ 暑さ対策：夜も送風", "a barn fan running with a crescent moon and small stars above it"),
+ ("it-mg-ushi-feed", "あそぶ 暑さ対策：涼しい時間にえさ", "a feed scoop full of fresh green forage next to a small alarm clock showing early morning"),
+ ("it-mg-cheese-heat", "あそぶ チーズ：牛乳を温めて殺菌", "a stainless steel pot of milk on a stove with a thermometer clipped to the side"),
+ ("it-mg-cheese-cool", "あそぶ チーズ：30℃くらいに冷ます", "a steel pot of milk standing in a basin of cold water with a thermometer"),
+ ("it-mg-cheese-lab", "あそぶ チーズ：乳酸菌を入れる", "a small jar of white starter culture powder with a measuring spoon"),
+ ("it-mg-cheese-rennet", "あそぶ チーズ：レンネット", "a small brown dropper bottle of rennet liquid dripping a drop into milk"),
+ ("it-mg-cheese-cut", "あそぶ チーズ：固まりを切る", "a long cheese knife cutting a set white curd into cubes in a vat"),
+ ("it-mg-cheese-cook", "あそぶ チーズ：混ぜながら温める", "a wooden paddle stirring curds and whey in a warm steel vat with steam"),
+ ("it-mg-cheese-whey", "あそぶ チーズ：ホエーを出す", "a cheesecloth bag of white curds hanging over a bowl, yellowish whey dripping out"),
+ ("it-mg-cheese-mold", "あそぶ チーズ：型に入れる", "a round perforated plastic cheese mold being filled with white curds"),
+ ("it-mg-cheese-press", "あそぶ チーズ：型に入れて押す", "a simple wooden cheese press with a screw handle pressing a round mold"),
+ ("it-mg-cheese-stretch", "あそぶ チーズ：熱湯で練ってのばす", "two wooden paddles stretching a long elastic white mozzarella curd above a bowl of hot water"),
+ ("it-mg-cheese-salt", "あそぶ チーズ：塩をつける", "a small bowl of coarse salt with a hand-sized round cheese being rubbed with salt"),
+ ("it-mg-cheese-brine", "あそぶ チーズ：塩水につける", "a clear tub of salty brine with round cheeses floating in it"),
+ ("it-mg-cheese-ripen", "あそぶ チーズ：ねかせて熟成", "a wooden shelf in a cool cellar with several round golden cheeses aging"),
+ ("it-mg-buta-vet", "あそぶ 豚：獣医さんに連絡", "a stethoscope and a mobile phone lying side by side"),
+ ("it-mg-buta-heat", "あそぶ 豚：ヒーターであたためる", "an infrared heat lamp hanging from a chain glowing warm orange"),
+ ("it-mg-buta-cool", "あそぶ 豚：風・ミストで冷やす", "a small fan with fine mist spraying in front of it"),
+ ("it-mg-buta-toy", "あそぶ 豚：おもちゃを入れる", "a hanging rubber chew toy and a wooden block on a chain for pigs"),
+ ("it-mg-taihi-mix", "あそぶ 堆肥：もみがらを混ぜる", "a pile of golden rice husks with a shovel"),
+ ("it-mg-taihi-turn", "あそぶ 堆肥：切り返し", "a small front loader bucket turning over a steaming compost pile"),
+ ("it-mg-taihi-water", "あそぶ 堆肥：水を足す", "a watering hose with a spray nozzle dripping water"),
+ ("it-mg-taihi-wait", "あそぶ 堆肥：そのまま待つ", "an hourglass next to a small steaming mound of compost"),
+ ("it-mg-taihi-cover", "あそぶ 堆肥：シートをかける", "a blue tarp sheet covering a mound, held down by a few sandbags"),
+ ("it-mg-wagyu-rough", "あそぶ 和牛：わら・乾草たっぷり", "a large bundle of rice straw and dry hay tied with rope"),
+ ("it-mg-wagyu-mix", "あそぶ 和牛：バランスよく", "a balance scale with hay on one side and a small sack of grain on the other, level"),
+ ("it-mg-wagyu-conc", "あそぶ 和牛：穀物たっぷり", "a feed trough heaped with flaked corn and barley grain"),
+ ("it-mg-wagyu-give", "あそぶ 和牛：ビタミンA ふつう", "a small bottle of vitamin supplement with an orange carrot beside it"),
+ ("it-mg-wagyu-cut", "あそぶ 和牛：ビタミンA ひかえめ", "a small vitamin bottle with a downward arrow made of carrot slices beside it"),
+ ("it-mg-makiba-mow", "あそぶ 牧草：刈る", "a tractor-mounted disc mower cutting green grass"),
+ ("it-mg-makiba-bale", "あそぶ 牧草：ロールにする", "a round baler machine with a fresh round bale coming out of the back"),
+ ("it-mg-makiba-carry", "あそぶ 牧草：運ぶ", "a flatbed farm trailer loaded with wrapped round bales"),
+ ("it-mg-makiba-seed", "あそぶ 牧草：種まき", "a seed drill box with grass seeds falling into furrows of brown soil"),
+ ("it-mg-makiba-fert", "あそぶ 牧草：肥料", "a manure spreader trailer spreading dark compost"),
+ ("it-mg-makiba-corn", "あそぶ 牧草：コーン収穫", "a self-propelled forage harvester cutting tall green corn plants"),
+ ("it-mg-houboku-drone", "あそぶ 放牧：ドローン", "a white agricultural quadcopter drone with a small camera, hovering"),
+]
+
+for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD, ZI, WE, ZJ, ZK, ZL, ZM, ZN):
     for k, ja, en in grp:
         add(k, ja, en)
 
 GROUPS = [("A 主役の牛の状態", 20), ("B 手当て・死亡・人物", len(B)), ("C 毎日のお世話", len(C)), ("D 体型・状態の違い", len(D)),
           ("E しぐさ", len(E)), ("F 群・品種・繁殖", len(F)), ("G 共進会", len(G)), ("H 施設", len(H)), ("I 圃場・飼料", len(I)),
-          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V)), ("W イベントでもらえるアイテム", len(W)), ("X できごとの絵（使い回しの解消）", len(X)), ("Y できごとの絵（2件共用の解消）", len(Y)), ("Z やる気の絵（女性）", len(Z)), ("ZF 主人公の絵（女性）", len(ZF)), ("ZG 主人公の絵（女性・残り）", len(ZG)), ("ZH お知らせカードの絵", len(ZH)), ("WD 雑草図鑑（写実的な絵）", len(WD)), ("ZI 販売店", len(ZI)), ("WE 雑草図鑑（写実的な絵・追加）", len(WE)), ("ZJ 持ち物（追加）", len(ZJ)), ("ZK 肥育部門（交雑種）", len(ZK)), ("ZL 肥育部門（群管理・共励会）", len(ZL))]
+          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V)), ("W イベントでもらえるアイテム", len(W)), ("X できごとの絵（使い回しの解消）", len(X)), ("Y できごとの絵（2件共用の解消）", len(Y)), ("Z やる気の絵（女性）", len(Z)), ("ZF 主人公の絵（女性）", len(ZF)), ("ZG 主人公の絵（女性・残り）", len(ZG)), ("ZH お知らせカードの絵", len(ZH)), ("WD 雑草図鑑（写実的な絵）", len(WD)), ("ZI 販売店", len(ZI)), ("WE 雑草図鑑（写実的な絵・追加）", len(WE)), ("ZJ 持ち物（追加）", len(ZJ)), ("ZK 肥育部門（交雑種）", len(ZK)), ("ZL 肥育部門（群管理・共励会）", len(ZL)), ("ZM 交流の贈り物", len(ZM)), ("ZN あそぶ（ミニゲーム）", len(ZN))]

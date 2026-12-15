@@ -100,6 +100,7 @@ function init(app) {
   A = app; D = app.D; F = D.farmCfg; C = D.care;
   if (window.STORY) STORY.bind({ get f() { return f; }, D, A, F, KIDS, applyEff, spendF, spend, giveItems, useItem, hasItem, pic, back, farmLv, setAil, pickAil, awayStep, helperCost, today, fToday, mon, home: () => viewHome() });   // ニュース・暮らしのできごと（story.js）
   if (window.KOURYU && !KIDS) KOURYU.bind({ get f() { return f; }, get F() { return F; }, A, D, api, sync, apiBase, spend, spendLP, earnPP, money, today, fToday, uid, pic, back, askOk, farmLv, SY, mtLabel, MT, mtRate, mon, sysOf, facAdd, keep, ymd, NET, lpStr, workCap, msg: t => f.msg.push(t) });   // 交流（贈り物・手伝い・機械の貸し借り）
+  if (window.ASOBU && !KIDS) ASOBU.bind({ get f() { return f; }, A, today, pic, back, SY, V });   // 🎮 あそぶ（ミニゲーム）
   ensure(); loginTick(); tick();
 }
 /* 開いた日数：日が変わって最初に開いたときに1つ増える（古いセーブは fill() で、お世話の日数かクイズをした日数の多いほうから始める） */
@@ -347,7 +348,8 @@ function milkKg(c, feedScore, extra = {}) {
   const peak = (30 + 4 * c.t.milk) * br * (c.parity === 1 ? 0.85 : 1);
   const pk = 12; const curve = c.dim < pk ? 0.8 + 0.2 * c.dim / pk : Math.max(0.35, 1 - 0.0095 * (c.dim - pk));   // 分娩後約50日で最高、約305日で最高の4割ほど
   const m = mon(fToday());
-  const heat = (m === 7 || m === 8) ? (f.fac.tunnel ? 1.03 : f.fac.mist ? 1 : f.fac.fan ? 0.95 : 0.85) * (extra.heatOK ? 1.03 : 1) : 1;
+  const heat0 = (m === 7 || m === 8) ? (f.fac.tunnel ? 1.03 : f.fac.mist ? 1 : f.fac.fan ? 0.95 : 0.85) * (extra.heatOK ? 1.03 : 1) : 1;
+  const heat = heat0 < 1 && f.heatEase === f.careDays ? 1 - (1 - heat0) / 2 : heat0;   // 🎮「牛を暑さから守れ！」のごほうび：次のお世話の日だけ、暑さの落ち込みが半分
   const bcsF = c.bcs < 2.5 ? 0.9 : c.bcs > 4 ? 0.93 : 1;
   const hoofF = c.hoof < 40 ? 0.95 : 1;
   const q = 0.85 + 0.15 * (f.stock.roughQ || 0.5);
@@ -457,9 +459,10 @@ function missions() {
 function view(h) {
   ensure(); loginTick(); tick();
   const sub = h[1] || '';
+  if (window.ASOBU && !KIDS && sub !== 'play' && !f.dead) { const got = ASOBU.collect(); got.forEach(o => f.msg.push(`🎮 ${o.label}：${o.s}点${o.rw ? `（ごほうび：${o.rw}）` : ''}`)); }
   if (f.dead && sub !== 'rec' && sub !== 'set' && sub !== 'move') return viewDead();
   const map = { honors: viewHonors, care: viewCare, treat: viewTreat, herd: viewHerd, cow: () => viewCowDetail(h[2]), fcow: () => viewFatDetail(h[2]), breed: () => viewBreed(h[2]), shop: viewShop, field: () => viewField(h[2]), show: viewShow, swap: () => viewSwap(h[2], h[3]), gift: () => viewGift(h[2]),
-    maint: viewMaint, news: viewNews, report: viewReport, zukan: viewZukan, pasture: viewPasture, subsidy: viewSubsidy, event: viewEvent, feed: viewFeed, corp: viewCorp, map: viewMap, fat: () => viewFat(h[2]), move: viewMove, items: viewItems, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc, story: () => (SY() ? STORY.view(h) : viewHome()) };
+    maint: viewMaint, news: viewNews, report: viewReport, zukan: viewZukan, pasture: viewPasture, subsidy: viewSubsidy, event: viewEvent, feed: viewFeed, corp: viewCorp, map: viewMap, fat: () => viewFat(h[2]), move: viewMove, play: () => (window.ASOBU && !KIDS ? ASOBU.view() : viewHome()), items: viewItems, set: viewSet, consult: viewConsult, card: viewCard, rec: () => A.viewRec(), succ: viewSucc, story: () => (SY() ? STORY.view(h) : viewHome()) };
   (map[sub] || viewHome)();
 }
 const back = (href = '#farm', label = '農場へ') => `<a class="back" href="${href}">← ${label}</a>`;
@@ -546,6 +549,7 @@ function viewHome() {
     ${KIDS ? `<a class="tile s" href="#farm/games"><b>🎮 ゲーム</b><span>ポイントをかせぐ</span></a>
     <a class="tile s" href="#farm/roulette"><b>🎡 ルーレット</b><span>${((S().kids || {}).rou || {}).d === t ? '今日は回したよ' : '1日1回まわせる'}</span></a>` : `<a class="tile s" href="#learn"><b>✏️ クイズ</b><span>学習ポイントを稼ぐ</span></a>
     <a class="tile s" href="#learn/k"><b>🐄 牛群検定</b><span>${(() => { const k = S().kentei; const c = k ? Object.values(k.pass || {}).filter(x => x.n >= 2).length : 0; return c ? `習得 ${c}/10` : '成績表を読む道場'; })()}</span></a>
+    <a class="tile s" href="#farm/play"><b>🎮 あそぶ</b><span>${window.ASOBU ? ASOBU.tile() : 'ミニゲーム'}</span></a>
     <a class="tile s" href="#farm/consult"><b>📞 相談</b><span>${f.consult.d === t && f.consult.ok !== null && f.consult.ok !== undefined ? '回答済み・練習もできます' : '1件届いています'}</span></a>`}
     <a class="tile s" href="#farm/field"><b>🌱 圃場</b><span>${fieldTodo ? `作業${fieldTodo}件` : '今月の作業なし'}</span></a>
     <a class="tile s" href="#farm/herd"><b>📒 牛台帳</b><span>${all().length}頭</span></a>
@@ -2784,6 +2788,7 @@ function tourSteps() {
     ['.tabs a[data-tab="learn"]', '学ぶ', 'クイズのほか、牛群検定マスター道場、農業簿記道場、機械あてクイズ、肉質の超音波診断などの練習がここに並びます。'],
     ['a.tile[href="#learn"]', 'クイズ（学習の中心）', `全${nQ.toLocaleString()}問。県の指針・統計、国の資料、法令、畜産経営と飼養管理の研修内容から作っています。1回10問で、間違えた問題は日を空けて繰り返し出ます。各問題に解説と出典があります。正解すると学習ポイント（LP）が入り、その月の正解数が、設備の収入と乳代に効きます。`],
     ['a.tile[href="#learn/k"]', '牛群検定（成績表を読む道場）', '牛群検定成績表の読み方を、10段階で身につけます。体細胞数、乳成分、繁殖成績、検定日乳量などを、実際の成績表の形で読み取ります。別の日に2回合格すると「習得」になり、農場にも効果が出ます（乳房炎に早く気づく、受胎率が上がる、餌の無駄が減るなど）。'],
+    ['a.tile[href="#farm/play"]', 'あそぶ', '畜産の場面を題材にしたミニゲーム8本です（クイズとは別）。何回でも遊べ、良い成績のときは1日3つまで、牧場に小さなごほうびが届きます。'],
     ['a.tile[href="#farm/consult"]', '農家からの相談', '1日1件、農家から相談が届きます。「聞かれた」のカードからの質問と、交付金・補給金・マルキンの計算（面積や価格、年度を変えて出題）があります。正しく答えると信頼度が上がり、答えたあとは練習としてもう1件ずつ続けられます。計算の相談は、経営シミュレーションに条件を読み込んで確かめられます。'],
     ['.scene', 'あなたの牧場', '真ん中が主役の牛です。子牛から育てて、分娩・搾乳へ進みます。育ち方は、毎日のお世話と学習の量で決まります。'],
     ['a[href="#farm/care"].big-btn, .card.small', '毎日のお世話', '1日1回、見回り・給餌・搾乳・清掃をします。選んだ時点では正誤は出ません。結果は、牛の体調や乳量、集乳車の評価に表れます。'],
