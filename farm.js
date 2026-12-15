@@ -47,7 +47,7 @@ function waitSync() {
   while (ch) { ch = false; Object.keys(f.wait).forEach(id => { const s = F.shop.find(x => x.id === id); if (!s) { delete f.wait[id]; return; }
     if (reqHas(s)) { const w = f.wait[id]; delete f.wait[id]; facAdd(s, w.used); f.msg.push(`${s.label}が${KIDS ? 'つかえる' : '使える'}ようになりました`); ch = true; } }); }
 }
-const waiting = id => !!(f.wait && f.wait[id]);
+const waiting = id => !!(f.wait && f.wait[id]) || !!(f.lent && f.lent[id]);     // 先に必要な設備の待ち・提携牧場に貸し出し中
 const askOk = msg => askBox(msg, false); const askText = (msg, def) => askBox(msg, true, def);
 const fToday = () => (f && f.cal ? SH.addDays(f.cal.base, f.cal.d) : today());
 function calLabel() { const t = fToday(); return `牧場の暦 ${Number(t.slice(0, 4)) - Number(f.cal.base.slice(0, 4)) + 1}年目 ${mon(t)}月`; }
@@ -99,7 +99,7 @@ function cowPic(c, mood, cls = 'cowimg') {
 function init(app) {
   A = app; D = app.D; F = D.farmCfg; C = D.care;
   if (window.STORY) STORY.bind({ get f() { return f; }, D, A, F, KIDS, applyEff, spendF, spend, giveItems, useItem, hasItem, pic, back, farmLv, setAil, pickAil, awayStep, helperCost, today, fToday, mon, home: () => viewHome() });   // ニュース・暮らしのできごと（story.js）
-  if (window.KOURYU && !KIDS) KOURYU.bind({ get f() { return f; }, get F() { return F; }, A, D, api, sync, apiBase, spend, spendLP, earnPP, money, today, fToday, uid, pic, back, askOk, farmLv, SY, mtLabel, MT, sysOf, facAdd, keep, ymd, NET, lpStr, workCap, msg: t => f.msg.push(t) });   // 交流（贈り物・手伝い・機械の貸し借り）
+  if (window.KOURYU && !KIDS) KOURYU.bind({ get f() { return f; }, get F() { return F; }, A, D, api, sync, apiBase, spend, spendLP, earnPP, money, today, fToday, uid, pic, back, askOk, farmLv, SY, mtLabel, MT, mtRate, mon, sysOf, facAdd, keep, ymd, NET, lpStr, workCap, msg: t => f.msg.push(t) });   // 交流（贈り物・手伝い・機械の貸し借り）
   ensure(); loginTick(); tick();
 }
 /* 開いた日数：日が変わって最初に開いたときに1つ増える（古いセーブは fill() で、お世話の日数かクイズをした日数の多いほうから始める） */
@@ -851,7 +851,7 @@ function finishCare() {
   if (f.cow.bcs >= 4.0 && !f.ail) { setAil('overfat', 1); log.push(`${f.cow.name}が太りすぎています（過肥）。手当てが必要です`); }
   else if ((f.stock.roughQ || 1) < 0.35 && rnd() < 0.3 && !f.ail) { setAil('spoiled', 1); log.push('品質の悪い粗飼料で食い止まりが起きました'); }
   f.lastDay = t; f.careDays++; f.cal.d += F.time.farmDays; f.xp += 2; careMark(); holdTick(log);
-  mtTick(log); if (SY()) STORY.day(); if (scaleIssues().some(r => r.small)) slowMood(); eventTick(log);
+  mtTick(log); if (window.KOURYU && !KIDS) KOURYU.onCare(); if (SY()) STORY.day(); if (scaleIssues().some(r => r.small)) slowMood(); eventTick(log);
   f.today = Object.assign(f.today, { d: t, happy: t, sum: milkSum > 0 ? `乳量 合計${r1(milkSum)}kg/日` : '' });
   monthRoll(); missionCheck(log);
   if (care.estrus && (care.signOK || f.fac.sensor) && canBreed(f.cow)) {
@@ -1420,7 +1420,7 @@ function mtTick(log) {
     if (st.job.kind === 'fix') { f.fac[id] = st.down || today(); st.down = null; st.w = 20; log.push(`🔧 ${mtLabel(id)}の修理が終わり、また使えるようになりました`); }
     else { st.w = 0; st.svc = f.careDays; log.push(`🔧 ${mtLabel(id)}の保守点検が終わりました`); }
     st.job = null; } });
-  Object.keys(MT).forEach(id => { if (!f.fac[id]) return; const st = f.mt[id] = f.mt[id] || { w: 0, life: 100 };
+  Object.keys(MT).forEach(id => { if (!f.fac[id] || (f.borrow && f.borrow[id])) return; const st = f.mt[id] = f.mt[id] || { w: 0, life: 100 };   // 借りている機械は、返すときに持ち主の側で傷みを進める
     st.w += mtRate(MT[id], m);
     if (!(st.w >= 110 || (st.w > 60 && rnd() < (st.w - 60) / 40 * 0.1))) return;
     st.down = f.fac[id]; delete f.fac[id]; st.life -= 25; if (st.job) st.job = null; const why = failWhy('mt');
@@ -1429,7 +1429,8 @@ function mtTick(log) {
     log.push(`⚠️ ${mtLabel(id)}が故障して、使えなくなりました。${why ? '保守点検をしないまま使い続けたためです。定期的な点検で、故障と寿命の縮みを防げます。' : ''}`); });
 }
 function viewMaint() {
-  const ids = Object.keys(MT).filter(id => f.fac[id] || (f.mt[id] && f.mt[id].down));
+  const ids = Object.keys(MT).filter(id => (f.fac[id] && !(f.borrow && f.borrow[id])) || (f.mt[id] && f.mt[id].down));
+  const lendNote = [...Object.keys(f.lent || {}).map(id => `${mtLabel(id)}（${f.lent[id].tn || '提携牧場'}に貸し出し中）`), ...Object.keys(f.borrow || {}).map(id => `${mtLabel(id)}（${f.borrow[id].fn || '提携牧場'}から借りている）`)];
   const row = id => { const st = f.mt[id] || { w: 0, life: 100 }; const s = F.shop.find(x => x.id === id) || {}; const down = !!st.down;
     const q = mtQuote(id, down ? 'fix' : 'svc'); const job = st.job;
     return `<div class="card row" style="align-items:center;flex-wrap:nowrap;${down ? 'border-color:var(--red)' : ''}">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b>${isUsed(id) ? ` <span class="badge">${KIDS ? '中古' : '中古'}</span>` : ''}${down ? ' <span class="badge b-prop">故障中</span>' : ''}
@@ -1439,6 +1440,8 @@ function viewMaint() {
   const downs = ids.filter(id => f.mt[id] && f.mt[id].down), oks = ids.filter(id => !downs.includes(id));
   V().innerHTML = back() + `<h2>🔧 保守・修理</h2><p class="small">機械や設備の点検と修理を、業者に頼みます。料金と待ち日数は、頼む時期によって変わります。</p>
   ${downs.length ? `<h3>故障中</h3>${downs.map(row).join('')}` : ''}${oks.length ? `<h3>使っている設備</h3>${oks.map(row).join('')}` : ''}${ids.length ? '' : '<div class="card muted">点検が必要な機械や設備は、まだありません。</div>'}
+  ${lendNote.length ? `<div class="card small">🚜 貸し借り：${lendNote.map(esc).join('、')}<br><a href="#farm/swap/mach">機械を貸す・借りるを見る</a></div>` : ''}
+  ${!KIDS && window.KOURYU && Object.values(f.mt).some(x => x.down) ? '<p class="small">故障して困ったときは、提携牧場が同じ系統の機械を貸してくれることがあります（相手の「交流 → 機械を貸す」に、あなたの故障が表示されます）。</p>' : ''}
   <p class="muted small">ゲーム設定の目安です。</p>`;
   V().querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { const id = b.dataset.mt, kind = b.dataset.k; const q = mtQuote(id, kind); const st = f.mt[id] = f.mt[id] || { w: 0, life: 100 };
     spendF(q.cost, '保守・修理'); st.job = { kind, due: f.careDays + q.wait }; A.save(); keep(viewMaint); });
@@ -2327,7 +2330,8 @@ function viewShop() {
     const can = !owned && reqOk && money() >= cost && !f.debt;
     const loan = !owned && reqOk && f.corp && cost >= 2000 && !f.debt && money() >= Math.ceil(cost * 0.1);
     const uc = s.used && !owned && reqOk ? usedCost(s) : 0;
-    const why = wt ? `${KIDS ? 'おいてあるだけです。' : '置いてあるだけです。'}「${(F.shop.find(x => x.id === reqList(s)[0]) || {}).label || ''}」${reqList(s).length > 1 ? (KIDS ? '（か、もっと上のもの）' : '（または、その上位の機種）') : ''}${KIDS ? 'を入れると つかえます' : 'を導入すると使えるようになります'}` : owned || can ? '' : lv < s.lv ? `牧場Lv${s.lv}から${KIDS ? 'かえます' : '導入できます'}（今 Lv${lv}）` : gate ? gate : f.debt ? `つけ（${lpStr(f.debt)}）を返すまで${KIDS ? 'かえません' : '導入できません'}` : `あと ${(cost - Math.floor(money())).toLocaleString()}LP ${KIDS ? 'たりません' : '足りません'}`;
+    const lentNow = !!(f.lent && f.lent[s.id]);
+    const why = lentNow ? `提携牧場（${(f.lent[s.id].tn || '')}）に貸し出し中です。返ってくると、また使えます。` : wt ? `${KIDS ? 'おいてあるだけです。' : '置いてあるだけです。'}「${(F.shop.find(x => x.id === reqList(s)[0]) || {}).label || ''}」${reqList(s).length > 1 ? (KIDS ? '（か、もっと上のもの）' : '（または、その上位の機種）') : ''}${KIDS ? 'を入れると つかえます' : 'を導入すると使えるようになります'}` : owned || can ? '' : lv < s.lv ? `牧場Lv${s.lv}から${KIDS ? 'かえます' : '導入できます'}（今 Lv${lv}）` : gate ? gate : f.debt ? `つけ（${lpStr(f.debt)}）を返すまで${KIDS ? 'かえません' : '導入できません'}` : `あと ${(cost - Math.floor(money())).toLocaleString()}LP ${KIDS ? 'たりません' : '足りません'}`;
     let head = s.grp !== lastGrp ? `<h3>${esc(s.grp || 'その他')}</h3>` : ''; if (s.grp !== lastGrp) lastLine = null; lastGrp = s.grp;
     if (s.line && s.line !== lastLine) head += lineHead(s.line); lastLine = s.line || null;
     const needed = KIDS && iss.some(r => (r.need || (r.needAny || [])[0]) === s.id) && !owned;
@@ -2339,7 +2343,7 @@ function viewShop() {
     return head + `<div class="card row" style="align-items:center;flex-wrap:nowrap;${reqOk || owned ? '' : 'opacity:.55'}" data-shop="${s.id}">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1">${tierTag}<b>${esc(s.label)}</b>${isUsed(s.id) ? ' <span class="badge b-draft">中古</span>' : ''}<div class="small muted">${esc(s.desc)}</div>${needed ? `<div class="small" style="color:var(--red)">⚠️ ${KIDS ? 'いまの牧場には必要な設備です' : '今の規模では必要な設備です'}</div>` : ''}
     ${fs ? `<div class="small" data-fit="${fs}"><span class="badge ${fitBadge(fs)}">${fs === 'ok' ? (KIDS ? 'ちょうどよい' : 'ちょうど良い') : fs === 'small' ? '小さすぎ' : '大きすぎ'}</span>${esc(fitNote(s, fs))}</div>` : ''}${idle ? `<div class="small muted">${KIDS ? `いまは「${esc(short(best))}」をつかっています` : `今は「${esc(short(best))}」を使っています（予備）`}</div>` : ''}
     <div class="small"><b>${cost.toLocaleString()}LP</b>・牧場Lv${s.lv}〜${s.req ? `・要${esc(reqLabel(s))}` : ''}${s.fit ? `<span class="muted">・目安 ${esc(fitRange(s))}</span>` : ''}</div>${why ? `<div class="small" data-why style="color:var(--red);font-weight:bold">${wt ? '⚠️' : '🔒'} ${esc(why)}</div>` : ''}${!owned && !reqHas(s) ? `<div class="small" data-needreq style="color:var(--red)">${KIDS ? 'これだけでは つかえません' : 'これだけでは使えません'}（要「${esc((F.shop.find(x => x.id === reqList(s)[0]) || {}).label || '')}」${reqList(s).length > 1 ? (KIDS ? 'か、もっと上のもの' : 'または上位の機種') : ''}）</div>` : ''}${nx ? `<div class="small muted">${KIDS ? 'つぎのだんかい' : '次の段階'}：${esc(nx.label)}（Lv${nx.lv}〜）</div>` : ''}</div>
-    <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ${can ? 'pri' : ''}" data-b="${s.id}" ${can ? '' : 'disabled'}>${isDown ? '故障中' : wt ? (KIDS ? 'おいてある' : '未稼働') : owned ? (s.tool ? '所持' : '導入済み') : s.tool ? '購入' : '導入'}</button>${uc ? `<button class="btn" data-used="${s.id}" style="flex-direction:column;font-size:13px;padding:4px 8px;line-height:1.3" ${money() >= uc && !f.debt ? '' : 'disabled'}>${KIDS ? '中古でかう' : '中古で買う'}<span>${uc.toLocaleString()}LP</span></button>` : ''}${loan && !can ? `<button class="btn" data-loan="${s.id}">融資で導入</button>` : ''}${!KIDS && F.subsidy && !owned && !gate && subGranted(s.id) ? `<button class="btn pri" data-subbuy="${s.id}" ${money() >= cost && !f.debt ? '' : 'disabled'}>補助で導入</button>` : ''}</div></div>`;
+    <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ${can ? 'pri' : ''}" data-b="${s.id}" ${can ? '' : 'disabled'}>${isDown ? '故障中' : (f.lent && f.lent[s.id]) ? '貸し出し中' : wt ? (KIDS ? 'おいてある' : '未稼働') : owned ? (s.tool ? '所持' : '導入済み') : s.tool ? '購入' : '導入'}</button>${uc ? `<button class="btn" data-used="${s.id}" style="flex-direction:column;font-size:13px;padding:4px 8px;line-height:1.3" ${money() >= uc && !f.debt ? '' : 'disabled'}>${KIDS ? '中古でかう' : '中古で買う'}<span>${uc.toLocaleString()}LP</span></button>` : ''}${loan && !can ? `<button class="btn" data-loan="${s.id}">融資で導入</button>` : ''}${!KIDS && F.subsidy && !owned && !gate && subGranted(s.id) ? `<button class="btn pri" data-subbuy="${s.id}" ${money() >= cost && !f.debt ? '' : 'disabled'}>補助で導入</button>` : ''}</div></div>`;
   }).join(''); })()}`;
   foldH3('shop', d => { const n = d.querySelectorAll('[data-shop]').length; const own = [...d.querySelectorAll('[data-shop]')].filter(e => { const x = e.dataset.shop; return f.fac[x] || (f.tools[x] || 0) > 0 || (f.mt[x] && f.mt[x].down); }).length; return `${n}${KIDS ? 'こ' : '件'}${own ? `（${KIDS ? 'もっている' : '導入済み'} ${own}）` : ''}`; });
   V().querySelectorAll('[data-used]').forEach(b => b.onclick = async () => {

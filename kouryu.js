@@ -76,15 +76,21 @@ async function afterSync(d) {
   const kr = d.kr; const k = kr0();
   if (!kr) { f().net.kr = null; return; }
   // 送っている途中で通信が切れたもの：サーバーに届いていれば支払いを済ませる
-  const sentIds = new Set((kr.pout || []).map(x => x.id));
-  k.pend = k.pend.filter(p => { if (p.k === 'pr') { if (sentIds.has(p.id)) prPaid(p); return false; } return false; });
+  const sentIds = new Set((kr.pout || []).map(x => x.id)); const helpIds = new Set((kr.hout || []).map(x => x.id));
+  k.pend = k.pend.filter(p => { if (p.k === 'pr' && sentIds.has(p.id)) prPaid(p); if (p.k === 'help' && helpIds.has(p.id)) helpPaid(p); return false; });
+  // 頼んだ手伝いを引き受けてもらえた
+  for (const h of (kr.hout || []).filter(x => x.k === 'ask' && x.st === 'ok')) {
+    try { await H.api('/v1/help/fin', { id: h.id }); wxAdd(1); f().ev.gw = clamp(f().ev.gw - 1, 0, 100); H.msg(`🙋 ${h.tn || '提携牧場'}が手伝いを引き受けてくれました（次のお世話の日の作業枠 +1・地域の信頼 −1）`); logAdd(`${h.tn || '提携牧場'}に手伝ってもらった`); h.st = 'done'; }
+    catch (e) { if (e.code === 'net') break; if (e.code === 'gone') h.st = 'done'; }
+  }
+  await lendSync(kr);
   // 手伝いに来てもらう（承認不要）：届いたら受け取る
   for (const h of (kr.hin || []).filter(x => x.k === 'go')) {
     if ((f().wx || 0) >= WX_MAX) break;
     try { await H.api('/v1/help/take', { id: h.id }); wxAdd(1); H.msg(`🤝 ${h.fn || '提携牧場'}が手伝いに来てくれます（次のお世話の日の作業枠 +1）`); logAdd(`${h.fn || '提携牧場'}が手伝いに来てくれた`); kr.hin = kr.hin.filter(x => x !== h); }
     catch (e) { if (e.code === 'net') break; }
   }
-  f().net.kr = { pr: (kr.pin || []).length, ask: (kr.hin || []).filter(x => x.k === 'ask').length, day: kr.day };
+  f().net.kr = { pr: (kr.pin || []).length, ask: (kr.hin || []).filter(x => x.k === 'ask').length, day: kr.day, dn: (d.partners || []).filter(p => (p.dn || []).length).length };
 }
 
 /* ---------- 贈り物の効果（受け取った側） ---------- */
@@ -153,8 +159,8 @@ function hubHtml(d) {
     ${t('#farm/swap/p', '🤝', '提携牧場', d.reqIn.length ? `申し込み ${d.reqIn.length}件` : `提携 ${d.partners.length}軒`, d.reqIn.length)}
     ${t('#farm/swap/cow', '🐄', '牛を送る', d.inbox.length ? `届いている牛 ${d.inbox.length}頭` : '預ける・譲る・受け入れる', d.inbox.length)}
     ${t('#farm/swap/present', '🎁', '贈り物', !kr ? '準備中' : kr.pin.length ? `届いている ${kr.pin.length}件` : '品を選んで送る', kr && kr.pin.length)}
-    ${t('#farm/swap/help', '🙋', '手伝い', !kr ? '準備中' : '近日公開', false)}
-    ${t('#farm/swap/mach', '🚜', '機械を貸す', !kr ? '準備中' : '近日公開', false)}
+    ${t('#farm/swap/help', '🙋', '手伝い', !kr ? '準備中' : (n => n ? `頼まれごと ${n}件` : '行く・頼む')(kr.hin.filter(x => x.k === 'ask').length), kr && kr.hin.some(x => x.k === 'ask'))}
+    ${t('#farm/swap/mach', '🚜', '機械を貸す', !kr ? '準備中' : (n => n ? `故障中の牧場 ${n}軒` : Object.keys(f().borrow || {}).length ? '借りている機械あり' : '故障したときに')(d.partners.filter(p => (p.dn || []).length).length), false)}
   </div>
   ${(kr0().log || []).length ? `<details class="small" style="margin-top:8px"><summary>交流の記録</summary>${kr0().log.slice(0, 15).map(x => `<div>${esc(x.d)} ${esc(x.t)}</div>`).join('')}</details>` : ''}
   <p class="muted small">提携・交流した牧場が多いほど、生まれる子牛の能力に良い組合せが出やすくなります（上限あり）。</p>`;
@@ -165,8 +171,10 @@ const sentToday = (kr, id) => (kr.pout || []).some(x => x.to === id && x.day ===
 const itemPic = (it, cls = 'spr md') => H.pic(it.img, it.emoji, cls, it.label);
 function render(sub, d, el, redraw, st) {
   if (!d.kr) { el.innerHTML = readyMsg; return; }
+  if (!st.to && st.arg) st.to = st.arg;
   if (sub === 'present') return renderPresent(d, el, redraw, st);
-  el.innerHTML = '<div class="card"><b>近日公開</b><p class="small">手伝いと機械の貸し借りは、次の更新で使えるようになります。</p></div>';
+  if (sub === 'help') return renderHelp(d, el, redraw, st);
+  if (sub === 'mach') return renderLend(d, el, redraw, st);
 }
 function renderPresent(d, el, redraw, st) {
   const kr = d.kr; const ff = f(); const P = d.partners;
@@ -236,14 +244,137 @@ function renderPresent(d, el, redraw, st) {
     } catch (e) { b.disabled = false; H.A.toast(notReady(e) ? '準備中です' : e.message); }
   });
 }
+/* ---------- 手伝い ---------- */
+const canHelp = () => H.workCap().n >= 2;      // 自分の作業枠が1つ以上残るときだけ
+function helpPaid(p) { if (p.kk === 'go') { wxAdd(-1); f().ev.gw = clamp(f().ev.gw + 1, 0, 100); logAdd(`${p.tn || '提携牧場'}へ手伝いに行った（地域の信頼 +1）`); } else logAdd(`${p.tn || '提携牧場'}に手伝いを頼んだ`); H.A.save(); }
+function renderHelp(d, el, redraw, st) {
+  const kr = d.kr; const P = d.partners; const asks = kr.hin.filter(x => x.k === 'ask'); const w = H.workCap();
+  const goneToday = id => kr.hout.some(x => x.to === id && x.k === 'go' && x.day === kr.day); const askedToday = id => kr.hout.some(x => x.to === id && x.k === 'ask' && x.day === kr.day);
+  const nGo = kr.hout.filter(x => x.k === 'go' && x.day === kr.day).length, nAsk = kr.hout.filter(x => x.k === 'ask' && x.day === kr.day).length;
+  const h = [];
+  h.push(`<div class="card small"><b>次のお世話の日の作業枠：${w.n}</b>　<span class="muted">${esc(w.why.join('、'))}</span><br>手伝いの増減は、次のお世話の日（その日の作業）だけに効きます。</div>`);
+  h.push(`<div class="card"><b>🙋 頼まれている手伝い（${asks.length}件）</b>${asks.length ? asks.map(x => `<div class="row" style="align-items:center;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><div style="flex:1;min-width:0" class="small"><b>${esc(x.fn || '提携牧場')}</b>から<br><span class="muted">${ymd(x.exp)}まで</span></div><button class="btn pri" data-hacc="${esc(x.id)}" ${canHelp() ? '' : 'disabled'}>引き受ける</button><button class="btn" data-hdec="${esc(x.id)}">断る</button></div>`).join('') + `<p class="small muted">引き受けると、自分の作業枠 −1、相手の作業枠 +1。地域の信頼 +2。${canHelp() ? '' : '<br><b>今は作業枠に余裕がないため、引き受けられません。</b>'}</p>` : '<p class="small muted">頼まれている手伝いはありません。</p>'}</div>`);
+  if (!P.length) h.push('<div class="card small">提携牧場ができると、手伝いに行ったり頼んだりできます。<a href="#farm/swap/p">提携する</a></div>');
+  else {
+    const to = st.to && P.some(p => p.id === st.to) ? st.to : P[0].id;
+    h.push(`<div class="card"><b>手伝いに行く・頼む</b><label class="small">相手</label><select id="hto">${P.map(p => `<option value="${esc(p.id)}"${p.id === to ? ' selected' : ''}>${esc(p.n || '（名前なし）')}</option>`).join('')}</select>
+      <div class="row" style="margin-top:6px"><button class="btn pri" id="hgo" ${canHelp() && !goneToday(to) && nGo < 2 ? '' : 'disabled'}>🤝 手伝いに行く</button><button class="btn" id="hask" ${!askedToday(to) && nAsk < 2 ? '' : 'disabled'}>🙋 手伝いを頼む</button></div>
+      <p class="small muted">手伝いに行く：承認は要りません。自分の作業枠 −1、相手の作業枠 +1、地域の信頼 +1。<br>手伝いを頼む：相手が引き受けると成立。自分の作業枠 +1・相手の作業枠 −1。頼んだ側は地域の信頼が少し下がります（−1）。頼みは3日で期限切れ。<br>同じ相手へは、それぞれ1日1回・1日2軒までです。</p><div id="hmsg" class="small"></div></div>`);
+  }
+  if (kr.hout.length) h.push(`<details class="card small"><summary>送った手伝い（7日分）</summary>${kr.hout.map(x => `<div style="margin-top:4px">${esc(x.day)} ${x.k === 'go' ? '手伝いに行く' : '手伝いを頼む'} → ${esc(x.tn || x.to)}：<b>${{ wait: x.k === 'go' ? '相手の次の同期で届きます' : '返事待ち', ok: '引き受けてもらえました', done: x.k === 'go' ? '届きました' : '手伝ってもらいました', no: '断られました', exp: '期限切れ' }[x.st] || esc(x.st)}</b></div>`).join('')}</details>`);
+  el.innerHTML = h.join('');
+  const sel = el.querySelector('#hto'); if (sel) sel.onchange = () => { st.to = sel.value; renderHelp(d, el, redraw, st); };
+  const send = async (btn, kk) => { const to = sel.value; const p = { k: 'help', kk, id: tid(), to, tn: pname(d, to) };
+    if (!await H.askOk(kk === 'go' ? `${p.tn}へ手伝いに行きます。\n次のお世話の日、自分の作業枠が1つ減り、相手の作業枠が1つ増えます。` : `${p.tn}に手伝いを頼みます。\n相手が引き受けると、次のお世話の日の作業枠が1つ増えます（地域の信頼 −1）。`)) return;
+    btn.disabled = true; const k = kr0(); k.pend.push(p); H.A.save();
+    try { await H.api('/v1/help/send', { id: p.id, to, k: kk }); k.pend = k.pend.filter(x => x.id !== p.id); helpPaid(p); H.NET.at = 0; H.A.toast(kk === 'go' ? `${p.tn}へ手伝いに行きます` : `${p.tn}に手伝いを頼みました`); redraw(); }
+    catch (e) { if (e.code !== 'net') { k.pend = k.pend.filter(x => x.id !== p.id); H.A.save(); } btn.disabled = false; el.querySelector('#hmsg').innerHTML = `<span style="color:var(--red)">${esc(notReady(e) ? '準備中です（サーバーの更新待ち）' : e.message)}</span>`; } };
+  const hg = el.querySelector('#hgo'); if (hg) hg.onclick = () => send(hg, 'go');
+  const ha = el.querySelector('#hask'); if (ha) ha.onclick = () => send(ha, 'ask');
+  el.querySelectorAll('[data-hacc]').forEach(b => b.onclick = async () => { const x = asks.find(y => y.id === b.dataset.hacc); if (!x || !canHelp()) return;
+    if (!await H.askOk(`${x.fn || '提携牧場'}の手伝いを引き受けます。\n次のお世話の日、自分の作業枠が1つ減ります（地域の信頼 +2）。`)) return;
+    b.disabled = true;
+    try { await H.api('/v1/help/accept', { id: x.id }); wxAdd(-1); f().ev.gw = clamp(f().ev.gw + 2, 0, 100); logAdd(`${x.fn || '提携牧場'}の手伝いを引き受けた（地域の信頼 +2）`); H.A.save(); H.NET.at = 0; H.A.toast('引き受けました'); redraw(); }
+    catch (e) { b.disabled = false; H.A.toast(notReady(e) ? '準備中です' : e.message); } });
+  el.querySelectorAll('[data-hdec]').forEach(b => b.onclick = async () => { if (!await H.askOk('この頼みを断りますか？')) return; b.disabled = true;
+    try { await H.api('/v1/help/decline', { id: b.dataset.hdec }); H.NET.at = 0; redraw(); } catch (e) { b.disabled = false; H.A.toast(e.message); } });
+}
+
+/* ---------- 機械の貸し借り ---------- */
+const LENDABLE = ['tractor', 'tractor-m', 'tractor-l', 'auto-tractor', 'frontloader', 'rollbaler-s', 'harvest-set', 'harvester', 'drone', 'mixer', 'mixer-sp', 'bucket-milker'];   // 持ち運べる機械（worker と同じ）
+const WEAR_MAX = 105;        // 返ってきた機械の傷みの上限（返った直後に壊れないように）
+const lendOk = id => { const ff = f(); return LENDABLE.includes(id) && ff.fac[id] && !(ff.borrow && ff.borrow[id]) && !(ff.lent && ff.lent[id]) && !(ff.mt[id] && (ff.mt[id].down || ff.mt[id].job)); };
+const downSys = () => { const ff = f(); return new Set(Object.keys(ff.mt || {}).filter(id => ff.mt[id] && ff.mt[id].down).map(H.sysOf)); };
+function lentBack(mid, days, fromName) {
+  const ff = f(); const L = ff.lent && ff.lent[mid]; if (!L) return;
+  ff.fac[mid] = L.fac || today(); const st = ff.mt[mid] = ff.mt[mid] || { w: 0, life: 100 };
+  const add = Math.round(days * H.mtRate(H.MT[mid], H.mon(H.fToday())) * 10) / 10; st.w = Math.min(WEAR_MAX, st.w + add);
+  delete ff.lent[mid];
+  H.msg(`🚜 ${fromName || '提携牧場'}に貸していた${H.mtLabel(mid)}が返ってきました（使った日数 ${days}日・傷み +${add}）`); logAdd(`${H.mtLabel(mid)}が返ってきた（${days}日）`);
+}
+function borrowEnd(mid, why) {
+  const ff = f(); const b = ff.borrow && ff.borrow[mid]; if (!b) return;
+  if (!(b.own && ff.mt[mid] && !ff.mt[mid].down)) delete ff.fac[mid];
+  delete ff.borrow[mid];
+  if (why) H.msg(why);
+}
+async function lendSync(kr) {
+  const ff = f(); ff.lent = ff.lent || {}; ff.borrow = ff.borrow || {};
+  // 貸した側：返ってきた・引き上げた
+  for (const l of kr.lout || []) {
+    const L = ff.lent[l.mid];
+    if ((l.st === 'back' || l.st === 'recl') && L && L.tid === l.id) { lentBack(l.mid, l.days || 0, l.tn); try { await H.api('/v1/lend/fin', { id: l.id }); } catch (e) { /* 次の同期で */ } }
+    else if ((l.st === 'wait' || l.st === 'use') && !L && ff.fac[l.mid]) { ff.lent[l.mid] = { tid: l.id, to: l.to, tn: l.tn, d: today(), fac: ff.fac[l.mid] }; delete ff.fac[l.mid]; }   // 送ったときに通信が切れていた
+  }
+  // 借りた側：届いた機械を受け取る・引き上げられた機械を外す
+  const live = new Set((kr.lin || []).filter(l => l.st === 'use' || l.st === 'wait').map(l => l.id));
+  Object.keys(ff.borrow).forEach(mid => { const b = ff.borrow[mid]; if (!live.has(b.tid)) borrowEnd(mid, `🚜 ${b.fn || '提携牧場'}から借りていた${H.mtLabel(mid)}は、持ち主のもとへ戻りました`); });
+  for (const l of kr.lin || []) {
+    if (l.st === 'use' && !ff.borrow[l.mid] && !Object.values(ff.borrow).some(b => b.tid === l.id)) { try { await H.api('/v1/lend/back', { id: l.id, days: 0 }); } catch (e) { /* なし */ } continue; }   // 受け取りの返事が届かなかった：使わずに返す
+    if (l.st !== 'wait') continue;
+    if (ff.fac[l.mid] || ff.borrow[l.mid] || !downSys().has(H.sysOf(l.mid))) { try { await H.api('/v1/lend/take', { id: l.id }); await H.api('/v1/lend/back', { id: l.id, days: 0 }); H.msg(`🚜 ${l.fn || '提携牧場'}が${H.mtLabel(l.mid)}を貸してくれましたが、もう要らないので、お礼を言って返しました`); } catch (e) { if (e.code === 'net') break; } continue; }
+    try { await H.api('/v1/lend/take', { id: l.id }); ff.borrow[l.mid] = { tid: l.id, fr: l.fr, fn: l.fn, d: today(), days: 0, own: !!(ff.mt[l.mid] && ff.mt[l.mid].down) }; ff.fac[l.mid] = today();
+      H.msg(`🚜 ${l.fn || '提携牧場'}が${H.mtLabel(l.mid)}を貸してくれました。修理が終わるまで使えます`); logAdd(`${l.fn || '提携牧場'}から${H.mtLabel(l.mid)}を借りた`); }
+    catch (e) { if (e.code === 'net') break; }
+  }
+  await autoReturn();
+}
+/* 借りた機械：同じ系統の故障が直ったら（または壊れて無くなったら）返す */
+async function autoReturn() {
+  const ff = f(); const dn = downSys();
+  for (const mid of Object.keys(ff.borrow || {})) { const b = ff.borrow[mid]; if (dn.has(H.sysOf(mid)) && !b.ret) continue; await giveBack(mid); }
+}
+async function giveBack(mid) {
+  const ff = f(); const b = ff.borrow[mid]; if (!b) return false; b.ret = 1;
+  try { await H.api('/v1/lend/back', { id: b.tid, days: b.days || 0 }); }
+  catch (e) { if (e.code === 'net' || notReady(e)) { H.A.save(); return false; } }
+  kr0().thank = { to: b.fr, tn: b.fn, mid, d: today() };
+  borrowEnd(mid, `🚜 ${b.fn || '提携牧場'}から借りていた${H.mtLabel(mid)}を返しました（${b.days || 0}日使いました）。お礼の贈り物を送れます`);
+  logAdd(`${b.fn || '提携牧場'}へ${H.mtLabel(mid)}を返した`); H.A.save(); return true;
+}
+/* お世話1日ごと（farm.js の finishCare から）：借りた機械を使った日数 */
+function onCare() { const ff = f(); Object.values(ff.borrow || {}).forEach(b => { b.days = (b.days || 0) + 1; }); }
+const isBorrowed = id => !!(f().borrow && f().borrow[id]);
+function renderLend(d, el, redraw, st) {
+  const kr = d.kr; const ff = f(); ff.lent = ff.lent || {}; ff.borrow = ff.borrow || {}; const P = d.partners;
+  const SYSN = { tractor: 'トラクタ', hay: '牧草の収穫', feed: '給餌（ミキサー）', milk: '搾乳' };
+  const sysName = sys => SYSN[sys] || H.mtLabel(sys);
+  const h = [];
+  const bw = Object.keys(ff.borrow);
+  if (bw.length) h.push(`<div class="card"><b>借りている機械</b>${bw.map(mid => { const b = ff.borrow[mid]; return `<div class="row" style="align-items:center;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><div style="flex:1;min-width:0" class="small"><b>${esc(H.mtLabel(mid))}</b>（${esc(b.fn || '提携牧場')}から・${b.days || 0}日使用）<br><span class="muted">自分の機械の修理が終わると、自動で返します</span></div><button class="btn" data-gb="${esc(mid)}">今すぐ返す</button></div>`; }).join('')}</div>`);
+  const ls = Object.keys(ff.lent);
+  if (ls.length) h.push(`<div class="card"><b>貸している機械</b>${ls.map(mid => { const L = ff.lent[mid]; const s = (kr.lout || []).find(x => x.id === L.tid) || {};
+    return `<div class="row" style="align-items:center;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><div style="flex:1;min-width:0" class="small"><b>${esc(H.mtLabel(mid))}</b> → ${esc(L.tn || L.to)}<br><span class="muted">${s.st === 'wait' ? '相手の受け取り待ち' : s.st === 'use' ? `使ってもらっています（${ymd(s.tk)}から）` : '返ってくるところです'}。貸している間は使えません</span></div>${s.recl ? `<button class="btn" data-recl="${esc(L.tid)}">${s.st === 'wait' ? '取りやめる' : '返してもらう'}</button>` : ''}</div>`; }).join('')}<p class="small muted">相手の修理が終わると返ってきます。使ってもらった日数だけ傷みが進みます。受け取られてから14日たつと、返してもらえます。</p></div>`);
+  const dnP = P.filter(p => (p.dn || []).length);
+  h.push(`<div class="card"><b>🚜 故障している提携牧場</b>${dnP.length ? dnP.map(p => { const mine = Object.keys(ff.fac).filter(id => lendOk(id) && p.dn.includes(H.sysOf(id)));
+      const lentTo = Object.values(ff.lent).some(L => L.to === p.id);
+      return `<div style="border-top:1px solid var(--line);padding:6px 0" class="small">${who(p)}<br>故障中：${p.dn.map(x => esc(sysName(x))).join('、')}
+        ${mine.length && !lentTo ? `<div class="row" style="margin-top:4px">${mine.map(id => `<button class="btn pri" data-lend="${esc(id)}" data-to="${esc(p.id)}">${esc(H.mtLabel(id))}を貸す</button>`).join('')}</div>` : `<div class="muted">${lentTo ? 'この牧場には貸しています' : '貸せる同じ系統の機械がありません（持ち運べる機械だけ貸せます）'}</div>`}</div>`; }).join('')
+    : '<p class="small muted">今、機械が故障している提携牧場はありません。</p>'}<div id="lmsg" class="small"></div>
+    <p class="small muted">相手の機械が故障しているとき、同じ系統の自分の機械を貸せます（トラクタ・牧草の収穫・ミキサー・バケットミルカなど、持ち運べるもの）。相手は修理が終わるまで使えます。貸すと地域の信頼 +2。</p></div>`);
+  el.innerHTML = h.join('');
+  el.querySelectorAll('[data-lend]').forEach(b => b.onclick = async () => { const mid = b.dataset.lend, to = b.dataset.to; if (!lendOk(mid)) return; const tn = pname(d, to);
+    if (!await H.askOk(`${tn}に${H.mtLabel(mid)}を貸します。\n貸している間は、自分の牧場では使えません。返ってくるとき、使ってもらった日数だけ傷みが進みます。`)) return;
+    b.disabled = true; const id = tid();
+    try { await H.api('/v1/lend/send', { id, to, mid }); ff.lent[mid] = { tid: id, to, tn, d: today(), fac: ff.fac[mid] }; delete ff.fac[mid]; ff.ev.gw = clamp(ff.ev.gw + 2, 0, 100); logAdd(`${tn}に${H.mtLabel(mid)}を貸した（地域の信頼 +2）`); H.A.save(); H.NET.at = 0; H.A.toast(`${H.mtLabel(mid)}を貸しました`); redraw(); }
+    catch (e) { b.disabled = false; el.querySelector('#lmsg').innerHTML = `<span style="color:var(--red)">${esc(notReady(e) ? '準備中です（サーバーの更新待ち）' : e.message)}</span>`; } });
+  el.querySelectorAll('[data-recl]').forEach(b => b.onclick = async () => { if (!await H.askOk('貸している機械を返してもらいますか？')) return; b.disabled = true;
+    try { const r = await H.api('/v1/lend/recl', { id: b.dataset.recl }); const L = ff.lent[r.mid]; lentBack(r.mid, r.days || 0, L && L.tn); try { await H.api('/v1/lend/fin', { id: b.dataset.recl }); } catch (e) { /* なし */ } H.A.save(); H.NET.at = 0; redraw(); }
+    catch (e) { b.disabled = false; H.A.toast(e.message); } });
+  el.querySelectorAll('[data-gb]').forEach(b => b.onclick = async () => { if (!await H.askOk('借りている機械を今すぐ返しますか？')) return; b.disabled = true;
+    if (await giveBack(b.dataset.gb)) { H.NET.at = 0; location.hash = `#farm/swap/present/${kr0().thank.to}`; } else { b.disabled = false; H.A.toast('今は通信できません'); } });
+}
+
 /* 農場トップのお知らせ（同期の結果から） */
 function homeCard() {
   const n = f().net && f().net.kr; if (!n || !H.apiBase()) return '';
   const c = [];
+  const th = kr0().thank; if (th && th.d >= SH.addDays(today(), -7)) c.push(`<a class="card tap evcard evtop good" href="#farm/swap/present/${esc(th.to)}" style="display:block;text-decoration:none;color:inherit"><b>🚜 ${esc(th.tn || '提携牧場')}から借りた${esc(H.mtLabel(th.mid))}を返しました</b><div class="small muted">お礼の贈り物を送る →</div></a>`);
+  if (n.ask) c.push(`<a class="card tap evcard evtop" href="#farm/swap/help" style="display:block;text-decoration:none;color:inherit"><b>🙋 提携牧場から手伝いを頼まれています（${n.ask}件）</b><div class="small muted">引き受けるか決めてください →</div></a>`);
   if (n.pr) c.push(`<a class="card tap evcard evtop good" href="#farm/swap/present" style="display:block;text-decoration:none;color:inherit"><b>🎁 提携牧場から贈り物が届いています（${n.pr}件）</b><div class="small muted">14日で期限切れになります。タップして受け取る →</div></a>`);
   return c.join('');
 }
 function tile() { const n = f().net && f().net.kr; return n && (n.pr || n.ask) ? `<b style="color:var(--red)">${n.pr ? `贈り物 ${n.pr}件` : ''}${n.pr && n.ask ? '・' : ''}${n.ask ? `頼まれごと ${n.ask}件` : ''}</b>` : ''; }
 
-return { bind, items, ext, afterSync, render, hubHtml, homeCard, tile, onBreak, ITEMS, price, item, MSGS, apply };
+return { bind, items, ext, afterSync, render, onCare, isBorrowed, autoReturn, hubHtml, homeCard, tile, onBreak, ITEMS, price, item, MSGS, apply };
 })();
