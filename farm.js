@@ -3763,8 +3763,8 @@ function viewMap() {
     ${has('bunker') ? fa('bunker', 60, 51, 15) : ''}
     ${anyMach ? at('machine-shed', '🏚️', 78, 51, 17, '', 'title="機械庫"') : ''}
     ${has('biogas') ? fa('biogas', 59, 61, 14) : ''}
-    ${fatOn() && (has('feedlot-s') || has('feedlot-1')) ? `<a class="fo" href="#farm/fat" data-fatbarn="s" data-fatmap="1" style="left:46%;top:${(64 - 12 * K).toFixed(1)}%;width:12%;z-index:64" title="肥育牛舎（${f.fat.list.length}頭）">${pic('feedlot-s', '🐂', 'msi', '肥育牛舎')}</a>` : ''}
-    ${fatOn() && has('feedlot-l') ? `<a class="fo" href="#farm/fat" data-fatbarn="l" data-fatmapl="1" style="left:31%;top:${(64 - 12 * K).toFixed(1)}%;width:15%;z-index:63" title="肥育牛舎（大）（${fatPens().length}房）">${pic('feedlot-l', '🏚️', 'msi', '肥育牛舎（大）')}</a>` : ''}
+    ${fatOn() && (has('feedlot-s') || has('feedlot-1')) ? `<a class="fo" href="#farm/fat" data-fatbarn="s" data-fatmap="1" style="left:46%;top:${(64 - 12 * K).toFixed(1)}%;width:12%;z-index:64" title="肥育牛舎（${f.fat.list.length}頭・タップで中を見る）">${pic('feedlot-s', '🐂', 'msi', '肥育牛舎')}</a>` : ''}
+    ${fatOn() && has('feedlot-l') ? `<a class="fo" href="#farm/fat" data-fatbarn="l" data-fatmapl="1" style="left:31%;top:${(64 - 12 * K).toFixed(1)}%;width:15%;z-index:63" title="肥育牛舎（大）（${fatPens().length}房・タップで中を見る）">${pic('feedlot-l', '🏚️', 'msi', '肥育牛舎（大）')}</a>` : ''}
     ${has('compost-plant') ? fa('compost-plant', 75, 68, 22) + (has('compost-shed') ? fa('compost-shed', 62, 69.5, 12) : '') : has('compost-shed') ? fa('compost-shed', 77, 68, 18) : ''}
     <div class="fs-pad"></div>${pad}${gst}${hut}${cv}
     ${outCows.length > 14 ? `<span class="fm-tag fs-more">ほか${outCows.length - 14}頭</span>` : ''}${(f.away || []).length ? `<span class="fs-away">${(n => n ? `<span class="fm-tag">🚚 預託中 ${n}頭</span>` : '')(f.away.filter(a => !a.pub).length)}${(n => n ? `<span class="fm-tag">🏞️ 公共牧場 ${n}頭</span>` : '')(f.away.filter(a => a.pub).length)}</span>` : ''}
@@ -3775,25 +3775,39 @@ function viewMap() {
   const indoor = `<div class="fmap in">
     <div class="fm-roof">${Array.from({ length: nFan }, () => sp('fan', 'sm spin')).join('')}${has('mist') ? sp('mist', 'sm') : ''}${has('tunnel') ? sp('tunnel', 'sm') : ''}${nFan || has('mist') ? '' : '<span class="fm-tag">送風機などを設置するとここに付きます</span>'}</div>
     <div class="fm-stalls" style="grid-template-columns:repeat(${Math.min(6, Math.max(3, half))},1fr)">${row(0, half)}</div>
-    <div class="fm-alley">${raw('trough-full', '🌾', 'sm', '飼槽')}${['mixer-sp', 'mixer', 'mixer-s'].filter(has).slice(0, 1).map(id => sp(id, 'md')).join('')}${has('autofeeder') ? sp('autofeeder', 'md') : ''}${f.fac['robot-rake'] ? raw('robot-pusher', '🤖', 'sm', 'ロボット集草機') : raw('push-feed', '🧹', 'sm', '餌寄せ')}${f.fac['cow-brush'] ? sp('cow-brush', 'sm') : ''}<span class="fm-tag">飼槽通路</span></div>
+    <div class="fm-alley">${stallCows.length ? raw('trough-full', '🌾', 'sm', '飼槽') : raw('trough-empty', '🪵', 'sm', '飼槽（空）')}${['mixer-sp', 'mixer', 'mixer-s'].filter(has).slice(0, 1).map(id => sp(id, 'md')).join('')}${has('autofeeder') ? sp('autofeeder', 'md') : ''}${!stallCows.length ? '' : f.fac['robot-rake'] ? raw('robot-pusher', '🤖', 'sm', 'ロボット集草機') : raw('push-feed', '🧹', 'sm', '餌寄せ')}${f.fac['cow-brush'] ? sp('cow-brush', 'sm') : ''}<span class="fm-tag">${stallCows.length ? '飼槽通路' : '飼槽通路（牛がいないので給餌はお休み）'}</span></div>
     <div class="fm-stalls" style="grid-template-columns:repeat(${Math.min(6, Math.max(3, half))},1fr)">${row(half, stalls)}</div>
     <div class="fm-rooms"><div class="room"><b>搾乳</b>${has('robot') ? sp('robot', 'lg') : has('parlor') ? sp('parlor', 'lg') : has('pipeline') ? sp('pipeline', 'lg') : raw('bucket-milker', '🪣', 'md', 'バケットミルカー')}${raw('bulk-tank', '🥛', 'md', 'バルククーラー')}</div>
       <div class="room"><b>哺育</b>${has('hutch') ? '' : calves.map(c => cw(c, 'sm')).join('')}${has('calf-feeder') ? sp('calf-feeder', 'md') : raw('bottle', '🍼', 'sm', '哺乳びん')}</div>
       <div class="room"><b>管理</b>${has('sensor') ? sp('sensor', 'md') : raw('clipboard', '📋', 'sm', '記録')}${onRest() ? raw('helper', '🧑‍🌾', 'md', '酪農ヘルパー') : ''}</div></div>
   </div>`;
-  const tab = mapTab;
+  /* 肥育牛舎の中：小（個別の房）と大（群飼いの房）。牛をタップすると肥育牛のカードへ */
+  const fatIn = fatOn() && (has('feedlot-s') || has('feedlot-1'));
+  const fc = c => `<a class="mc" href="#farm/fcow/${c.id}" title="${esc(c.name)}（${Math.floor(fatMonth(c))}か月齢・${esc(fatStage(c).label)}）">${pic('fat-' + fatStage(c).id, '🐂', 'mimg', '肥育牛')}</a>`;
+  const fL = fatList(); const fN = Math.max(fatCap(), fL.length);
+  const fPens = has('feedlot-l') ? fatPens() : []; const fAll = fL.length + fPens.reduce((s, p) => s + p.cattle.length, 0);
+  const fAlley = n => `<div class="fm-alley">${n ? raw('trough-full', '🌾', 'sm', '飼槽') : raw('trough-empty', '🪵', 'sm', '飼槽（空）')}${has('feed-tank') ? sp('feed-tank', 'sm') : ''}${n ? raw('push-feed', '🧹', 'sm', '給餌') : ''}${has('water-cup') ? sp('water-cup', 'sm') : ''}${has('cattle-scale') ? sp('cattle-scale', 'sm') : ''}<span class="fm-tag">${n ? '飼槽通路' : '飼槽通路（牛がいないので給餌はお休み）'}</span></div>`;
+  const fatDoor = fatIn ? `<div class="fmap in fat">
+    <div class="fm-roof"><span class="fm-tag">🐂 ${has('feedlot-s') ? '肥育牛舎（小）' : '肥育牛舎（体験用）'}　${fL.length}/${fatCap()}頭</span></div>
+    <div class="fm-stalls" style="grid-template-columns:repeat(${Math.min(6, Math.max(3, fN))},1fr)">${Array.from({ length: fN }, (_, n) => `<div class="stall ${fL[n] ? '' : 'empty'}">${fL[n] ? fc(fL[n]) : ''}</div>`).join('')}</div>
+    ${fAlley(fL.length)}
+    ${has('feedlot-l') ? `<div class="fm-roof"><span class="fm-tag">🏚️ 肥育牛舎（大）　${fPens.reduce((s, p) => s + p.cattle.length, 0)}頭・${fPens.filter(p => p.cattle.length).length}/${(F.shop.find(s => s.id === 'feedlot-l') || {}).pens || 4}房</span></div>
+    <div class="fm-pens">${Array.from({ length: (F.shop.find(s => s.id === 'feedlot-l') || {}).pens || 4 }, (_, n) => { const pn = fPens[n]; const cs = pn ? pn.cattle : []; return `<div class="pen ${cs.length ? '' : 'empty'}"><b>${n + 1}番房${cs.length ? `・${Math.floor(fatMonth(cs[0]))}か月齢` : '（空き）'}</b>${cs.map(fc).join('')}</div>`; }).join('')}</div>
+    ${fAlley(fPens.some(p => p.cattle.length))}` : ''}
+  </div>` : '';
+  const tab = mapTab === 'fat' && !fatIn ? 'in' : mapTab;
   V().innerHTML = back() + `<h2>🗺️ ${esc(f.name || 'わたしの牧場')} 全体図</h2>
   <p class="small">牧場Lv${farmLv()}・${title()}・設備 ${owned}/${total}・${cows.length}/${nCap}頭（牛舎 ${stallCows.length}・放牧地 ${outCows.length}・子牛 ${calves.length}）${f.corp ? '・法人' : ''}${f.honors.nogyoshi ? '・🎖️農業士' : ''}${f.honors.award ? '・🏆' : ''}${f.honors.emperor ? '・🏅' : ''}</p>
-  <div class="row" style="margin-bottom:6px"><button class="btn ${tab === 'out' ? 'pri' : ''}" data-mt="out">🌳 牧場（外）</button><button class="btn ${tab === 'in' ? 'pri' : ''}" data-mt="in">🏠 牛舎の中</button><button class="btn ${tab === 'list' ? 'pri' : ''}" data-mt="list">📋 設備の一覧</button></div>
-  ${tab === 'out' ? outdoor : tab === 'in' ? indoor : `<div class="map">
+  <div class="row" style="margin-bottom:6px"><button class="btn ${tab === 'out' ? 'pri' : ''}" data-mt="out">🌳 牧場（外）</button><button class="btn ${tab === 'in' ? 'pri' : ''}" data-mt="in">🏠 牛舎の中</button>${fatIn ? `<button class="btn ${tab === 'fat' ? 'pri' : ''}" data-mt="fat">🐂 肥育牛舎の中</button>` : ''}<button class="btn ${tab === 'list' ? 'pri' : ''}" data-mt="list">📋 設備の一覧</button></div>
+  ${tab === 'out' ? outdoor : tab === 'in' ? indoor : tab === 'fat' ? fatDoor : `<div class="map">
     ${zones.map(([name, ids, cls]) => `<div class="zone ${cls}"><b>${esc(name)}</b><div class="lots">${ids.map(lot).join('')}</div></div>`).join('')}
     ${gifts.length ? `<div class="zone z-gift"><b>いただいた贈り物</b><div class="lots">${gifts.map(s => `<div class="lot own">${pic(s.img, s.emoji, 'lotimg', s.label)}<span class="lotname">${esc(s.label.replace(/（.*?）/, ''))}</span></div>`).join('')}</div></div>` : ''}
   </div>`}
-  <p class="muted small">${tab === 'in' ? `牛床は${nCap}頭分。空いている牛床は、子牛が育つか初妊牛を導入すると埋まります。牛をタップすると台帳が開きます。` : tab === 'out' ? '設備を建てると、この絵の中に増えていきます。牛舎をタップすると中が見られます。' : ''}</p>
+  <p class="muted small">${tab === 'fat' ? `肥育牛舎（小）は1頭ずつの房、（大）は同じ月齢の牛をまとめて飼う房です。牛をタップすると肥育牛のカードが開きます。${fAll ? '' : '肥育牛を導入すると、ここに入ります。'}` : tab === 'in' ? `牛床は${nCap}頭分。空いている牛床は、子牛が育つか初妊牛を導入すると埋まります。牛をタップすると台帳が開きます。` : tab === 'out' ? '設備を建てると、この絵の中に増えていきます。牛舎をタップすると中が見られます。' : ''}</p>
   <a class="btn block" href="#farm/shop" style="margin-top:8px">🏗️ 設備を見る</a>`;
   V().querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { mapTab = b.dataset.mt; viewMap(); });
   V().querySelectorAll('[data-fac]').forEach(b => b.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); facInfo(b.dataset.fac); });
-  V().querySelectorAll('[data-fatbarn]').forEach(b => b.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); fatBarnInfo(b.dataset.fatbarn); });
+  V().querySelectorAll('[data-fatbarn]').forEach(b => b.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); mapTab = 'fat'; viewMap(); });
   V().querySelectorAll('.fmap [title]:not([data-fac]):not([data-in]), .fscene [title]:not([data-fac]):not([data-in])').forEach(b => { if (!b.title || b.closest('a')) return; b.style.cursor = 'pointer'; b.onclick = () => A.toast(b.title); });   // 設備の一覧にない物（飼槽・集乳車など）は、名前を小さく出す
   const bi = V().querySelector('[data-in]'); if (bi) bi.onclick = ev => { ev.preventDefault(); mapTab = 'in'; viewMap(); };
 }

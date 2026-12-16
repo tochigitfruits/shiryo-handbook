@@ -611,3 +611,9 @@ details.fold{border-top:1px solid var(--line);margin:0}details.fold>summary{disp
 .annov.occ .annbox{border-color:var(--oa);background:var(--ob)}
 .annov.occ .annkick{background:var(--oa)}
 .occHead{margin:0 0 6px;font-weight:800;color:var(--oa);letter-spacing:.08em}
+
+.fm-pens{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px 8px;background:#ead9b0}
+.fm-pens .pen{border:2px solid #b08a57;border-radius:6px;background:#f6ecc9;padding:4px;display:flex;flex-wrap:wrap;gap:2px;align-items:flex-end;min-height:64px}
+.fm-pens .pen b{width:100%;font-size:11px;color:#6b4a22}
+.fm-pens .pen .mc{width:30%}
+.fm-pens .pen.empty{background:repeating-linear-gradient(45deg,#f1e6c4 0 6px,#eadcb4 6px 12px);border-style:dashed;opacity:.8}
