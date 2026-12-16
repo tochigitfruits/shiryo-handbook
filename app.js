@@ -121,13 +121,19 @@ function cardMini(c) {
 function viewAsk() {
   $view.innerHTML = `
   <div class="search"><input id="q" type="search" placeholder="生産者の言葉で検索（例：WCS 刈り遅れ）" value="${esc(askState.q)}" autocomplete="off" enterkeyhint="search">
-  <div class="chips" id="cats">${[{ id: '', label: 'すべて', icon: '' }, ...D.qa.categories, ...(D.qcats || []).filter(c => D.qa.cards.some(x => x.cat === c.id))].map(c => `<button class="chip ${askState.cat === c.id ? 'on' : ''}" data-cat="${c.id}">${c.icon || ''}${esc(c.label)}</button>`).join('')}</div>
-  <div class="chips" id="crops">${CROPS.map(([id, l]) => `<button class="chip ${askState.crop === id ? 'on' : ''}" data-crop="${id}">${esc(l)}</button>`).join('')}</div></div>
+  <div class="frow"><span class="flab">分野</span><div class="chips" id="cats">${[{ id: '', label: 'すべて', icon: '' }, ...D.qa.categories, ...(D.qcats || []).filter(c => D.qa.cards.some(x => x.cat === c.id))].map(c => `<button class="chip ${askState.cat === c.id ? 'on' : ''}" data-cat="${c.id}">${c.icon || ''}${esc(c.label)}</button>`).join('')}</div></div>
+  <div class="frow"><span class="flab">作物</span><div class="chips" id="crops">${CROPS.map(([id, l]) => `<button class="chip ${askState.crop === id ? 'on' : ''}" data-crop="${id}">${esc(l)}</button>`).join('')}</div></div></div>
   <div id="list"></div>`;
   const q = document.getElementById('q');
   q.addEventListener('input', () => { askState.q = q.value; renderList(); });
   $view.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { askState.cat = b.dataset.cat; viewAsk(); });
   $view.querySelectorAll('[data-crop]').forEach(b => b.onclick = () => { askState.crop = b.dataset.crop; viewAsk(); });
+  // 絞り込みの段：横に続きがあるときは右端を薄くして知らせる。選んでいるものは見える位置へ
+  $view.querySelectorAll('.frow .chips').forEach(el => {
+    const on = el.querySelector('.chip.on'); if (on && on.offsetLeft + on.offsetWidth > el.clientWidth) el.scrollLeft = on.offsetLeft - 24;
+    const mark = () => el.classList.toggle('more', el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    el.addEventListener('scroll', mark, { passive: true }); mark();
+  });
   renderList();
 }
 const askKey = () => [askState.q.trim(), askState.cat, askState.crop].join('|');

@@ -617,3 +617,12 @@ details.fold{border-top:1px solid var(--line);margin:0}details.fold>summary{disp
 .fm-pens .pen b{width:100%;font-size:11px;color:#6b4a22}
 .fm-pens .pen .mc{width:30%}
 .fm-pens .pen.empty{background:repeating-linear-gradient(45deg,#f1e6c4 0 6px,#eadcb4 6px 12px);border-style:dashed;opacity:.8}
+
+/* v221 絞り込みの段に見出し、横に続きがある印。小さいリンクの押せる範囲を広げる */
+.frow{display:flex;align-items:center;gap:8px}
+.flab{flex:none;font-size:12px;font-weight:700;color:var(--sub)}
+.frow .chips{flex:1;min-width:0}
+.frow .chips.more{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}
+.tw a.small{display:inline-block;padding:9px 6px;margin:-9px 0 -9px -6px}
+#tutskip{display:inline-block;padding:10px 6px;margin:-10px 0}
+.foot a{display:inline-block;padding:10px 4px}
