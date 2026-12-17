@@ -4062,6 +4062,7 @@ function subState() {
 }
 /* 要望調査の現実味：要件を満たせない設備に手を挙げると普及指導員が来る。出したまま申請しないと、次の年度に不利 */
 const subAdvCfg = () => Object.assign({ graceDays: 1, lvSlack: 1, lpShare: 0.5, appLpShare: 1, adoptDown: 0.5, strikeBan: 2, title: '普及指導員が来ました', lead: '今の状態で手を挙げるのは難しいです。このまま出して申請できなかったり、要件を満たせなかったりすると、次回の要望調査で不利になります。' }, F.subsidy.advisor || {});
+const fracL = r => Math.abs(r - 0.5) < 0.01 ? '1/2' : Math.abs(r - 1 / 3) < 0.01 ? '1/3' : Math.abs(r - 0.25) < 0.01 ? '1/4' : Math.round(r * 100) + '%';
 function subSelf(x) { const K = F.subsidy.kinds[subKind(x)]; return K ? x.cost - Math.round(x.cost * K.rate) : x.cost; }
 const shopLabel = id => (F.shop.find(x => x.id === id) || {}).label || id;
 function subReqIssues(x, ids) {   // 要望調査の時点で、手を挙げるのが難しい理由
@@ -4162,8 +4163,9 @@ function viewSubsidy() {
   ${ro != null && noReq ? `<div class="card small">${ro === fy ? '追加の要望調査' : '来年度に向けた要望調査'}が来ていますが、<b>今年度は要望を出せません</b>。前の年度に要望を出した設備を、続けて申請しなかったためです。</div>`
     : ro == null ? `<div class="card small">今は要望調査の時期ではありません。来年度に向けた調査は<b>${U.reqMonths[0]}月〜翌${U.reqMonths[U.reqMonths.length - 1]}月</b>に行われます。${(s.req[fy + 1] || []).length ? `<br>来年度分に出した設備：${s.req[fy + 1].map(id => esc(F.shop.find(x => x.id === id).label)).join('、')}` : ''}<br><span class="muted">年度の途中に、追加の要望調査が行われることもあります。</span></div>`
     : `<div class="card"><p class="small"><b>${ro === fy ? '追加の要望調査（今年度分）' : `来年度（${fyL(ro)}）に向けた要望調査`}が来ています。</b>導入したい設備を${U.reqMax}つまで選んで出します。出していない設備は、その年度の国の補助に申請できません。</p>
-      ${F.shop.filter(x => subKind(x) === 'cluster' && !f.fac[x.id]).map(x => lock.includes(x.id) ? `<label class="row small" style="align-items:center;margin:3px 0"><input type="checkbox" data-rqlock="${x.id}" checked disabled> ${esc(x.label)}（${x.cost.toLocaleString()}LP・取り下げの期限を過ぎました）</label>`
-        : `<label class="row small" style="align-items:center;margin:3px 0"><input type="checkbox" data-rq="${x.id}" ${(st.req[x.id] ?? (s.req[ro] || []).includes(x.id)) ? 'checked' : ''}> ${esc(x.label)}（${x.cost.toLocaleString()}LP${farmLv() < x.lv ? `・牧場Lv${x.lv}から` : ''}）</label>`).join('')}
+      <p class="small" style="background:#f3f7ee;border-radius:6px;padding:6px 8px">ここに並ぶのは<b>${esc(U.kinds.cluster.label)}</b>の対象（事業費${U.kinds.cluster.min.toLocaleString()}LP以上）で、補助率は<b>${fracL(U.kinds.cluster.rate)}以内</b>です。${U.kinds.local.min.toLocaleString()}〜${U.kinds.local.max.toLocaleString()}LPの設備は<b>${esc(U.kinds.local.label.replace(/（.*?）/, ""))}</b>（補助率${fracL(U.kinds.local.rate)}）で、要望調査はいらず、②の申請から直接申し込めます。補助率の1/3はゲームの設定です。</p>
+      ${F.shop.filter(x => subKind(x) === 'cluster' && !f.fac[x.id]).map(x => lock.includes(x.id) ? `<label class="row small" style="align-items:flex-start;flex-wrap:nowrap;gap:6px;margin:3px 0"><input type="checkbox" data-rqlock="${x.id}" checked disabled style="flex:none;margin-top:3px"><span>${esc(x.label)}（事業費${x.cost.toLocaleString()}LP・取り下げの期限を過ぎました）</span></label>`
+        : `<label class="row small" style="align-items:flex-start;flex-wrap:nowrap;gap:6px;margin:3px 0"><input type="checkbox" data-rq="${x.id}" ${(st.req[x.id] ?? (s.req[ro] || []).includes(x.id)) ? 'checked' : ''} style="flex:none;margin-top:3px"><span>${esc(x.label)}（事業費${x.cost.toLocaleString()}LP → 補助${Math.round(x.cost * U.kinds.cluster.rate).toLocaleString()}・自己負担${subSelf(x).toLocaleString()}LP${farmLv() < x.lv ? `・牧場Lv${x.lv}から` : ''}）</span></label>`).join('')}
       <button class="btn pri block" id="rqgo" style="margin-top:6px">要望調査に答える</button></div>`}
   <h3>② 申請（今年度）</h3>
   ${formIt && !a ? (() => { const k = subKind(formIt); const K = U.kinds[k]; return `<div class="card"><b>申請書：${esc(formIt.label)}</b>
