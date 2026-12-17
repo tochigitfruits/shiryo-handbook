@@ -238,6 +238,7 @@ async function handle(req, env, ctx, path) {
   if (path === '/v1/move/put' || path === '/v1/move/get') return moveHandle(req, env, path);
   if (path === '/v1/gift/send' || path === '/v1/gift/list') return giftAdmin(req, env, path);
   if (path === '/v1/usage/list') return usageAdmin(req, env);
+  if (path === '/v1/usage/stat') return usageStat(req, env);
   if (path === '/v1/backup/admin') return backupAdmin(req, env);
   if (path === '/v1/backup/put') return backupPut(req, env, path);
   const len = Number(req.headers.get('Content-Length') || 0);
@@ -651,6 +652,30 @@ async function usageAdmin(req, env) {
   // at：最後に同期した時刻（ミリ秒）。管理用の画面で時刻まで出す
   const farms = {}; fs.results.forEach(x => { farms[x.id] = { first: ymdJst(x.created), last: ymdJst(x.seen), at: x.seen }; });
   return { ok: true, from, to, rows, farms, total: (fc.results[0] || {}).n || 0, more, next: more ? skip + USAGE_PAGE : 0 };
+}
+
+/* 分析用：登録数（日ごと・日本時間）と、期間の前日までの最後の記録（日ごとの増え方を出す基準）。
+   o.g = '__ustat'、o.m = "時刻|開始日|終了日"（すべて署名の対象）。牧場名は返さない。
+   reg.before = 開始日より前に登録した牧場の数、reg.days = 期間の日ごとの新規登録数、
+   base = 期間に記録のある牧場ごとの、開始日より前の最後の記録（d, cd, qn, qc） */
+async function usageStat(req, env) {
+  const o = await issuerBody(req); const db = env.DB; const now = Date.now();
+  if (!timeOk(o, '__ustat', now)) throw new Err(403, 'time', '時刻がずれています。もう一度お試しください');
+  const [, a, b] = String(o.m).split('|');
+  const to = /^\d{4}-\d{2}-\d{2}$/.test(b || '') ? b : ymdJst(now);
+  const from = /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : ymdUtc(Date.parse(to + 'T00:00:00Z') - 29 * DAY);
+  if (from > to || Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z') > U_KEEP * DAY) throw bad('期間が正しくありません（400日まで）');
+  const lo = Date.parse(from + 'T00:00:00Z') - 9 * 3600000, hi = Date.parse(to + 'T00:00:00Z') + 15 * 3600000;   // 日本時間の日の境目（ミリ秒）
+  const [rg, bf, bs, fc] = await db.batch([
+    db.prepare(`SELECT strftime('%Y-%m-%d', (created + 32400000) / 1000, 'unixepoch') AS d, COUNT(*) AS n FROM farms WHERE created >= ?1 AND created < ?2 GROUP BY d`).bind(lo, hi),
+    db.prepare('SELECT COUNT(*) AS n FROM farms WHERE created < ?').bind(lo),
+    db.prepare(`SELECT u.id, u.d, u.cd, u.qn, u.qc FROM usage u WHERE u.d < ?1 AND u.id IN (SELECT DISTINCT id FROM usage WHERE d >= ?1 AND d <= ?2)
+      AND u.d = (SELECT MAX(d) FROM usage WHERE id = u.id AND d < ?1)`).bind(from, to),
+    db.prepare('SELECT COUNT(*) AS n FROM farms')
+  ]);
+  const days = {}; rg.results.forEach(x => { days[x.d] = x.n; });
+  const base = {}; bs.results.forEach(x => { base[x.id] = { d: x.d, cd: x.cd, qn: x.qn, qc: x.qc }; });
+  return { ok: true, from, to, reg: { before: (bf.results[0] || {}).n || 0, days }, base, total: (fc.results[0] || {}).n || 0 };
 }
 
 /* 牧場の控え（引き継ぎ失敗の救済用）

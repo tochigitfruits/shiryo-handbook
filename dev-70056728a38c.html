@@ -40,6 +40,10 @@
     <p class="muted small">アプリが1日1回送っている牧場の控えを、新しい端末に戻します。新しい端末で一度「農場」を開いてもらい、表示された牧場IDを聞いてください。</p>
     <div class="row" style="align-items:flex-end"><label class="small">元の牧場ID<input id="rfr" autocapitalize="characters" style="width:9em"></label><label class="small">新しい牧場ID<input id="rto" autocapitalize="characters" style="width:9em"></label><button class="btn" id="rinfo">確かめる</button></div>
     <div id="rout" class="small" style="margin-top:6px"></div></div>
+  <div class="card" id="analytics" hidden><b>📈 分析</b>
+    <p class="muted small">牧場IDごとの1日1行の記録から、日ごとの推移を出します（牧場名は出しません）。「開いた」はその日に記録のある牧場、「お世話」はお世話をした日数が前の記録より増えた牧場、問題数と正解数は回答の累計が前の記録から増えた分です（牧場の最初の記録は、その日の値をそのまま増加とします）。期間を選ぶと取得します。</p>
+    <div class="row small" id="aper"><button class="btn" data-ap="14">直近14日</button><button class="btn" data-ap="30">直近30日</button><button class="btn" data-ap="90">直近90日</button><button class="btn" data-ap="400">全期間</button></div>
+    <div id="aout" style="margin-top:8px"></div></div>
   <div class="card" id="usage" hidden><b>利用状況</b>
     <p class="muted small">アプリの同期で届く、牧場IDごとの1日1行の数値です（その日の最後の同期の値）。牧場名は取得しません。子ども用サイトからは届きません。「最後の日のLP」はその日の最後の同期の時点の学習ポイント、「期間に増えた回答」は期間の最初と最後の記録の差です。</p>
     <div class="row" style="align-items:flex-end"><label class="small">開始日<input type="date" id="uf"></label><label class="small">終了日<input type="date" id="ut"></label><button class="btn pri" id="ug">取得</button><button class="btn" id="ucsv" disabled>CSVで保存</button></div>
@@ -85,7 +89,7 @@ const esc = SH.esc;
   try { const k = localStorage.getItem('shiryo.giftkey'); if (k) { document.getElementById('gk').value = k; document.getElementById('gks').checked = true; } } catch (e) {}
   const form = document.getElementById('form');
   async function tryUnlock(k, quiet) {
-    try { const t = { g: 'x', m: 'x', id: 'x' }; t.s2 = await SH.giftSign(t, k); if (await SH.giftVerify(t, farmCfg.giftPub)) { form.hidden = false; document.getElementById('usage').hidden = false; document.getElementById('restore').hidden = false; document.getElementById('unlock').hidden = true; setTimeout(() => loadList(), 0); return true; } } catch (e) {}
+    try { const t = { g: 'x', m: 'x', id: 'x' }; t.s2 = await SH.giftSign(t, k); if (await SH.giftVerify(t, farmCfg.giftPub)) { form.hidden = false; document.getElementById('usage').hidden = false; document.getElementById('analytics').hidden = false; document.getElementById('restore').hidden = false; document.getElementById('unlock').hidden = true; setTimeout(() => loadList(), 0); return true; } } catch (e) {}
     if (!quiet) alert('発行用キーが正しくありません'); return false;
   }
   document.getElementById('unlock').onclick = () => tryUnlock(document.getElementById('gk').value.trim());
@@ -282,6 +286,94 @@ const esc = SH.esc;
       Object.assign(U, { rows, farms, total, from, to, open: '' }); renderUsage(); document.getElementById('ucsv').disabled = !rows.length;
     } catch (e) { out.innerHTML = `<p style="color:#b00">${esc(e.message || '取得できませんでした（通信を確かめてください）')}</p>`; }
   }
+
+  /* ---------- 分析（登録・開いた牧場・問題数。折れ線・棒は自作のSVG） ---------- */
+  const AZ = { days: 30, tok: 0, d: null, open: '' };
+  const aNice = mx => { if (mx <= 2) return Math.max(1, Math.ceil(mx)); const p = Math.pow(10, Math.floor(Math.log10(mx))), f = mx / p; return (f <= 2 ? 2 : f <= 4 ? 4 : f <= 8 ? 8 : 10) * p; };
+  const aMD = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+  const aPct = (c, n) => n ? Math.round(c * 1000 / n) / 10 : null;
+  /* series: { name, vals[], type: 'bar'|'line', color, axis: 'l'|'r', max?, fmt?, connect? }。null は抜け */
+  function svgChart(days, series) {
+    const n = days.length, W = 640, H = 190, hasR = series.some(s => s.axis === 'r'), pl = 42, pr = hasR ? 44 : 10, pt = 10, pb = 24, pw = W - pl - pr, ph = H - pt - pb;
+    const sc = ax => { const ss = series.filter(s => (s.axis || 'l') === ax); if (!ss.length) return null; const fixed = ss.find(s => s.max); const mx = fixed ? fixed.max : aNice(Math.max(0, ...ss.flatMap(s => s.vals.filter(v => v != null)))); return { mx, ticks: mx <= 2 ? Array.from({ length: mx + 1 }, (_, i) => i) : [0, mx / 2, mx], fmt: ss[0].fmt || (v => String(v)) }; };
+    const S = { l: sc('l'), r: sc('r') }; const X = i => pl + (i + 0.5) * pw / n; const Y = (v, a) => pt + ph - ph * Math.min(1, v / S[a].mx);
+    let g = '';
+    (S.l || S.r).ticks.forEach((_, ti, arr) => { const y = pt + ph - ph * ti / (arr.length - 1); g += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".15"/>`; });
+    if (S.l) S.l.ticks.forEach((t, ti, arr) => { g += `<text x="${pl - 4}" y="${pt + ph - ph * ti / (arr.length - 1) + 4}" text-anchor="end" font-size="10" fill="currentColor" opacity=".7">${S.l.fmt(t)}</text>`; });
+    if (S.r) S.r.ticks.forEach((t, ti, arr) => { g += `<text x="${W - pr + 4}" y="${pt + ph - ph * ti / (arr.length - 1) + 4}" font-size="10" fill="currentColor" opacity=".7">${S.r.fmt(t)}</text>`; });
+    const step = Math.max(1, Math.ceil(n / 7)); days.forEach((d, i) => { if (i % step === 0) g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">${aMD(d)}</text>`; });
+    const bw = Math.max(1, pw / n * 0.7);
+    series.filter(s => s.type === 'bar').forEach(s => s.vals.forEach((v, i) => { if (v == null || v <= 0) return; const a = s.axis || 'l', y = Y(v, a); g += `<rect x="${X(i) - bw / 2}" y="${y}" width="${bw}" height="${pt + ph - y}" fill="${s.color}" opacity=".85"/>`; }));
+    series.filter(s => s.type === 'line').forEach(s => { const a = s.axis || 'l'; let seg = [], out = [];
+      s.vals.forEach((v, i) => { if (v == null) { if (!s.connect && seg.length) { out.push(seg); seg = []; } return; } seg.push([X(i), Y(v, a)]); }); if (seg.length) out.push(seg);
+      out.forEach(sg => { if (sg.length > 1) g += `<polyline fill="none" stroke="${s.color}" stroke-width="2" points="${sg.map(q => q.join(',')).join(' ')}"/>`; if (n <= 31 || sg.length === 1) sg.forEach(q => { g += `<circle cx="${q[0]}" cy="${q[1]}" r="2.5" fill="${s.color}"/>`; }); }); });
+    days.forEach((d, i) => { g += `<rect x="${X(i) - pw / n / 2}" y="${pt}" width="${pw / n}" height="${ph}" fill="transparent"><title>${d}　${series.map(s => `${s.name} ${s.vals[i] == null ? '—' : (s.fmt || String)(s.vals[i])}`).join('／')}</title></rect>`; });
+    return `<div class="small" style="display:flex;gap:12px;flex-wrap:wrap">${series.map(s => `<span><span style="display:inline-block;width:10px;height:10px;background:${s.color};border-radius:2px"></span> ${esc(s.name)}${s.axis === 'r' ? '（右軸）' : ''}</span>`).join('')}</div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" style="color:var(--ink);display:block;max-height:240px">${g}</svg>`;
+  }
+  const aTable = (id, head, days, cols) => `<details><summary>数値の表</summary><div class="tw" style="max-height:260px;overflow-y:auto"><table id="${id}"><tr><th>日付</th>${head.map(h => `<th>${h}</th>`).join('')}</tr>${days.map((d, i) => `<tr><td style="white-space:nowrap">${d}</td>${cols.map(c => `<td>${c[i] == null ? '—' : c[i]}</td>`).join('')}</tr>`).reverse().join('')}</table></div></details>`;
+  const GRN = 'var(--green)', ORG = '#c2610c', BLU = '#2b6cb0';
+  function aCompute(j, rows, from, to) {
+    const days = []; for (let d = from; d <= to; d = SH.addDays(d, 1)) days.push(d);
+    const n = days.length, ix = {}; days.forEach((d, i) => { ix[d] = i; });
+    const Z = () => Array(n).fill(0), N = () => Array(n).fill(null);
+    const open = Z(), care = Z(), qn = Z(), qc = Z(), by = {};
+    rows.forEach(r => { (by[r.id] = by[r.id] || []).push(r); });
+    const farms = {};
+    Object.entries(by).forEach(([id, rs]) => {
+      rs.sort((a, b) => a.d < b.d ? -1 : 1); let prev = j.base[id] || null;
+      const f = farms[id] = { id, qn: Z(), qc: Z(), lv: N(), lp: N(), tot: 0, last: '' };
+      rs.forEach(r => { const i = ix[r.d]; if (i === undefined) return;
+        const dq = prev ? Math.max(0, r.qn - prev.qn) : r.qn; const dc = Math.min(dq, prev ? Math.max(0, r.qc - prev.qc) : r.qc);
+        const cared = prev ? r.cd > prev.cd : r.cd > 0;
+        open[i]++; if (cared) care[i]++; qn[i] += dq; qc[i] += dc; f.qn[i] = dq; f.qc[i] = dc; f.lv[i] = r.lv; f.lp[i] = r.lp; f.tot += dq; f.last = r.d; prev = r; });
+    });
+    let cum = j.reg.before; const regN = days.map(d => j.reg.days[d] || 0), regC = regN.map(v => (cum += v));
+    return { days, n, open, care, qn, qc, regN, regC, farms };
+  }
+  function aRender() {
+    const el = document.getElementById('aout'), c = AZ.d; if (!c) return;
+    const n = c.n, w = Math.min(7, n), sl = a => a.slice(n - w);
+    const open7 = new Set(); Object.values(c.farms).forEach(f => { for (let i = n - w; i < n; i++) if (f.lv[i] != null) { open7.add(f.id); break; } });
+    const sumQ = c.qn.reduce((a, b) => a + b, 0), sumC = c.qc.reduce((a, b) => a + b, 0);
+    const rate = c.qn.map((v, i) => aPct(c.qc[i], v)); const pf = v => v + '%';
+    const ids = Object.values(c.farms).sort((a, b) => b.tot - a.tot || (a.id < b.id ? -1 : 1)); const mx = Math.max(1, ...ids.flatMap(f => f.qn));
+    const sm = [['登録の総数', AZ.total + '軒', 'asum-reg'], ['直近7日に開いた牧場', open7.size + '軒', 'asum-open7'], ['直近7日の問題数', sl(c.qn).reduce((a, b) => a + b, 0) + '問', 'asum-q7'], ['平均の正答率（期間）', sumQ ? (aPct(sumC, sumQ)) + '%' : '—', 'asum-rate']];
+    const wide = n <= 31;
+    const head = c.days.map((d, i) => `<th style="padding:1px 0;min-width:${wide ? 26 : 9}px;font-size:10px;font-weight:400;white-space:nowrap">${wide || d.slice(8) === '01' || i === 0 ? aMD(d) : d.slice(8) === '15' ? '' : ''}</th>`).join('');
+    const heat = ids.map(f => `<tr data-aid="${esc(f.id)}" style="cursor:pointer${AZ.open === f.id ? ';outline:2px solid var(--green)' : ''}"><td style="position:sticky;left:0;background:var(--card);white-space:nowrap"><b>${esc(f.id)}</b> <span class="muted">${f.tot}</span></td>${f.qn.map((v, i) => `<td data-v="${v}" title="${esc(f.id)} ${c.days[i]}：${f.lv[i] == null ? '記録なし' : v + '問'}" style="padding:0;text-align:center;font-size:10px;height:${wide ? 22 : 14}px;${v > 0 ? `background:color-mix(in srgb,var(--green) ${Math.round(12 + 78 * Math.sqrt(v / mx))}%,transparent)` : f.lv[i] != null ? 'background:var(--green2)' : ''}">${wide && v > 0 ? v : ''}</td>`).join('')}</tr>`).join('');
+    el.innerHTML = `<div id="asum" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">${sm.map(([l, v, id]) => `<div style="background:var(--green2);border-radius:8px;padding:8px"><div class="small muted">${l}</div><div id="${id}" style="font-size:20px;font-weight:700">${v}</div></div>`).join('')}</div>
+      <p class="muted small">${esc(c.days[0])}〜${esc(c.days[n - 1])}（${n}日）。直近7日は期間の最後の7日です。</p>
+      <h3 style="margin:14px 0 4px;font-size:15px">1. 登録者数の推移</h3><div id="ach1">${svgChart(c.days, [{ name: '新規登録', vals: c.regN, type: 'bar', color: GRN }, { name: '累計', vals: c.regC, type: 'line', color: ORG, axis: 'r' }])}</div>${aTable('atab1', ['新規登録', '累計'], c.days, [c.regN, c.regC])}
+      <h3 style="margin:14px 0 4px;font-size:15px">2. 牧場を開いた数の推移</h3><div id="ach2">${svgChart(c.days, [{ name: '開いた牧場', vals: c.open, type: 'bar', color: GRN }, { name: 'お世話をした牧場', vals: c.care, type: 'line', color: ORG }])}</div>${aTable('atab2', ['開いた牧場', 'お世話をした牧場'], c.days, [c.open, c.care])}
+      <h3 style="margin:14px 0 4px;font-size:15px">3. 取り組んだ問題数の推移</h3><div id="ach3">${svgChart(c.days, [{ name: '問題数', vals: c.qn, type: 'bar', color: GRN }, { name: '正答率', vals: rate, type: 'line', color: ORG, axis: 'r', max: 100, fmt: pf }])}</div>${aTable('atab3', ['問題数', '正解数', '正答率'], c.days, [c.qn, c.qc, rate.map(v => v == null ? null : v + '%')])}
+      <h3 style="margin:14px 0 4px;font-size:15px">4. 牧場ごとの問題数</h3><p class="muted small">行は牧場ID（右の数は期間の合計）、列は日付。色が濃いほど多い問題数です（薄い緑は記録のみ・問題なし）。行を押すと、その牧場の推移が下に出ます。</p>
+      ${ids.length ? `<div class="tw" style="max-height:420px;overflow:auto"><table id="aheat" style="border-collapse:collapse"><tr><th style="position:sticky;left:0;background:var(--card)">牧場ID</th>${head}</tr>${heat}</table></div>` : '<p>記録がありません。</p>'}<div id="adetail"></div>`;
+    el.querySelectorAll('[data-aid]').forEach(tr => tr.onclick = () => { AZ.open = AZ.open === tr.dataset.aid ? '' : tr.dataset.aid; aDetail(); el.querySelectorAll('[data-aid]').forEach(t => { t.style.outline = t.dataset.aid === AZ.open ? '2px solid var(--green)' : ''; }); });
+    aDetail();
+  }
+  function aDetail() {
+    const box = document.getElementById('adetail'), c = AZ.d, f = c && c.farms[AZ.open]; if (!box) return;
+    if (!f) { box.innerHTML = ''; return; }
+    const rate = f.qn.map((v, i) => aPct(f.qc[i], v));
+    box.innerHTML = `<div class="card" id="adet" style="margin-top:8px"><b>${esc(f.id)}</b> の推移（期間の問題数 ${f.tot}問）
+      ${svgChart(c.days, [{ name: '問題数', vals: f.qn.map((v, i) => f.lv[i] == null ? null : v), type: 'bar', color: GRN }, { name: '正答率', vals: rate, type: 'line', color: ORG, axis: 'r', max: 100, fmt: v => v + '%', connect: true }])}
+      ${svgChart(c.days, [{ name: 'Lv', vals: f.lv, type: 'line', color: BLU, connect: true }, { name: 'LP', vals: f.lp, type: 'line', color: ORG, axis: 'r', connect: true }])}</div>`;
+  }
+  async function aLoad(nd) {
+    const el = document.getElementById('aout'), keyText = document.getElementById('gk').value.trim(); const tok = ++AZ.tok;
+    if (!apiBase) { el.innerHTML = '<p style="color:#b00">サーバーが設定されていません</p>'; return; }
+    AZ.days = nd; document.querySelectorAll('[data-ap]').forEach(b => b.classList.toggle('pri', +b.dataset.ap === nd));
+    const to = ymdL(new Date()), from = SH.addDays(to, -(nd - 1)); el.textContent = '取得しています…';
+    try {
+      const sg = async (g, m) => { const o = { g, m, id: Math.random().toString(36).slice(2, 10) }; o.s2 = await SH.giftSign(o, keyText); return o; };
+      const st = await post('/v1/usage/stat', await sg('__ustat', `${Date.now()}|${from}|${to}`)); if (!st.ok) throw new Error(st.msg || '取得できませんでした');
+      let off = 0, rows = [];
+      for (let i = 0; i < 30; i++) { const j = await post('/v1/usage/list', await sg('__usage', `${Date.now()}|${from}|${to}|${off}`)); if (!j.ok) throw new Error(j.msg || '取得できませんでした'); rows = rows.concat(j.rows); if (!j.more) break; off = j.next; }
+      if (tok !== AZ.tok) return;
+      AZ.total = st.total; AZ.d = aCompute(st, rows, from, to); AZ.open = ''; aRender();
+    } catch (e) { if (tok === AZ.tok) el.innerHTML = `<p style="color:#b00">${esc(e.message || '取得できませんでした（通信を確かめてください）')}</p>`; }
+  }
+  document.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => aLoad(+b.dataset.ap));
   document.getElementById('ug').onclick = fetchUsage;
   document.getElementById('ucsv').onclick = () => {
     const ck = [...new Set(U.rows.flatMap(r => Object.keys(r.cat || {})))].sort(); const gk = [...new Set(U.rows.flatMap(r => Object.keys(r.g || {})))].sort();
