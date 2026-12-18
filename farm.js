@@ -397,8 +397,107 @@ function levGift(e) {   // 記念品：{pp, items: [ID…] か {ID: 個数}, fac
   if (g.gw && f.ev) { f.ev.gw = clamp(f.ev.gw + g.gw, 0, 100); got.push(`地域の信頼 +${g.gw}`); }
   if (got.length) f.msg.push(`🎁 ${e.tag || '記念品'}：${g.msg ? g.msg + '　' : ''}${got.join('・')}を受け取りました`);
 }
+/* 公開デーのスタンプラリー（limitedEvents の rally。FARM_DESIGN.md 12.17）：ゲーム集の神経衰弱を ?um=<鍵> 付きで開き、クリアで出る4けたの合言葉を入れるとPP。
+   合言葉は agri-games/labs/lab_hinshu.html の rallyCodes と同じ計算（同期・外部ライブラリなし）。鍵は登録済みなら牧場ID、未登録なら端末ごとの乱数（f.lev[id].r.k に固定）。
+   もらえるのは一番高いレベルの分だけ（上のレベルを入れたら差額）。まちがいは maxMiss 回まで。対象（f.lev[id]）で、until まで、大人版だけ */
+function rallyCodes(um, date) {
+  const out = {}, used = {};
+  ['easy', 'normal', 'hard', 'super'].forEach(k => {
+    let n = 0, c;
+    do {
+      const s = 'openday-rally|' + (date || '2026-12-19') + '|' + k + '|' + um + (n ? '#' + n : '');
+      let h = 0x811c9dc5;
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+      h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b) >>> 0; h ^= h >>> 16; h >>>= 0;
+      c = String(h % 10000).padStart(4, '0'); n++;
+    } while (used[c]);
+    used[c] = 1; out[k] = c;
+  });
+  return out;
+}
+const RALLY_LV = [{ id: 'easy', label: 'イージー', pp: 20 }, { id: 'normal', label: 'ノーマル', pp: 40 }, { id: 'hard', label: 'ハード', pp: 70 }, { id: 'super', label: 'スーパーハード', pp: 100 }];
+const rallyLvs = r => RALLY_LV.map(d => Object.assign({}, d, (r.levels || {})[d.id] || {}));
+function rallyOpen(e) { const r = e && e.rally; return !!(r && !KIDS && f && !f.dead && f.lev && f.lev[e.id] && Date.now() < evT(r.until || e.until || e.to)); }
+function rallyState(e) {
+  const L = f.lev[e.id]; if (!L.r) { L.r = { k: f.reg && f.uid ? String(f.uid) : 'D' + uid() + uid().slice(0, 2), lv: '', pp: 0, miss: 0 }; A.save(); }
+  return L.r;
+}
+function rallyUrl(e) { const st = rallyState(e); return String(e.rally.url || '').replace('{um}', encodeURIComponent(st.k)); }
+function rallyInner(e, msg) {
+  const r = e.rally, st = rallyState(e), lvs = rallyLvs(r), max = Number(r.maxMiss) || 10, got = lvs.find(x => x.id === st.lv), top = lvs[lvs.length - 1];
+  const lock = st.miss >= max;
+  const line = lvs.map(x => `${x.label} ${x.pp}PP`).join('／');
+  return `<div class="rally-h"><b>🎴 スタンプラリー：神経衰弱に挑戦</b></div>
+    <div class="small">ゲーム集の「品種しんけいすいじゃく」をクリアすると、合言葉（4けたの数字）が出ます。ここに入れると、レベルに応じてPPがもらえます（${esc(line)}。一番高いレベルの分だけ）。</div>
+    <div class="row" style="margin:6px 0"><a class="btn rally-go" href="${esc(rallyUrl(e))}" target="_blank" rel="noopener">🎴 神経衰弱をひらく（新しいタブ）</a></div>
+    ${got ? `<div class="small rally-got">受け取り済み：<b>${esc(got.label)}</b>（${got.pp}PP）${got.id === top.id ? '　最高レベルです' : ''}</div>` : ''}
+    ${lock ? `<div class="small rally-lock" style="color:var(--red)">まちがいが${max}回になったので、合言葉はもう入力できません</div>`
+      : `<div class="row" style="flex-wrap:nowrap;margin-top:6px"><input type="text" class="rally-in" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="合言葉（4けたの数字）" style="flex:1;min-width:0;font:700 20px ui-monospace,monospace;letter-spacing:4px"><button type="button" class="btn pri rally-ok">受け取る</button></div>`}
+    <div class="small rally-msg" role="status">${esc(msg || '')}</div>`;
+}
+function rallyBox(e) { return rallyOpen(e) ? `<div class="rally" data-rally="${esc(e.id)}" style="margin-top:8px;padding:8px;border:2px dashed var(--line);border-radius:10px;background:var(--card,#fff)">${rallyInner(e)}</div>` : ''; }
+function rallyNote(e) { return rallyOpen(e) && e.rally.note ? e.rally.note : ''; }
+function rallySubmit(e, raw) {   // 戻り値：表示する一言
+  if (!rallyOpen(e)) return 'スタンプラリーの受付は終わりました';
+  const r = e.rally, st = rallyState(e), max = Number(r.maxMiss) || 10;
+  if (st.miss >= max) return `まちがいが${max}回になったので、合言葉はもう入力できません`;
+  const v = String(raw || '').normalize('NFKC').replace(/\s/g, '');
+  if (!/^\d{4}$/.test(v)) return '4けたの数字を入れてください';
+  const lvs = rallyLvs(r), codes = rallyCodes(st.k, r.date), hit = lvs.find(x => codes[x.id] === v);
+  if (!hit) { st.miss++; A.save(); return st.miss >= max ? `合言葉がちがいます。まちがいが${max}回になったので、もう入力できません` : `合言葉がちがいます（あと${max - st.miss}回まちがえると入力できなくなります）`; }
+  const cur = lvs.find(x => x.id === st.lv), curPP = cur ? cur.pp : 0;
+  if (hit.pp <= curPP) return `もう受け取り済みです（${cur.label}まで受け取っています）`;
+  const add = hit.pp - curPP; earnPP(add, r.tag || 'スタンプラリー'); st.lv = hit.id; st.pp = hit.pp; A.save();
+  const m = `🎴 ${hit.label}の合言葉です。${add}PPを受け取りました${curPP ? `（${cur.label}との差額）` : ''}`;
+  A.toast(m); return m;
+}
+function rallyAct(box) {
+  const e = levList().find(x => x.id === box.dataset.rally); if (!e) return;
+  const inp = box.querySelector('.rally-in'); const m = rallySubmit(e, inp ? inp.value : '');
+  document.querySelectorAll(`.rally[data-rally="${e.id}"]`).forEach(b => { if (rallyOpen(e)) b.innerHTML = rallyInner(e, b === box ? m : ''); else b.innerHTML = `<div class="small rally-msg">${esc(m)}</div>`; });
+}
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.rally-ok'); if (b) { const box = b.closest('.rally'); if (box) rallyAct(box); } });
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.classList && ev.target.classList.contains('rally-in')) { ev.preventDefault(); ev.stopPropagation(); const box = ev.target.closest('.rally'); if (box) rallyAct(box); } }, true);
+/* 公開デーのチラシ（limitedEvents の flyers）：1枚目は縮小した絵、2枚目からはボタン。押すと全画面で拡大（＋－・ピンチで細かい字も読める。閉じるとお知らせに戻る）。
+   絵は事前キャッシュしない（開いたときに読み込む）。読み込めないときは、絵の代わりにボタン（オーバーレイでは絵文字）を出す */
+function flyerRow(e, big) {
+  const L = (!KIDS && Array.isArray(e.flyers) ? e.flyers : []).filter(x => x && x.img); if (!L.length) return '';
+  const a = x => `data-flyer-src="${esc(x.img)}" data-flyer-alt="${esc(x.alt || x.label || '公開デーのチラシ')}"`;
+  const [th, ...rest] = L;
+  return `<div class="flyers" style="margin:6px 0;text-align:center">
+    <img class="flyer-th" src="${esc(th.img)}" alt="${esc(th.alt || '公開デーのチラシ')}" ${a(th)} decoding="async" style="display:block;margin:0 auto 6px;${big ? 'width:min(60vw,240px);max-height:30vh' : 'width:120px;max-height:170px'};object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:zoom-in" data-fb="${esc(th.label || '📄 チラシを見る')}">
+    <div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap">${rest.map(x => `<button type="button" class="btn flyer-btn" ${a(x)}>${esc(x.label || '📄 チラシを見る')}</button>`).join('')}</div></div>`;
+}
+document.addEventListener('error', ev => {   // チラシの絵が読み込めないとき
+  const im = ev.target; if (!im || !im.classList || !im.classList.contains('flyer-th')) return;
+  const ann = im.closest('.annbox'), pc = ann && ann.querySelector('.annpic');
+  if (pc) pc.style.display = '';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn flyer-btn flyer-fb'; b.textContent = im.dataset.fb || '📄 チラシを見る';
+  b.dataset.flyerSrc = im.dataset.flyerSrc; b.dataset.flyerAlt = im.dataset.flyerAlt; const row = im.parentNode.querySelector('.row'); im.remove(); if (row) row.prepend(b);
+}, true);
+function flyerOpen(src, alt) {
+  const ov = document.createElement('div'); ov.className = 'mch-zoom flyz'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '拡大表示');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;cursor:auto;justify-content:flex-start;padding:calc(8px + env(safe-area-inset-top)) 6px calc(8px + env(safe-area-inset-bottom))';
+  ov.innerHTML = `<div class="row" style="gap:6px;justify-content:center;margin-bottom:6px;flex:0 0 auto"><button type="button" class="btn fz-m" aria-label="縮小" style="white-space:nowrap">－</button><button type="button" class="btn fz-p" aria-label="拡大" style="white-space:nowrap">＋</button><button type="button" class="btn pri fz-x" style="white-space:nowrap">✕ 閉じる</button></div>
+    <div class="fz-sc" style="flex:1 1 auto;width:100%;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;text-align:center"><img alt="${esc(alt || '公開デーのチラシ')}" style="width:min(96vw,720px);max-height:none;max-width:none;background:#fff;border-radius:6px"></div>
+    <p class="fz-err" style="display:none">画像を読み込めませんでした。通信できるところで、もう一度開いてください</p>`;
+  const im = ov.querySelector('img'); let sc = 1;
+  const draw = () => { im.style.width = sc === 1 ? 'min(96vw,720px)' : Math.round(96 * sc) + 'vw'; };
+  im.onerror = () => { im.style.display = 'none'; ov.querySelector('.fz-err').style.display = ''; };
+  im.src = src;
+  ov.addEventListener('click', ev => { ev.stopPropagation();
+    if (ev.target.closest('.fz-x')) { ov.remove(); return; }
+    if (ev.target.closest('.fz-p')) { sc = Math.min(4, sc + 1); draw(); }
+    if (ev.target.closest('.fz-m')) { sc = Math.max(1, sc - 1); draw(); } });
+  ov.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Escape') ov.remove(); });
+  document.body.appendChild(ov); const x = ov.querySelector('.fz-x'); if (x) x.focus({ preventScroll: true });
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest && ev.target.closest('[data-flyer-src]'); if (!t) return;
+  ev.preventDefault(); ev.stopPropagation(); flyerOpen(t.dataset.flyerSrc, t.dataset.flyerAlt);
+}, true);
 function levCard() {
-  return levActive().map(e => `<div class="card evcard evtop good major lev" id="lev-${esc(e.id)}"><div class="evhead">${esc(e.head)}</div><div class="evbody">${pic(e.img, e.emoji || '📣', 'spr md', e.tag || '')}<div><div class="small lev-body">${esc(e.body || '')}</div>${(Number(e.lpx) || 1) > 1 && e.badge ? `<div class="evtitle lev-badge">🎁 ${esc(e.badge)}</div>` : ''}</div></div></div>`).join('');
+  return levActive().map(e => `<div class="card evcard evtop good major lev" id="lev-${esc(e.id)}"><div class="evhead">${esc(e.head)}</div><div class="evbody">${pic(e.img, e.emoji || '📣', 'spr md', e.tag || '')}<div><div class="small lev-body">${esc(e.body || '')}${rallyNote(e) ? esc('\n\n' + rallyNote(e)) : ''}</div>${flyerRow(e, false)}${(Number(e.lpx) || 1) > 1 && e.badge ? `<div class="evtitle lev-badge">🎁 ${esc(e.badge)}</div>` : ''}</div></div>${rallyBox(e)}</div>`).join('');
 }
 function spend(n, tag) { if (n <= 0) return; led('out', tag, n); f.month.outLp += n; let x = n; const pp = f.pp || 0; if (pp > 0) { const p = Math.min(pp, x); f.pp = pp - p; x -= p; } if (f.lp >= x) f.lp -= x; else { f.debt += x - f.lp; f.lp = 0; } }
 /* 学習ポイントだけで払う（LP→PP に替えて提携牧場へ送るとき。PP やつけでは払えない） */
@@ -3109,7 +3208,7 @@ function annKeys() {   // 今、農場の画面に出ている（残り続ける
   if (f.net && apiBase()) (f.net.gifts || []).forEach(g => { const it = giftItem(g) || {}; const o = giftOcc(g);
     out.push({ key: 'gift:' + g.id, kick: o ? `${o.emoji} ${o.label}` : '🎁 プレゼント', img: o && asset('occ-' + o.id) ? 'occ-' + o.id : it.img || 'ann-gift', emoji: (o && o.emoji) || it.emoji || '🎁', alt: (o && o.label) || it.label || 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : (o && o.head) || 'プレゼントが届きました', sub: [giftWhat(g), g.m].filter(Boolean).join('：'), need: 1, sel: '[href="#farm/gift"].evtop', tone: 'good', occ: o ? o.id : '' }); });
   if (!showTutOk() && showWindow() && f.showWatch !== showKey()) out.push({ key: 'show:' + showKey(), kick: '🏆 共進会', img: 'show-venue', emoji: '🏆', alt: '共進会', head: KIDS ? '共進会が ひらかれます' : '共進会が開催されます', sub: KIDS ? '牛のコンテストです。見に行ってみましょう' : '牛を見て順位を予想したり、自分の牛を出品したりできます', need: 1, sel: 'a.showtop', tone: 'good' });
-  levActive().forEach(e => out.push({ key: 'lev:' + e.id, kick: e.kick || '📣 お知らせ', img: e.img, emoji: e.emoji || '📣', alt: e.tag || '', head: e.head, sub: e.body, full: 1, need: 0, sel: '', tone: 'good' }));
+  levActive().forEach(e => out.push({ key: 'lev:' + e.id, kick: e.kick || '📣 お知らせ', img: e.img, emoji: e.emoji || '📣', alt: e.tag || '', head: e.head, sub: (e.body || '') + (rallyNote(e) ? '\n\n' + rallyNote(e) : ''), full: 1, rally: e.rally ? e.id : '', flyer: !KIDS && Array.isArray(e.flyers) && e.flyers.length ? e.id : '', need: 0, sel: '', tone: 'good' }));
   if (!KIDS && F.pasture && F.subsidy && f.sub && f.sub.adv) out.push({ key: 'subadv:' + (f.sub.adv.fy || f.sub.adv.id || fyOf(fToday())), kick: '📝 補助金', img: 'advisor-stop', emoji: '🧑‍🌾', alt: '普及指導員', head: '普及指導員が補助金の件で来ました', sub: subAdvCfg().title || '', need: 1, sel: '.evcard[href="#farm/subsidy"]', tone: 'bad' });
   return out;
 }
@@ -3159,8 +3258,8 @@ function annRun() {
   ann = { list, i: 0, el: null, prevOverflow: document.body.style.overflow };
   const el = document.createElement('div'); el.className = 'annov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'annh');
   document.body.appendChild(el); ann.el = el; document.body.style.overflow = 'hidden';
-  el.addEventListener('click', ev => { ev.preventDefault(); annNext(); });
-  el.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.preventDefault(); annNext(); } else if (ev.key === 'Tab') { ev.preventDefault(); const b = el.querySelector('.annbtn'); if (b) b.focus(); } });
+  el.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('.rally, .flyers')) return; ev.preventDefault(); annNext(); });   // スタンプラリーの欄（入力・リンク）は押しても次へ進まない
+  el.addEventListener('keydown', ev => { if (ev.target.closest && ev.target.closest('.rally, .flyers') && ev.key !== 'Escape') return; if (ev.key === 'Escape') { ev.preventDefault(); annNext(); } else if (ev.key === 'Tab') { ev.preventDefault(); const b = el.querySelector('.annbtn'); if (b) b.focus(); } });
   annDraw();
 }
 function annDraw() {
@@ -3170,9 +3269,11 @@ function annDraw() {
   ann.el.className = `annov t-${x.tone || 'good'}${x.lvup ? ' lvup' : ''}${x.occ ? ' occ occ-' + x.occ : ''}`;
   ann.el.innerHTML = `${conf}<div class="annbox">
     <div class="annkick">${esc(x.kick || '')}</div>
-    <div class="annpic">${pic(x.img, x.emoji, 'annimg', x.alt || '')}</div>
+    <div class="annpic"${x.flyer ? ' style="display:none"' : ''}>${pic(x.img, x.emoji, 'annimg', x.alt || '')}</div>
+    ${x.flyer ? (() => { const e = levList().find(y => y.id === x.flyer); return e ? flyerRow(e, true) : ''; })() : ''}
     <h2 class="annh" id="annh">${esc(x.head)}</h2>
     ${x.sub ? `<p class="annsub${x.full ? ' full' : ''}">${esc(x.sub)}</p>` : ''}
+    ${x.rally ? (() => { const e = levList().find(y => y.id === x.rally); return e ? rallyBox(e) : ''; })() : ''}
     ${x.list && x.list.length ? `<ul class="annul">${x.list.map(s => `<li>${esc(s)}</li>`).join('')}${x.more ? `<li class="muted">ほか ${x.more}件</li>` : ''}</ul>` : ''}
     <div class="annfoot">${n > 1 ? `<span class="anncnt" aria-label="${n}件中${ann.i + 1}件目">${ann.i + 1} / ${n}</span>` : ''}<button type="button" class="btn pri block annbtn">${label}</button></div></div>`;
   ann.t0 = Date.now();
@@ -4501,6 +4602,6 @@ function devSimDay(o) {
   }
   return out;
 }
-if (LOCALHOST) window.FARM_DEV = { lev: () => ({ list: levList().map(e => e.id), active: levActive().map(e => e.id), rec: f.lev || {} }), onSession: (n, ok) => onSession(n, ok), onAnswer: (ok, first) => onAnswer(ok, first), onGame: c => onGame(c), earnF: (n, t) => earnF(n, t), tier: () => ({ iss: scaleIssues(), big: bigList().map(x => x.id), inUse: inUse().map(x => [x.id, fitOf(x)]), usedMult: usedEventMult(), evW: id => evWeight(F.events.find(e => e.id === id)), milkKg: c => milkKg(c || f.cow, 1), feed: c => feedScoreFor(c || f.cow), month: () => { f.month.m = '1999-01'; monthRoll(); } }), get f() { return f; }, get prep() { return prep; }, get showRun() { return showRun; }, day: devSimDay, incomeYear: () => incomeYear(), lv: () => farmLv(), cal: () => calLabel(), all: () => all(), genki: () => genkiScore(), pasHome: (a, e) => pasHome(a, e), awayFit: a => awayFit(a), get F() { return F; }, earnPP: (n, t) => earnPP(n, t), earn: (n, t) => earn(n, t), spend: (n, t) => spend(n, t), money: () => money(), giftRefresh: () => giftRefresh(), addDays: n => SH.addDays(today(), n), save: () => A.save(), fat: { add: devFatAdd, run: devFatRun, ship: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatShip(c, null, false) : null; }, score: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatScore(c, Math.floor(fatMonth(c))) : null; }, month: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatMonth(c) : null; }, pen: devFatPen, offers: () => fatOffers(), buy: (i, w) => fatBuy(i, w), shipPen: id => { const p = fatPens().find(x => x.id === id); return p ? fatShipPen(p, null, false) : null; }, toMonth: devFatToMonth, showState: () => fatShowState(), show: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatShowEnter(c) : null; }, showMonth: m => fatShowMonth(m), all: () => fatAllCattle() } };
+if (LOCALHOST) window.FARM_DEV = { rallyCodes: (um, d) => rallyCodes(um, d), rally: id => { const e = levList().find(x => x.id === (id || 'openday2026')); return e && f.lev && f.lev[e.id] ? { open: rallyOpen(e), st: f.lev[e.id].r || null, url: e.rally ? rallyUrl(e) : '' } : null; }, lev: () => ({ list: levList().map(e => e.id), active: levActive().map(e => e.id), rec: f.lev || {} }), onSession: (n, ok) => onSession(n, ok), onAnswer: (ok, first) => onAnswer(ok, first), onGame: c => onGame(c), earnF: (n, t) => earnF(n, t), tier: () => ({ iss: scaleIssues(), big: bigList().map(x => x.id), inUse: inUse().map(x => [x.id, fitOf(x)]), usedMult: usedEventMult(), evW: id => evWeight(F.events.find(e => e.id === id)), milkKg: c => milkKg(c || f.cow, 1), feed: c => feedScoreFor(c || f.cow), month: () => { f.month.m = '1999-01'; monthRoll(); } }), get f() { return f; }, get prep() { return prep; }, get showRun() { return showRun; }, day: devSimDay, incomeYear: () => incomeYear(), lv: () => farmLv(), cal: () => calLabel(), all: () => all(), genki: () => genkiScore(), pasHome: (a, e) => pasHome(a, e), awayFit: a => awayFit(a), get F() { return F; }, earnPP: (n, t) => earnPP(n, t), earn: (n, t) => earn(n, t), spend: (n, t) => spend(n, t), money: () => money(), giftRefresh: () => giftRefresh(), addDays: n => SH.addDays(today(), n), save: () => A.save(), fat: { add: devFatAdd, run: devFatRun, ship: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatShip(c, null, false) : null; }, score: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatScore(c, Math.floor(fatMonth(c))) : null; }, month: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatMonth(c) : null; }, pen: devFatPen, offers: () => fatOffers(), buy: (i, w) => fatBuy(i, w), shipPen: id => { const p = fatPens().find(x => x.id === id); return p ? fatShipPen(p, null, false) : null; }, toMonth: devFatToMonth, showState: () => fatShowState(), show: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatShowEnter(c) : null; }, showMonth: m => fatShowMonth(m), all: () => fatAllCattle() } };
 return { init, view, onAnswer, onSession, onGame, kidsEarn, badName, summary, level, tick, grant, itemLabel, ownedMachines };
 })();
