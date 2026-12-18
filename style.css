@@ -494,7 +494,8 @@ span.jp{display:flex}
 .annimg.emo{display:flex;align-items:center;justify-content:center;font-size:min(30vw,140px);line-height:1}
 .annh{margin:6px 0 4px;font-size:clamp(21px,6vw,27px);line-height:1.4;font-weight:800;text-wrap:balance}
 .annsub{margin:0 0 6px;font-size:15px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.annsub.full{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:pre-line;text-align:left;font-size:14px;max-height:42vh;overflow-y:auto}
+.annsub.full{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:pre-line;text-align:left;font-size:14px;flex:none}
+.annbox>.flyers,.annbox>.rally,.annbox>.annh,.annbox>.annfoot{flex:none}
 .lev .lev-body{white-space:pre-line}.lev .lev-badge{margin-top:6px;font-size:16px}
 .annul{list-style:none;margin:4px 0 8px;padding:8px 10px;text-align:left;background:var(--amber2);border-radius:var(--r);font-size:14px}.annul li{padding:2px 0}
 .annfoot{margin-top:auto;padding-top:8px;display:flex;flex-direction:column;align-items:center;gap:6px}
