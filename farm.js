@@ -3698,6 +3698,7 @@ function viewItems() {
     if (!useItem(id)) return;
     if (id === 'welfare-pack' && f.corp) { f.corp.morale = clamp(f.corp.morale + 30, 0, 100); A.toast('従業員のやる気が上がりました'); }
     if (id === 'thanks-letter') { f.ev.fam = clamp(f.ev.fam + 8, 0, 100); f.ev.gw = clamp(f.ev.gw + 2, 0, 100); A.toast('家族みんなで読みました。家族のゆとりと地域の信頼が上がりました'); }
+    if (id === 'openday-rice') { if (f.ev && f.ev.fam != null) { f.ev.fam = clamp(f.ev.fam + 6, 0, 100); A.toast('みんなでおいしくいただきました。家族のゆとりが上がりました'); } else { f.wx = (f.wx || 0) + 1; A.toast('みんなでおいしくいただきました。次のお世話の日は作業枠が1つ増えます'); } }
     if (id === 'golden-brush') { all().forEach(c => { c.coat = 100; }); A.toast('全頭の毛づやが満点になりました'); }
     A.save(); keep(viewItems);
   });

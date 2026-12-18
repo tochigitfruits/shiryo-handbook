@@ -5869,7 +5869,7 @@
   "ev-openday-rice": {
    "no": "1174",
    "ja": "公開デー記念 お米の袋",
-   "ready": false
+   "ready": true
   },
   "ev-openday-badge": {
    "no": "1175",
