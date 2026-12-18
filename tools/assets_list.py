@@ -1232,10 +1232,18 @@ ZN = [
  ("it-mg-houboku-drone", "あそぶ 放牧：ドローン", "a white agricultural quadcopter drone with a small camera, hovering"),
 ]
 
-for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD, ZI, WE, ZJ, ZK, ZL, ZM, ZN):
+# 期間限定イベント（公開デー記念の品）
+ZO = [
+ ("ev-openday-flag", "公開デー記念 のぼり旗", "a tall festive nobori banner flag on a pole in green and orange with a simple pear and strawberry emblem and a small cow face, fluttering, standing in a patch of grass, no letters"),
+ ("ev-openday-photo", "公開デー記念 記念写真", "a framed commemorative photo of a smiling farmer in a green work jacket and cap standing with a Holstein cow in front of research greenhouses and test fields, a small ribbon on the frame, no letters"),
+ ("ev-openday-rice", "公開デー記念 お米の袋", "a small white paper bag of rice with a simple rice-ear mark and a red ribbon tag, a few rice grains beside it, no letters"),
+ ("ev-openday-badge", "公開デー記念 バッジ", "a round commemorative pin badge in green and gold showing a flask, a sprout and a cow face, with a short striped ribbon, no letters"),
+]
+
+for grp in (B, C, D, E, F, G, H, I, J, K, Lx, M, N, P, Q, R, S, T, U, V, W, X, Y, Z, ZF, ZG, ZH, WD, ZI, WE, ZJ, ZK, ZL, ZM, ZN, ZO):
     for k, ja, en in grp:
         add(k, ja, en)
 
 GROUPS = [("A 主役の牛の状態", 20), ("B 手当て・死亡・人物", len(B)), ("C 毎日のお世話", len(C)), ("D 体型・状態の違い", len(D)),
           ("E しぐさ", len(E)), ("F 群・品種・繁殖", len(F)), ("G 共進会", len(G)), ("H 施設", len(H)), ("I 圃場・飼料", len(I)),
-          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V)), ("W イベントでもらえるアイテム", len(W)), ("X できごとの絵（使い回しの解消）", len(X)), ("Y できごとの絵（2件共用の解消）", len(Y)), ("Z やる気の絵（女性）", len(Z)), ("ZF 主人公の絵（女性）", len(ZF)), ("ZG 主人公の絵（女性・残り）", len(ZG)), ("ZH お知らせカードの絵", len(ZH)), ("WD 雑草図鑑（写実的な絵）", len(WD)), ("ZI 販売店", len(ZI)), ("WE 雑草図鑑（写実的な絵・追加）", len(WE)), ("ZJ 持ち物（追加）", len(ZJ)), ("ZK 肥育部門（交雑種）", len(ZK)), ("ZL 肥育部門（群管理・共励会）", len(ZL)), ("ZM 交流の贈り物", len(ZM)), ("ZN あそぶ（ミニゲーム）", len(ZN))]
+          ("J 機械", len(J)), ("K 経済・称号・ごほうび", len(K)), ("L 交流・季節・イベント", len(Lx)), ("M 小さなできごと・子牛", len(M)), ("N 子ども用", len(N)), ("P 主役の牛のしぐさ（追加）", len(P)), ("Q 群の牛の柄（追加）", len(Q)), ("R 分野バッジ（追加）", len(R)), ("S 補助金・預託・満床・肉質診断（追加）", len(S)), ("T 畜産・飼料作物の機械", len(T)), ("U ニュース・家族・やる気・トラブル・機械の大きさ", len(U)), ("V ニュース・暮らしのできごと（追加）", len(V)), ("W イベントでもらえるアイテム", len(W)), ("X できごとの絵（使い回しの解消）", len(X)), ("Y できごとの絵（2件共用の解消）", len(Y)), ("Z やる気の絵（女性）", len(Z)), ("ZF 主人公の絵（女性）", len(ZF)), ("ZG 主人公の絵（女性・残り）", len(ZG)), ("ZH お知らせカードの絵", len(ZH)), ("WD 雑草図鑑（写実的な絵）", len(WD)), ("ZI 販売店", len(ZI)), ("WE 雑草図鑑（写実的な絵・追加）", len(WE)), ("ZJ 持ち物（追加）", len(ZJ)), ("ZK 肥育部門（交雑種）", len(ZK)), ("ZL 肥育部門（群管理・共励会）", len(ZL)), ("ZM 交流の贈り物", len(ZM)), ("ZN あそぶ（ミニゲーム）", len(ZN)), ("ZO 期間限定イベントの記念品", len(ZO))]

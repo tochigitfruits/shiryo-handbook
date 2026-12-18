@@ -376,6 +376,30 @@ function earn(n, tag) { if (n <= 0) return; led('in', tag, n); let x = n; if (f.
 /* プレゼントポイント（PP）：運営からのプレゼントで届くポイント。使い道は学習ポイントと同じだが、残高は分けて数える（学習で稼いだ分が分かるように）。
    支払いは PP → LP → つけ の順。受け取ったときに、つけがあれば先に返す */
 function earnPP(n, tag) { if (n <= 0) return; if (KIDS) return earn(n, tag); led('in', tag || 'プレゼント', n); let x = n; if (f.debt > 0) { const p = Math.min(f.debt, x); f.debt -= p; x -= p; } f.pp = (f.pp || 0) + x; f.month.inPp = (f.month.inPp || 0) + n; f.ppTotal = (f.ppTotal || 0) + n; }
+/* ---------- 期間限定イベント（data/farm.json の limitedEvents。FARM_DESIGN.md 12.17） ----------
+   時刻は +09:00 付きの文字列なので、端末のタイムゾーンによらず日本時間で判定する（通信なし・端末の時計）。
+   from〜to のあいだにホームを表示した人だけが対象（f.lev[id] に記録）。対象になったとき1回だけ gift を配り、お知らせのオーバーレイを出す。
+   対象の人は until まで、ホームの上にカードが出て、学習でもらえるLPが lpx 倍（増えた分は tag の名前で別に入れる＝掛け算を重ねない） */
+const evT = s => Date.parse(s);
+const levList = () => KIDS ? [] : (F.limitedEvents || []).filter(e => e && e.id && e.from && e.to && evT(e.from) < evT(e.to));
+function levCheck() {   // ホームを表示したときに呼ぶ
+  if (KIDS || !f || f.dead) return; const now = Date.now(); f.lev = f.lev || {};
+  levList().forEach(e => { if (f.lev[e.id] || now < evT(e.from) || now >= evT(e.to)) return; f.lev[e.id] = { at: now }; levGift(e); A.save(); });
+}
+function levActive() { if (KIDS || !f || !f.lev) return []; const now = Date.now(); return levList().filter(e => f.lev[e.id] && now >= evT(e.from) && now < evT(e.until || e.to)); }
+function levBoost(n) { if (!(n > 0)) return 0; let add = 0; levActive().forEach(e => { const x = Number(e.lpx) || 1; if (x > 1) { const v = n * (x - 1); earn(v, e.tag || 'イベント'); add += v; } }); return add; }
+function levGift(e) {   // 記念品：{pp, items: [ID…] か {ID: 個数}, fac: [設備ID…], gw, msg}。中身が空なら何もしない
+  const g = e.gift; if (!g || f.lev[e.id].g) return; f.lev[e.id].g = 1; const got = [];
+  if (g.pp > 0) { earnPP(g.pp, e.tag || 'プレゼント・景品'); got.push(`プレゼントポイント${g.pp}PP`); }
+  const its = Array.isArray(g.items) ? g.items.reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {}) : g.items || {};
+  Object.entries(its).forEach(([k, n]) => { if (!(n > 0)) return; f.items[k] = (f.items[k] || 0) + n; const it = (F.items || []).find(x => x.id === k); got.push(`${it ? it.label : k}×${n}`); });
+  (g.fac || []).forEach(id => { const s = F.shop.find(x => x.id === id); if (!s || f.fac[id]) return; facAdd(s); got.push(s.label); });
+  if (g.gw && f.ev) { f.ev.gw = clamp(f.ev.gw + g.gw, 0, 100); got.push(`地域の信頼 +${g.gw}`); }
+  if (got.length) f.msg.push(`🎁 ${e.tag || '記念品'}：${g.msg ? g.msg + '　' : ''}${got.join('・')}を受け取りました`);
+}
+function levCard() {
+  return levActive().map(e => `<div class="card evcard evtop good major lev" id="lev-${esc(e.id)}"><div class="evhead">${esc(e.head)}</div><div class="evbody">${pic(e.img, e.emoji || '📣', 'spr md', e.tag || '')}<div><div class="small lev-body">${esc(e.body || '')}</div>${(Number(e.lpx) || 1) > 1 && e.badge ? `<div class="evtitle lev-badge">🎁 ${esc(e.badge)}</div>` : ''}</div></div></div>`).join('');
+}
 function spend(n, tag) { if (n <= 0) return; led('out', tag, n); f.month.outLp += n; let x = n; const pp = f.pp || 0; if (pp > 0) { const p = Math.min(pp, x); f.pp = pp - p; x -= p; } if (f.lp >= x) f.lp -= x; else { f.debt += x - f.lp; f.lp = 0; } }
 /* 学習ポイントだけで払う（LP→PP に替えて提携牧場へ送るとき。PP やつけでは払えない） */
 function spendLP(n, tag) { if (n <= 0 || f.lp < n) return false; led('out', tag, n); f.month.outLp += n; f.lp -= n; return true; }
@@ -398,7 +422,7 @@ function kidsMask(t) { return KIDS && badName(t) ? '＊＊＊' : t; }
 function onAnswer(ok, first) {
   if (!f || f.dead) return;
   if (SY()) STORY.onAnswer(ok);
-  if (ok) { earn(F.lp.correct + (first ? F.lp.firstCorrect : 0), 'クイズの正解'); awayBonus(); f.month.q = (f.month.q || 0) + 1; if (!f.ail) { f.cow.gp++; f.xp++; } }
+  if (ok) { const b = F.lp.correct + (first ? F.lp.firstCorrect : 0); earn(b, 'クイズの正解'); levBoost(b); awayBonus(); f.month.q = (f.month.q || 0) + 1; if (!f.ail) { f.cow.gp++; f.xp++; } }
 }
 /* 久しぶりのボーナス：前にお世話・クイズをした日から2日あいたら1.5倍、3日以上なら2倍（正解の基本ポイントに上乗せ。その日の最初の20問まで）。
    毎日来られない人でも、来た日にまとめて解けば1週間の稼ぎが毎日の人に近づくように */
@@ -422,13 +446,14 @@ function careMark() {
 function onSession(n, ok, bonus = true) {
   if (!f || f.dead) return [];
   const msgs = [];
-  if (n >= 5) { careMark(); if (bonus) earn(F.lp.session, 'クイズの正解'); f.today.quiz = today(); }
+  if (n >= 5) { careMark(); if (bonus) { earn(F.lp.session, 'クイズの正解'); levBoost(F.lp.session); } f.today.quiz = today(); }
   if (f.ail) msgs.push(`牛は「${ailName(f.ail.id)}」で弱っています。農場で手当てすると、また育つようになります。`);
   if (f.awayB && f.awayB.d === today() && f.awayB.m > 1 && f.awayB.n > 0 && !f.awayB.told) { f.awayB.told = 1; msgs.push(`久しぶりのボーナス：今日の最初の${F.lp.awayMax}問は、正解のポイントが${f.awayB.m}倍です（あと${Math.max(0, F.lp.awayMax - f.awayB.n)}問）`); }
+  if (n > 0) levActive().forEach(e => { if ((Number(e.lpx) || 1) > 1 && e.badge) msgs.push(`🎁 ${e.badge}：学習でもらえるLPが${e.lpx}倍になっています`); });
   missionCheck(msgs); A.save();
   return msgs;
 }
-function onGame(correct) { if (!f || f.dead) return; careMark(); earn(correct, 'ゲーム'); A.save(); }
+function onGame(correct) { if (!f || f.dead) return; careMark(); earn(correct, 'ゲーム'); levBoost(correct); A.save(); }
 /* 子ども用：ミニゲームの得点を牧場のポイントにする（クイズの正解と同じ扱い） */
 function kidsEarn(n) {
   if (!f || n <= 0) return; careMark(); earn(n, 'ゲーム'); f.month.q = (f.month.q || 0) + n; f.today.quiz = today();
@@ -510,7 +535,7 @@ function studyTrail() {
   return its.length ? `<div class="card trailbox"><div class="small"><b>📚 学習のあしあと</b> <span class="muted">クイズの正解で増える飾り（設備ではありません）</span></div><div class="trails">${its.join('')}</div><div class="small muted" id="trailMsg">絵をタップすると、分野と正解数が出ます。</div></div>` : '';
 }
 function viewHome() {
-  giftRefresh();
+  giftRefresh(); levCheck();
   const lv = level(); const th = thresholds(); const g = gap(); const c = f.cow; const st = mainStage(c);
   const rest = onRest(); const ms = missions(); const t = today();
   if (f.needSucc) { location.hash = '#farm/succ'; return; }
@@ -523,6 +548,7 @@ function viewHome() {
   const death = th[3] - g;
   V().innerHTML = `${ledgerPop()}
   ${KIDS ? '' : `<div class="search" style="position:static"><form id="qf"><input type="search" id="qq" placeholder="聞かれたことを検索（例：WCS 水分）" enterkeyhint="search"></form></div>`}
+  ${levCard()}
   ${welcomeCard()}
   ${fatGiftCard()}
   ${f.restore && apiBase() ? `<div class="card evcard evtop good major"><div class="evhead">🛟 牧場の復元が届いています</div><div class="evbody"><span style="font-size:40px">🛟</span><div><div class="evtitle">${esc(f.restore.n || '元の牧場')}（Lv${f.restore.lv || '?'}）</div><div class="small">${f.restore.at ? esc(ymd(f.restore.at)) + ' の控え。' : ''}復元すると、この端末の今の牧場と記録は置きかわります。</div></div></div><button class="btn pri block" id="rsGo" style="margin-top:6px">復元する</button></div>` : ''}${(f.net && f.net.gifts || []).length && apiBase() ? (g0 => (o => `<a class="card tap evcard evtop good major${o ? ' occ occ-' + o.id : ''}" href="#farm/gift"><div class="evhead">${o ? `${o.emoji} ${esc(o.head || o.label)}！` : '🎁 プレゼントが届きました！'}</div><div class="evbody">${o ? giftPic(g0, 'spr md') : '<span style="font-size:44px">🎁</span>'}<div><div class="evtitle">${f.net.gifts.length}件 届いています</div><div class="small">${esc(g0.m || '')}</div>${g0.pp ? `<div class="small"><b>${esc(giftPtLabel(g0.pp))}</b></div>` : ''}</div></div><div class="evgo">タップして受け取る →</div></a>`)(giftOcc(g0)))(f.net.gifts[0]) : ''}
@@ -2107,7 +2133,7 @@ function viewConsult() {
         const j = nm ? WEEDS_UI.nameJudge(it, t) : WEEDS_UI.consultJudge(it, t);
         if (j.why === 'short') { A.toast(nm ? 'もう少し長く入力してください' : 'もう少し長く、商品名で入力してください'); return; }
         st.ans = t; st.ok = j.ok; st.draft = '';
-        if (!prac) { if (j.ok) { earn(F.lp.consult, '相談'); f.trust++; } missionCheck(); A.save(); }
+        if (!prac) { if (j.ok) { earn(F.lp.consult, '相談'); levBoost(F.lp.consult); f.trust++; } missionCheck(); A.save(); }
         viewConsult();
       };
     }
@@ -2140,7 +2166,7 @@ function viewConsult() {
     const i = Number(b.dataset.i); const ok = st.order[i] === it.answer;
     st.pick = i; st.ok = ok;
     if (!prac) {
-      if (ok) { earn(F.lp.consult, '相談'); f.trust++; }
+      if (ok) { earn(F.lp.consult, '相談'); levBoost(F.lp.consult); f.trust++; }
       else if (!S().take.some(x => x.id === it.card)) S().take.push({ id: it.card, q: it.cq || D.qa.cards.find(x => x.id === it.card).q, d: today(), memo: it.kind === 'calc' ? `相談（計算）で答えられなかった：${it.q.slice(0, 40)}` : '相談で答えられなかった', done: false });
       missionCheck(); A.save();
     }
@@ -2157,7 +2183,7 @@ function viewConsult() {
       const v = Math.round(Number(m[1]) * (m[2] ? 10000 : 1)); const ok = v === it.num;
       st.ans = v; st.ok = ok; st.draft = ''; st.pick = null;
       if (!prac) {
-        if (ok) { earn(F.lp.consult, '相談'); f.trust++; }
+        if (ok) { earn(F.lp.consult, '相談'); levBoost(F.lp.consult); f.trust++; }
         else if (!S().take.some(x => x.id === it.card)) S().take.push({ id: it.card, q: D.qa.cards.find(x => x.id === it.card).q, d: today(), memo: `相談（計算）で答えられなかった：${it.q.slice(0, 40)}`, done: false });
         missionCheck(); A.save();
       }
@@ -3083,6 +3109,7 @@ function annKeys() {   // 今、農場の画面に出ている（残り続ける
   if (f.net && apiBase()) (f.net.gifts || []).forEach(g => { const it = giftItem(g) || {}; const o = giftOcc(g);
     out.push({ key: 'gift:' + g.id, kick: o ? `${o.emoji} ${o.label}` : '🎁 プレゼント', img: o && asset('occ-' + o.id) ? 'occ-' + o.id : it.img || 'ann-gift', emoji: (o && o.emoji) || it.emoji || '🎁', alt: (o && o.label) || it.label || 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : (o && o.head) || 'プレゼントが届きました', sub: [giftWhat(g), g.m].filter(Boolean).join('：'), need: 1, sel: '[href="#farm/gift"].evtop', tone: 'good', occ: o ? o.id : '' }); });
   if (!showTutOk() && showWindow() && f.showWatch !== showKey()) out.push({ key: 'show:' + showKey(), kick: '🏆 共進会', img: 'show-venue', emoji: '🏆', alt: '共進会', head: KIDS ? '共進会が ひらかれます' : '共進会が開催されます', sub: KIDS ? '牛のコンテストです。見に行ってみましょう' : '牛を見て順位を予想したり、自分の牛を出品したりできます', need: 1, sel: 'a.showtop', tone: 'good' });
+  levActive().forEach(e => out.push({ key: 'lev:' + e.id, kick: e.kick || '📣 お知らせ', img: e.img, emoji: e.emoji || '📣', alt: e.tag || '', head: e.head, sub: e.body, full: 1, need: 0, sel: '', tone: 'good' }));
   if (!KIDS && F.pasture && F.subsidy && f.sub && f.sub.adv) out.push({ key: 'subadv:' + (f.sub.adv.fy || f.sub.adv.id || fyOf(fToday())), kick: '📝 補助金', img: 'advisor-stop', emoji: '🧑‍🌾', alt: '普及指導員', head: '普及指導員が補助金の件で来ました', sub: subAdvCfg().title || '', need: 1, sel: '.evcard[href="#farm/subsidy"]', tone: 'bad' });
   return out;
 }
@@ -3145,7 +3172,7 @@ function annDraw() {
     <div class="annkick">${esc(x.kick || '')}</div>
     <div class="annpic">${pic(x.img, x.emoji, 'annimg', x.alt || '')}</div>
     <h2 class="annh" id="annh">${esc(x.head)}</h2>
-    ${x.sub ? `<p class="annsub">${esc(x.sub)}</p>` : ''}
+    ${x.sub ? `<p class="annsub${x.full ? ' full' : ''}">${esc(x.sub)}</p>` : ''}
     ${x.list && x.list.length ? `<ul class="annul">${x.list.map(s => `<li>${esc(s)}</li>`).join('')}${x.more ? `<li class="muted">ほか ${x.more}件</li>` : ''}</ul>` : ''}
     <div class="annfoot">${n > 1 ? `<span class="anncnt" aria-label="${n}件中${ann.i + 1}件目">${ann.i + 1} / ${n}</span>` : ''}<button type="button" class="btn pri block annbtn">${label}</button></div></div>`;
   ann.t0 = Date.now();
@@ -4473,6 +4500,6 @@ function devSimDay(o) {
   }
   return out;
 }
-if (LOCALHOST) window.FARM_DEV = { tier: () => ({ iss: scaleIssues(), big: bigList().map(x => x.id), inUse: inUse().map(x => [x.id, fitOf(x)]), usedMult: usedEventMult(), evW: id => evWeight(F.events.find(e => e.id === id)), milkKg: c => milkKg(c || f.cow, 1), feed: c => feedScoreFor(c || f.cow), month: () => { f.month.m = '1999-01'; monthRoll(); } }), get f() { return f; }, get prep() { return prep; }, get showRun() { return showRun; }, day: devSimDay, incomeYear: () => incomeYear(), lv: () => farmLv(), cal: () => calLabel(), all: () => all(), genki: () => genkiScore(), pasHome: (a, e) => pasHome(a, e), awayFit: a => awayFit(a), get F() { return F; }, earnPP: (n, t) => earnPP(n, t), earn: (n, t) => earn(n, t), spend: (n, t) => spend(n, t), money: () => money(), giftRefresh: () => giftRefresh(), addDays: n => SH.addDays(today(), n), save: () => A.save(), fat: { add: devFatAdd, run: devFatRun, ship: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatShip(c, null, false) : null; }, score: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatScore(c, Math.floor(fatMonth(c))) : null; }, month: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatMonth(c) : null; }, pen: devFatPen, offers: () => fatOffers(), buy: (i, w) => fatBuy(i, w), shipPen: id => { const p = fatPens().find(x => x.id === id); return p ? fatShipPen(p, null, false) : null; }, toMonth: devFatToMonth, showState: () => fatShowState(), show: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatShowEnter(c) : null; }, showMonth: m => fatShowMonth(m), all: () => fatAllCattle() } };
+if (LOCALHOST) window.FARM_DEV = { lev: () => ({ list: levList().map(e => e.id), active: levActive().map(e => e.id), rec: f.lev || {} }), onSession: (n, ok) => onSession(n, ok), onAnswer: (ok, first) => onAnswer(ok, first), onGame: c => onGame(c), earnF: (n, t) => earnF(n, t), tier: () => ({ iss: scaleIssues(), big: bigList().map(x => x.id), inUse: inUse().map(x => [x.id, fitOf(x)]), usedMult: usedEventMult(), evW: id => evWeight(F.events.find(e => e.id === id)), milkKg: c => milkKg(c || f.cow, 1), feed: c => feedScoreFor(c || f.cow), month: () => { f.month.m = '1999-01'; monthRoll(); } }), get f() { return f; }, get prep() { return prep; }, get showRun() { return showRun; }, day: devSimDay, incomeYear: () => incomeYear(), lv: () => farmLv(), cal: () => calLabel(), all: () => all(), genki: () => genkiScore(), pasHome: (a, e) => pasHome(a, e), awayFit: a => awayFit(a), get F() { return F; }, earnPP: (n, t) => earnPP(n, t), earn: (n, t) => earn(n, t), spend: (n, t) => spend(n, t), money: () => money(), giftRefresh: () => giftRefresh(), addDays: n => SH.addDays(today(), n), save: () => A.save(), fat: { add: devFatAdd, run: devFatRun, ship: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatShip(c, null, false) : null; }, score: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatScore(c, Math.floor(fatMonth(c))) : null; }, month: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatMonth(c) : null; }, pen: devFatPen, offers: () => fatOffers(), buy: (i, w) => fatBuy(i, w), shipPen: id => { const p = fatPens().find(x => x.id === id); return p ? fatShipPen(p, null, false) : null; }, toMonth: devFatToMonth, showState: () => fatShowState(), show: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatShowEnter(c) : null; }, showMonth: m => fatShowMonth(m), all: () => fatAllCattle() } };
 return { init, view, onAnswer, onSession, onGame, kidsEarn, badName, summary, level, tick, grant, itemLabel, ownedMachines };
 })();

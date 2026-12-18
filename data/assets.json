@@ -5855,6 +5855,26 @@
    "no": "1171",
    "ja": "あそぶ 放牧：ドローン",
    "ready": false
+  },
+  "ev-openday-flag": {
+   "no": "1172",
+   "ja": "公開デー記念 のぼり旗",
+   "ready": false
+  },
+  "ev-openday-photo": {
+   "no": "1173",
+   "ja": "公開デー記念 記念写真",
+   "ready": false
+  },
+  "ev-openday-rice": {
+   "no": "1174",
+   "ja": "公開デー記念 お米の袋",
+   "ready": false
+  },
+  "ev-openday-badge": {
+   "no": "1175",
+   "ja": "公開デー記念 バッジ",
+   "ready": false
   }
  }
 }
