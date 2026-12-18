@@ -47,6 +47,15 @@
    "readable": "text"
   },
   {
+   "id": "tochigi-manual-6",
+   "org": "栃木県",
+   "title": "同 分割(6) 放射性物質対策（放射性物質に関する農業技術対策指針［第7版］抜粋）",
+   "url": "https://www.pref.tochigi.lg.jp/g06/gyoseijyoho/documents/4_tochigi_saibaimanual.pdf",
+   "priority": 1,
+   "checked": "2026-12-18",
+   "readable": "text"
+  },
+  {
    "id": "tochigi-hinshu-r8",
    "org": "栃木県",
    "title": "令和8年度飼料作物奨励品種等特性表",
@@ -515,6 +524,42 @@
    "readable": "text"
   },
   {
+   "id": "tochigi-dayori51",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "栃木県畜産酪農研究センターだより 第51号（令和8年6月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori51.pdf",
+   "priority": 2,
+   "checked": "2026-12-14",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-dayori52",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "栃木県畜産酪農研究センターだより 第52号（令和8年7月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori52.pdf",
+   "priority": 2,
+   "checked": "2026-12-14",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-dayori53",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "栃木県畜産酪農研究センターだより 第53号（令和8年9月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori53.pdf",
+   "priority": 2,
+   "checked": "2026-12-14",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-dayori54",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "栃木県畜産酪農研究センターだより 第54号（令和8年11月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori54.pdf",
+   "priority": 2,
+   "checked": "2026-12-14",
+   "readable": "text"
+  },
+  {
    "id": "tochigi-irmanual",
    "org": "栃木県畜産酪農研究センター",
    "title": "イタリアンライグラスの収量アップを目指しましょう！（平成31年3月）",
@@ -936,6 +981,24 @@
    "priority": 2,
    "checked": "2026-12-12",
    "readable": "image"
+  },
+  {
+   "id": "tochigi-shigen-junkan-r803",
+   "org": "栃木県",
+   "title": "資源循環型畜産確立対策資料（本文）（令和8年3月）",
+   "url": "https://www.pref.tochigi.lg.jp/g06/gyoseijyoho/documents/20260423113042.pdf",
+   "priority": 1,
+   "checked": "2026-12-18",
+   "readable": "text"
+  },
+  {
+   "id": "maff-shiryo-jousei-r811",
+   "org": "農林水産省",
+   "title": "飼料をめぐる情勢（データ版）（令和8年11月）",
+   "url": "https://www.maff.go.jp/j/chikusan/sinko/lin/l_siryo/attach/pdf/index-1626.pdf",
+   "priority": 2,
+   "checked": "2026-12-18",
+   "readable": "text"
   }
  ]
 }
