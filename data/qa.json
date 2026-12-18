@@ -4975,7 +4975,7 @@
    "src": [
     {
      "id": "tochigi-manual-6",
-     "page": "pp.149-150"
+     "p": "149-150"
     }
    ],
    "review": "draft",
@@ -5015,7 +5015,7 @@
    "src": [
     {
      "id": "tochigi-manual-6",
-     "page": "pp.144-147"
+     "p": "144-147"
     }
    ],
    "review": "draft",
@@ -5050,7 +5050,7 @@
    "src": [
     {
      "id": "tochigi-manual-6",
-     "page": "pp.146,150"
+     "p": "146,150"
     }
    ],
    "review": "draft",
@@ -5088,7 +5088,7 @@
    "src": [
     {
      "id": "tochigi-manual-6",
-     "page": "p.148"
+     "p": "148"
     }
    ],
    "review": "draft",
