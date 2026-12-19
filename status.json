@@ -1,0 +1,186 @@
+{
+ "conclusion": "success",
+ "note": "",
+ "repo": "tochigitfruits/shiryo-handbook",
+ "sha": "4264ab18bac55bd5d37f3d0dc9f9c8b0c2891dd0",
+ "event": "schedule",
+ "run_id": "50493225567",
+ "run_url": "https://github.com/tochigitfruits/shiryo-handbook/actions/runs/50493225567",
+ "finished_at": "2026-12-19T13:32:30.605Z",
+ "findings_bug": 0,
+ "findings_ux": 7,
+ "findings": [
+  {
+   "cat": "ux",
+   "kind": "文字が小さい",
+   "msg": "12px 未満の文字が 1 か所：span「牛指導マスター」（10.2px）",
+   "where": [
+    "#ask・スマホ小（320）",
+    "#sub・スマホ小（320）",
+    "#sub/sim・スマホ小（320）",
+    "#sub/diag・スマホ小（320）",
+    "#lib・スマホ小（320）",
+    "#lib/var・スマホ小（320）",
+    "#learn・スマホ小（320）",
+    "#learn/k・スマホ小（320）",
+    "#about・スマホ小（320）",
+    "#ask・スマホ（390）",
+    "#sub・スマホ（390）",
+    "#sub/sim・スマホ（390）"
+   ],
+   "count": 36
+  },
+  {
+   "cat": "ux",
+   "kind": "名前のない入力欄",
+   "msg": "3 個：select「WCS用稲 青刈りとうもろこし イタリア」、input「100」、select「基幹作 二毛作（裏作）」",
+   "where": [
+    "#sub/sim・スマホ小（320）",
+    "#sub/sim・スマホ（390）",
+    "#sub/sim・スマホ横（844）",
+    "#sub/sim・タブレット（768）",
+    "#sub/sim・PC（1280）",
+    "#sub/sim・PC・ダーク（1280）"
+   ],
+   "count": 6
+  },
+  {
+   "cat": "ux",
+   "kind": "文字が小さい",
+   "msg": "12px 未満の文字が 17 か所：span「牛指導マスター」（10.2px）、span「学習ポイントを稼ぐ」（11px）、span「成績表を読む道場」（11px）",
+   "where": [
+    "#farm・スマホ小（320）",
+    "#farm・スマホ（390）",
+    "#farm・スマホ横（844）",
+    "#farm・タブレット（768）"
+   ],
+   "count": 4
+  },
+  {
+   "cat": "ux",
+   "kind": "押す部品が小さい",
+   "msg": "高さか幅が 32px 未満の部品が 1 個：a「栃木県「令和8年度飼料作物奨励品種等特性」（281×15）",
+   "where": [
+    "#lib/var・スマホ（390）",
+    "#lib/var・スマホ横（844）",
+    "#lib/var・タブレット（768）"
+   ],
+   "count": 3
+  },
+  {
+   "cat": "ux",
+   "kind": "押す部品が小さい",
+   "msg": "高さか幅が 32px 未満の部品が 1 個：input「on」（13×13）",
+   "where": [
+    "#sub/sim・スマホ横（844）",
+    "#sub/sim・タブレット（768）"
+   ],
+   "count": 2
+  },
+  {
+   "cat": "ux",
+   "kind": "名前のない入力欄",
+   "msg": "3 個：select「WCS用稲 青刈りとうもろこし イタリア」、input「🍐🐄」、select「基幹作 二毛作（裏作）」",
+   "where": [
+    "#sub/sim・ふつうでない値を入れたあと"
+   ],
+   "count": 1
+  },
+  {
+   "cat": "ux",
+   "kind": "名前のない入力欄",
+   "msg": "1 個：select#crop「トウモロコシ ソルガム スーダン型ソルガ」",
+   "where": [
+    "#lib/sehi・ふつうでない値を入れたあと"
+   ],
+   "count": 1
+  }
+ ],
+ "tests": [
+  {
+   "title": "起動・同意・オフライン対応",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "タブ：農場",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "タブ：聞かれた",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "タブ：交付金",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "タブ：資料",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "タブ：学ぶ",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "タブ：このアプリについて",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "表示の確認：牛指導マスター・スマホ小（320）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "表示の確認：牛指導マスター・スマホ（390）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "表示の確認：牛指導マスター・スマホ横（844）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "表示の確認：牛指導マスター・タブレット（768）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "表示の確認：牛指導マスター・PC（1280）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "表示の確認：牛指導マスター・PC・ダーク（1280）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "入力の境界値：交付金の計算・診断",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "オフラインで使う",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "再読み込み・戻る・保存データ",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "公開ページ：牛指導マスター",
+   "status": "passed",
+   "error": ""
+  }
+ ]
+}
