@@ -999,6 +999,204 @@
    "priority": 2,
    "checked": "2026-12-18",
    "readable": "text"
+  },
+  {
+   "id": "maff-kakaku-r9",
+   "org": "農林水産省",
+   "title": "令和9年度畜産物価格について",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/tikusan_sogo/kakaku.html",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "egov-akushu-kisoku",
+   "org": "e-Gov法令検索",
+   "title": "悪臭防止法施行規則（令和8年9月30日施行）",
+   "url": "https://laws.e-gov.go.jp/law/347M50000002039/",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "alic-marukin",
+   "org": "農畜産業振興機構",
+   "title": "肉用牛肥育経営安定交付金制度（牛マルキン）",
+   "url": "https://alic.go.jp/n-jigyo/niku03_000209.html",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "alic-koushi",
+   "org": "農畜産業振興機構",
+   "title": "肉用子牛生産者補給金制度の交付要綱等",
+   "url": "https://alic.go.jp/operation/niku03_000003.html",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "nta-2072",
+   "org": "国税庁",
+   "title": "タックスアンサー No.2072「青色申告特別控除」（令和8年4月1日現在法令等）",
+   "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2072.htm",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "nta-2075",
+   "org": "国税庁",
+   "title": "タックスアンサー No.2075「青色事業専従者給与と事業専従者控除」（令和8年4月1日現在法令等）",
+   "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2075.htm",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "nta-2070",
+   "org": "国税庁",
+   "title": "タックスアンサー No.2070「青色申告制度」（令和7年4月1日現在法令等）",
+   "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2070.htm",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "nta-2202",
+   "org": "国税庁",
+   "title": "タックスアンサー No.2202「国庫補助金等の総収入金額不算入」（令和7年4月1日現在法令等）",
+   "url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2202.htm",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "nta-keigen",
+   "org": "国税庁",
+   "title": "消費税の軽減税率制度に関するQ&A（個別事例編）",
+   "url": "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/03.pdf",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "mof-r8-nikuushi",
+   "org": "財務省／農林水産省",
+   "title": "令和8年度税制改正（肉用牛の売却による農業所得の課税の特例）",
+   "url": "https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/request/maff/08y_maff_k_03.pdf",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "maff-invoice",
+   "org": "農林水産省",
+   "title": "インボイス制度の概要（農林漁業者・食品産業の事業者の皆様へ）（令和7年7月版）",
+   "url": "https://www.maff.go.jp/j/keiei/tyosei/attach/pdf/inboisu-24.pdf",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "maff-shunyu-hoken",
+   "org": "農林水産省",
+   "title": "収入保険（詳細ページ）",
+   "url": "https://www.maff.go.jp/j/keiei/nogyohoken/syunyuhoken/syousai.html",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "maff-kachiku-kyosai",
+   "org": "農林水産省",
+   "title": "農業保険法に基づく家畜共済の概要（令和8年7月）",
+   "url": "https://www.maff.go.jp/j/keiei/nogyohoken/nogyokyosai/attach/pdf/index-212.pdf",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "maff-junbikin",
+   "org": "農林水産省 北陸農政局",
+   "title": "農業経営基盤強化準備金",
+   "url": "https://www.maff.go.jp/hokuriku/keiei/junbikin.html",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "jlia-elearning",
+   "org": "中央畜産会",
+   "title": "動画で学ぼう畜産eラーニング（法人化への道筋・経営計画の作成と進行管理技術）",
+   "url": "https://jlia.lin.gr.jp/business/elearning/",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "mynavi-kobokujo",
+   "org": "マイナビ農業",
+   "title": "「公共牧場」栃木県畜産振興課への取材記事（2026年5月）",
+   "url": "https://agri.mynavi.jp/2026_05_28_515459/",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "jst-robot-check",
+   "org": "畜産技術（J-STAGE）",
+   "title": "畜産技術 2025年3月号「搾乳ロボット導入農家の調査結果および導入時チェックシートの作成」",
+   "url": "https://www.jstage.jst.go.jp/article/livestocktechnology/2025/838-Mar./2025_24/_article/-char/ja",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "maff-yogo",
+   "org": "農林水産省",
+   "title": "畜産・酪農用語集（令和8年5月）",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/lin/l_hosin/attach/pdf/index-844.pdf",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "jst-bunben-camera",
+   "org": "畜産技術（J-STAGE）",
+   "title": "畜産技術 2022年12月号「低コスト分娩監視システムの構築」",
+   "url": "https://www.jstage.jst.go.jp/article/livestocktechnology/2022/811-Dec./2022_7/_article/-char/ja",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "maff-smart-catalog",
+   "org": "農林水産省",
+   "title": "スマート農業技術カタログ（畜産）（令和6年7月更新）",
+   "url": "https://www.maff.go.jp/j/kanbo/smart/smart_agri_technology/smartagri_catalog_chikusan.html",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "jst-kanki",
+   "org": "畜産技術（J-STAGE）",
+   "title": "畜産技術 2024年12月号「乳用牛舎における機械換気設備の設計指針」",
+   "url": "https://www.jstage.jst.go.jp/article/livestocktechnology/2024/835-Dec./2024_11/_article/-char/ja",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
+  },
+  {
+   "id": "tochigi-dayori28",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "栃木県畜産酪農研究センターだより 第28号（令和4年5月）",
+   "url": "https://www.pref.tochigi.lg.jp/g70/press_etc/documents/dayori_1.pdf",
+   "priority": 2,
+   "checked": "2026-12-21",
+   "readable": "text"
   }
  ]
 }

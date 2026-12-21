@@ -5875,6 +5875,46 @@
    "no": "1175",
    "ja": "公開デー記念 バッジ",
    "ready": false
+  },
+  "mc-robot": {
+   "no": "1176",
+   "ja": "搾乳ロボット",
+   "ready": false
+  },
+  "mc-parlor": {
+   "no": "1177",
+   "ja": "ミルキングパーラー（ヘリンボーン）",
+   "ready": false
+  },
+  "mc-bucketmilker": {
+   "no": "1178",
+   "ja": "バケットミルカ",
+   "ready": false
+  },
+  "mc-calffeeder": {
+   "no": "1179",
+   "ja": "哺乳ロボット",
+   "ready": false
+  },
+  "mc-fan": {
+   "no": "1180",
+   "ja": "送風機（牛舎の大型扇風機）",
+   "ready": false
+  },
+  "mc-calvingcam": {
+   "no": "1181",
+   "ja": "分娩監視カメラ",
+   "ready": false
+  },
+  "mc-efence": {
+   "no": "1182",
+   "ja": "電気牧柵",
+   "ready": false
+  },
+  "mc-stepcounter": {
+   "no": "1183",
+   "ja": "歩数計・活動量計",
+   "ready": false
   }
  }
 }
