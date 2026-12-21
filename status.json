@@ -1,0 +1,357 @@
+{
+ "conclusion": "success",
+ "note": "",
+ "repo": "tochigitfruits/shiryo-handbook",
+ "sha": "8730907d35dbc928b0fe8ed189cee84f1918ffa5",
+ "event": "workflow_dispatch",
+ "run_id": "50802027655",
+ "run_url": "https://github.com/tochigitfruits/shiryo-handbook/actions/runs/50802027655",
+ "finished_at": "2026-12-21T12:42:31.834Z",
+ "findings_bug": 2,
+ "findings_ux": 16,
+ "findings": [
+  {
+   "cat": "bug",
+   "kind": "部品が覆われて押せない",
+   "msg": "2 個：a.on「🐄 農場」 が img.msi「牛舎」 の下、a「💬 聞かれた」 が img.msi「牛舎」 の下",
+   "where": [
+    "#farm/map・始めたばかり・スマホ小（320）"
+   ],
+   "count": 1
+  },
+  {
+   "cat": "bug",
+   "kind": "部品が覆われて押せない",
+   "msg": "8 個：a.on「🐄 農場」 が div.plot の下、a「💬 聞かれた」 が div.plot の下、a「💴 交付金」 が div.fs-fields の下",
+   "where": [
+    "#farm/map・育った牧場・スマホ小（320）"
+   ],
+   "count": 1
+  },
+  {
+   "cat": "ux",
+   "kind": "文字が小さい",
+   "msg": "12px 未満の文字が 1 か所：span「牛指導マスター」（10.2px）",
+   "where": [
+    "#farm/care・始めたばかり・スマホ小（320）",
+    "#farm/consult・始めたばかり・スマホ小（320）",
+    "#farm/herd・始めたばかり・スマホ小（320）",
+    "#farm/breed/herd・始めたばかり・スマホ小（320）",
+    "#farm/breed/main・始めたばかり・スマホ小（320）",
+    "#farm/feed・始めたばかり・スマホ小（320）",
+    "#farm/shop・始めたばかり・スマホ小（320）",
+    "#farm/maint・始めたばかり・スマホ小（320）",
+    "#farm/field・始めたばかり・スマホ小（320）",
+    "#farm/show・始めたばかり・スマホ小（320）",
+    "#farm/fat・始めたばかり・スマホ小（320）",
+    "#farm/fat/r・始めたばかり・スマホ小（320）"
+   ],
+   "count": 168
+  },
+  {
+   "cat": "ux",
+   "kind": "文字が小さい",
+   "msg": "12px 未満の文字が 17 か所：span「牛指導マスター」（10.2px）、span「学習ポイントを稼ぐ」（11px）、span「成績表を読む道場」（11px）",
+   "where": [
+    "#farm・始めたばかり・スマホ小（320）",
+    "#farm・育った牧場・スマホ小（320）",
+    "#farm・始めたばかり・スマホ（390）",
+    "#farm・育った牧場・スマホ（390）",
+    "#farm・スマホ小（320）",
+    "#farm・スマホ（390）",
+    "#farm・スマホ横（844）",
+    "#farm・タブレット（768）"
+   ],
+   "count": 8
+  },
+  {
+   "cat": "ux",
+   "kind": "名前のない入力欄",
+   "msg": "3 個：select「WCS用稲 青刈りとうもろこし イタリア」、input「100」、select「基幹作 二毛作（裏作）」",
+   "where": [
+    "#sub/sim・スマホ小（320）",
+    "#sub/sim・スマホ（390）",
+    "#sub/sim・スマホ横（844）",
+    "#sub/sim・タブレット（768）",
+    "#sub/sim・PC（1280）",
+    "#sub/sim・PC・ダーク（1280）"
+   ],
+   "count": 6
+  },
+  {
+   "cat": "ux",
+   "kind": "文字が小さい",
+   "msg": "12px 未満の文字が 3 か所：span「牛指導マスター」（10.2px）、span.fm-cap「牧場の暦 1年目 12月」（11px）、i「牛舎 0頭 ▶」（10.5px）",
+   "where": [
+    "#farm/map・始めたばかり・スマホ小（320）",
+    "#farm/map・育った牧場・スマホ小（320）",
+    "#farm/map・始めたばかり・スマホ（390）",
+    "#farm/map・育った牧場・スマホ（390）"
+   ],
+   "count": 4
+  },
+  {
+   "cat": "ux",
+   "kind": "名前のない入力欄",
+   "msg": "1 個：select「作物を選ぶ トウモロコシ イタリアンライ」",
+   "where": [
+    "#farm/field・始めたばかり・スマホ小（320）",
+    "#farm/field・育った牧場・スマホ小（320）",
+    "#farm/field・始めたばかり・スマホ（390）",
+    "#farm/field・育った牧場・スマホ（390）"
+   ],
+   "count": 4
+  },
+  {
+   "cat": "ux",
+   "kind": "名前のない入力欄",
+   "msg": "1 個：select#ac「税理士に頼む（30LP/月） 会計ソフト」",
+   "where": [
+    "#farm/corp・始めたばかり・スマホ小（320）",
+    "#farm/corp・育った牧場・スマホ小（320）",
+    "#farm/corp・始めたばかり・スマホ（390）",
+    "#farm/corp・育った牧場・スマホ（390）"
+   ],
+   "count": 4
+  },
+  {
+   "cat": "ux",
+   "kind": "押す部品が小さい",
+   "msg": "高さか幅が 32px 未満の部品が 1 個：a「道場へ →」（54×15）",
+   "where": [
+    "#farm/report・始めたばかり・スマホ小（320）",
+    "#farm/report・育った牧場・スマホ小（320）",
+    "#farm/report・始めたばかり・スマホ（390）",
+    "#farm/report・育った牧場・スマホ（390）"
+   ],
+   "count": 4
+  },
+  {
+   "cat": "ux",
+   "kind": "名前のない入力欄",
+   "msg": "1 個：select#yrs「回答しない 1年目 2〜3年目 4〜9年」",
+   "where": [
+    "#farm/rec・始めたばかり・スマホ小（320）",
+    "#farm/rec・育った牧場・スマホ小（320）",
+    "#farm/rec・始めたばかり・スマホ（390）",
+    "#farm/rec・育った牧場・スマホ（390）"
+   ],
+   "count": 4
+  },
+  {
+   "cat": "ux",
+   "kind": "押す部品が小さい",
+   "msg": "高さか幅が 32px 未満の部品が 2 個：input#sd「on」（13×13）、input#rt「2026-12-27」（115×21）",
+   "where": [
+    "#farm/set・始めたばかり・スマホ小（320）",
+    "#farm/set・育った牧場・スマホ小（320）",
+    "#farm/set・始めたばかり・スマホ（390）",
+    "#farm/set・育った牧場・スマホ（390）"
+   ],
+   "count": 4
+  },
+  {
+   "cat": "ux",
+   "kind": "名前のない入力欄",
+   "msg": "1 個：input#rt「2026-12-27」",
+   "where": [
+    "#farm/set・始めたばかり・スマホ小（320）",
+    "#farm/set・育った牧場・スマホ小（320）",
+    "#farm/set・始めたばかり・スマホ（390）",
+    "#farm/set・育った牧場・スマホ（390）"
+   ],
+   "count": 4
+  },
+  {
+   "cat": "ux",
+   "kind": "押す部品が小さい",
+   "msg": "高さか幅が 32px 未満の部品が 1 個：a「栃木県「令和8年度飼料作物奨励品種等特性」（281×15）",
+   "where": [
+    "#lib/var・スマホ（390）",
+    "#lib/var・スマホ横（844）",
+    "#lib/var・タブレット（768）"
+   ],
+   "count": 3
+  },
+  {
+   "cat": "ux",
+   "kind": "押す部品が小さい",
+   "msg": "高さか幅が 32px 未満の部品が 2 個：a.fo.pc（26×26）、a.fo（21×21）",
+   "where": [
+    "#farm/map・始めたばかり・スマホ小（320）",
+    "#farm/map・育った牧場・スマホ小（320）"
+   ],
+   "count": 2
+  },
+  {
+   "cat": "ux",
+   "kind": "押す部品が小さい",
+   "msg": "高さか幅が 32px 未満の部品が 1 個：a.fo（25×25）",
+   "where": [
+    "#farm/map・始めたばかり・スマホ（390）",
+    "#farm/map・育った牧場・スマホ（390）"
+   ],
+   "count": 2
+  },
+  {
+   "cat": "ux",
+   "kind": "押す部品が小さい",
+   "msg": "高さか幅が 32px 未満の部品が 1 個：input「on」（13×13）",
+   "where": [
+    "#sub/sim・スマホ横（844）",
+    "#sub/sim・タブレット（768）"
+   ],
+   "count": 2
+  },
+  {
+   "cat": "ux",
+   "kind": "名前のない入力欄",
+   "msg": "3 個：select「WCS用稲 青刈りとうもろこし イタリア」、input「🍐🐄」、select「基幹作 二毛作（裏作）」",
+   "where": [
+    "#sub/sim・ふつうでない値を入れたあと"
+   ],
+   "count": 1
+  },
+  {
+   "cat": "ux",
+   "kind": "名前のない入力欄",
+   "msg": "1 個：select#crop「トウモロコシ ソルガム スーダン型ソルガ」",
+   "where": [
+    "#lib/sehi・ふつうでない値を入れたあと"
+   ],
+   "count": 1
+  }
+ ],
+ "tests": [
+  {
+   "title": "起動・同意・オフライン対応",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "タブ：農場",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "タブ：聞かれた",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "タブ：交付金",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "タブ：資料",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "タブ：学ぶ",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "タブ：このアプリについて",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "農場の奥の画面・始めたばかり・スマホ小（320）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "農場の奥の画面・育った牧場・スマホ小（320）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "農場の奥の画面・始めたばかり・スマホ（390）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "農場の奥の画面・育った牧場・スマホ（390）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "押して確かめる：farm/consult・farm/care・farm/play",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "押して確かめる：farm/shop・farm/maint・farm/items",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "押して確かめる：farm/fat・farm/show・farm/breed/herd",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "押して確かめる：farm/swap・farm/subsidy・farm/corp",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "押して確かめる：learn/g/machine/zukan・learn/weeds・learn/b",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "表示の確認：牛指導マスター・スマホ小（320）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "表示の確認：牛指導マスター・スマホ（390）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "表示の確認：牛指導マスター・スマホ横（844）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "表示の確認：牛指導マスター・タブレット（768）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "表示の確認：牛指導マスター・PC（1280）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "表示の確認：牛指導マスター・PC・ダーク（1280）",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "入力の境界値：交付金の計算・診断",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "オフラインで使う",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "再読み込み・戻る・保存データ",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "公開ページ：牛指導マスター",
+   "status": "passed",
+   "error": ""
+  }
+ ]
+}
