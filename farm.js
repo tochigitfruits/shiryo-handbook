@@ -99,7 +99,7 @@ function cowPic(c, mood, cls = 'cowimg') {
 function init(app) {
   A = app; D = app.D; F = D.farmCfg; C = D.care;
   if (window.STORY) STORY.bind({ get f() { return f; }, D, A, F, KIDS, applyEff, spendF, spend, giveItems, useItem, hasItem, pic, back, farmLv, setAil, pickAil, awayStep, helperCost, today, fToday, mon, home: () => viewHome() });   // ニュース・暮らしのできごと（story.js）
-  if (window.KOURYU && !KIDS) KOURYU.bind({ get f() { return f; }, get F() { return F; }, A, D, api, sync, apiBase, spend, spendLP, earnPP, money, today, fToday, uid, pic, back, askOk, farmLv, SY, mtLabel, MT, mtRate, mon, sysOf, facAdd, keep, ymd, NET, lpStr, workCap, msg: t => f.msg.push(t) });   // 交流（贈り物・手伝い・機械の貸し借り）
+  if (window.KOURYU && !KIDS) KOURYU.bind({ get f() { return f; }, get F() { return F; }, A, D, api, apiAt: (...a) => apiAt(...a), ensureKey: () => ensureKey(), profile: k => profile(k), sync, apiBase, spend, spendLP, earnPP, money, today, fToday, uid, pic, back, askOk, farmLv, SY, mtLabel, MT, mtRate, mon, sysOf, facAdd, keep, ymd, NET, lpStr, workCap, msg: t => f.msg.push(t) });   // 交流（贈り物・手伝い・機械の貸し借り）
   if (window.ASOBU && !KIDS) ASOBU.bind({ get f() { return f; }, A, today, pic, back, SY, V });   // 🎮 あそぶ（ミニゲーム）
   ensure(); loginTick(); tick();
 }
@@ -3434,6 +3434,10 @@ const ymd = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(
 function netDown() { const e = new Error((KIDS ? 'いま' : '今') + 'は通信できません。電波のよい所で、もう一度開いてください。'); e.code = 'net'; return e; }
 async function api(path, body) {
   const base = apiBase(); if (!base) throw new Error('オンライン交流は準備中です');
+  return apiAt(base, path, body);
+}
+/* 署名つきで POST する（牛マスのサーバーと、お隣さん連動のいちマスのサーバーで共通。hdr はアプリの記号など） */
+async function apiAt(base, path, body, hdr) {
   if (navigator.onLine === false) throw netDown();
   const txt = JSON.stringify(body || {});
   for (let i = 0; i < 2; i++) {
@@ -3441,11 +3445,11 @@ async function api(path, body) {
     const sig = await signText(`POST\n${path}\n${t}\n${txt}`);
     const ac = typeof AbortController === 'function' ? new AbortController() : null; const tm = ac && setTimeout(() => ac.abort(), 12000);
     let r, j;
-    try { r = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Farm-Id': f.uid, 'X-Farm-Time': t, 'X-Farm-Sig': sig }, body: txt, signal: ac ? ac.signal : undefined, cache: 'no-store' }); j = await r.json(); }
+    try { r = await fetch(base + path, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', 'X-Farm-Id': f.uid, 'X-Farm-Time': t, 'X-Farm-Sig': sig }, hdr || {}), body: txt, signal: ac ? ac.signal : undefined, cache: 'no-store' }); j = await r.json(); }
     catch (e) { throw netDown(); } finally { if (tm) clearTimeout(tm); }
     if (j && typeof j.now === 'number') NET.off = j.now - Date.now();     // 端末の時計がずれていても通るように
     if (j && j.error === 'time' && i === 0) continue;
-    if (!j || !j.ok) { const e = new Error((j && j.msg) || 'うまくいきませんでした'); e.code = (j && j.error) || 'err'; throw e; }
+    if (!j || !j.ok) { const e = new Error((j && j.msg) || 'うまくいきませんでした'); e.code = (j && j.error) || 'err'; e.data = j || null; throw e; }
     return j;
   }
   throw new Error('端末の時刻を確かめてください');
@@ -3626,7 +3630,7 @@ function homeSync() {
   if (!apiBase()) return;
   sync(false).then(d => {
     if (!d || (location.hash || '#farm') !== '#farm' || !$('tI')) return;
-    if (d.ret || (f.restore && !$('rsGo')) || ((f.net.gifts || []).length && !V().querySelector('[href="#farm/gift"].evtop')) || (window.KOURYU && !KIDS && KOURYU.homeCard() && !V().querySelector('[href^="#farm/swap/present"].evtop, [href^="#farm/swap/help"].evtop'))) { d.ret = 0; keep(viewHome); return; }
+    if (d.ret || (f.restore && !$('rsGo')) || ((f.net.gifts || []).length && !V().querySelector('[href="#farm/gift"].evtop')) || (window.KOURYU && !KIDS && KOURYU.homeCard() && !V().querySelector('[href^="#farm/swap/present"].evtop, [href^="#farm/swap/help"].evtop, [href="#farm/swap/tonari"].evtop'))) { d.ret = 0; keep(viewHome); return; }
     const t = tileText(); Object.keys(t).forEach(k => { const e = $(k); if (e) e.innerHTML = t[k]; });
   }).catch(() => { /* 通信できなくても、ほかの機能には影響させない */ });
 }
@@ -3648,8 +3652,8 @@ let swapTok = 0;
 function viewSwap(sub, arg) {
   if (sub && /^SH|%/.test(sub)) return viewGift(sub);      // 以前のリンク（#farm/swap/<コード>）はプレゼントの読み込みへ
   const KR = !KIDS && !!window.KOURYU;     // 大人用：「交流」の下に 提携牧場・牛を送る・贈り物・手伝い・機械を貸す
-  sub = ['p', 'lend', 'give', 'in', ...(KR ? ['cow', 'present', 'help', 'mach'] : [])].includes(sub) ? sub : '';
-  V().innerHTML = (KR && sub ? back('#farm/swap', '交流へ') : back()) + `<h2>${{ p: KR ? '🤝 提携牧場' : '🤝 他の牧場と提携する', lend: '🚚 預託放牧に出す', give: '🐄 牛を' + (KIDS ? 'ゆずる' : '譲る'), in: '📥 届いた牛を受け入れる', cow: '🐄 牛を送る', present: '🎁 贈り物', help: '🙋 手伝い', mach: '🚜 機械を貸す' }[sub] || (KR ? '🤝 交流' : '🤝 交流（提携牧場）')}</h2>
+  sub = ['p', 'lend', 'give', 'in', ...(KR ? ['cow', 'present', 'help', 'mach', 'tonari'] : [])].includes(sub) ? sub : '';
+  V().innerHTML = (KR && sub ? back('#farm/swap', '交流へ') : back()) + `<h2>${{ p: KR ? '🤝 提携牧場' : '🤝 他の牧場と提携する', lend: '🚚 預託放牧に出す', give: '🐄 牛を' + (KIDS ? 'ゆずる' : '譲る'), in: '📥 届いた牛を受け入れる', cow: '🐄 牛を送る', present: '🎁 贈り物', help: '🙋 手伝い', mach: '🚜 機械を貸す', tonari: '🏡 お隣さん（いちマス）' }[sub] || (KR ? '🤝 交流' : '🤝 交流（提携牧場）')}</h2>
   ${sub && !KR ? '<p class="small"><a href="#farm/swap">交流のすべての項目を見る</a></p>' : ''}
   ${(sub === '' || sub === 'lend' || sub === 'cow') && f.away.some(a => !a.pub) ? `<div class="card" id="lendout"><b>預託放牧に出している牛</b>${f.away.filter(a => !a.pub).map(a => `<div class="row" style="align-items:center;margin-top:6px"><span style="flex:1" class="small">${esc(a.cow.name)}（${esc(a.to)}・${a.until}まで）${a.bad ? '<br><b style="color:var(--red)">⚠️ 気になる知らせが届いています</b>' : ''}</span><button class="btn${a.bad ? ' pri' : ''}" data-lback="${a.cow.id}">早めに連れて帰る</button></div>`).join('')}</div>` : ''}
   <div id="sw"><div class="card small muted">通信中…</div></div>
@@ -3660,6 +3664,7 @@ function viewSwap(sub, arg) {
     if (!await askOk(`${a.cow.name || '牛'}を早めに連れて帰ります。`)) return;
     lendHome(a, true); f.away = f.away.filter(x => x !== a); A.save(); viewSwap(sub, arg);
   });
+  if (sub === 'tonari') { KOURYU.renderTonari($('sw'), { arg: String(arg || '').slice(0, 20) }); return; }     // いちマスのサーバーとだけ通信する
   if (!apiBase()) { $('sw').innerHTML = '<div class="card"><b>オンライン交流は準備中です</b><p class="small">準備ができると、牧場IDで提携して、牛を預けたり、' + (KIDS ? 'ゆずった' : '譲った') + 'りできるようになります。</p></div>'; return; }
   const tok = ++swapTok; const st = { arg: String(arg || '').slice(0, 16) };
   const draw = () => sync(true).then(d => { if (tok === swapTok && $('sw')) { const y = window.scrollY; renderSwap(sub, d, st, draw); window.scrollTo(0, y); } })

@@ -160,6 +160,7 @@ function hubHtml(d) {
     ${t('#farm/swap/cow', '🐄', '牛を送る', d.inbox.length ? `届いている牛 ${d.inbox.length}頭` : '預ける・譲る・受け入れる', d.inbox.length)}
     ${t('#farm/swap/present', '🎁', '贈り物', !kr ? '準備中' : kr.pin.length ? `届いている ${kr.pin.length}件` : '品を選んで送る', kr && kr.pin.length)}
     ${t('#farm/swap/help', '🙋', '手伝い', !kr ? '準備中' : (n => n ? `頼まれごと ${n}件` : '行く・頼む')(kr.hin.filter(x => x.k === 'ask').length), kr && kr.hin.some(x => x.k === 'ask'))}
+    ${tnBase() ? (tn => t('#farm/swap/tonari', '🏡', 'お隣さん（いちマス）', tn.taken != null ? '登録のやり直しが必要' : tn.inN ? `届けもの ${tn.inN}件` : tn.rqN ? `申し込み ${tn.rqN}件` : 'いちごの園と送り合う', tn.inN || tn.rqN || tn.taken != null))(tn0()) : ''}
     ${t('#farm/swap/mach', '🚜', '機械を貸す', !kr ? '準備中' : (n => n ? `故障中の牧場 ${n}軒` : Object.keys(f().borrow || {}).length ? '借りている機械あり' : '故障したときに')(d.partners.filter(p => (p.dn || []).length).length), false)}
   </div>
   ${(kr0().log || []).length ? `<details class="small" style="margin-top:8px"><summary>交流の記録</summary>${kr0().log.slice(0, 15).map(x => `<div>${esc(x.d)} ${esc(x.t)}</div>`).join('')}</details>` : ''}
@@ -365,10 +366,117 @@ function renderLend(d, el, redraw, st) {
     if (await giveBack(b.dataset.gb)) { H.NET.at = 0; location.hash = `#farm/swap/present/${kr0().thank.to}`; } else { b.disabled = false; H.A.toast('今は通信できません'); } });
 }
 
+/* ---------- お隣さん（いちマス）：いちご指導マスターの園とつながる（FARM_DESIGN.md 12.19） ----------
+   窓口はいちマスのサーバー（data/farm.json の tonariApi）の /v1/tonari/*。牛マスのサーバーは使わない。
+   署名は牧場の鍵（牛マスの交流と同じ）。送るのは 牧場ID・牧場名・Lv・称号・公開鍵だけ。
+   効き目（ゲームの中だけ）：いちごを受け取る → 家族のゆとり +2／堆肥を送る → 地域の信頼 +1／あいさつを受け取る → やる気 +3 */
+const TN_HDR = { 'X-Farm-App': 'ushi' };
+const TN_EFF = { ichigo: '家族のゆとり +2', aisatsu: 'やる気 +3', taihi: '地域の信頼 +1（送ったとき）' };
+const TN_EMO = { ichigo: '🍓', taihi: '🟫', aisatsu: '👋' };
+const TNET = { data: null, at: 0, busy: null };
+const tnBase = () => String((F() && F().tonariApi) || '').replace(/\/+$/, '');
+function tn0() { const ff = f(); ff.tn = ff.tn || {}; const t = ff.tn; t.log = t.log || []; return t; }
+const tnCall = (p, body) => H.apiAt(tnBase(), '/v1/tonari/' + p, body || {}, TN_HDR);
+function tnLog(s) { const t = tn0(); t.log.unshift({ d: today(), t: s }); t.log = t.log.slice(0, 30); }
+/* 画面を開いたとき：hello（名前などの更新）→ sync。1分に1回まで。圏外では呼ばない */
+function tnSync(force) {
+  if (!tnBase() || navigator.onLine === false) return Promise.resolve(null);
+  if (!force && TNET.data && Date.now() - TNET.at < 60000) return Promise.resolve(TNET.data);
+  if (TNET.busy) return TNET.busy;
+  TNET.busy = (async () => {
+    try {
+      const t = tn0();
+      const k = await H.ensureKey();
+      try { const r = await tnCall('hello', { p: H.profile(k) }); t.code = r.code; t.taken = null; }
+      catch (e) { if (e.code === 'taken') { t.taken = (e.data && e.data.code) || t.code || ''; H.A.save(); return null; } throw e; }
+      const d = await tnCall('sync', {});
+      t.code = d.code; t.inN = (d.inbox || []).length; t.rqN = (d.reqIn || []).length; t.at = Date.now();
+      TNET.data = d; TNET.at = Date.now(); H.A.save();
+      return d;
+    } finally { TNET.busy = null; }
+  })();
+  return TNET.busy;
+}
+/* 受け取った届けものの効き目 */
+function tnApply(k) {
+  const ff = f(); const S = story();
+  if (k === 'ichigo') { ff.ev.fam = clamp(ff.ev.fam + 2, 0, 100); return '家族のゆとり +2'; }
+  if (k === 'aisatsu') { if (S && S.on && S.on()) { S.moodAdd(3); return 'やる気 +3'; } ff.ev.fam = clamp(ff.ev.fam + 1, 0, 100); return '家族のゆとり +1（物語を止めている牧場では、やる気の代わりに）'; }
+  return '';      // 知らない種類：名前だけ出して、効き目は付けない
+}
+const tnLabel = (d, k) => { const x = [...(d.kinds || []), ...(d.recv || [])].find(y => y.k === k); return x ? x.label : k; };
+const tnApp = (d, app) => { const a = (d.apps || []).find(x => x.app === app); return a ? a.label : app; };
+const listHas = (list, app) => list === '*' || String(list || '').split(',').map(s => s.trim()).includes(app);
+const tnNm = x => esc(x.n || '（名前なし）');
+const tnId = () => ('T' + H.uid() + H.uid() + H.uid()).replace(/[^A-Za-z0-9]/g, '').slice(0, 24);
+function renderTonari(el, st) {
+  st = st || {};
+  if (!tnBase()) { el.innerHTML = '<div class="card"><b>準備中です</b><p class="small">いちご指導マスター（いちマス）の園と「お隣さん」になれるようになります。</p></div>'; return; }
+  if (navigator.onLine === false) { el.innerHTML = '<div class="card"><b>今は通信できません</b><p class="small">電波のよい所で、もう一度開いてください。学習やお世話は、そのまま使えます。</p></div>'; return; }
+  el.innerHTML = '<div class="card small muted">通信中…</div>';
+  const redraw = force => tnSync(force).then(d => draw(d)).catch(e => { el.innerHTML = `<div class="card"><b>${e.code === 'net' ? '今は通信できません' : 'うまくいきませんでした'}</b><p class="small">${esc(e.message)}</p><button class="btn" id="tnre">もう一度</button></div>`; el.querySelector('#tnre').onclick = () => redraw(true); });
+  const draw = d => {
+    const t = tn0();
+    if (!d && t.taken != null) { el.innerHTML = `<div class="card" style="border-color:var(--red)"><b>別の鍵で登録されています</b><p class="small">運営に、お隣さんの登録のやり直しを頼んでください。そのとき、下のお隣さんコードを伝えてください。</p><div style="font:700 24px ui-monospace,monospace;letter-spacing:2px;margin:4px 0">${esc(t.taken || ('U-' + f().uid))}</div><p class="small muted">記録の復元をすると、牧場IDは元に戻りますが、鍵はこの端末のものに替わります。運営が古い鍵の登録を消すと、次に開いたときに今の鍵で登録されます。お隣さんの関係と、受け取っていない届けものは残ります。</p></div>`; return; }
+    if (!d) { el.innerHTML = '<div class="card small muted">今は通信できません。</div>'; return; }
+    const h = [];
+    const busy = (b, on) => { if (b) b.disabled = on; };
+    h.push(`<p class="small">いちご指導マスター（いちマス）の園と「お隣さん」になると、季節の届けものを送り合えます。牛マスの提携牧場とは別のつながりです。</p>`);
+    // 届いたもの
+    h.push(`<div class="card"><b>📦 届いているもの（${d.inbox.length}件）</b>${d.inbox.length ? d.inbox.map(x => `<div class="row" style="align-items:center;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><span style="font-size:30px;flex:0 0 auto">${TN_EMO[x.k] || '📦'}</span><div style="flex:1;min-width:0" class="small"><b>${esc(tnLabel(d, x.k))}</b>（${esc(x.fn || x.fr)}から）<br>${TN_EFF[x.k] && x.k !== 'taihi' ? esc(TN_EFF[x.k]) + '<br>' : ''}<span class="muted">あと${daysLeft(x.exp)}日で期限切れ</span></div><button class="btn pri" data-tk="${esc(x.id)}" style="flex:0 0 auto">受け取る</button></div>`).join('') : '<p class="small muted">今届いているものはありません。</p>'}<div id="tnres"></div></div>`);
+    // お隣さん
+    const kinds = d.kinds || [];
+    h.push(`<div class="card"><b>🏡 お隣さん（${d.links.length}/${d.max || 3}軒）</b>${d.links.length ? d.links.map(p => {
+      const ks = kinds.filter(k => listHas(k.to, p.app)); const nx = (d.next || {})[p.code] || {};
+      return `<div style="border-top:1px solid var(--line);padding:6px 0"><div class="row" style="align-items:center;flex-wrap:nowrap"><div style="flex:1;min-width:0"><b>${tnNm(p)}</b> <span class="small muted">${esc(tnApp(d, p.app))}・Lv${esc(p.lv)}${p.ti ? '・' + esc(p.ti) : ''}・${esc(p.code)}</span></div><button class="btn" data-rm="${esc(p.code)}" style="flex:0 0 auto">解除</button></div>
+        <div class="row" style="margin-top:4px">${ks.map(k => nx[k.k] ? `<button class="btn" disabled style="line-height:1.2">${TN_EMO[k.k] || ''}${esc(k.label)}<br><span class="small">${esc(ymd(nx[k.k]))}から送れます</span></button>` : `<button class="btn pri" data-snd="${esc(k.k)}" data-to="${esc(p.code)}">${TN_EMO[k.k] || ''}${esc(k.label)}を届ける</button>`).join('') || '<span class="small muted">この相手に送れるものはありません</span>'}</div></div>`; }).join('')
+      : '<p class="small muted">まだお隣さんはいません。下の欄から申し込めます。</p>'}
+      <p class="small muted">同じ相手に同じものを送れるのは${kinds.length ? kinds[0].gap : 7}日に1回です。届けものは${kinds.length ? kinds[0].hold : 14}日たつと消えます（送り主には戻りません）。堆肥を届けると、地域の信頼 +1。解除すると、受け取っていない届けものは消えます。</p><div id="tnmsg" class="small"></div></div>`);
+    if (d.reqIn.length) h.push(`<div class="card"><b>📨 届いた申し込み（${d.reqIn.length}件）</b>${d.reqIn.map(p => `<div style="border-top:1px solid var(--line);padding:6px 0"><b>${tnNm(p)}</b> <span class="small muted">${esc(tnApp(d, p.app))}・Lv${esc(p.lv)}・${esc(p.code)}</span><div class="row" style="margin-top:4px"><button class="btn pri" data-ac="${esc(p.code)}">承認する</button><button class="btn" data-dc="${esc(p.code)}">断る</button></div></div>`).join('')}</div>`);
+    if (d.reqOut.length) h.push(`<div class="card"><b>申し込み中（${d.reqOut.length}/${d.maxReq || 5}件）</b>${d.reqOut.map(p => `<div class="row" style="align-items:center;flex-wrap:nowrap;border-top:1px solid var(--line);padding:6px 0"><div style="flex:1;min-width:0"><b>${tnNm(p)}</b> <span class="small muted">${esc(p.code)}・相手の承認待ち</span></div><button class="btn" data-rm="${esc(p.code)}" data-cancel="1">取り消す</button></div>`).join('')}</div>`);
+    h.push(`<div class="card"><b>あなたのお隣さんコード</b><div style="font:700 26px ui-monospace,monospace;letter-spacing:2px;margin:4px 0">${esc(d.code)}</div><div class="row"><button class="btn" id="tncp">コピー</button></div>
+      <p class="small">このコードを、いちマスを使っている人に伝えると、相手のアプリから申し込んでもらえます。</p>
+      <b>相手のお隣さんコードで申し込む</b><div class="row" style="flex-wrap:nowrap;margin-top:6px"><input type="text" id="tnto" maxlength="18" autocapitalize="characters" autocomplete="off" placeholder="例：I-XY34EF" aria-label="相手のお隣さんコード" value="${esc(st.arg || '')}" style="flex:1;min-width:0"><button class="btn pri" id="tnreq">申し込む</button></div><div id="tnrq" class="small"></div>
+      <p class="small muted">相手が承認すると成立します（お互いに申し込んだときも成立）。お隣さんは${d.max || 3}軒まで。いちマスのサーバーに送るのは、牧場ID・牧場名・Lv・称号だけです。</p></div>`);
+    if ((d.sent || []).length || t.log.length) h.push(`<details class="card small"><summary>お隣さんとのやりとり</summary>${(d.sent || []).map(x => `<div style="margin-top:4px">${esc(ymd(x.d))} ${esc(tnLabel(d, x.k))} → ${esc(x.to)}：<b>${{ wait: '受け取り待ち', taken: '受け取られました' }[x.st] || esc(x.st)}</b></div>`).join('')}${t.log.slice(0, 10).map(x => `<div style="margin-top:4px">${esc(x.d)} ${esc(x.t)}</div>`).join('')}</details>`);
+    el.innerHTML = h.join('');
+    const q = s => el.querySelector(s); const err = (box, e) => { if (box) box.innerHTML = `<span style="color:var(--red)">${esc(e.message)}</span>`; };
+    const after = () => { TNET.at = 0; redraw(true); };
+    const cp = q('#tncp'); if (cp) cp.onclick = () => { try { navigator.clipboard.writeText(d.code); H.A.toast('コピーしました'); } catch (e) { H.A.toast(d.code); } };
+    q('#tnreq').onclick = async () => { const v = q('#tnto').value.trim(); if (!v) return; const b = q('#tnreq'); busy(b, true);
+      try { const r = await tnCall('request', { to: v }); st.arg = ''; tnLog(r.st === 'ok' ? `${v.toUpperCase()}とお隣さんになった` : `${v.toUpperCase()}に申し込んだ`); H.A.save(); H.A.toast(r.st === 'ok' ? 'お隣さんになりました' : '申し込みました。相手の承認を待っています'); after(); }
+      catch (e) { busy(b, false); err(q('#tnrq'), e); } };
+    el.querySelectorAll('[data-ac]').forEach(b => b.onclick = async () => { busy(b, true); try { await tnCall('accept', { code: b.dataset.ac }); tnLog(`${b.dataset.ac}とお隣さんになった`); H.A.save(); H.A.toast('お隣さんになりました'); after(); } catch (e) { busy(b, false); H.A.toast(e.message); } });
+    el.querySelectorAll('[data-dc]').forEach(b => b.onclick = async () => { busy(b, true); try { await tnCall('decline', { code: b.dataset.dc }); after(); } catch (e) { busy(b, false); H.A.toast(e.message); } });
+    el.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { const c = b.dataset.rm; const can = b.dataset.cancel;
+      if (!await H.askOk(can ? `${c}への申し込みを取り消します。` : `${c}とのお隣さんを解除します。\nお互いの受け取っていない届けものは消えます。`)) return;
+      busy(b, true); try { await tnCall('remove', { code: c }); if (!can) tnLog(`${c}とのお隣さんを解除した`); H.A.save(); after(); } catch (e) { busy(b, false); H.A.toast(e.message); } });
+    el.querySelectorAll('[data-snd]').forEach(b => b.onclick = async () => { const k = b.dataset.snd, to = b.dataset.to; const p = d.links.find(x => x.code === to) || {};
+      if (!await H.askOk(`${p.n || to}へ「${tnLabel(d, k)}」を届けます。${k === 'taihi' ? '\n届けると、地域の信頼 +1。' : ''}\n送ったあとは取り消せません。`)) return;
+      busy(b, true); const m = q('#tnmsg');
+      try { await tnCall('send', { id: tnId(), to, k });
+        let up = ''; if (k === 'taihi') { f().ev.gw = clamp(f().ev.gw + 1, 0, 100); up = '（地域の信頼 +1）'; }
+        tnLog(`${p.n || to}へ${tnLabel(d, k)}を届けた${up}`); H.A.save(); H.A.toast(`${tnLabel(d, k)}を届けました${up}`); after(); }
+      catch (e) { busy(b, false); if (e.code === 'wait' && e.data && e.data.next) { if (m) m.textContent = `${ymd(e.data.next)}から送れます`; } else err(m, e); } });
+    el.querySelectorAll('[data-tk]').forEach(b => b.onclick = async () => { const x = d.inbox.find(y => y.id === b.dataset.tk); if (!x) return; busy(b, true);
+      try { const r = await tnCall('take', { id: x.id }); const nm = tnLabel(d, r.k); const eff = tnApply(r.k);
+        tnLog(`${r.fn || x.fn || r.fr}から${nm}を受け取った${eff ? `（${eff}）` : ''}`); tn0().inN = Math.max(0, (tn0().inN || 1) - 1); H.A.save();
+        q('#tnres').innerHTML = `<div class="card" style="margin-top:8px;border-color:var(--green)"><b>${esc(r.fn || x.fn || r.fr)}から「${esc(nm)}」を受け取りました</b><p class="small">${eff ? esc(eff) : 'この届けものの効き目は、アプリの更新後に付きます'}</p></div>`;
+        const row = b.closest('.row'); if (row) row.remove(); d.inbox = d.inbox.filter(y => y !== x); TNET.at = 0; }
+      catch (e) { if (e.code === 'gone') { const row = b.closest('.row'); if (row) row.remove(); H.A.toast(e.message); } else { busy(b, false); H.A.toast(e.message); } } });
+  };
+  redraw(false);
+}
+function tnHomeCard() { const t = f().tn; if (!t || !tnBase()) return ''; const c = [];
+  if (t.inN) c.push(`<a class="card tap evcard evtop good" href="#farm/swap/tonari" style="display:block;text-decoration:none;color:inherit"><b>🏡 お隣さん（いちマス）から届けものが届いています（${t.inN}件）</b><div class="small muted">14日で消えます。タップして受け取る →</div></a>`);
+  if (t.rqN) c.push(`<a class="card tap evcard evtop" href="#farm/swap/tonari" style="display:block;text-decoration:none;color:inherit"><b>🏡 いちマスの園から、お隣さんの申し込みが届いています（${t.rqN}件）</b><div class="small muted">承認するか決めてください →</div></a>`);
+  return c.join(''); }
+
 /* 農場トップのお知らせ（同期の結果から） */
 function homeCard() {
-  const n = f().net && f().net.kr; if (!n || !H.apiBase()) return '';
-  const c = [];
+  const tc = tnHomeCard();
+  const n = f().net && f().net.kr; if (!n || !H.apiBase()) return tc;
+  const c = [tc];
   const th = kr0().thank; if (th && th.d >= SH.addDays(today(), -7)) c.push(`<a class="card tap evcard evtop good" href="#farm/swap/present/${esc(th.to)}" style="display:block;text-decoration:none;color:inherit"><b>🚜 ${esc(th.tn || '提携牧場')}から借りた${esc(H.mtLabel(th.mid))}を返しました</b><div class="small muted">お礼の贈り物を送る →</div></a>`);
   if (n.ask) c.push(`<a class="card tap evcard evtop" href="#farm/swap/help" style="display:block;text-decoration:none;color:inherit"><b>🙋 提携牧場から手伝いを頼まれています（${n.ask}件）</b><div class="small muted">引き受けるか決めてください →</div></a>`);
   if (n.pr) c.push(`<a class="card tap evcard evtop good" href="#farm/swap/present" style="display:block;text-decoration:none;color:inherit"><b>🎁 提携牧場から贈り物が届いています（${n.pr}件）</b><div class="small muted">14日で期限切れになります。タップして受け取る →</div></a>`);
@@ -376,5 +484,5 @@ function homeCard() {
 }
 function tile() { const n = f().net && f().net.kr; return n && (n.pr || n.ask) ? `<b style="color:var(--red)">${n.pr ? `贈り物 ${n.pr}件` : ''}${n.pr && n.ask ? '・' : ''}${n.ask ? `頼まれごと ${n.ask}件` : ''}</b>` : ''; }
 
-return { bind, items, ext, afterSync, render, onCare, isBorrowed, autoReturn, hubHtml, homeCard, tile, onBreak, ITEMS, price, item, MSGS, apply };
+return { bind, items, ext, afterSync, render, renderTonari, onCare, isBorrowed, autoReturn, hubHtml, homeCard, tile, onBreak, ITEMS, price, item, MSGS, apply };
 })();
