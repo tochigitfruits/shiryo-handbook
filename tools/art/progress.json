@@ -146,6 +146,160 @@
    "note": "アプリのどの画面でも使われていないため、描き直しの対象から外した",
    "date": "2026-12-22",
    "batch": 1
+  },
+  {
+   "key": "solar",
+   "status": "replaced",
+   "method": "3d",
+   "group": "建物",
+   "note": "牛舎の南側の屋根いっぱいに太陽光パネル（1.0×1.65m）を並べ、架台とパワーコンディショナも。",
+   "date": "2026-12-22",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 2
+  },
+  {
+   "key": "compost-plant",
+   "status": "replaced",
+   "method": "3d",
+   "group": "建物",
+   "note": "長い屋根の下に、レールを走る攪拌機つきの発酵槽2本。手前に仕上がった堆肥の山とホイールローダ。",
+   "date": "2026-12-22",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 2
+  },
+  {
+   "key": "bg-map-spring",
+   "path": "img/bg/map-spring.webp",
+   "ja": "全体図の背景（春）",
+   "status": "replaced",
+   "method": "code",
+   "group": "全体図",
+   "batch": 2,
+   "date": "2026-12-22",
+   "size": [
+    1120,
+    1493
+   ],
+   "note": "色の面だけだった空・丘・砂利道・道路・放牧地を、ぼかしと質感を重ねた1枚の絵に。放牧地の木の柵は左上からの光で右下に影。",
+   "before": "CSS の単色・グラデーション"
+  },
+  {
+   "key": "bg-top-spring",
+   "path": "img/bg/top-spring.webp",
+   "ja": "牧場トップの背景（春）",
+   "status": "replaced",
+   "method": "code",
+   "group": "全体図",
+   "batch": 2,
+   "date": "2026-12-22",
+   "size": [
+    1440,
+    500
+   ],
+   "note": "空と草地の2色を、雲・遠くの丘・草地の質感のある絵に。",
+   "before": "CSS の単色・グラデーション"
+  },
+  {
+   "key": "bg-map-summer",
+   "path": "img/bg/map-summer.webp",
+   "ja": "全体図の背景（夏）",
+   "status": "replaced",
+   "method": "code",
+   "group": "全体図",
+   "batch": 2,
+   "date": "2026-12-22",
+   "size": [
+    1120,
+    1493
+   ],
+   "note": "色の面だけだった空・丘・砂利道・道路・放牧地を、ぼかしと質感を重ねた1枚の絵に。放牧地の木の柵は左上からの光で右下に影。",
+   "before": "CSS の単色・グラデーション"
+  },
+  {
+   "key": "bg-top-summer",
+   "path": "img/bg/top-summer.webp",
+   "ja": "牧場トップの背景（夏）",
+   "status": "replaced",
+   "method": "code",
+   "group": "全体図",
+   "batch": 2,
+   "date": "2026-12-22",
+   "size": [
+    1440,
+    500
+   ],
+   "note": "空と草地の2色を、雲・遠くの丘・草地の質感のある絵に。",
+   "before": "CSS の単色・グラデーション"
+  },
+  {
+   "key": "bg-map-autumn",
+   "path": "img/bg/map-autumn.webp",
+   "ja": "全体図の背景（秋）",
+   "status": "replaced",
+   "method": "code",
+   "group": "全体図",
+   "batch": 2,
+   "date": "2026-12-22",
+   "size": [
+    1120,
+    1493
+   ],
+   "note": "色の面だけだった空・丘・砂利道・道路・放牧地を、ぼかしと質感を重ねた1枚の絵に。放牧地の木の柵は左上からの光で右下に影。",
+   "before": "CSS の単色・グラデーション"
+  },
+  {
+   "key": "bg-top-autumn",
+   "path": "img/bg/top-autumn.webp",
+   "ja": "牧場トップの背景（秋）",
+   "status": "replaced",
+   "method": "code",
+   "group": "全体図",
+   "batch": 2,
+   "date": "2026-12-22",
+   "size": [
+    1440,
+    500
+   ],
+   "note": "空と草地の2色を、雲・遠くの丘・草地の質感のある絵に。",
+   "before": "CSS の単色・グラデーション"
+  },
+  {
+   "key": "bg-map-winter",
+   "path": "img/bg/map-winter.webp",
+   "ja": "全体図の背景（冬）",
+   "status": "replaced",
+   "method": "code",
+   "group": "全体図",
+   "batch": 2,
+   "date": "2026-12-22",
+   "size": [
+    1120,
+    1493
+   ],
+   "note": "色の面だけだった空・丘・砂利道・道路・放牧地を、ぼかしと質感を重ねた1枚の絵に。放牧地の木の柵は左上からの光で右下に影。",
+   "before": "CSS の単色・グラデーション"
+  },
+  {
+   "key": "bg-top-winter",
+   "path": "img/bg/top-winter.webp",
+   "ja": "牧場トップの背景（冬）",
+   "status": "replaced",
+   "method": "code",
+   "group": "全体図",
+   "batch": 2,
+   "date": "2026-12-22",
+   "size": [
+    1440,
+    500
+   ],
+   "note": "空と草地の2色を、雲・遠くの丘・草地の質感のある絵に。",
+   "before": "CSS の単色・グラデーション"
   }
  ]
 }

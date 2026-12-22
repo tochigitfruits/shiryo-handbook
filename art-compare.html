@@ -41,7 +41,7 @@ small.k{color:#888}
     fetch('data/assets.json', nc).then(r => r.json()),
     fetch('tools/art/inventory.json', nc).then(r => r.json()).catch(() => [])]);
   const items = P.items.slice().sort((a, b) => (b.batch || 0) - (a.batch || 0) || a.key.localeCompare(b.key));
-  const ja = k => (A.items[k] || {}).ja || k;
+  const ja = k => (A.items[k] || {}).ja || (items.find(x => x.key === k) || {}).ja || k;
   const target = I.filter(r => r.owner === '描き直し対象' && !(r.where || []).some(w => w.startsWith('未使用')));
   const done = new Set(items.map(x => x.key));
   const rep = items.filter(x => x.status === 'replaced').length, kept = items.filter(x => x.status === 'kept').length;
@@ -54,7 +54,9 @@ small.k{color:#888}
     document.getElementById('tabs').innerHTML = groups.map(g => `<button class="${g === cur ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
     const xs = items.filter(x => cur === 'すべて' || (cur === '新しい順の最新回' ? x.batch === latest : (x.group || 'その他') === cur));
     document.getElementById('list').innerHTML = xs.map(x => {
-      const before = `img/a/${x.key}.png`, after = `img/a/${x.key}.webp`;
+      const before = `img/a/${x.key}.png`, after = x.path || `img/a/${x.key}.webp`;
+      if (x.path) return `<div class="it rep"><h3>${esc(x.ja || x.key)} <small class="k">${esc(x.path)}・第${x.batch || '-'}回・${esc(x.group || '')}</small></h3><p>${esc(x.note || '')}</p><p>前：${esc(x.before || '')}</p>
+        <div class="pics"><img class="w" src="${after}" loading="lazy" alt="" style="max-width:100%;width:${x.size[0] > x.size[1] ? 480 : 280}px;height:auto"></div></div>`;
       if (x.status === 'kept') return `<div class="it kept"><h3>${esc(ja(x.key))} <small class="k">${esc(x.key)}・見送り</small></h3><p>${esc(x.note || '')}</p><div class="pics">${pic(before, 96, 'g')}</div></div>`;
       return `<div class="it rep"><h3>${esc(ja(x.key))} <small class="k">${esc(x.key)}・第${x.batch || '-'}回・${esc(x.group || '')}</small></h3><p>${esc(x.note || '')}</p>
         <div class="row"><div class="col"><div class="lab">前</div><div class="pics">${pic(before, 40, 'g')}${pic(before, 72, 'g')}${pic(before, 140, 'g')}</div></div>

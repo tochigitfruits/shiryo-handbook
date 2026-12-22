@@ -60,3 +60,81 @@ def biogas():
     return sc, dict(az=-38, el=24, fov=24)
 
 BUILD['biogas'] = (None, None, '建物', biogas)
+
+def solar():
+    """太陽光発電：牛舎の屋根に並べたパネル（南向きの片側の屋根全面）"""
+    from parts import gable_walls
+    sc = Scene(); L, W, eave, rise = 18, 10, 3.0, 1.8
+    x0, x1 = -L / 2, L / 2
+    wall = tex_bsdf(T.dirt_wall('wall_white', '#d9d0bd', pitch_px=20, seed=21, h_frac=0.2))
+    roof = tex_bsdf(T.corrugated('roof_silver', '#a9b0b3', pitch_px=16, wear=0.14, seed=22))
+    gable_walls(sc, x0, x1, W, eave, rise, wall, wall, base=tex_bsdf(T.blocks('block', seed=23)), base_h=1.0)
+    gable_roof(sc, x0, x1, W, eave, rise, roof, over=0.55, edge=mat('#8c9396'))
+    from parts import window_row
+    window_row(sc, x0 + 1.2, x1 - 1.0, W / 2, 1.45, 0.9, 1.6, 3.6, mat('#7c837f'), glass_mat())
+    # パネル：手前（光の当たる側）の屋根面に 1.0×1.65m を並べる
+    import tex as TT
+    from r3d import save_tex, noise2
+    S = 128; a = np.ones((S, S, 3)) * np.array([0.12, 0.17, 0.27])
+    x = np.arange(S); a[:, (x % 32) < 1] = [0.55, 0.58, 0.62]; a[(x % 22) < 1, :] = [0.35, 0.40, 0.48]
+    a = a * (0.95 + 0.1 * noise2(S, S, 3, 7)[..., None])
+    pv = {'type': 'twosided', 'bsdf': {'type': 'roughplastic', 'diffuse_reflectance': {'type': 'bitmap', 'filename': save_tex('pv_cell', a), 'raw': True}, 'alpha': 0.06, 'int_ior': 1.5}}
+    hw = W / 2; ang = math.atan2(rise, hw); ca, sa = math.cos(ang), math.sin(ang)
+    for i in range(int((L - 1.2) // 1.05)):
+        for j in range(3):
+            xa = x0 + 0.7 + i * 1.05; t0 = 0.4 + j * 1.7; t1 = t0 + 1.62
+            P = lambda t: (eave + rise - t * sa + 0.12, (t * ca))   # 棟から下へ t m
+            (y0, z0), (y1, z1) = P(t1), P(t0)
+            sc.quads([[(xa, y0, z0), (xa + 1.0, y0, z0), (xa + 1.0, y1, z1), (xa, y1, z1)]], pv, uvscale=1.0)
+            sc.box((xa + 0.5, (y0 + y1) / 2 - 0.04, (z0 + z1) / 2), (1.02, 0.05, 1.66 * ca), mat('#9aa0a4', 'metal', 0.3))
+    # パワーコンディショナの箱
+    sc.box((x0 - 0.3, 1.4, 3.0), (0.2, 0.7, 0.9), mat('#c9ccc8'))
+    return sc, dict(az=-30, el=28, fov=24)
+
+def compost_plant():
+    """堆肥化施設：長い屋根の下に、攪拌機の走る発酵槽（ロータリー式）。手前に製品の山とショベル"""
+    sc = Scene(); L, W, eave, rise = 26, 13, 5.0, 1.8
+    x0, x1 = -L / 2, L / 2
+    roof = tex_bsdf(T.corrugated('roof_cp', '#7b8f86', pitch_px=16, wear=0.12, seed=111))
+    wall = tex_bsdf(T.dirt_wall('wall_cp', '#d3ccbb', pitch_px=20, seed=112, h_frac=0.2))
+    steel = mat('#7c837f')
+    gable_roof(sc, x0, x1, W, eave, rise, roof, over=0.6, edge=mat('#5b6c64'), ridge_vent=(1.2, 0.45, mat('#4d5452')))
+    # 奥の壁・妻壁は上だけ鋼板、手前は開放（柱）
+    sc.quads([[(x1, 0, -W / 2), (x0, 0, -W / 2), (x0, eave, -W / 2), (x1, eave, -W / 2)]], wall, uvscale=0.5)
+    for xx in (x0, x1):
+        V = [(xx, 2.0, W / 2), (xx, 2.0, -W / 2), (xx, eave, -W / 2), (xx, eave + rise, 0), (xx, eave, W / 2)]
+        sc.mesh(V, [(0, 1, 2), (0, 2, 4), (4, 2, 3)], wall, [(v[2] * 0.5, v[1] * 0.5) for v in V])
+    columns(sc, x0, x1, W / 2, L / 4, eave, steel, s=0.25)
+    conc = tex_bsdf(T.concrete('cp_wall', '#b8b2a6', seed=113, joints=6, stain=0.25))
+    # 発酵槽：2本の長い槽（擁壁で区切る）
+    for z in (-W / 2 + 0.3, -0.2, 4.2):
+        sc.box((0, 0.8, z), (L - 0.4, 1.6, 0.3), conc)
+    for zc_, col in ((-W / 2 + 3.2, '#5a442e'), (2.0, '#6a5136')):
+        ct = tex_bsdf(T.soil('cp_mat' + col, col, seed=114))
+        sc.box((0, 0.65, zc_), (L - 0.8, 1.3, 4.0), ct)
+        for k in range(18):   # 表面の凸凹
+            blob_mesh(sc, (x0 + 1 + k * 1.4, 1.3, zc_ + (k % 3 - 1) * 1.0), (0.8, 0.25, 0.9), ct, seed=f'cpl{col}{k}', rough=0.5, n=12)
+    # 攪拌機（レールの上を走る門形の機械）
+    yel = mat('#b5893a', 'plastic', 0.35)
+    for zc_ in (-W / 2 + 3.2, 2.0):
+        xm = -3.0 if zc_ < 0 else 5.0
+        sc.box((xm, 2.1, zc_), (1.4, 0.6, 4.6), yel)
+        for dz in (-2.2, 2.2):
+            sc.box((xm, 1.4, zc_ + dz), (1.2, 1.4, 0.3), yel)
+        sc.cyl((xm, 1.45, zc_ - 1.9), (xm, 1.45, zc_ + 1.9), 0.45, mat('#5d5f5c', 'metal', 0.4), seg=16)
+        sc.box((xm, 2.5, zc_), (0.8, 0.3, 1.0), mat('#3c3f3d'))
+    # 手前：できた堆肥の山とホイールローダ（形だけ）
+    prod = tex_bsdf(T.soil('cp_prod', '#3f3023', seed=115))
+    blob_mesh(sc, (x0 + 5, 0.0, W / 2 + 2.6), (3.0, 1.8, 2.2), prod, seed='cpp', rough=0.3, n=32)
+    sc.box((0, 0.05, W / 2 + 3.0), (L + 2, 0.1, 6.5), tex_bsdf(T.concrete('cp_apron', '#aaa397', seed=116, stain=0.35)))
+    body = mat('#a8893f', 'plastic', 0.35); tire = mat('#222222')
+    lx, lz = x0 + 11.5, W / 2 + 3.4
+    sc.box((lx, 1.1, lz), (2.6, 0.9, 1.6), body); sc.box((lx + 0.4, 2.0, lz), (1.1, 1.1, 1.3), mat('#3a403d', 'plastic', 0.2))
+    for xw in (lx - 0.9, lx + 0.9):
+        for zz in (lz - 0.85, lz + 0.85):
+            sc.cyl((xw, 0.6, zz - 0.22), (xw, 0.6, zz + 0.22), 0.6, tire, seg=18)
+    sc.box((lx - 2.3, 0.55, lz), (0.9, 0.8, 2.2), mat('#6e6f6a', 'metal', 0.4))
+    return sc, dict(az=-35, el=27, fov=24)
+
+BUILD['solar'] = (None, None, '建物', solar)
+BUILD['compost-plant'] = (None, None, '建物', compost_plant)

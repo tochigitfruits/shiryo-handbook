@@ -1398,7 +1398,8 @@
   "compost-plant": {
    "no": "278",
    "ja": "堆肥化施設",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "biogas": {
    "no": "279",
@@ -1419,7 +1420,8 @@
   "solar": {
    "no": "282",
    "ja": "太陽光発電",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "cafe": {
    "no": "283",
