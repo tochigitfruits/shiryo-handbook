@@ -44,7 +44,7 @@ def build():
     ap = os.path.join(ROOT, 'data', 'assets.json')
     old = json.load(open(ap, encoding='utf-8'))['items'] if os.path.exists(ap) else {}
     assets = {"note": "画像の有無。ready=true の画像だけ表示し、無いものはアプリ側で代替表示する。tools/build_prompts.py が生成。",
-              "items": {it["key"]: {"no": it["no"], "ja": it["ja"], "ready": bool(old.get(it["key"], {}).get("ready"))} for it in items}}
+              "items": {it["key"]: {"no": it["no"], "ja": it["ja"], "ready": bool(old.get(it["key"], {}).get("ready")), **({"webp": True} if old.get(it["key"], {}).get("webp") else {})} for it in items}}
     json.dump(assets, open(ap, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
     # テキスト

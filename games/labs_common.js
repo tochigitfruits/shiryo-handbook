@@ -216,9 +216,9 @@ const LAB = (() => {
   }
   /* 絵：牛マス本体と同じ絵柄の画像（data/assets.json で ready のもの）があれば使い、なければ絵文字や線画のまま */
   let ASSET = {};
-  try { fetch("../data/assets.json", { cache: "no-cache" }).then(r => r.json()).then(j => { Object.entries(j.items || {}).forEach(([k, v]) => { if (v.ready) ASSET[k] = 1; }); }).catch(() => {}); } catch (e) {}
+  try { fetch("../data/assets.json", { cache: "no-cache" }).then(r => r.json()).then(j => { Object.entries(j.items || {}).forEach(([k, v]) => { if (v.ready) ASSET[k] = v.webp ? "webp" : "png"; }); }).catch(() => {}); } catch (e) {}
   const has = key => !!ASSET[key];
-  const pic = (key, emoji, cls = "mgpic") => has(key) ? `<img class="${cls}" src="../img/a/${key}.png" alt="" draggable="false">` : emoji;
+  const pic = (key, emoji, cls = "mgpic") => has(key) ? `<img class="${cls}" src="../img/a/${key}.${ASSET[key]}" alt="" draggable="false">` : emoji;
 
   function init(o) {
     if (TITLES[o.id]) o.title = TITLES[o.id];

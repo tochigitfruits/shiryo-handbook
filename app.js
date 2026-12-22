@@ -175,7 +175,7 @@ function viewCard(id) {
   if (c.cat === 'sehi') link += `<a class="btn block" style="margin-top:8px" href="#lib/sehi">施肥基準の表と計算</a>`;
   $view.innerHTML = `<a class="back" href="#ask">← 一覧へ</a>
   <div class="card">
-    ${(x => x && x.ready ? `<img class="spr lg" style="float:right;margin:0 0 6px 8px" src="img/a/${c.img}.png" alt="">` : '')(c.img && D.assets && D.assets.items[c.img])}
+    ${(x => x && x.ready ? `<img class="spr lg" style="float:right;margin:0 0 6px 8px" src="img/a/${c.img}.${x.webp ? 'webp' : 'png'}" alt="">` : '')(c.img && D.assets && D.assets.items[c.img])}
     <p class="q">${esc(c.q)}</p>
     ${c.review !== 'checked' ? '<span class="badge b-draft">確認中</span>' : '<span class="badge b-ok">確認済</span>'}
     <p class="ans">${esc(c.answer)}</p>
@@ -438,7 +438,7 @@ function viewLearn() {
     <a class="tile" href="#learn/g/weed" data-g><b>🌿 雑草あてクイズ</b><span>絵・特徴・登録の区分</span></a>
   </div>
   <h3>分類を選ぶ</h3>
-  <div class="grid2">${D.qa.categories.concat(D.qcats || []).filter(c => D.quiz.items.some(q => q.cat === c.id)).map(c => `<button class="btn" data-m="cat" data-c="${c.id}">${D.assets && (D.assets.items['cat-' + c.id] || {}).ready ? `<img src="img/a/cat-${c.id}.png" alt="" style="width:28px;height:28px;vertical-align:middle;object-fit:contain">` : c.icon} ${esc(c.label)}</button>`).join('')}</div>
+  <div class="grid2">${D.qa.categories.concat(D.qcats || []).filter(c => D.quiz.items.some(q => q.cat === c.id)).map(c => `<button class="btn" data-m="cat" data-c="${c.id}">${D.assets && (D.assets.items['cat-' + c.id] || {}).ready ? `<img src="img/a/cat-${c.id}.${D.assets.items['cat-' + c.id].webp ? 'webp' : 'png'}" alt="" style="width:28px;height:28px;vertical-align:middle;object-fit:contain">` : c.icon} ${esc(c.label)}</button>`).join('')}</div>
   <p class="muted small" style="margin-top:12px">年度で変わる問題（交付金の単価など）は令和${esc(D.sub.currentFiscalYear.replace('R', ''))}年度の内容です。</p>`;
   $view.querySelectorAll('[data-g]').forEach(a => a.addEventListener('click', () => { G = null; }));
   $view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {

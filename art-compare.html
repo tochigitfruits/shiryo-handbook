@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>牛マス 絵の描き直し（前後の比較）</title>
+<style>
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:#f4f2ee;color:#1d2420}
+header{background:#2f5d3a;color:#fff;padding:12px 16px}h1{font-size:18px;margin:0}
+main{max-width:980px;margin:0 auto;padding:12px}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}.sum b{display:block;font-size:22px}
+.sum div{background:#fff;border:1px solid #ddd8cf;border-radius:10px;padding:8px 12px;min-width:110px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{border:1px solid #c9c3b8;background:#fff;border-radius:99px;padding:6px 12px;font-size:14px}
+.tabs button.on{background:#2f5d3a;color:#fff;border-color:#2f5d3a}
+.it{background:#fff;border:1px solid #ddd8cf;border-radius:12px;padding:10px;margin-bottom:10px}
+.it h3{margin:0 0 4px;font-size:15px}.it p{margin:4px 0;font-size:13px;color:#4a504b}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.col{text-align:center;font-size:12px;color:#666}
+.col .lab{font-weight:700;color:#1d2420;margin-bottom:4px}
+.pics{display:flex;gap:6px;align-items:flex-end}
+.g{background:#9fd27f;border-radius:6px;display:block}.w{background:#fff;border:1px solid #eee;border-radius:6px;display:block}
+.big img{width:256px;height:256px}
+.kept{border-left:5px solid #c49a3c}.rep{border-left:5px solid #2f7d4a}
+small.k{color:#888}
+</style>
+</head>
+<body>
+<header><h1>牛マス 絵の描き直し：前と後の比較</h1><div style="font-size:12px;opacity:.85">確認用のページです（アプリのメニューには出ません）。左が前の絵、右が描き直した絵。小さい方は実際に出る大きさの目安です。</div></header>
+<main>
+<div class="sum" id="sum"></div>
+<div class="tabs" id="tabs"></div>
+<div id="list">読み込み中…</div>
+<p style="font-size:12px;color:#666">絵柄の決まり：tools/art/STYLE.md　描くプログラム：tools/art/</p>
+</main>
+<script>
+(async () => {
+  const nc = { cache: 'no-cache' };
+  const [P, A, I] = await Promise.all([
+    fetch('tools/art/progress.json', nc).then(r => r.json()),
+    fetch('data/assets.json', nc).then(r => r.json()),
+    fetch('tools/art/inventory.json', nc).then(r => r.json()).catch(() => [])]);
+  const items = P.items.slice().sort((a, b) => (b.batch || 0) - (a.batch || 0) || a.key.localeCompare(b.key));
+  const ja = k => (A.items[k] || {}).ja || k;
+  const target = I.filter(r => r.owner === '描き直し対象' && !(r.where || []).some(w => w.startsWith('未使用')));
+  const done = new Set(items.map(x => x.key));
+  const rep = items.filter(x => x.status === 'replaced').length, kept = items.filter(x => x.status === 'kept').length;
+  document.getElementById('sum').innerHTML = `<div>描き直した<b>${rep}</b></div><div>見送り（前のまま）<b>${kept}</b></div><div>残り（対象のうち）<b>${Math.max(0, target.filter(r => !done.has(r.key)).length)}</b></div><div>最新の公開<b>第${Math.max(0, ...items.map(x => x.batch || 0))}回</b></div>`;
+  const groups = ['すべて', '新しい順の最新回', ...new Set(items.map(x => x.group || 'その他'))];
+  let cur = 'すべて'; const latest = Math.max(0, ...items.map(x => x.batch || 0));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const pic = (src, sz, cls) => `<img class="${cls}" src="${src}" width="${sz}" height="${sz}" loading="lazy" alt="">`;
+  function draw() {
+    document.getElementById('tabs').innerHTML = groups.map(g => `<button class="${g === cur ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
+    const xs = items.filter(x => cur === 'すべて' || (cur === '新しい順の最新回' ? x.batch === latest : (x.group || 'その他') === cur));
+    document.getElementById('list').innerHTML = xs.map(x => {
+      const before = `img/a/${x.key}.png`, after = `img/a/${x.key}.webp`;
+      if (x.status === 'kept') return `<div class="it kept"><h3>${esc(ja(x.key))} <small class="k">${esc(x.key)}・見送り</small></h3><p>${esc(x.note || '')}</p><div class="pics">${pic(before, 96, 'g')}</div></div>`;
+      return `<div class="it rep"><h3>${esc(ja(x.key))} <small class="k">${esc(x.key)}・第${x.batch || '-'}回・${esc(x.group || '')}</small></h3><p>${esc(x.note || '')}</p>
+        <div class="row"><div class="col"><div class="lab">前</div><div class="pics">${pic(before, 40, 'g')}${pic(before, 72, 'g')}${pic(before, 140, 'g')}</div></div>
+        <div class="col"><div class="lab">後</div><div class="pics">${pic(after, 40, 'g')}${pic(after, 72, 'g')}${pic(after, 140, 'g')}</div></div></div>
+        <div class="row big" style="margin-top:8px"><div class="col"><div class="lab">前（2倍）</div>${pic(before, 256, 'w')}</div><div class="col"><div class="lab">後（2倍）</div>${pic(after, 256, 'w')}</div></div></div>`;
+    }).join('') || '<p>まだありません。</p>';
+    document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { cur = b.dataset.g; draw(); });
+  }
+  draw();
+})().catch(e => { document.getElementById('list').textContent = '読み込めませんでした：' + e.message; });
+</script>
+</body>
+</html>

@@ -629,22 +629,26 @@
   "barn-s": {
    "no": "126",
    "ja": "牛舎（小）",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "barn-m": {
    "no": "127",
    "ja": "牛舎（中）",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "barn-l": {
    "no": "128",
    "ja": "牛舎（大）",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "freestall": {
    "no": "129",
    "ja": "フリーストール牛舎",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "parlor": {
    "no": "130",
@@ -689,12 +693,14 @@
   "compost-shed": {
    "no": "138",
    "ja": "堆肥舎",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "bunker": {
    "no": "139",
    "ja": "バンカーサイロ",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "tower": {
    "no": "140",
@@ -744,7 +750,8 @@
   "tree": {
    "no": "149",
    "ja": "木",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "trough-empty": {
    "no": "150",
@@ -764,7 +771,8 @@
   "machine-shed": {
    "no": "153",
    "ja": "機械庫",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "office": {
    "no": "154",
@@ -1374,7 +1382,8 @@
   "freestall-xl": {
    "no": "275",
    "ja": "大型フリーストール牛舎",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "calf-feeder": {
    "no": "276",
@@ -1394,7 +1403,8 @@
   "biogas": {
    "no": "279",
    "ja": "バイオガスプラント",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "sensor-collar": {
    "no": "280",

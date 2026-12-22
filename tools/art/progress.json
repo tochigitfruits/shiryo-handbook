@@ -1,0 +1,151 @@
+{
+ "note": "描き直しの記録（tools/art/out.py が書く）。art-compare.html が読む。",
+ "items": [
+  {
+   "key": "barn-m",
+   "status": "replaced",
+   "method": "3d",
+   "group": "建物",
+   "note": "繋ぎ飼い牛舎（間口約10m・軒高3m・切妻3.5寸）。ブロックの腰壁、窓の列、棟換気、明かり取り。",
+   "date": "2026-12-22",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 1
+  },
+  {
+   "key": "barn-l",
+   "status": "replaced",
+   "method": "3d",
+   "group": "建物",
+   "note": "大きい繋ぎ牛舎。長手の上半分を開けて巻き上げカーテン（換気）。",
+   "date": "2026-12-22",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 1
+  },
+  {
+   "key": "biogas",
+   "status": "replaced",
+   "method": "3d",
+   "group": "建物",
+   "note": "円筒の発酵槽に膜のガスドーム、貯留槽、機械室、配管、余剰ガスの燃焼筒。",
+   "date": "2026-12-22",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 1
+  },
+  {
+   "key": "barn-s",
+   "status": "replaced",
+   "method": "3d",
+   "group": "建物",
+   "note": "赤い外国風の納屋から、木造の小さな繋ぎ牛舎（板張り・切妻・波板屋根）に。",
+   "date": "2026-12-22",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 1
+  },
+  {
+   "key": "freestall",
+   "status": "replaced",
+   "method": "3d",
+   "group": "建物",
+   "note": "フリーストール牛舎（間口22m・軒高4.2m・柱間6m）。側面は腰壁とカーテン、中に牛床の列と飼槽。",
+   "date": "2026-12-22",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 1
+  },
+  {
+   "key": "freestall-xl",
+   "status": "replaced",
+   "method": "3d",
+   "group": "建物",
+   "note": "大型は2スパンの連棟（間口34m）。牛床6列と中央の給餌通路。",
+   "date": "2026-12-22",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 1
+  },
+  {
+   "key": "tree",
+   "status": "replaced",
+   "method": "3d",
+   "group": "全体図",
+   "note": "丸い木を、枝先ごとの葉の房に光が当たる形に。",
+   "date": "2026-12-22",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 1
+  },
+  {
+   "key": "machine-shed",
+   "status": "replaced",
+   "method": "3d",
+   "group": "全体図",
+   "note": "正面が開いた鉄骨の機械庫。中にトラクタとロール（メーカーが分からない形）。",
+   "date": "2026-12-22",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 1
+  },
+  {
+   "key": "compost-shed",
+   "status": "replaced",
+   "method": "3d",
+   "group": "建物",
+   "note": "屋根付きで、奥と仕切りがコンクリートの擁壁の3区画。熟度の違う堆肥の山。",
+   "date": "2026-12-22",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 1
+  },
+  {
+   "key": "bunker",
+   "status": "replaced",
+   "method": "3d",
+   "group": "建物",
+   "note": "コンクリートの側壁2枚、黒いシートと重しの古タイヤ、手前に取り出し面。",
+   "date": "2026-12-22",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 1
+  },
+  {
+   "key": "gate",
+   "status": "kept",
+   "group": "全体図",
+   "note": "立体で描いた門は細く、全体図の小さな表示では前の絵の方が見分けやすいため、元の絵のまま",
+   "date": "2026-12-22",
+   "batch": 1
+  },
+  {
+   "key": "tower",
+   "status": "kept",
+   "group": "建物",
+   "note": "アプリのどの画面でも使われていないため、描き直しの対象から外した",
+   "date": "2026-12-22",
+   "batch": 1
+  }
+ ]
+}
