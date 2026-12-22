@@ -630,8 +630,8 @@ details.fold{border-top:1px solid var(--line);margin:0}details.fold>summary{disp
 #tutskip{display:inline-block;padding:10px 6px;margin:-10px 0}
 .foot a{display:inline-block;padding:10px 4px}
 /* 描き直した背景（tools/art/bg.py が作る img/bg/）。空・丘・砂利道・道路・放牧地の柵は絵の中に描いてある */
-.fscene{background:#7f9d5a url(img/bg/map-summer.webp) center/100% 100% no-repeat}
-.fscene.s-spring{background-image:url(img/bg/map-spring.webp)}.fscene.s-autumn{background-image:url(img/bg/map-autumn.webp)}.fscene.s-winter{background-image:url(img/bg/map-winter.webp)}
+.fscene,.fscene.s-spring{background:#93ae6c url(img/bg/map-spring.webp) center/100% 100% no-repeat}
+.fscene.s-summer{background:#7f9d5a url(img/bg/map-summer.webp) center/100% 100% no-repeat}.fscene.s-autumn{background:#a6a067 url(img/bg/map-autumn.webp) center/100% 100% no-repeat}.fscene.s-winter{background:#e9edec url(img/bg/map-winter.webp) center/100% 100% no-repeat}
 .fscene .fs-sky,.fscene .fs-hill,.fscene .fs-drive,.fscene .fs-road{display:none}
 .fscene .fs-pad,.fscene.s-winter .fs-pad,.fscene.s-autumn .fs-pad{background:none;border:0;box-shadow:none}.fscene .fs-pad::before{display:none}
 .scene{background:#7f9d5a url(img/bg/top-spring.webp) center/cover no-repeat}

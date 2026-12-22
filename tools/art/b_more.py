@@ -138,3 +138,77 @@ def compost_plant():
 
 BUILD['solar'] = (None, None, '建物', solar)
 BUILD['compost-plant'] = (None, None, '建物', compost_plant)
+
+def hutch():
+    """カーフハッチ：白い樹脂の個別の小屋（かまぼこ形）と、前の小さな囲い。2基並べる"""
+    sc = Scene()
+    shell = mat('#ece8de', 'plastic', 0.3)
+    for k, xo in enumerate((0.0, 2.1)):
+        # かまぼこ形の殻（長さ2.2m、幅1.2m、高さ1.3m）。後ろは閉じ、前に開口
+        prof = []
+        for t in np.linspace(0, math.pi, 14):
+            prof.append((0.6 * math.cos(t), 0.08 + 1.2 * math.sin(t)))
+        V = []; F = []
+        zs = np.linspace(-1.1, 1.1, 2)
+        for z in zs:
+            for (x, y) in prof: V.append((xo + x, y, z))
+        n = len(prof)
+        for j in range(n - 1): F += [(j, j + 1, n + j + 1), (j, n + j + 1, n + j)]
+        sc.mesh(V, F, shell, smooth_name=None) if False else sc._mesh(V, F, [(v[0], v[1]) for v in V], shell, smooth=True)
+        # 背面
+        Vb = [(xo, 0.08, -1.1)] + [(xo + x, y, -1.1) for x, y in prof]
+        sc._mesh(Vb, [(0, i, i + 1) for i in range(1, n)], [(v[0], v[1]) for v in Vb], shell)
+        # 前面の上半分（開口の上の縁）
+        Vf = [(xo + x, y, 1.1) for x, y in prof if y > 0.95] + [(xo, 1.0, 1.1)]
+        # 通気口
+        sc.box((xo, 1.15, -0.4), (0.3, 0.06, 0.25), mat('#bcb7ab'))
+        # 敷料（わら）
+        sc.box((xo, 0.05, 0.4), (1.1, 0.06, 2.4), tex_bsdf(T.grass('straw', '#cbb27a', seed=121, amp=0.4)))
+        # 前の囲い（亜鉛めっきのパイプ）
+        g = mat('#b9bec0', 'metal', 0.3)
+        for x in (xo - 0.6, xo + 0.6):
+            sc.cyl((x, 0.05, 1.1), (x, 0.9, 1.1), 0.025, g, seg=8); sc.cyl((x, 0.05, 2.4), (x, 0.9, 2.4), 0.025, g, seg=8)
+            for y in (0.4, 0.85): sc.cyl((x, y, 1.1), (x, y, 2.4), 0.02, g, seg=8)
+        for y in (0.4, 0.85): sc.cyl((xo - 0.6, y, 2.4), (xo + 0.6, y, 2.4), 0.02, g, seg=8)
+        # バケツ2つ（水・スターター）
+        for dx, c in ((-0.3, '#6e8aa3'), (0.3, '#c8a55a')):
+            sc.lathe([(0.001, 0.55), (0.14, 0.55), (0.16, 0.8), (0.155, 0.8)], mat(c, 'plastic', 0.3), c=(xo + dx, 0, 2.45), seg=18)
+    return sc, dict(az=-35, el=24, fov=24)
+
+def feedlot(size='s'):
+    """肥育牛舎：開放型、切妻屋根を木の柱で支え、低い鉄の柵で房を仕切る。手前に飼槽"""
+    sc = Scene()
+    L, W, eave, rise, pens = {'s': (12, 8, 2.8, 1.3, 3), 'l': (20, 11, 3.2, 1.6, 4), '1': (4.5, 5, 2.4, 0.9, 1)}[size]
+    x0, x1 = -L / 2, L / 2
+    roof = tex_bsdf(T.corrugated('roof_fl', '#6b5646', pitch_px=16, wear=0.16, rust=0.15, seed=131))
+    wood = tex_bsdf(T.planks('fl_post', '#8a6c4c', w_px=14, seed=132))
+    gable_roof(sc, x0, x1, W, eave, rise, roof, over=0.5, edge=mat('#4f3f33'))
+    for z in (W / 2 - 0.2, -W / 2 + 0.2):
+        n = max(2, pens + 1)
+        for i in range(n):
+            x = x0 + (L * i / (n - 1))
+            sc.box((x, eave / 2, z), (0.2, eave, 0.2), wood)
+        sc.box((0, eave - 0.1, z), (L, 0.22, 0.2), wood)
+    # 奥の腰板
+    sc.box((0, 0.7, -W / 2 + 0.2), (L, 1.4, 0.08), tex_bsdf(T.planks('fl_back', '#9b7c58', w_px=20, seed=133)))
+    # 床（敷料のおがくず）
+    sc.box((0, 0.04, -0.6), (L, 0.08, W - 1.6), tex_bsdf(T.soil('fl_bed', '#c9b48e', seed=134)))
+    sc.box((0, 0.05, W / 2 - 0.4), (L + 0.6, 0.1, 1.4), tex_bsdf(T.concrete('fl_alley', '#aaa497', seed=135)))
+    g = mat('#9da3a5', 'metal', 0.35)
+    for i in range(pens + 1):   # 房の仕切り
+        x = x0 + L * i / pens
+        for y in (0.5, 1.0): sc.cyl((x, y, -W / 2 + 0.3), (x, y, W / 2 - 1.2), 0.035, g, seg=8)
+        sc.cyl((x, 0.0, W / 2 - 1.2), (x, 1.2, W / 2 - 1.2), 0.05, g, seg=8)
+    # 飼槽（コンクリート）と前の柵
+    sc.box((0, 0.35, W / 2 - 0.95), (L - 0.2, 0.7, 0.45), tex_bsdf(T.concrete('fl_trough', '#b8b2a6', seed=136)))
+    sc.box((0, 0.66, W / 2 - 0.95), (L - 0.4, 0.05, 0.35), tex_bsdf(T.grass('fl_feed', '#b3a06a', seed=137, amp=0.5)))
+    for y in (1.05,): sc.cyl((x0, y, W / 2 - 1.2), (x1, y, W / 2 - 1.2), 0.04, g, seg=8)
+    for i in range(int(L / 0.7)):
+        x = x0 + 0.35 + i * 0.7
+        sc.cyl((x, 0.7, W / 2 - 1.2), (x, 1.05, W / 2 - 1.2), 0.02, g, seg=6)
+    return sc, dict(az=-35, el=26, fov=24)
+
+BUILD['hutch'] = (None, None, '建物', hutch)
+BUILD['feedlot-s'] = (None, None, '建物', lambda: feedlot('s'))
+BUILD['feedlot-l'] = (None, None, '建物', lambda: feedlot('l'))
+BUILD['feedlot-1'] = (None, None, '建物', lambda: feedlot('1'))
