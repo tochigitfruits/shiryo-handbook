@@ -199,11 +199,13 @@ function pileSVG(p) {
     <linearGradient id="pl-f" y1="0" y2="1"><stop offset="0" stop-color="#b8b6ae"/><stop offset="1" stop-color="#8f8d86"/></linearGradient>
     <linearGradient id="pl-cv" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#4db6ac"/><stop offset="1" stop-color="#00695c"/></linearGradient>
     <linearGradient id="pl-stm" y1="1" y2="0"><stop offset="0" stop-color="#90a4ae"/><stop offset=".6" stop-color="#b0bec5" stop-opacity=".8"/><stop offset="1" stop-color="#cfd8dc" stop-opacity="0"/></linearGradient>
+    <linearGradient id="pl-sd" x1="0" x2="1" y1="0" y2=".3"><stop offset=".45" stop-color="${dk}" stop-opacity="0"/><stop offset="1" stop-color="${dk}" stop-opacity=".45"/></linearGradient>
+    <linearGradient id="pl-bt" y1="0" y2="1"><stop offset="0" stop-color="${dk}" stop-opacity="0"/><stop offset="1" stop-color="${dk}" stop-opacity=".5"/></linearGradient>
     <clipPath id="pl-c"><path d="${P}"/></clipPath></defs>
     <rect x="0" y="104" width="200" height="16" fill="url(#pl-f)"/><path d="M0 104.5h200" stroke="#d6d4cc" stroke-width="1"/>
     ${wetS}<ellipse cx="112" cy="110" rx="86" ry="5" fill="#3a2a20" opacity=".28"/>
     <path d="${P}" fill="url(#pl-g)"/>
-    <g clip-path="url(#pl-c)">${lumps}<path d="M10 110Q30 50 100 44Q170 50 190 110" stroke="${dk}" stroke-width="14" fill="none" opacity=".0"/><path d="M120 50Q176 56 192 112L200 120H120z" fill="${dk}" opacity=".28"/><rect x="0" y="100" width="200" height="12" fill="${dk}" opacity=".35"/></g>
+    <g clip-path="url(#pl-c)">${lumps}<path d="M10 110Q30 50 100 44Q170 50 190 110" stroke="${dk}" stroke-width="14" fill="none" opacity=".0"/><rect x="0" y="40" width="200" height="80" fill="url(#pl-sd)"/><rect x="0" y="88" width="200" height="24" fill="url(#pl-bt)"/></g>
     <path d="M14 104Q34 54 100 46" stroke="${hl}" stroke-width="2" fill="none" opacity=".45"/>
     ${straw}${cover}${steam}${stink}${fin}</svg>`;
 }
