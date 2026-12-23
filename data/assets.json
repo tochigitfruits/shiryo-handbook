@@ -139,7 +139,8 @@
   "good-hay": {
    "no": "028",
    "ja": "良質な乾草の束",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "mineral": {
    "no": "029",
@@ -678,7 +679,8 @@
   "hutch": {
    "no": "135",
    "ja": "カーフハッチ",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "heifer-barn": {
    "no": "136",
@@ -715,7 +717,8 @@
   "bulk-tank": {
    "no": "142",
    "ja": "バルククーラー",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "milk-truck": {
    "no": "143",
@@ -725,7 +728,8 @@
   "milk-can": {
    "no": "144",
    "ja": "牛乳缶",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "fence": {
    "no": "145",
@@ -797,17 +801,20 @@
   "bale1": {
    "no": "158",
    "ja": "ロールベール1個",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "bale-pile": {
    "no": "159",
    "ja": "ロールベールの山",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "wrap-row": {
    "no": "160",
    "ja": "ラップサイレージの列",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "moldy-bale": {
    "no": "161",
@@ -872,7 +879,8 @@
   "wcs-roll": {
    "no": "173",
    "ja": "WCS用イネのロール",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "weedy": {
    "no": "174",
@@ -1426,7 +1434,8 @@
   "cafe": {
    "no": "283",
    "ja": "牧場カフェ",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "tourist-farm": {
    "no": "284",
@@ -4331,7 +4340,8 @@
   "feed-tank": {
    "no": "864",
    "ja": "飼料タンク",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "cattle-scale": {
    "no": "865",

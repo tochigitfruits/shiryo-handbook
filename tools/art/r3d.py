@@ -271,7 +271,7 @@ def torus_mesh(sc, c, R, r, bsdf, seg=20, rseg=10, axis='y'):
     return sc._mesh(V, F, UV, bsdf, smooth=True)
 
 
-def blob_mesh(sc, c, rad, bsdf, seed=0, rough=0.25, n=24, flat=1.0):
+def blob_mesh(sc, c, rad, bsdf, seed=0, rough=0.25, n=24, flat=1.0, floor=None):
     """でこぼこの塊（堆肥の山・木の葉の固まりなど）"""
     rr = rng(seed); V = []; F = []; UV = []
     nl = n // 2
@@ -284,7 +284,9 @@ def blob_mesh(sc, c, rad, bsdf, seed=0, rough=0.25, n=24, flat=1.0):
             d = np.array([math.sin(ph) * math.cos(th), math.cos(ph), math.sin(ph) * math.sin(th)])
             k = 1 + sum(a * math.cos(4 * float(d @ v) + a * 9) for a, v in zip(amps, dirs)) / 3
             r = np.array(rad) * k
-            V.append((c[0] + d[0] * r[0], c[1] + d[1] * r[1] * flat, c[2] + d[2] * r[2])); UV.append((j / n * 4, i / nl * 2))
+            yv = c[1] + d[1] * r[1] * flat
+            if floor is not None: yv = max(yv, floor)
+            V.append((c[0] + d[0] * r[0], yv, c[2] + d[2] * r[2])); UV.append((j / n * 4, i / nl * 2))
     for i in range(nl):
         for j in range(n):
             a = i * n + j; b = i * n + (j + 1) % n; a2 = (i + 1) * n + j; b2 = (i + 1) * n + (j + 1) % n

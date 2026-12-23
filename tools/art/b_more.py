@@ -180,9 +180,9 @@ def feedlot(size='s'):
     sc = Scene()
     L, W, eave, rise, pens = {'s': (12, 8, 2.8, 1.3, 3), 'l': (20, 11, 3.2, 1.6, 4), '1': (4.5, 5, 2.4, 0.9, 1)}[size]
     x0, x1 = -L / 2, L / 2
-    roof = tex_bsdf(T.corrugated('roof_fl', '#6b5646', pitch_px=16, wear=0.16, rust=0.15, seed=131))
+    roof = tex_bsdf(T.corrugated('roof_fl', '#9aa1a3', pitch_px=16, wear=0.16, rust=0.12, seed=131))
     wood = tex_bsdf(T.planks('fl_post', '#8a6c4c', w_px=14, seed=132))
-    gable_roof(sc, x0, x1, W, eave, rise, roof, over=0.5, edge=mat('#4f3f33'))
+    gable_roof(sc, x0, x1, W, eave, rise, roof, over=0.5, edge=mat('#6d6a64'))
     for z in (W / 2 - 0.2, -W / 2 + 0.2):
         n = max(2, pens + 1)
         for i in range(n):
@@ -199,6 +199,10 @@ def feedlot(size='s'):
         x = x0 + L * i / pens
         for y in (0.5, 1.0): sc.cyl((x, y, -W / 2 + 0.3), (x, y, W / 2 - 1.2), 0.035, g, seg=8)
         sc.cyl((x, 0.0, W / 2 - 1.2), (x, 1.2, W / 2 - 1.2), 0.05, g, seg=8)
+    # 筋かい（妻側の木の斜材）
+    for xx in (x0, x1):
+        sc.cyl((xx, eave - 1.0, W / 2 - 0.2), (xx, eave - 0.1, W / 2 - 1.2), 0.07, wood, seg=6)
+        sc.cyl((xx, eave - 1.0, -W / 2 + 0.2), (xx, eave - 0.1, -W / 2 + 1.2), 0.07, wood, seg=6)
     # 飼槽（コンクリート）と前の柵
     sc.box((0, 0.35, W / 2 - 0.95), (L - 0.2, 0.7, 0.45), tex_bsdf(T.concrete('fl_trough', '#b8b2a6', seed=136)))
     sc.box((0, 0.66, W / 2 - 0.95), (L - 0.4, 0.05, 0.35), tex_bsdf(T.grass('fl_feed', '#b3a06a', seed=137, amp=0.5)))
@@ -206,9 +210,108 @@ def feedlot(size='s'):
     for i in range(int(L / 0.7)):
         x = x0 + 0.35 + i * 0.7
         sc.cyl((x, 0.7, W / 2 - 1.2), (x, 1.05, W / 2 - 1.2), 0.02, g, seg=6)
-    return sc, dict(az=-35, el=26, fov=24)
+    return sc, dict(az=-28, el=17, fov=24)
 
 BUILD['hutch'] = (None, None, '建物', hutch)
 BUILD['feedlot-s'] = (None, None, '建物', lambda: feedlot('s'))
 BUILD['feedlot-l'] = (None, None, '建物', lambda: feedlot('l'))
 BUILD['feedlot-1'] = (None, None, '建物', lambda: feedlot('1'))
+
+def _house(sc, L, W, eave, rise, wall, roof, edge, over=0.45, base=None, zc=0.0, xc=0.0):
+    from parts import gable_walls
+    sc_x0, sc_x1 = xc - L / 2, xc + L / 2
+    gable_walls(sc, sc_x0, sc_x1, W, eave, rise, wall, wall, base=base, base_h=0.3 if base else 0, zc=zc)
+    gable_roof(sc, sc_x0, sc_x1, W, eave, rise, roof, over=over, edge=edge, zc=zc)
+    return sc_x0, sc_x1
+
+def dairy_plant():
+    """加工所（六次化）：白い壁の衛生的な小さな工房。前室の入口、換気フード、外に小さな冷却タンクと出荷口"""
+    sc = Scene(); L, W, eave, rise = 10, 7, 3.0, 1.2
+    wall = tex_bsdf(T.dirt_wall('dp_wall', '#e4ded1', kind='flat', seed=141, h_frac=0.1))
+    roof = tex_bsdf(T.corrugated('dp_roof', '#5d6f7a', pitch_px=16, wear=0.1, seed=142))
+    x0, x1 = _house(sc, L, W, eave, rise, wall, roof, mat('#4b5a63'), base=tex_bsdf(T.concrete('dp_base', seed=143)))
+    trim = mat('#6c7a80'); glass = glass_mat()
+    # 前室（手前に張り出した小さな入口）
+    sc.box((x0 + 2.2, 1.2, W / 2 + 0.9), (2.4, 2.4, 1.8), wall)
+    sc.box((x0 + 2.2, 2.45, W / 2 + 0.95), (2.7, 0.12, 2.1), mat('#5d6f7a'))
+    sc.box((x0 + 2.2, 1.05, W / 2 + 1.82), (1.0, 2.1, 0.04), mat('#9fb0b6', 'plastic', 0.2))
+    for xw in (x0 + 5.2, x0 + 7.6):
+        sc.box((xw, 1.7, W / 2 + 0.03), (1.4, 0.9, 0.04), trim); sc.box((xw, 1.7, W / 2 + 0.06), (1.25, 0.78, 0.02), glass)
+    # 屋根の換気フード（ステンレス）
+    st = mat('#c7ccce', 'metal', 0.25)
+    sc.cyl((x0 + 6.5, eave + 0.6, -0.6), (x0 + 6.5, eave + rise + 1.0, -0.6), 0.25, st, seg=16)
+    sc.cyl((x0 + 6.5, eave + rise + 1.0, -0.6), (x0 + 6.5, eave + rise + 1.25, -0.6), 0.42, st, seg=16)
+    # 妻側：ステンレスの受乳タンクと配管
+    sc.lathe([(0.001, 0.0), (0.7, 0.0), (0.7, 1.6), (0.5, 1.9), (0.001, 1.95)], st, c=(x0 - 1.2, 0, -1.4), seg=24)
+    for yy in (0.3,):
+        sc.cyl((x0 - 0.5, 0.5, -1.4), (x0, 0.5, -1.4), 0.05, st, seg=8)
+    # 出荷口のひさしと台
+    sc.box((x1 + 0.02, 1.2, 1.2), (0.04, 2.0, 2.2), mat('#7d8c93'))
+    sc.box((x1 + 0.6, 2.4, 1.2), (1.2, 0.1, 2.8), mat('#5d6f7a'))
+    sc.box((xc_ := 0, 0.04, W / 2 + 2.4), (L + 4, 0.08, 3.4), tex_bsdf(T.concrete('dp_apron', seed=144)))
+    return sc, dict(az=-35, el=24, fov=24)
+
+def farm_shop():
+    """直売所：木造の小さな店。軒の深いひさし、ガラスの冷蔵ケース、外に野菜の台とのぼり（文字なし）"""
+    sc = Scene(); L, W, eave, rise = 8, 6, 2.8, 1.4
+    wall = tex_bsdf(T.planks('shop_wall', '#a8835a', w_px=20, seed=151))
+    roof = tex_bsdf(T.corrugated('shop_roof', '#6b5444', pitch_px=16, wear=0.12, seed=152))
+    x0, x1 = _house(sc, L, W, eave, rise, wall, roof, mat('#4f3e32'), over=0.5, base=tex_bsdf(T.concrete('shop_base', seed=153)))
+    # 正面の大きなひさし（片流れ）
+    sc.quads([[(x0 - 0.3, eave - 0.1, W / 2), (x1 + 0.3, eave - 0.1, W / 2), (x1 + 0.3, eave - 0.6, W / 2 + 2.2), (x0 - 0.3, eave - 0.6, W / 2 + 2.2)][::-1]], roof, uvscale=0.25)
+    wood = tex_bsdf(T.planks('shop_post', '#7b5f43', w_px=12, seed=154))
+    for x in (x0, 0, x1):
+        sc.box((x, (eave - 0.6) / 2, W / 2 + 2.1), (0.15, eave - 0.6, 0.15), wood)
+    # 正面：大きなガラス戸と冷蔵ケース
+    sc.box((-1.0, 1.15, W / 2 + 0.03), (3.2, 2.1, 0.05), mat('#6e5845')); sc.box((-1.0, 1.15, W / 2 + 0.06), (3.0, 1.95, 0.02), glass_mat())
+    sc.box((2.6, 0.9, W / 2 + 0.45), (1.6, 1.8, 0.8), mat('#e7e3da', 'plastic', 0.3))
+    sc.box((2.6, 1.1, W / 2 + 0.86), (1.4, 1.2, 0.02), glass_mat())
+    for i, c in enumerate(('#f3f0e8', '#f3f0e8', '#d9c38a', '#f3f0e8')):   # 牛乳びん・ヨーグルト
+        sc.cyl((2.15 + i * 0.3, 0.75, W / 2 + 0.7), (2.15 + i * 0.3, 1.05, W / 2 + 0.7), 0.07, mat(c, 'plastic', 0.2), seg=10)
+    # 野菜の台（木箱に色とりどり）
+    sc.box((-2.6, 0.45, W / 2 + 1.4), (1.8, 0.9, 0.8), wood)
+    for k, c in enumerate(('#b6463a', '#e0a33a', '#5f8a3e', '#7b4a7a', '#d8cf9b')):
+        blob_mesh(sc, (-3.3 + k * 0.35, 0.97, W / 2 + 1.4), (0.16, 0.1, 0.3), mat(c, 'plastic', 0.4), seed=f'veg{k}', rough=0.2, n=10)
+    # のぼり（文字なし）
+    for xx, c in ((x0 - 0.8, '#b44b3b'), (x1 + 0.8, '#3e6e8c')):
+        sc.cyl((xx, 0, W / 2 + 2.6), (xx, 3.2, W / 2 + 2.6), 0.03, mat('#cfcfcf'), seg=6)
+        sc.box((xx + 0.3, 2.2, W / 2 + 2.6), (0.55, 1.8, 0.02), mat(c, 'plastic', 0.6))
+    sc.box((0, 0.03, W / 2 + 3.0), (L + 5, 0.06, 4.0), tex_bsdf(T.gravel('shop_yard', '#c6bca6', seed=155)))
+    return sc, dict(az=-28, el=22, fov=24)
+
+def cafe():
+    """牧場カフェ：板張りの平屋、大きな窓、木のテラスに丸テーブルとパラソル"""
+    sc = Scene(); L, W, eave, rise = 11, 7, 3.0, 1.6
+    wall = tex_bsdf(T.planks('cafe_wall', '#d8cdb8', w_px=18, seed=161))
+    roof = tex_bsdf(T.corrugated('cafe_roof', '#4c5f55', pitch_px=16, wear=0.1, seed=162))
+    x0, x1 = _house(sc, L, W, eave, rise, wall, roof, mat('#3e4f46'), over=0.6, base=tex_bsdf(T.concrete('cafe_base', seed=163)))
+    trim = mat('#6a5644')
+    for xw in (x0 + 1.6, x0 + 4.0, x0 + 6.4):
+        sc.box((xw, 1.5, W / 2 + 0.03), (1.9, 1.9, 0.05), trim); sc.box((xw, 1.5, W / 2 + 0.06), (1.75, 1.75, 0.02), glass_mat())
+    sc.box((x1 - 1.6, 1.1, W / 2 + 0.03), (1.0, 2.2, 0.05), mat('#7a5c44'))
+    # テラス（木の床）と柵
+    deck = tex_bsdf(T.planks('deck', '#9c7a56', w_px=16, seed=164, vertical=False))
+    sc.box((0, 0.2, W / 2 + 2.0), (L, 0.4, 4.0), deck)
+    for x in np.linspace(x0, x1, 9):
+        sc.box((x, 0.75, W / 2 + 3.95), (0.08, 0.7, 0.08), trim)
+    sc.box((0, 1.1, W / 2 + 3.95), (L, 0.06, 0.08), trim)
+    # 丸テーブル・椅子・パラソル
+    for k, xt in enumerate((-3.2, 0.2, 3.4)):
+        zt = W / 2 + 2.2
+        sc.cyl((xt, 0.4, zt), (xt, 1.1, zt), 0.04, mat('#3f3a35'), seg=8)
+        sc.cyl((xt, 1.1, zt), (xt, 1.14, zt), 0.45, mat('#efe9dd', 'plastic', 0.3), seg=20)
+        for a in (0, math.pi):
+            cx, cz = xt + 0.75 * math.cos(a), zt + 0.75 * math.sin(a)
+            sc.box((cx, 0.85, cz), (0.4, 0.06, 0.4), mat('#5f4a39'))
+            sc.box((cx, 0.62, cz), (0.06, 0.45, 0.06), mat('#3f3a35'))
+        sc.cyl((xt, 1.14, zt), (xt, 2.7, zt), 0.03, mat('#e9e4d8'), seg=6)
+        col = ('#c9b78f', '#8fa38a', '#c9b78f')[k]
+        sc.lathe([(0.001, 2.95), (0.6, 2.75), (1.2, 2.45), (1.22, 2.42)], mat(col, 'plastic', 0.6), c=(xt, 0, zt), seg=8)
+    # 植え込み
+    for k in range(4):
+        blob_mesh(sc, (x0 - 0.6, 0.35, -2.5 + k * 1.5), (0.5, 0.45, 0.6), mat('#5a7544'), seed=f'cb{k}', rough=0.35, n=14)
+    return sc, dict(az=-30, el=22, fov=24)
+
+BUILD['dairy-plant'] = (None, None, '建物', dairy_plant)
+BUILD['shop'] = (None, None, '建物', farm_shop)
+BUILD['cafe'] = (None, None, '建物', cafe)

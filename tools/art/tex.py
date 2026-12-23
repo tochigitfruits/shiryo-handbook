@@ -112,3 +112,39 @@ def dirt_wall(name, base, kind='corr', seed=9, h_frac=0.25, **kw):
     out = _shade(base, v)
     out = out * (1 - 0.35 * d[..., None]) + _rgb('#6b5a45')[None, None] * (0.35 * d[..., None])
     return save_tex(name, out)
+
+
+def bale_end(name, base='#c9ad6a', seed=10):
+    """ロールの切り口：うず巻きの層と、ばらつく草の筋"""
+    import numpy as np
+    from r3d import noise2
+    y, x = np.mgrid[0:S, 0:S] / S - 0.5
+    r = np.hypot(x, y); a = np.arctan2(y, x)
+    spiral = 0.5 + 0.5 * np.cos((r * 34 + a / (2 * np.pi)) * 2 * np.pi)
+    n = noise2(S, S, 40, seed, 2)
+    v = 0.78 + 0.14 * spiral + 0.18 * n
+    v = v * np.where(r < 0.5, 1, 0.85)
+    return save_tex(name, _shade(base, v))
+
+
+def hay_side(name, base='#c4a764', seed=11, net=True):
+    import numpy as np
+    from r3d import noise2
+    n = noise2(S, S, 70, seed, 2); m = noise2(S, S, 6, seed + 1)
+    v = 0.8 + 0.25 * n + 0.1 * (m - 0.5)
+    # 草の筋（周方向＝u に沿う）
+    x = np.arange(S); streak = noise2(S, 1, 90, seed + 2, 2)[:, 0][:, None] * np.ones((1, S))
+    v = v * (0.9 + 0.15 * streak)
+    if net:
+        v[:, (x % 32) < 2] *= 1.12   # ネット巻きの白い筋
+    return save_tex(name, _shade(base, v))
+
+
+def film(name, base='#eeeeea', seed=12, overlap=6):
+    """ラップフィルム：重なりの帯がうっすら見える"""
+    import numpy as np
+    from r3d import noise2
+    x = np.arange(S)
+    v = 0.95 + 0.05 * np.cos(2 * np.pi * (x + 0.3 * np.arange(S)[:, None]) / (S / overlap))
+    v = v * (0.97 + 0.05 * noise2(S, S, 8, seed))
+    return save_tex(name, _shade(base, v))

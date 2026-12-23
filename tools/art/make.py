@@ -14,6 +14,8 @@ def builders():
     B['freestall-xl'] = (lambda: b_barns.freestall('l')[0], dict(az=-50, el=30), '建物')
     for k, f in b_farm.BUILD.items():
         B[k] = (lambda f=f: f()[0], None, '全体図' if k in ('tree', 'gate', 'machine-shed') else '建物', f)
+    import b_crops, b_items
+    B.update(b_crops.BUILD); B.update(b_items.BUILD)
     try:
         import b_more
         B.update(b_more.BUILD)
