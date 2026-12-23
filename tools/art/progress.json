@@ -900,6 +900,222 @@
     512
    ],
    "batch": 5
+  },
+  {
+   "key": "game-cheese",
+   "ja": "チーズ工房のなべ（4段階）",
+   "path": "games/game_cheese.html",
+   "status": "replaced",
+   "method": "svg",
+   "group": "ミニゲーム",
+   "note": "ステンレスのなべに金属の光と影、牛乳の表面の光、包丁の切り口（影と光の2本線）、ホエーに浮くカードの粒、熟成した大玉を、左上からの光で描いた。",
+   "before": "線と単色の面だけのなべ",
+   "date": "2026-12-23",
+   "batch": 6,
+   "beforeImg": "tools/art/compare/game-cheese-before.webp",
+   "afterImg": "tools/art/compare/game-cheese-after.webp",
+   "size": [
+    1,
+    1
+   ],
+   "count": 4
+  },
+  {
+   "key": "game-taihi",
+   "ja": "たい肥づくりの山",
+   "path": "games/game_taihi.html",
+   "status": "replaced",
+   "method": "svg",
+   "group": "ミニゲーム",
+   "note": "山を左上が明るい立体の色に。表面の粒とかたまり、わら、すそと地面の影、シートのしわ、湯気を薄れる色に。におい（絵文字）は、におい線とハエの絵に置きかえた。",
+   "before": "茶色の単色の山と絵文字",
+   "date": "2026-12-23",
+   "batch": 6,
+   "beforeImg": "tools/art/compare/game-taihi-before.webp",
+   "afterImg": "tools/art/compare/game-taihi-after.webp",
+   "size": [
+    1,
+    1
+   ],
+   "count": 1
+  },
+  {
+   "key": "game-wagyu",
+   "ja": "牛肉の断面（サシの入り方）",
+   "path": "games/game_wagyu.html",
+   "status": "replaced",
+   "method": "svg",
+   "group": "ミニゲーム",
+   "note": "脂の縁が囲むロースの形に。赤身は中心が明るい赤、サシは少しずつ濃さを変え、表面のつやと皿への影を足した。",
+   "before": "楕円の単色とサシの白い粒",
+   "date": "2026-12-23",
+   "batch": 6,
+   "beforeImg": "tools/art/compare/game-wagyu-before.webp",
+   "afterImg": "tools/art/compare/game-wagyu-after.webp",
+   "size": [
+    1,
+    1
+   ],
+   "count": 1
+  },
+  {
+   "key": "game-makiba",
+   "ja": "牧草ゲームの畑の上の絵（トラクタ・ロール・石・カラス・納屋）",
+   "path": "games/game_makiba.html",
+   "status": "replaced",
+   "method": "canvas",
+   "group": "ミニゲーム",
+   "note": "上から見たトラクタ（タイヤの溝、車体とキャビンのガラスの光）、ラップしたロール（巻きの層とつや）、石、つやのあるカラス、トタン屋根の納屋を、左上からの光と右下の影で描いた。草の色の段階（遊びの合図）は変えていない。",
+   "before": "単色の四角と丸",
+   "date": "2026-12-23",
+   "batch": 6,
+   "beforeImg": "tools/art/compare/game-makiba-before.webp",
+   "afterImg": "tools/art/compare/game-makiba-after.webp",
+   "size": [
+    1,
+    1
+   ],
+   "count": 5
+  },
+  {
+   "key": "it-extinguisher",
+   "status": "kept",
+   "group": "贈り物と道具",
+   "note": "元の絵が色・影のある丁寧なイラストで、立体で描いた試作は小さく表示したときに見分けにくく、明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "it-generator",
+   "status": "kept",
+   "group": "贈り物と道具",
+   "note": "元の絵が色・影のある丁寧なイラストで、立体で描いた試作は小さく表示したときに見分けにくく、明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "it-water-tank",
+   "status": "kept",
+   "group": "贈り物と道具",
+   "note": "元の絵が色・影のある丁寧なイラストで、立体で描いた試作は小さく表示したときに見分けにくく、明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "it-camera",
+   "status": "kept",
+   "group": "贈り物と道具",
+   "note": "元の絵が色・影のある丁寧なイラストで、立体で描いた試作は小さく表示したときに見分けにくく、明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "it-4h-ribbon",
+   "status": "kept",
+   "group": "贈り物と道具",
+   "note": "元の絵が色・影のある丁寧なイラストで、立体で描いた試作は小さく表示したときに見分けにくく、明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "straw",
+   "status": "kept",
+   "group": "贈り物と道具",
+   "note": "元の絵が色・影のある丁寧なイラストで、立体で描いた試作は小さく表示したときに見分けにくく、明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "item-golden-brush",
+   "status": "kept",
+   "group": "贈り物と道具",
+   "note": "元の絵が色・影のある丁寧なイラストで、立体で描いた試作は小さく表示したときに見分けにくく、明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "item-hay-gift",
+   "status": "kept",
+   "group": "贈り物と道具",
+   "note": "元の絵が色・影のある丁寧なイラストで、立体で描いた試作は小さく表示したときに見分けにくく、明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "it-bear-spray",
+   "status": "kept",
+   "group": "贈り物と道具",
+   "note": "元の絵が色・影のある丁寧なイラストで、立体で描いた試作は小さく表示したときに見分けにくく、明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "it-omamori",
+   "status": "kept",
+   "group": "贈り物と道具",
+   "note": "元の絵が色・影のある丁寧なイラストで、立体で描いた試作は小さく表示したときに見分けにくく、明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "hay",
+   "status": "kept",
+   "group": "その他",
+   "note": "元の絵の方が小さくても形がはっきりしていて、立体の試作は明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "good-silage",
+   "status": "kept",
+   "group": "その他",
+   "note": "元の絵の方が小さくても形がはっきりしていて、立体の試作は明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "tmr",
+   "status": "kept",
+   "group": "その他",
+   "note": "元の絵の方が小さくても形がはっきりしていて、立体の試作は明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "bad-silage",
+   "status": "kept",
+   "group": "その他",
+   "note": "元の絵の方が小さくても形がはっきりしていて、立体の試作は明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "cheese",
+   "status": "kept",
+   "group": "その他",
+   "note": "元の絵の方が小さくても形がはっきりしていて、立体の試作は明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "milk-bottle",
+   "status": "kept",
+   "group": "その他",
+   "note": "元の絵の方が小さくても形がはっきりしていて、立体の試作は明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "butter",
+   "status": "kept",
+   "group": "その他",
+   "note": "元の絵の方が小さくても形がはっきりしていて、立体の試作は明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "mineral",
+   "status": "kept",
+   "group": "その他",
+   "note": "元の絵の方が小さくても形がはっきりしていて、立体の試作は明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "autofeeder",
+   "status": "kept",
+   "group": "建物と設備",
+   "note": "元の絵の方が小さくても形がはっきりしていて、立体の試作は明らかには良くならなかった",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "efence",
+   "status": "kept",
+   "group": "建物と設備",
+   "note": "元の絵の方が小さくても形がはっきりしていて、立体の試作は明らかには良くならなかった",
+   "date": "2026-12-23"
   }
  ]
 }

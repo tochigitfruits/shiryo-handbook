@@ -44,7 +44,7 @@ small.k{color:#888}
   const ja = k => (A.items[k] || {}).ja || (items.find(x => x.key === k) || {}).ja || k;
   const target = I.filter(r => r.owner === '描き直し対象' && !(r.where || []).some(w => w.startsWith('未使用')));
   const done = new Set(items.map(x => x.key));
-  const rep = items.filter(x => x.status === 'replaced').length, kept = items.filter(x => x.status === 'kept').length;
+  const rep = items.filter(x => x.status === 'replaced').reduce((a, x) => a + (x.count || 1), 0), kept = items.filter(x => x.status === 'kept').length;
   document.getElementById('sum').innerHTML = `<div>描き直した<b>${rep}</b></div><div>見送り（前のまま）<b>${kept}</b></div><div>残り（対象のうち）<b>${Math.max(0, target.filter(r => !done.has(r.key)).length)}</b></div><div>最新の公開<b>第${Math.max(0, ...items.map(x => x.batch || 0))}回</b></div>`;
   const groups = ['すべて', '新しい順の最新回', ...new Set(items.map(x => x.group || 'その他'))];
   let cur = 'すべて'; const latest = Math.max(0, ...items.map(x => x.batch || 0));
@@ -55,6 +55,8 @@ small.k{color:#888}
     const xs = items.filter(x => cur === 'すべて' || (cur === '新しい順の最新回' ? x.batch === latest : (x.group || 'その他') === cur));
     document.getElementById('list').innerHTML = xs.map(x => {
       const before = `img/a/${x.key}.png`, after = x.path || `img/a/${x.key}.webp`;
+      if (x.beforeImg) return `<div class="it rep"><h3>${esc(x.ja || x.key)} <small class="k">${esc(x.path)}・第${x.batch || '-'}回・${esc(x.group || '')}</small></h3><p>${esc(x.note || '')}</p>
+        <div class="row big"><div class="col"><div class="lab">前</div><img class="w" src="${x.beforeImg}" loading="lazy" alt="" style="max-width:100%;height:auto"></div><div class="col"><div class="lab">後</div><img class="w" src="${x.afterImg}" loading="lazy" alt="" style="max-width:100%;height:auto"></div></div></div>`;
       if (x.path) return `<div class="it rep"><h3>${esc(x.ja || x.key)} <small class="k">${esc(x.path)}・第${x.batch || '-'}回・${esc(x.group || '')}</small></h3><p>${esc(x.note || '')}</p><p>前：${esc(x.before || '')}</p>
         <div class="pics"><img class="w" src="${after}" loading="lazy" alt="" style="max-width:100%;width:${x.size[0] > x.size[1] ? 480 : 280}px;height:auto"></div></div>`;
       if (x.status === 'kept') return `<div class="it kept"><h3>${esc(ja(x.key))} <small class="k">${esc(x.key)}・見送り</small></h3><p>${esc(x.note || '')}</p><div class="pics">${pic(before, 96, 'g')}</div></div>`;

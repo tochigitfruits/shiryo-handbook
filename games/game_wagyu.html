@@ -233,16 +233,28 @@ function step() {
 }
 const bmsN = () => Math.max(1, Math.min(12, Math.round(G.f.bms)));
 /* 牛肉の 断面（ロース）。BMS が 高いほど 白い サシが 多い */
+/* 牛マス：面の色 → 影 → 光 → 細部 → 地面の影 の順に重ねた絵（光は左上から。tools/art/STYLE.md） */
 function beefSVG(b) {
   let s = 7, sashi = "";
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, n = Math.round(b * 110);
   for (let i = 0; i < n; i++) {
     const x = 22 + rnd() * 76, y = 18 + rnd() * 44, l = 4 + rnd() * 10, a = rnd() * 180;
-    sashi += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(l / 2).toFixed(1)}" ry="${(.9 + b * .9).toFixed(2)}" transform="rotate(${a.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#fff4f0"/>`;
+    sashi += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(l / 2).toFixed(1)}" ry="${(.9 + b * .9).toFixed(2)}" transform="rotate(${a.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#fff6f0" opacity="${(.78 + rnd() * .22).toFixed(2)}"/>`;
   }
-  return `<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><clipPath id="bf"><ellipse cx="60" cy="40" rx="48" ry="28"/></clipPath>
-    <ellipse cx="60" cy="40" rx="56" ry="34" fill="#fbe9e7" stroke="#d7a89a" stroke-width="2"/>
-    <ellipse cx="60" cy="40" rx="48" ry="28" fill="#c62828"/><g clip-path="url(#bf)">${sashi}</g></svg>`;
+  // ロース芯（赤身）を脂の縁が囲む、ステーキの断面。右下に影
+  const out = "M8 42Q6 20 30 11Q58 4 88 9Q114 16 114 40Q113 64 86 72Q56 78 28 70Q9 62 8 42Z";
+  const eye = "M14 41Q14 22 34 16Q60 10 86 15Q106 22 106 40Q105 59 84 65Q58 70 32 64Q15 58 14 41Z";
+  return `<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><defs>
+    <radialGradient id="bf-m" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#d23a40"/><stop offset=".7" stop-color="#b02631"/><stop offset="1" stop-color="#861824"/></radialGradient>
+    <linearGradient id="bf-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7ee"/><stop offset=".6" stop-color="#f6e2d2"/><stop offset="1" stop-color="#e2bfa8"/></linearGradient>
+    <clipPath id="bf"><path d="${eye}"/></clipPath></defs>
+    <ellipse cx="64" cy="74" rx="50" ry="4.5" fill="#5d4037" opacity=".18"/>
+    <path d="${out}" fill="url(#bf-f)"/><path d="${out}" fill="none" stroke="#d2a891" stroke-width="1.2"/>
+    <path d="${eye}" fill="url(#bf-m)"/>
+    <g clip-path="url(#bf)">${sashi}<path d="M60 70Q100 66 108 40L120 80H40z" fill="#5a0d16" opacity=".22"/></g>
+    <path d="${eye}" fill="none" stroke="#7a1520" stroke-width=".9" opacity=".6"/>
+    <path d="M24 30Q36 18 58 15" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".38"/>
+    <path d="M12 34Q16 16 36 10" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/></svg>`;
 }
 function draw() {
   const e = G.el, F = G.f, fat = Math.min(1, (F.w - 280) / 520), p = PH[Math.min(F.turn, 2)];

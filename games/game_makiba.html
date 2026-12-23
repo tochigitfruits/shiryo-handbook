@@ -212,26 +212,63 @@ function draw() {
     }
   }
   if (g.rain > 0) { ctx.strokeStyle = "rgba(30,136,229,.55)"; ctx.lineWidth = 2; ctx.beginPath(); for (let k = 0; k < 60; k++) { const x = L.ox + ((k * 97 + g.t * 400) % (c * C)), y = L.oy + ((k * 53 + g.t * 900) % (c * RW)); ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 12); } ctx.stroke(); }
-  // 保管場所
-  ctx.fillStyle = "#8d6e63"; ctx.fillRect(L.ox + c * (C + .25), L.oy, c * 2.35, c * RW); ctx.fillStyle = "#c62828"; ctx.fillRect(L.ox + c * (C + .25), L.oy, c * 2.35, c * .3);
+  // 保管場所（上から見た納屋：トタン屋根の筋、左上から光、右下に影）
+  { const sx = L.ox + c * (C + .25), sw = c * 2.35, sh = c * RW;
+    ctx.fillStyle = "rgba(40,25,15,.28)"; ctx.fillRect(sx + c * .1, L.oy + c * .1, sw, sh);
+    const rg = ctx.createLinearGradient(sx, 0, sx + sw, 0); rg.addColorStop(0, "#a1887f"); rg.addColorStop(.5, "#8d6e63"); rg.addColorStop(1, "#6d4c41");
+    ctx.fillStyle = rg; ctx.fillRect(sx, L.oy, sw, sh);
+    ctx.strokeStyle = "rgba(255,255,255,.12)"; ctx.lineWidth = 1; ctx.beginPath(); for (let x = sx + c * .12; x < sx + sw; x += c * .18) { ctx.moveTo(x, L.oy + c * .3); ctx.lineTo(x, L.oy + sh); } ctx.stroke();
+    ctx.strokeStyle = "rgba(0,0,0,.12)"; ctx.beginPath(); for (let x = sx + c * .2; x < sx + sw; x += c * .18) { ctx.moveTo(x, L.oy + c * .3); ctx.lineTo(x, L.oy + sh); } ctx.stroke();
+    ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(sx + sw / 2 - 1, L.oy, 2, sh);
+    const bg = ctx.createLinearGradient(0, L.oy, 0, L.oy + c * .3); bg.addColorStop(0, "#e53935"); bg.addColorStop(1, "#b71c1c");
+    ctx.fillStyle = bg; ctx.fillRect(sx, L.oy, sw, c * .3); }
   ctx.fillStyle = "#fff"; ctx.font = `900 ${c * .36}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(g.kj ? "保管場所" : "なや", L.ox + c * (C + 1.4), L.oy + c * .75); ctx.font = `900 ${c * .5}px sans-serif`; ctx.fillText(`🎞️×${g.nb}`, L.ox + c * (C + 1.4), L.oy + c * 1.5);
-  for (const r of g.rocks) { ctx.fillStyle = "#78909c"; ctx.strokeStyle = "#37474f"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(L.ox + r.x * c, L.oy + r.y * c, c * .38, c * .28, 0, 0, 7); ctx.fill(); ctx.stroke(); }
-  const bale = (b, X, Y) => { const r = c * .5 * Math.max(.6, Math.sqrt(b.sz));
-    ctx.fillStyle = b.peck ? "#bcaaa4" : b.q >= .95 ? "#f5f5f5" : "#e6ee9c"; ctx.strokeStyle = "#78909c"; ctx.lineWidth = Math.max(2, r * .12); ctx.beginPath(); ctx.arc(X, Y, r, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#cfd8dc"; ctx.beginPath(); ctx.arc(X, Y, r * .45, 0, 7); ctx.fill(); if (b.peck) { ctx.fillStyle = "#3e2723"; ctx.beginPath(); ctx.arc(X + r * .3, Y - r * .3, r * .22, 0, 7); ctx.fill(); } };
+  for (const r of g.rocks) {   // 石：地面の影 → 面 → 右下の影 → 左上の光
+    const X = L.ox + r.x * c, Y = L.oy + r.y * c, rx = c * .38, ry = c * .28;
+    ctx.fillStyle = "rgba(30,30,20,.3)"; ctx.beginPath(); ctx.ellipse(X + c * .07, Y + c * .08, rx, ry, 0, 0, 7); ctx.fill();
+    const rg = ctx.createRadialGradient(X - rx * .4, Y - ry * .5, rx * .1, X, Y, rx * 1.1); rg.addColorStop(0, "#b0bec5"); rg.addColorStop(.55, "#78909c"); rg.addColorStop(1, "#455a64");
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(X - rx, Y + ry * .1); ctx.quadraticCurveTo(X - rx * .9, Y - ry, X - rx * .1, Y - ry); ctx.quadraticCurveTo(X + rx * .9, Y - ry * .9, X + rx, Y); ctx.quadraticCurveTo(X + rx * .8, Y + ry, X, Y + ry); ctx.quadraticCurveTo(X - rx, Y + ry, X - rx, Y + ry * .1); ctx.fill();
+    ctx.strokeStyle = "rgba(38,50,56,.55)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X - rx * .1, Y - ry * .3); ctx.lineTo(X + rx * .3, Y + ry * .2); ctx.stroke(); }
+  const bale = (b, X, Y) => { const r = c * .5 * Math.max(.6, Math.sqrt(b.sz));   // ラップしたロール（切り口が見える向き）
+    const base = b.peck ? "#bcaaa4" : b.q >= .95 ? "#f5f5f5" : "#e6ee9c", rim = b.peck ? "#8d7b74" : b.q >= .95 ? "#b0bec5" : "#afb42b";
+    ctx.fillStyle = "rgba(30,40,20,.3)"; ctx.beginPath(); ctx.arc(X + r * .16, Y + r * .2, r, 0, 7); ctx.fill();
+    const rg = ctx.createRadialGradient(X - r * .35, Y - r * .4, r * .1, X, Y, r * 1.05); rg.addColorStop(0, "#ffffff"); rg.addColorStop(.6, base); rg.addColorStop(1, rim);
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(X, Y, r, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(96,125,139,.45)"; ctx.lineWidth = Math.max(1, r * .05); for (const k of [.82, .64]) { ctx.beginPath(); ctx.arc(X, Y, r * k, 0, 7); ctx.stroke(); }
+    const cg = ctx.createRadialGradient(X + r * .1, Y + r * .1, 0, X, Y, r * .45); cg.addColorStop(0, "#b0bec5"); cg.addColorStop(1, "#cfd8dc");
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(X, Y, r * .45, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = Math.max(1.2, r * .1); ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(X, Y, r * .78, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke(); ctx.lineCap = "butt";
+    if (b.peck) { ctx.fillStyle = "#3e2723"; ctx.beginPath(); ctx.arc(X + r * .3, Y - r * .3, r * .22, 0, 7); ctx.fill(); ctx.fillStyle = "#d7b46a"; ctx.beginPath(); ctx.arc(X + r * .32, Y - r * .28, r * .12, 0, 7); ctx.fill(); } };
   for (const b of g.bales) bale(b, L.ox + b.x * c, L.oy + b.y * c);
-  for (const cr of g.crows) { const X = L.ox + cr.b.x * c, Y = L.oy + cr.b.y * c - c * .5;
-    ctx.fillStyle = "#212121"; ctx.beginPath(); ctx.ellipse(X, Y, c * .3, c * .2, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(X + c * .25, Y - c * .12, c * .13, 0, 7); ctx.fill();
-    ctx.fillStyle = "#ffb300"; ctx.beginPath(); ctx.moveTo(X + c * .36, Y - c * .14); ctx.lineTo(X + c * .52, Y - c * .1); ctx.lineTo(X + c * .36, Y - c * .04); ctx.fill();
+  for (const cr of g.crows) { const X = L.ox + cr.b.x * c, Y = L.oy + cr.b.y * c - c * .5;   // カラス：つやのある黒、羽の重なり
+    ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.beginPath(); ctx.ellipse(X + c * .06, Y + c * .3, c * .28, c * .07, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#1c1f24"; ctx.beginPath(); ctx.moveTo(X - c * .28, Y - c * .02); ctx.lineTo(X - c * .5, Y + c * .1); ctx.lineTo(X - c * .46, Y - c * .06); ctx.fill();
+    const bg = ctx.createRadialGradient(X - c * .08, Y - c * .1, c * .02, X, Y, c * .32); bg.addColorStop(0, "#4a5560"); bg.addColorStop(1, "#15181c");
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(X, Y, c * .3, c * .2, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(X + c * .25, Y - c * .12, c * .13, 0, 7); ctx.fill();
+    ctx.fillStyle = "#2b3138"; ctx.beginPath(); ctx.ellipse(X - c * .04, Y - c * .03, c * .2, c * .1, -.25, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(140,160,190,.55)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(X - c * .04, Y - c * .05, c * .16, c * .06, -.25, Math.PI * 1.1, Math.PI * 1.7); ctx.stroke();
+    ctx.fillStyle = "#3a3f45"; ctx.beginPath(); ctx.moveTo(X + c * .36, Y - c * .15); ctx.lineTo(X + c * .54, Y - c * .1); ctx.lineTo(X + c * .36, Y - c * .05); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(X + c * .29, Y - c * .15, c * .03, 0, 7); ctx.fill();
     ctx.fillStyle = "#e53935"; ctx.fillRect(X - c * .35, Y - c * .5, c * .7 * Math.min(1, cr.t / 5), c * .1); }
-  // トラクタ
+  // トラクタ（上から：作業機 → タイヤ → 車体 → キャビンの屋根。左上から光）
   const X = L.ox + tr.x * c, Y = L.oy + tr.y * c, tw = TOOLS[g.tool].w, busy = g.stun > 0 || g.swapT > 0;
   ctx.save(); ctx.translate(X, Y); ctx.rotate(tr.a);
-  if (g.tool !== "carry") { ctx.fillStyle = g.tool === "fert" ? "rgba(255,255,255,.5)" : TOOLS[g.tool].c; ctx.fillRect(-c * .85, -tw * c, c * .28, tw * c * 2); }
-  ctx.fillStyle = "#212121"; ctx.fillRect(-c * .5, -c * .42, c * .45, c * .84); ctx.fillRect(c * .2, -c * .34, c * .28, c * .68);
-  ctx.fillStyle = busy ? "#9e9e9e" : "#2e7d32"; ctx.fillRect(-c * .45, -c * .28, c * .95, c * .56);
-  ctx.fillStyle = "#b3e5fc"; ctx.fillRect(-c * .3, -c * .2, c * .35, c * .4);
+  ctx.save(); ctx.rotate(-tr.a); ctx.translate(c * .07, c * .09); ctx.rotate(tr.a); ctx.fillStyle = "rgba(25,30,15,.3)"; ctx.fillRect(-c * .52, -c * .44, c * 1.02, c * .88); ctx.restore();
+  if (g.tool !== "carry") { const tc = g.tool === "fert" ? "rgba(255,255,255,.5)" : TOOLS[g.tool].c;
+    ctx.fillStyle = "#37474f"; ctx.fillRect(-c * .62, -c * .05, c * .14, c * .1);
+    ctx.fillStyle = tc; ctx.fillRect(-c * .85, -tw * c, c * .28, tw * c * 2);
+    ctx.fillStyle = "rgba(255,255,255,.3)"; ctx.fillRect(-c * .85, -tw * c, c * .28, c * .06); ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(-c * .62, -tw * c, c * .05, tw * c * 2); }
+  const tire = (x, y, w, h) => { ctx.fillStyle = "#1e1e1e"; ctx.fillRect(x, y, w, h); ctx.fillStyle = "#3d3d3d"; for (let k = 0; k < 5; k++) ctx.fillRect(x + w * (k + .25) / 5, y, w * .1, h); ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(x, y, w, h * .14); };
+  tire(-c * .5, -c * .42, c * .45, c * .16); tire(-c * .5, c * .26, c * .45, c * .16); tire(c * .2, -c * .34, c * .28, c * .1); tire(c * .2, c * .24, c * .28, c * .1);
+  const bc = busy ? ["#bdbdbd", "#9e9e9e", "#757575"] : ["#4caf50", "#2e7d32", "#1b5e20"];
+  const hg = ctx.createLinearGradient(0, -c * .28, 0, c * .28); hg.addColorStop(0, bc[0]); hg.addColorStop(.45, bc[1]); hg.addColorStop(1, bc[2]);
+  ctx.fillStyle = hg; ctx.fillRect(-c * .45, -c * .26, c * .95, c * .52); ctx.fillRect(c * .1, -c * .2, c * .42, c * .4);
+  ctx.fillStyle = "rgba(0,0,0,.25)"; for (let k = 0; k < 4; k++) ctx.fillRect(c * (.22 + k * .07), -c * .14, c * .025, c * .28);
+  const gg = ctx.createLinearGradient(-c * .32, -c * .22, c * .06, c * .22); gg.addColorStop(0, "#e1f5fe"); gg.addColorStop(.5, "#81d4fa"); gg.addColorStop(1, "#4f8fb0");
+  ctx.fillStyle = "#263238"; ctx.fillRect(-c * .34, -c * .24, c * .43, c * .48); ctx.fillStyle = gg; ctx.fillRect(-c * .31, -c * .21, c * .37, c * .42);
+  ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.fillRect(-c * .28, -c * .18, c * .1, c * .16);
+  ctx.fillStyle = "#cfd8dc"; ctx.fillRect(c * .38, -c * .14, c * .06, c * .04);
   ctx.restore();
   g.load.forEach((b, k) => bale(b, X + Math.cos(tr.a) * (.8 + k * .5) * c, Y + Math.sin(tr.a) * (.8 + k * .5) * c));
   if (g.gauge > 0 || g.tool === "bale" || g.tool === "corn") {      // ロールの 大きさ ゲージ

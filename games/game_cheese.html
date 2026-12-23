@@ -75,18 +75,53 @@ const LV = { easy: { bad: 0, cols: 2, unit: 40, pen: 0 }, normal: { bad: 1, cols
 let G = null;
 const L = o => R_(G.exp ? o.x : G.kj ? o.n : o.e);
 
+/* 牛マス：面の色 → 影 → 光 → 細部 → 地面の影 の順に重ねた絵（光は左上から。tools/art/STYLE.md） */
 function potSVG(stage, rec) {
   // stage：0 牛乳 → だんだん チーズに
   const p = stage / rec.st.length;
-  const milk = p < .3 ? "#fffdf5" : "#fff6d6";
-  let inside;
-  if (p < .3) inside = `<rect x="22" y="44" width="76" height="34" fill="${milk}"/>`;
-  else if (p < .55) inside = `<rect x="22" y="44" width="76" height="34" fill="#fff3c4"/><path d="M22 52h76M22 62h76M22 72h76M40 44v34M60 44v34M80 44v34" stroke="#e0c27a" stroke-width="2"/>`;
-  else if (p < .8) inside = `<rect x="22" y="58" width="76" height="20" fill="#f3e6a0" opacity=".7"/>` + [30, 44, 58, 72, 86].map((x, i) => `<rect x="${x - 6}" y="${46 + (i % 2) * 6}" width="12" height="12" rx="3" fill="#fff1b8" stroke="#d9b75a"/>`).join("");
-  else inside = `<ellipse cx="60" cy="58" rx="34" ry="14" fill="#ffd54f" stroke="#c49000" stroke-width="2"/><rect x="26" y="58" width="68" height="16" fill="#ffca28"/><ellipse cx="60" cy="74" rx="34" ry="8" fill="#ffb300"/><circle cx="48" cy="64" r="3" fill="#e6a800"/><circle cx="72" cy="66" r="2.4" fill="#e6a800"/>`;
-  return `<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg"><path d="M14 36h92l-6 46q-2 8-10 8H30q-8 0-10-8z" fill="#cfd8dc" stroke="#607d8b" stroke-width="3"/>
-    <clipPath id="pc"><path d="M18 40h84l-5 40q-2 6-8 6H31q-6 0-8-6z"/></clipPath><g clip-path="url(#pc)">${p >= .8 ? "" : inside}</g>${p >= .8 ? inside : ""}
-    <path d="M8 36h104" stroke="#607d8b" stroke-width="5" stroke-linecap="round"/></svg>`;
+  const D = `<defs>
+    <linearGradient id="cz-st" x1="0" x2="1"><stop offset="0" stop-color="#e9eef0"/><stop offset=".28" stop-color="#cfd8dc"/><stop offset=".62" stop-color="#a7b4ba"/><stop offset="1" stop-color="#7d8c93"/></linearGradient>
+    <linearGradient id="cz-in" x1="0" x2="1"><stop offset="0" stop-color="#8d9aa0"/><stop offset=".6" stop-color="#b7c2c7"/><stop offset="1" stop-color="#d5dde0"/></linearGradient>
+    <linearGradient id="cz-rim" y1="0" y2="1"><stop offset="0" stop-color="#f5f8f9"/><stop offset=".5" stop-color="#b9c5ca"/><stop offset="1" stop-color="#76858c"/></linearGradient>
+    <linearGradient id="cz-milk" y1="0" y2="1"><stop offset="0" stop-color="#fffef9"/><stop offset="1" stop-color="#efe7d2"/></linearGradient>
+    <linearGradient id="cz-curd" y1="0" y2="1"><stop offset="0" stop-color="#fff6d2"/><stop offset="1" stop-color="#ecd99a"/></linearGradient>
+    <linearGradient id="cz-whey" y1="0" y2="1"><stop offset="0" stop-color="#eef0b8"/><stop offset="1" stop-color="#d9d68c"/></linearGradient>
+    <linearGradient id="cz-side" x1="0" x2="1"><stop offset="0" stop-color="#ffd977"/><stop offset=".45" stop-color="#f0b63a"/><stop offset="1" stop-color="#c98a1e"/></linearGradient>
+    <radialGradient id="cz-top" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#ffe9a6"/><stop offset="1" stop-color="#f4c24f"/></radialGradient>
+    <clipPath id="cz-c"><path d="M18 41h84l-5 39q-2 6-8 6H31q-6 0-8-6z"/></clipPath></defs>`;
+  let inside = "", top = "";
+  if (p < .3) {   // 牛乳：表面の光の帯
+    inside = `<rect x="16" y="46" width="88" height="44" fill="url(#cz-milk)"/><path d="M22 47h76" stroke="#fff" stroke-width="2" opacity=".9"/><path d="M28 51q16-2 30 0" stroke="#fff" stroke-width="1.4" opacity=".8" fill="none"/>`;
+  } else if (p < .55) {   // 固まったカードに包丁を入れた格子（切り口の影と光）
+    inside = `<rect x="16" y="46" width="88" height="44" fill="url(#cz-curd)"/>` +
+      [53, 62, 71].map(y => `<path d="M16 ${y}h88" stroke="#c9ad5e" stroke-width="1.3"/><path d="M16 ${y + 1.4}h88" stroke="#fffbe6" stroke-width=".9"/>`).join("") +
+      [36, 52, 68, 84].map(x => `<path d="M${x} 46v44" stroke="#c9ad5e" stroke-width="1.3"/><path d="M${x + 1.4} 46v44" stroke="#fffbe6" stroke-width=".9"/>`).join("");
+  } else if (p < .8) {   // ホエーに浮くカードの粒（上の面は明るく、右下は影）
+    inside = `<rect x="16" y="46" width="88" height="44" fill="url(#cz-whey)" opacity=".9"/><path d="M22 47h76" stroke="#fbfde6" stroke-width="1.5"/>` +
+      [[28, 49], [42, 54], [56, 48], [70, 53], [84, 49], [35, 62], [50, 66], [64, 61], [78, 65], [90, 60], [44, 74], [60, 76], [74, 73]].map(([x, y]) =>
+        `<g transform="translate(${x} ${y})"><rect x="-5.5" y="-4.5" width="11" height="10" rx="3" fill="#e2c46a"/><rect x="-6" y="-5" width="10" height="9" rx="3" fill="#fbecb4"/><rect x="-5" y="-4.2" width="5" height="2.2" rx="1" fill="#fffbe8" opacity=".9"/></g>`).join("");
+  } else {   // できあがり：熟成した大玉を台の上に
+    top = `<ellipse cx="62" cy="80" rx="36" ry="6" fill="#455a64" opacity=".22"/>
+      <path d="M26 58v14q0 8 34 8t34-8V58z" fill="url(#cz-side)"/>
+      <path d="M26 72q0 8 34 8t34-8" stroke="#a8721a" stroke-width="1.2" fill="none" opacity=".7"/>
+      <ellipse cx="60" cy="58" rx="34" ry="10" fill="url(#cz-top)"/>
+      <path d="M33 54q14-6 32-5" stroke="#fff4cf" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".9"/>
+      <path d="M40 60q8 3 20 3" stroke="#e6a52c" stroke-width="1" fill="none" opacity=".6"/>
+      <ellipse cx="60" cy="58" rx="30" ry="7.5" fill="none" stroke="#e8b441" stroke-width="1" opacity=".6"/>
+      <circle cx="44" cy="70" r="1.4" fill="#b37a1c" opacity=".5"/><circle cx="34" cy="66" r="1" fill="#b37a1c" opacity=".5"/>`;
+    inside = `<rect x="16" y="46" width="88" height="44" fill="url(#cz-whey)" opacity=".35"/>`;
+  }
+  return `<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">${D}
+    <ellipse cx="64" cy="92" rx="46" ry="4.5" fill="#37474f" opacity=".16"/>
+    <path d="M14 36h92l-6 46q-2 8-10 8H30q-8 0-10-8z" fill="url(#cz-st)"/>
+    <path d="M18 41h84l-5 39q-2 6-8 6H31q-6 0-8-6z" fill="url(#cz-in)"/>
+    <g clip-path="url(#cz-c)">${inside}<path d="M18 41h84l-1 8H19z" fill="#5f6d73" opacity=".25"/></g>
+    <path d="M22 44l2 38" stroke="#f4f7f8" stroke-width="2" opacity=".55" stroke-linecap="round"/>
+    <path d="M97 44l-3 36" stroke="#5f6d73" stroke-width="1.6" opacity=".45" stroke-linecap="round"/>
+    <path d="M20 84q2 5 10 5h60q8 0 10-5" stroke="#5f6d73" stroke-width="1.2" fill="none" opacity=".5"/>
+    <rect x="6" y="33" width="108" height="6" rx="3" fill="url(#cz-rim)"/><path d="M10 34.4h98" stroke="#fff" stroke-width="1" opacity=".8"/>
+    <path d="M100 74h8q3 0 3 3v2h-5" stroke="#7d8c93" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="104" y="72" width="5" height="4" rx="1" fill="#c0392b"/>
+    ${top}</svg>`;
 }
 function onStart(level) {
   const lv = LV[level];
