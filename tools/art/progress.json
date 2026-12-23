@@ -721,6 +721,185 @@
     512
    ],
    "batch": 4
+  },
+  {
+   "key": "tunnel-vent",
+   "status": "replaced",
+   "method": "3d",
+   "group": "設備",
+   "note": "牛舎の妻壁に大型の換気扇3台。外に広がるラッパ形の吹き出しと保護網。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 5
+  },
+  {
+   "key": "bird-net",
+   "status": "replaced",
+   "method": "3d",
+   "group": "設備",
+   "note": "並べたラップサイレージに緑の防鳥ネットをかぶせ、すそを土のうで押さえた姿。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 5
+  },
+  {
+   "key": "wire-mesh",
+   "status": "replaced",
+   "method": "3d",
+   "group": "設備",
+   "note": "牛舎の開口部に、枠付きの溶接金網のパネル。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 5
+  },
+  {
+   "key": "parlor",
+   "status": "replaced",
+   "method": "3d",
+   "group": "設備",
+   "note": "ヘリンボーン：中央の作業ピット、両側に斜めの仕切り、上にミルクラインと下がるミルカー。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 5
+  },
+  {
+   "key": "drone",
+   "status": "replaced",
+   "method": "3d",
+   "group": "設備",
+   "note": "6枚翼の散布ドローン。中央に薬剤タンク、下に散布ノズルの棒と着陸脚。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 5
+  },
+  {
+   "key": "bucket-milker",
+   "status": "replaced",
+   "method": "3d",
+   "group": "設備",
+   "note": "ステンレスのバケツとふた、拍動器、ふたに掛けたクローと4本のティートカップ、ホース。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 5
+  },
+  {
+   "key": "mixer",
+   "status": "replaced",
+   "method": "3d",
+   "group": "設備",
+   "note": "縦型のけん引式TMRミキサー。上が広がった槽、縦のスクリュー、2軸の車輪、排出口とはかり。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 5
+  },
+  {
+   "key": "broadcaster",
+   "status": "replaced",
+   "method": "3d",
+   "group": "設備",
+   "note": "円すいのホッパーに肥料、下に回転円盤、3点リンクの枠。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 5
+  },
+  {
+   "key": "bottle",
+   "status": "replaced",
+   "method": "3d",
+   "group": "道具・小物",
+   "note": "子牛の哺乳びん。半透明のびんに牛乳、目盛り、赤い乳首、取っ手。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 5
+  },
+  {
+   "key": "water-cup",
+   "status": "kept",
+   "group": "設備",
+   "note": "器が暗く小さくなり、前の絵の方が分かりやすいため",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "robot-pusher",
+   "status": "kept",
+   "group": "設備",
+   "note": "小さく表示すると何の機械か分かりにくいため",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "robot",
+   "status": "kept",
+   "group": "設備",
+   "note": "外観だけでは搾乳ロボットと分かりにくいため",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "sensor-collar",
+   "status": "kept",
+   "group": "設備",
+   "note": "首輪の輪が細く、小さく表示すると見分けにくいため",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "tractor",
+   "status": "kept",
+   "group": "設備",
+   "note": "立体の形が単純になり、前の絵より明らかに良いとは言えないため",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "auto-tractor",
+   "status": "kept",
+   "group": "設備",
+   "note": "立体の形が単純になり、前の絵より明らかに良いとは言えないため",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "baler",
+   "status": "kept",
+   "group": "設備",
+   "note": "形が箱のようになり、ロールベーラと分かりにくいため",
+   "date": "2026-12-23"
+  },
+  {
+   "key": "fan",
+   "status": "replaced",
+   "method": "3d",
+   "group": "設備",
+   "note": "",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 5
   }
  ]
 }

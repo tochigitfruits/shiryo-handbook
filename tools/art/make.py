@@ -14,8 +14,8 @@ def builders():
     B['freestall-xl'] = (lambda: b_barns.freestall('l')[0], dict(az=-50, el=30), '建物')
     for k, f in b_farm.BUILD.items():
         B[k] = (lambda f=f: f()[0], None, '全体図' if k in ('tree', 'gate', 'machine-shed') else '建物', f)
-    import b_crops, b_items, b_awards
-    B.update(b_crops.BUILD); B.update(b_items.BUILD); B.update(b_awards.BUILD)
+    import b_crops, b_items, b_awards, b_equip
+    B.update(b_crops.BUILD); B.update(b_items.BUILD); B.update(b_awards.BUILD); B.update(b_equip.BUILD)
     try:
         import b_more
         B.update(b_more.BUILD)
@@ -35,7 +35,8 @@ if __name__ == '__main__':
             sc, cam = e[3]()
         else:
             sc = e[0](); cam = e[1]
-        img = sc.render(auto_cam(sc, **cam), size=(1024, 1024), spp=spp)
+        cam = dict(cam); shadow = cam.pop('shadow', 0.55)
+        img = sc.render(auto_cam(sc, **cam), size=(1024, 1024), spp=spp, shadow=shadow)
         im = fit_square(img, 512)
         im.save(f'/tmp/rw/{k}.png')
         if not dry:

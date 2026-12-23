@@ -2547,12 +2547,11 @@
 "no": "209",
 "ja": "コントラクターの作業班",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a small team of three contractor workers in matching uniforms with a tractor behind them, waving",
-"pri": "2 建物と設備"
+"en": "a small team of three contractor workers in matching uniforms with a tractor behind them, waving"
 },
 {
 "key": "coin",
@@ -2952,27 +2951,25 @@
 "no": "242",
 "ja": "スマホを見せ合う2人",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_family.json",
 "できごとのカード"
 ],
-"en": "two farmers showing each other their smartphones with QR codes on screens",
-"pri": "4 できごとのカード"
+"en": "two farmers showing each other their smartphones with QR codes on screens"
 },
 {
 "key": "seminar",
 "no": "243",
 "ja": "研修会（講師と受講者）",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_town.json",
 "できごとのカード",
 "農場"
 ],
-"en": "a small training session: an instructor at a whiteboard (no text) and three attendees",
-"pri": "2 建物と設備"
+"en": "a small training session: an instructor at a whiteboard (no text) and three attendees"
 },
 {
 "key": "letter",
@@ -3186,48 +3183,44 @@
 "no": "261",
 "ja": "イノシシ（獣害）",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（動物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a wild boar sniffing around a corn field edge, mischievous look",
-"pri": "2 建物と設備"
+"en": "a wild boar sniffing around a corn field edge, mischievous look"
 },
 {
 "key": "deer",
 "no": "262",
 "ja": "シカ（獣害）",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（動物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a sika deer nibbling pasture grass",
-"pri": "2 建物と設備"
+"en": "a sika deer nibbling pasture grass"
 },
 {
 "key": "crow",
 "no": "263",
 "ja": "カラス（ラップに穴）",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（動物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a crow pecking a hole in a white wrapped round silage bale",
-"pri": "2 建物と設備"
+"en": "a crow pecking a hole in a white wrapped round silage bale"
 },
 {
 "key": "raccoon",
 "no": "264",
 "ja": "アライグマ（飼料庫荒らし）",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（動物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a raccoon sneaking out of a feed sack with spilled feed, mischievous",
-"pri": "2 建物と設備"
+"en": "a raccoon sneaking out of a feed sack with spilled feed, mischievous"
 },
 {
 "key": "bird-net",
@@ -3503,7 +3496,7 @@
 "no": "286",
 "ja": "従業員",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/news.json",
 "できごとのカード",
@@ -3511,8 +3504,7 @@
 "農場",
 "農場（設備・贈り物・できごと）"
 ],
-"en": "two young farm employees in matching green work uniforms and caps, smiling",
-"pri": "3 交流の贈り物と道具"
+"en": "two young farm employees in matching green work uniforms and caps, smiling"
 },
 {
 "key": "tax-accountant",
@@ -3620,12 +3612,11 @@
 "no": "295",
 "ja": "臭いの苦情",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a neighbor holding her nose next to a manure pile with stinky wavy lines",
-"pri": "2 建物と設備"
+"en": "a neighbor holding her nose next to a manure pile with stinky wavy lines"
 },
 {
 "key": "compost-exchange",
@@ -3722,24 +3713,22 @@
 "no": "304",
 "ja": "親の通院の付き添い",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "an adult helping an elderly parent walk to a hospital entrance",
-"pri": "2 建物と設備"
+"en": "an adult helping an elderly parent walk to a hospital entrance"
 },
 {
 "key": "wedding",
 "no": "305",
 "ja": "親戚の結婚式",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a bride and groom in Japanese wedding attire, celebration",
-"pri": "2 建物と設備"
+"en": "a bride and groom in Japanese wedding attire, celebration"
 },
 {
 "key": "family-sick",
@@ -4276,12 +4265,11 @@
 "no": "354",
 "ja": "近所から通報",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a neighbor talking on a phone while looking toward a farm with stinky wavy lines",
-"pri": "2 建物と設備"
+"en": "a neighbor talking on a phone while looking toward a farm with stinky wavy lines"
 },
 {
 "key": "open-class",
@@ -4310,36 +4298,33 @@
 "no": "357",
 "ja": "子どもが就農",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a young adult in new work clothes standing proudly next to a parent in front of a barn, thumbs up",
-"pri": "2 建物と設備"
+"en": "a young adult in new work clothes standing proudly next to a parent in front of a barn, thumbs up"
 },
 {
 "key": "child-leaves",
 "no": "358",
 "ja": "子どもが離農",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a young adult with a suitcase walking away from a farm house, a parent looking sad at the door",
-"pri": "2 建物と設備"
+"en": "a young adult with a suitcase walking away from a farm house, a parent looking sad at the door"
 },
 {
 "key": "pta",
 "no": "359",
 "ja": "PTA役員",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a parent holding a clipboard at a school meeting with a few other parents, busy",
-"pri": "2 建物と設備"
+"en": "a parent holding a clipboard at a school meeting with a few other parents, busy"
 },
 {
 "key": "staff-trip",
@@ -4436,12 +4421,11 @@
 "no": "368",
 "ja": "展示ほ",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a demonstration field plot with a small sign stand (no text) and a new high-tech machine, visitors looking",
-"pri": "2 建物と設備"
+"en": "a demonstration field plot with a small sign stand (no text) and a new high-tech machine, visitors looking"
 },
 {
 "key": "trainee",
@@ -5020,12 +5004,11 @@
 "no": "420",
 "ja": "授精師さん",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a friendly Japanese artificial insemination technician in navy coveralls holding a long thin insemination gun and a small liquid nitrogen tank",
-"pri": "4 できごとのカード"
+"en": "a friendly Japanese artificial insemination technician in navy coveralls holding a long thin insemination gun and a small liquid nitrogen tank"
 },
 {
 "key": "ev-vet-round",
@@ -5055,7 +5038,7 @@
 "no": "423",
 "ja": "ツバメの巣",
 "ready": true,
-"owner": "Gemini（人物）",
+"owner": "Gemini（動物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
@@ -5160,12 +5143,11 @@
 "no": "432",
 "ja": "ホタル",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（動物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "several glowing fireflies with soft yellow-green light over a small stream with reeds at dusk",
-"pri": "4 できごとのカード"
+"en": "several glowing fireflies with soft yellow-green light over a small stream with reeds at dusk"
 },
 {
 "key": "ev-leaves",
@@ -5219,24 +5201,22 @@
 "no": "437",
 "ja": "飼料庫のネズミ",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（動物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a small grey mouse nibbling a hole in a paper feed sack with a few feed pellets spilling out",
-"pri": "4 できごとのカード"
+"en": "a small grey mouse nibbling a hole in a paper feed sack with a few feed pellets spilling out"
 },
 {
 "key": "ev-flies",
 "no": "438",
 "ja": "ハエ",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（動物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a cartoon swarm of three houseflies buzzing around with motion lines, simple and not gross",
-"pri": "4 できごとのカード"
+"en": "a cartoon swarm of three houseflies buzzing around with motion lines, simple and not gross"
 },
 {
 "key": "ev-trimmer",
@@ -5254,12 +5234,11 @@
 "no": "440",
 "ja": "牛群検定の検定員",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a Japanese dairy herd recorder in a cap holding milk sample bottles in a rack and a clipboard, smiling",
-"pri": "4 できごとのカード"
+"en": "a Japanese dairy herd recorder in a cap holding milk sample bottles in a rack and a clipboard, smiling"
 },
 {
 "key": "ev-rainbow",
@@ -5429,12 +5408,11 @@
 "no": "455",
 "ja": "酪農部会の会合",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a group of four Japanese dairy farmers in caps sitting around a meeting table with papers and tea cups",
-"pri": "4 できごとのカード"
+"en": "a group of four Japanese dairy farmers in caps sitting around a meeting table with papers and tea cups"
 },
 {
 "key": "ev-typhoon-info",
@@ -7209,13 +7187,12 @@
 "no": "615",
 "ja": "ニュース 円安",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（動物）",
 "where": [
 "data/story/news.json",
 "できごとのカード"
 ],
-"en": "a small piggy bank with a worried face and a few coins rolling away from it",
-"pri": "4 できごとのカード"
+"en": "a small piggy bank with a worried face and a few coins rolling away from it"
 },
 {
 "key": "news-oil",
@@ -7310,13 +7287,12 @@
 "no": "623",
 "ja": "家族がリフォームしたい",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_family.json",
 "できごとのカード"
 ],
-"en": "a Japanese spouse in casual clothes happily showing a house renovation catalog with kitchen pictures",
-"pri": "4 できごとのカード"
+"en": "a Japanese spouse in casual clothes happily showing a house renovation catalog with kitchen pictures"
 },
 {
 "key": "fam-car",
@@ -7347,13 +7323,12 @@
 "no": "626",
 "ja": "土地を譲ってほしい不動産屋",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_town.json",
 "できごとのカード"
 ],
-"en": "a suspiciously smiling real estate agent in a flashy suit and sunglasses holding out a thick contract document and a pen",
-"pri": "4 できごとのカード"
+"en": "a suspiciously smiling real estate agent in a flashy suit and sunglasses holding out a thick contract document and a pen"
 },
 {
 "key": "fam-essay",
@@ -7765,13 +7740,12 @@
 "no": "661",
 "ja": "ニュース クマの出没",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（動物）",
 "where": [
 "data/story/news.json",
 "できごとのカード"
 ],
-"en": "a black bear peeking out from bushes at the edge of a pasture, with a yellow triangular warning sign showing only a bear silhouette",
-"pri": "4 できごとのカード"
+"en": "a black bear peeking out from bushes at the edge of a pasture, with a yellow triangular warning sign showing only a bear silhouette"
 },
 {
 "key": "st-road",
@@ -7804,26 +7778,24 @@
 "no": "664",
 "ja": "大規模牧場の進出",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（牛・家畜）",
 "where": [
 "data/story/news.json",
 "できごとのカード"
 ],
-"en": "a very large modern dairy complex with many long barns in rows and big silos, seen from far away on a hill",
-"pri": "4 できごとのカード"
+"en": "a very large modern dairy complex with many long barns in rows and big silos, seen from far away on a hill"
 },
 {
 "key": "st-milk-tv",
 "no": "665",
 "ja": "テレビで牛乳が紹介される",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（動物）",
 "where": [
 "data/story/news.json",
 "できごとのカード"
 ],
-"en": "an old small television showing a glass of milk and a milk bottle on its screen, with small sparkles",
-"pri": "4 できごとのカード"
+"en": "an old small television showing a glass of milk and a milk bottle on its screen, with small sparkles"
 },
 {
 "key": "st-study",
@@ -7842,13 +7814,12 @@
 "no": "667",
 "ja": "犬や猫を飼いたい",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（動物）",
 "where": [
 "data/story/life_family.json",
 "できごとのカード"
 ],
-"en": "a small shiba dog and a calico cat sitting side by side, looking up happily",
-"pri": "4 できごとのカード"
+"en": "a small shiba dog and a calico cat sitting side by side, looking up happily"
 },
 {
 "key": "st-letter",
@@ -7940,65 +7911,60 @@
 "no": "675",
 "ja": "土地の境界",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_town.json",
 "できごとのカード"
 ],
-"en": "a surveyor with a tripod instrument and a red-and-white pole measuring a land boundary between a field and a house garden, a small boundary stake in the ground",
-"pri": "4 できごとのカード"
+"en": "a surveyor with a tripod instrument and a red-and-white pole measuring a land boundary between a field and a house garden, a small boundary stake in the ground"
 },
 {
 "key": "st-fire-corps",
 "no": "676",
 "ja": "消防団",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_town.json",
 "できごとのカード"
 ],
-"en": "a Japanese volunteer firefighter in a plain navy happi coat and helmet holding a fire hose, a small red fire pump truck behind",
-"pri": "4 できごとのカード"
+"en": "a Japanese volunteer firefighter in a plain navy happi coat and helmet holding a fire hose, a small red fire pump truck behind"
 },
 {
 "key": "st-lend",
 "no": "677",
 "ja": "近所の貸し借り",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_town.json",
 "できごとのカード"
 ],
-"en": "two Japanese farmers in plain work clothes beside a small tractor, one handing a key to the other, both smiling",
-"pri": "4 できごとのカード"
+"en": "two Japanese farmers in plain work clothes beside a small tractor, one handing a key to the other, both smiling"
 },
 {
 "key": "st-reunion",
 "no": "678",
 "ja": "同窓会",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_town.json",
 "できごとのカード"
 ],
-"en": "a group of four middle-aged Japanese friends in plain casual clothes smiling together at a class reunion party with a flower vase on the table",
-"pri": "4 できごとのカード"
+"en": "a group of four middle-aged Japanese friends in plain casual clothes smiling together at a class reunion party with a flower vase on the table"
 },
 {
 "key": "st-invest",
 "no": "679",
 "ja": "投資の勧誘",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_town.json",
 "できごとのカード"
 ],
-"en": "a slick salesman in a plain gray suit with a big grin showing a chart board with a line going steeply up (no numbers, no letters)",
-"pri": "4 できごとのカード"
+"en": "a slick salesman in a plain gray suit with a big grin showing a chart board with a line going steeply up (no numbers, no letters)"
 },
 {
 "key": "st-appliance",
@@ -8414,13 +8380,12 @@
 "no": "712",
 "ja": "ニュース 植物性ミルクが流行",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/news.json",
 "できごとのカード"
 ],
-"en": "a shop shelf with plain cartons decorated with oat, soybean and almond drawings, a young shopper in a plain yellow sweater picking one up; a few milk bottles stand unnoticed on the lower shelf",
-"pri": "4 できごとのカード"
+"en": "a shop shelf with plain cartons decorated with oat, soybean and almond drawings, a young shopper in a plain yellow sweater picking one up; a few milk bottles stand unnoticed on the lower shelf"
 },
 {
 "key": "st2-school-lunch",
@@ -8631,13 +8596,12 @@
 "no": "730",
 "ja": "近所で火事、団員として出動",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_town.json",
 "できごとのカード"
 ],
-"en": "volunteer fire corps members in plain navy happi coats and helmets running at night with a hose toward a house with orange glow and smoke in the distance, a small red fire truck with its lamp on",
-"pri": "4 できごとのカード"
+"en": "volunteer fire corps members in plain navy happi coats and helmets running at night with a hose toward a house with orange glow and smoke in the distance, a small red fire truck with its lamp on"
 },
 {
 "key": "st2-flood-help",
@@ -8764,13 +8728,12 @@
 "no": "741",
 "ja": "留学したい",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_family.json",
 "できごとのカード"
 ],
-"en": "a teenager in a plain yellow hoodie holding a small globe and a pamphlet with a simple airplane drawing, talking eagerly to a parent in a plain green work jacket at the kitchen table, a thought bubble showing a wide foreign pasture with a windmill",
-"pri": "4 できごとのカード"
+"en": "a teenager in a plain yellow hoodie holding a small globe and a pamphlet with a simple airplane drawing, talking eagerly to a parent in a plain green work jacket at the kitchen table, a thought bubble showing a wide foreign pasture with a windmill"
 },
 {
 "key": "st3-successor-answer",
@@ -8789,13 +8752,12 @@
 "no": "743",
 "ja": "自分へのごほうび",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_family.json",
 "できごとのカード"
 ],
-"en": "a Japanese spouse in a plain beige sweater looking happily through a shop window at a nice handbag and a pair of shoes on display, small sparkle marks around them",
-"pri": "4 できごとのカード"
+"en": "a Japanese spouse in a plain beige sweater looking happily through a shop window at a nice handbag and a pair of shoes on display, small sparkle marks around them"
 },
 {
 "key": "st3-onsen-trip",
@@ -8838,13 +8800,12 @@
 "no": "747",
 "ja": "大型スーパーが開店",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_town.json",
 "できごとのカード"
 ],
-"en": "a large new supermarket building with colorful balloons and plain blank banners on opening day, a wide parking lot full of ordinary cars without faces, shoppers in plain clothes pushing carts, no letters or logos",
-"pri": "4 できごとのカード"
+"en": "a large new supermarket building with colorful balloons and plain blank banners on opening day, a wide parking lot full of ordinary cars without faces, shoppers in plain clothes pushing carts, no letters or logos"
 },
 {
 "key": "st3-machine-check",
@@ -9359,12 +9320,11 @@
 "no": "794",
 "ja": "家族がリフォームしたい（女性）",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "できごとのカード"
 ],
-"en": "a Japanese husband with short black hair in plain casual clothes happily showing a house renovation catalog with kitchen pictures",
-"pri": "4 できごとのカード"
+"en": "a Japanese husband with short black hair in plain casual clothes happily showing a house renovation catalog with kitchen pictures"
 },
 {
 "key": "fam-car-f",
@@ -9646,12 +9606,11 @@
 "no": "820",
 "ja": "自分へのごほうび（女性）",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "できごとのカード"
 ],
-"en": "a Japanese husband with short black hair in a plain beige sweater looking happily through a shop window at a nice wristwatch and a pair of leather shoes on display, small sparkle marks around them",
-"pri": "4 できごとのカード"
+"en": "a Japanese husband with short black hair in a plain beige sweater looking happily through a shop window at a nice wristwatch and a pair of leather shoes on display, small sparkle marks around them"
 },
 {
 "key": "st3-care-f",
@@ -11944,13 +11903,12 @@
 "no": "1025",
 "ja": "ニュース 飼養衛生管理の一斉点検",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/news.json",
 "できごとのカード"
 ],
-"en": "two inspectors in plain work clothes, boot covers and caps checking a clipboard at a barn entrance next to a footbath tray for disinfecting boots (no readable text)",
-"pri": "4 できごとのカード"
+"en": "two inspectors in plain work clothes, boot covers and caps checking a clipboard at a barn entrance next to a footbath tray for disinfecting boots (no readable text)"
 },
 {
 "key": "st-solar-lease",
@@ -12088,26 +12046,24 @@
 "no": "1037",
 "ja": "くらし 部活の遠征費・道具代",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_family.json",
 "できごとのカード"
 ],
-"en": "a teenager's sports bag overflowing with new cleats, a ball, a uniform and a water bottle, a parent counting money from a household envelope beside it (no readable text or numbers)",
-"pri": "4 できごとのカード"
+"en": "a teenager's sports bag overflowing with new cleats, a ball, a uniform and a water bottle, a parent counting money from a household envelope beside it (no readable text or numbers)"
 },
 {
 "key": "st-rebel",
 "no": "1038",
 "ja": "くらし 反抗期",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_family.json",
 "できごとのカード"
 ],
-"en": "a teenager sitting on a hay bale with headphones on and arms crossed, looking away, while a parent in work clothes holds a pitchfork and sighs in front of the barn",
-"pri": "4 できごとのカード"
+"en": "a teenager sitting on a hay bale with headphones on and arms crossed, looking away, while a parent in work clothes holds a pitchfork and sighs in front of the barn"
 },
 {
 "key": "st-partner-meet",
@@ -12257,26 +12213,24 @@
 "no": "1051",
 "ja": "くらし 修学旅行のおみやげ",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_family.json",
 "できごとのカード"
 ],
-"en": "a teenager in a school uniform handing a wrapped box of souvenir sweets and a small keychain to smiling parents at the farmhouse door, a travel bag on the floor",
-"pri": "4 できごとのカード"
+"en": "a teenager in a school uniform handing a wrapped box of souvenir sweets and a small keychain to smiling parents at the farmhouse door, a travel bag on the floor"
 },
 {
 "key": "st-leave-home",
 "no": "1052",
 "ja": "くらし 進学で家を出る",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "data/story/life_family.json",
 "できごとのカード"
 ],
-"en": "a young adult with a suitcase waving goodbye at a small rural train station, parents in work clothes waving back, cherry blossoms on the platform",
-"pri": "4 できごとのカード"
+"en": "a young adult with a suitcase waving goodbye at a small rural train station, parents in work clothes waving back, cherry blossoms on the platform"
 },
 {
 "key": "st-successor-talk",
@@ -12621,12 +12575,11 @@
 "no": "1082",
 "ja": "できごと 獣害の一斉見回り",
 "ready": true,
-"owner": "描き直し対象",
+"owner": "Gemini（人物）",
 "where": [
 "農場（設備・贈り物・できごと）"
 ],
-"en": "a group of farmers with flashlights and walking sticks patrolling along an electric fence at the edge of fields at dusk, a deer silhouette far away in the forest",
-"pri": "4 できごとのカード"
+"en": "a group of farmers with flashlights and walking sticks patrolling along an electric fence at the edge of fields at dusk, a deer silhouette far away in the forest"
 },
 {
 "key": "qa-z01",

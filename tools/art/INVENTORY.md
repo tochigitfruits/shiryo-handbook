@@ -4,12 +4,13 @@
 
 | 担当 | 枚数 |
 |---|---|
-| Gemini（牛・家畜） | 492 |
-| 描き直し対象 | 315 |
-| Gemini（人物） | 202 |
+| Gemini（牛・家畜） | 493 |
+| 描き直し対象 | 268 |
+| Gemini（人物） | 236 |
 | Gemini（プロンプト発行済み・未着） | 90 |
 | Gemini（機械図鑑） | 44 |
 | Gemini（雑草図鑑） | 40 |
+| Gemini（動物） | 12 |
 
 ## 描き直し対象：1 牧場トップ・全体図（28枚）
 
@@ -44,7 +45,7 @@
 | milk-truck-m | 集乳車（中型） | 農場 |
 | milk-truck-l | 集乳車（大型） | 農場 |
 
-## 描き直し対象：2 建物と設備（112枚）
+## 描き直し対象：2 建物と設備（98枚）
 
 | キー | 絵 | 出る画面 |
 |---|---|---|
@@ -99,22 +100,16 @@
 | plow | プラウ | 機械図鑑・農場（設備・贈り物・できごと） |
 | mixer | TMRミキサー | 交流・機械図鑑・農場・農場（設備・贈り物・できごと） |
 | truck | トラック | data/story/news.json・できごとのカード・農場 |
-| contractor | コントラクターの作業班 | 農場（設備・贈り物・できごと） |
 | report | 月次レポート | data/story/life_family.json・data/story/life_town.json・できごとのカード・聞かれた・農場・農場（設備・贈り物・できごと） |
 | title-1 | 称号バッジ 見習い | 農場（称号） |
 | levelup | レベルアップ（星と紙ふぶき） | 農場 |
 | cheese | チーズ | data/story/news.json・あそぶ・できごとのカード・交流・農場（設備・贈り物・できごと） |
-| seminar | 研修会（講師と受講者） | data/story/life_town.json・できごとのカード・農場 |
 | hot-sun | 猛暑の太陽 | 農場（設備・贈り物・できごと） |
 | rain | 長雨の雲 | data/story/news.json・できごとのカード・農場（設備・贈り物・できごと） |
 | typhoon | 台風 | data/story/news.json・できごとのカード・農場（設備・贈り物・できごと） |
 | snowman | 雪だるまと牛舎 | 農場（設備・贈り物・できごと） |
 | rainbow | 虹 | 農場（設備・贈り物・できごと） |
 | robot-pusher | ロボット集草機（畜舎の餌寄せ・寄付記念） | 農場・農場（設備・贈り物・できごと） |
-| boar | イノシシ（獣害） | 農場（設備・贈り物・できごと） |
-| deer | シカ（獣害） | 農場（設備・贈り物・できごと） |
-| crow | カラス（ラップに穴） | 農場（設備・贈り物・できごと） |
-| raccoon | アライグマ（飼料庫荒らし） | 農場（設備・贈り物・できごと） |
 | bird-net | 防鳥ネット | 農場・農場（設備・贈り物・できごと） |
 | wire-mesh | 侵入防止の金網 | 農場・農場（設備・贈り物・できごと） |
 | shrine | 初詣（賽銭箱） | data/story/life_family.json・できごとのカード・農場 |
@@ -131,16 +126,8 @@
 | earthquake | 地震 | 農場（設備・贈り物・できごと） |
 | feed-price-up | 輸入飼料の値上がり | 農場（設備・贈り物・できごと） |
 | milk-price-up | 乳価の引き上げ | 農場（設備・贈り物・できごと） |
-| smell-complaint | 臭いの苦情 | 農場（設備・贈り物・できごと） |
 | thunderstorm | 雷雨 | 農場（設備・贈り物・できごと） |
 | furusato | ふるさと納税の返礼品 | 農場（設備・贈り物・できごと） |
-| grandparent-hospital | 親の通院の付き添い | 農場（設備・贈り物・できごと） |
-| wedding | 親戚の結婚式 | 農場（設備・贈り物・できごと） |
-| anonymous-report | 近所から通報 | 農場（設備・贈り物・できごと） |
-| child-joins | 子どもが就農 | 農場（設備・贈り物・できごと） |
-| child-leaves | 子どもが離農 | 農場（設備・贈り物・できごと） |
-| pta | PTA役員 | 農場（設備・贈り物・できごと） |
-| demo-field | 展示ほ | 農場（設備・贈り物・できごと） |
 | emperor-cup | 天皇杯（農林水産祭） | 農場（設備・贈り物・できごと） |
 | sub-apply | 補助金の申請書 | 農場 |
 | sub-penalty | 要望のペナルティ | 農場 |
@@ -161,12 +148,11 @@
 | tool-clipper | バリカン | 農場・農場（設備・贈り物・できごと） |
 | season-typhoon | 台風シーズン | 農場（設備・贈り物・できごと） |
 
-## 描き直し対象：3 交流の贈り物と道具（37枚）
+## 描き直し対象：3 交流の贈り物と道具（36枚）
 
 | キー | 絵 | 出る画面 |
 |---|---|---|
 | straw | 凍結精液ストローと液体窒素ボンベ | data/story/news.json・できごとのカード・交流・農場（設備・贈り物・できごと） |
-| staff | 従業員 | data/story/news.json・できごとのカード・交流・農場・農場（設備・贈り物・できごと） |
 | item-family-ticket | 家族旅行の招待券 | 農場（設備・贈り物・できごと） |
 | item-golden-brush | 金のブラシ | 農場（設備・贈り物・できごと） |
 | item-golden-set | 黄金の牧場セット | 農場（設備・贈り物・できごと） |
@@ -203,7 +189,7 @@
 | item-hay-gift | 応援の良質乾草セット | 農場（設備・贈り物・できごと） |
 | item-sexed-free | 性選別精液（記念品） | 農場（設備・贈り物・できごと） |
 
-## 描き直し対象：4 できごとのカード（82枚）
+## 描き直し対象：4 できごとのカード（50枚）
 
 | キー | 絵 | 出る画面 |
 |---|---|---|
@@ -211,12 +197,10 @@
 | fert-bag | 肥料袋 | data/story/news.json・できごとのカード |
 | bill | つけ払いの請求書 | data/story/life_family.json・できごとのカード |
 | milk-bottle | 牛乳びん | data/story/news.json・できごとのカード |
-| phones | スマホを見せ合う2人 | data/story/life_family.json・できごとのカード |
 | bank-loan | 融資（銀行） | data/story/news.json・できごとのカード |
 | staff-quit | 従業員が突然辞めた | 農場（設備・贈り物・できごと） |
 | ev-veg | 近所からのおすそ分け | 農場（設備・贈り物・できごと） |
 | ev-flat | パンクしたトラクター | 農場（設備・贈り物・できごと） |
-| ev-ai-talk | 授精師さん | 農場（設備・贈り物・できごと） |
 | ev-milk-good | 乳質検査の優良 | 農場（設備・贈り物・できごと） |
 | ev-hay-gift | 乾草のおすそ分け | 農場（設備・贈り物・できごと） |
 | ev-sunny-hay | 晴天の乾草づくり | 農場（設備・贈り物・できごと） |
@@ -224,13 +208,9 @@
 | ev-flicker | 瞬停 | 農場（設備・贈り物・できごと） |
 | ev-snow-shovel | 雪かき | 農場（設備・贈り物・できごと） |
 | ev-frozen-pipe | 凍った水道管 | 農場（設備・贈り物・できごと） |
-| ev-firefly | ホタル | 農場（設備・贈り物・できごと） |
 | ev-leaves | 落ち葉と排水溝 | 農場（設備・贈り物・できごと） |
 | ev-nenga | 年賀状 | 農場（設備・贈り物・できごと） |
 | ev-good-silage | よく発酵したサイレージ | 農場（設備・贈り物・できごと） |
-| ev-mouse | 飼料庫のネズミ | 農場（設備・贈り物・できごと） |
-| ev-flies | ハエ | 農場（設備・贈り物・できごと） |
-| ev-kentei-visit | 牛群検定の検定員 | 農場（設備・贈り物・できごと） |
 | ev-rainbow | 牧場の虹 | 農場（設備・贈り物・できごと） |
 | ev-feed-notice | 飼料価格の改定 | 農場（設備・贈り物・できごと） |
 | ev-sawdust | おがくずのトラック | 農場（設備・贈り物・できごと） |
@@ -240,17 +220,13 @@
 | ev-bale | ラップ作業 | 農場（設備・贈り物・できごと） |
 | ev-morning-mist | 朝もやの牛舎 | 農場（設備・贈り物・できごと） |
 | ev-feed-sample | 飼料会社の試供品 | 農場（設備・贈り物・できごと） |
-| ev-bukai | 酪農部会の会合 | 農場（設備・贈り物・できごと） |
 | ev-typhoon-info | 台風の進路予想 | 農場（設備・贈り物・できごと） |
 | cat-kankyo | 分野バッジ 堆肥・環境 | data/story/news.json・できごとのカード |
 | news-ship | ニュース 輸入飼料の高騰 | data/story/news.json・できごとのカード |
-| news-yen | ニュース 円安 | data/story/news.json・できごとのカード |
 | news-oil | ニュース 燃油の値上がり | data/story/news.json・できごとのカード |
 | news-parts | ニュース 部品が入らない | data/story/news.json・できごとのカード |
 | news-rain | ニュース 長雨 | data/story/news.json・できごとのカード |
 | news-dry | ニュース 日照り | data/story/news.json・できごとのカード |
-| fam-reform | 家族がリフォームしたい | data/story/life_family.json・できごとのカード |
-| land-broker | 土地を譲ってほしい不動産屋 | data/story/life_town.json・できごとのカード |
 | fam-xmas | クリスマスプレゼント | data/story/life_family.json・できごとのカード |
 | fam-otoshidama | お年玉 | data/story/life_family.json・できごとのカード |
 | tr-breakdown | トラブル 機械の故障 | data/story/life_town.json・できごとのカード |
@@ -258,36 +234,14 @@
 | st-frost | ニュース 遅霜 | data/story/news.json・できごとのカード |
 | st-volcano | ニュース 噴火・降灰 | data/story/news.json・できごとのカード |
 | st-barn-fire | 牛舎の火災・小火 | data/story/news.json・できごとのカード |
-| st-bear | ニュース クマの出没 | data/story/news.json・できごとのカード |
 | st-road | 道路の計画 | data/story/news.json・できごとのカード |
 | st-water-cut | 断水 | data/story/news.json・できごとのカード |
-| st-megafarm | 大規模牧場の進出 | data/story/news.json・できごとのカード |
-| st-milk-tv | テレビで牛乳が紹介される | data/story/news.json・できごとのカード |
-| st-pets | 犬や猫を飼いたい | data/story/life_family.json・できごとのカード |
 | st-super | 大型スーパー | data/story/life_town.json・できごとのカード |
-| st-boundary | 土地の境界 | data/story/life_town.json・できごとのカード |
-| st-fire-corps | 消防団 | data/story/life_town.json・できごとのカード |
-| st-lend | 近所の貸し借り | data/story/life_town.json・できごとのカード |
-| st-reunion | 同窓会 | data/story/life_town.json・できごとのカード |
-| st-invest | 投資の勧誘 | data/story/life_town.json・できごとのカード |
 | st-appliance | 家電が壊れる・雨漏り | data/story/life_town.json・できごとのカード |
-| st2-plant-milk | ニュース 植物性ミルクが流行 | data/story/news.json・できごとのカード |
-| st2-fire-call | 近所で火事、団員として出動 | data/story/life_town.json・できごとのカード |
-| st3-abroad | 留学したい | data/story/life_family.json・できごとのカード |
-| st3-treat | 自分へのごほうび | data/story/life_family.json・できごとのカード |
-| st3-super-open | 大型スーパーが開店 | data/story/life_town.json・できごとのカード |
-| fam-reform-f | 家族がリフォームしたい（女性） | できごとのカード |
-| st3-treat-f | 自分へのごほうび（女性） | できごとのカード |
 | tr-fat-gold | 共励会 最優秀賞のトロフィー | 農場（設備・贈り物・できごと） |
 | tr-fat-bronze | 共励会 優良賞のリボン | 農場（設備・贈り物・できごと） |
 | tr-fat-econ | 共励会 経済肥育賞のメダル | 農場（設備・贈り物・できごと） |
-| st-farm-inspect | ニュース 飼養衛生管理の一斉点検 | data/story/news.json・できごとのカード |
-| st-club | くらし 部活の遠征費・道具代 | data/story/life_family.json・できごとのカード |
-| st-rebel | くらし 反抗期 | data/story/life_family.json・できごとのカード |
-| st-souvenir | くらし 修学旅行のおみやげ | data/story/life_family.json・できごとのカード |
-| st-leave-home | くらし 進学で家を出る | data/story/life_family.json・できごとのカード |
 | st-onsen-ticket | アイテム 温泉の回数券 | data/story/life_town.json・できごとのカード |
-| ev-patrol | できごと 獣害の一斉見回り | 農場（設備・贈り物・できごと） |
 | ev-openday-rice | 公開デー記念 お米の袋 | 農場（設備・贈り物・できごと） |
 
 ## 描き直し対象：6 その他（25枚）
@@ -359,7 +313,8 @@
 ## Gemini の担当（触らない）
 
 - Gemini（プロンプト発行済み・未着）：90枚（qa-s05、qa-s06、qa-h01、qa-h02、qa-h03、qa-h04、qa-h05、qa-k01、qa-k02、qa-k03、it-gf-onigiri、it-gf-cardほか）
-- Gemini（人物）：202枚（vet、advisor、vetbag、helper、farmer-m、farmer-f、farmer-old、feeding、push-feed、handshake、tv-crew、festivalほか）
+- Gemini（人物）：236枚（vet、advisor、vetbag、helper、farmer-m、farmer-f、farmer-old、feeding、push-feed、contractor、handshake、phonesほか）
+- Gemini（動物）：12枚（boar、deer、crow、raccoon、ev-swallow、ev-firefly、ev-mouse、ev-flies、news-yen、st-bear、st-milk-tv、st-pets）
 - Gemini（機械図鑑）：44枚（mc-plow、mc-rotary、mc-diskharrow、mc-powerharrow、mc-subsoiler、mc-roller、mc-manurespreader、mc-slurry、mc-limesower、mc-broadcaster、mc-sprayer、mc-cornplanterほか）
-- Gemini（牛・家畜）：492枚（cow-calf-sick、cow-heifer-sick、cow-milker-sick、cow-preg-sick、cow-elite-sick、cow-calf-low、cow-heifer-low、cow-milker-low、cow-preg-low、cow-elite-low、cow-calf-happy、cow-heifer-happyほか）
+- Gemini（牛・家畜）：493枚（cow-calf-sick、cow-heifer-sick、cow-milker-sick、cow-preg-sick、cow-elite-sick、cow-calf-low、cow-heifer-low、cow-milker-low、cow-preg-low、cow-elite-low、cow-calf-happy、cow-heifer-happyほか）
 - Gemini（雑草図鑑）：40枚（w-gishigishi、w-warunasubi、w-ichibi、w-arechiuri、wd-ichibi、wd-arechiuri、wd-warunasubi、wd-obutakusa、wd-ezonogishigishi、wd-kihamasuge、wd-chikarashiba、wd-shibamugiほか）

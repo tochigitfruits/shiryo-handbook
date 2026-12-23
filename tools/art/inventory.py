@@ -47,11 +47,18 @@ def where(key):
     return sorted(set(hits))
 
 BUILDING_OK = {'feedlot-s', 'feedlot-l', 'feedlot-1'}   # 建物だけで牛は描かれていない
+# 絵を見て確かめた：人物が描かれている／牛以外の動物が主役の絵（Gemini の担当として扱う）
+HAS_PERSON = set('phones seminar contractor staff grandparent-hospital wedding anonymous-report child-joins child-leaves pta smell-complaint ev-ai-talk ev-kentei-visit ev-bukai fam-reform land-broker st-boundary st-fire-corps st-lend st-reunion st-invest st2-plant-milk st2-fire-call st3-abroad st3-treat st3-super-open fam-reform-f st3-treat-f st-farm-inspect st-club st-rebel st-souvenir st-leave-home ev-patrol demo-field'.split())
+HAS_ANIMAL = set('news-yen st-bear st-pets boar deer crow raccoon ev-mouse ev-flies st-megafarm ev-swallow ev-firefly st-milk-tv'.split())
 
 
 def owner(key, en, ready):
     if key in BUILDING_OK and ready:
         return '描き直し対象'
+    if key in HAS_PERSON and ready:
+        return 'Gemini（人物）'
+    if key in HAS_ANIMAL and ready:
+        return 'Gemini（牛・家畜）' if key == 'st-megafarm' else 'Gemini（動物）'
     if key in ('logo', 'title-logo') or key.startswith('logo'):
         return 'ロゴ（変えない）'
     if not ready:

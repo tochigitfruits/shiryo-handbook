@@ -210,7 +210,8 @@
   "bucket-milker": {
    "no": "042",
    "ja": "バケットミルカー",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "feeding": {
    "no": "043",
@@ -265,7 +266,8 @@
   "bottle": {
    "no": "053",
    "ja": "哺乳びん",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "bottle-calf": {
    "no": "054",
@@ -660,7 +662,8 @@
   "parlor": {
    "no": "130",
    "ja": "搾乳パーラー",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "robot": {
    "no": "131",
@@ -675,7 +678,8 @@
   "fan": {
    "no": "133",
    "ja": "送風機",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "mist": {
    "no": "134",
@@ -1026,7 +1030,8 @@
   "broadcaster": {
    "no": "201",
    "ja": "ブロードキャスタ",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "seeder": {
    "no": "202",
@@ -1046,7 +1051,8 @@
   "mixer": {
    "no": "205",
    "ja": "TMRミキサー",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "loader": {
    "no": "206",
@@ -1061,7 +1067,8 @@
   "drone": {
    "no": "208",
    "ja": "ドローン",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "contractor": {
    "no": "209",
@@ -1350,12 +1357,14 @@
   "bird-net": {
    "no": "265",
    "ja": "防鳥ネット",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "wire-mesh": {
    "no": "266",
    "ja": "侵入防止の金網",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "tv-crew": {
    "no": "267",
@@ -1411,7 +1420,8 @@
   "tunnel-vent": {
    "no": "277",
    "ja": "トンネル換気",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "compost-plant": {
    "no": "278",
