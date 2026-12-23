@@ -139,8 +139,7 @@
   "good-hay": {
    "no": "028",
    "ja": "良質な乾草の束",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "mineral": {
    "no": "029",
@@ -210,8 +209,7 @@
   "bucket-milker": {
    "no": "042",
    "ja": "バケットミルカー",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "feeding": {
    "no": "043",
@@ -266,8 +264,7 @@
   "bottle": {
    "no": "053",
    "ja": "哺乳びん",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "bottle-calf": {
    "no": "054",
@@ -638,32 +635,27 @@
   "barn-s": {
    "no": "126",
    "ja": "牛舎（小）",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "barn-m": {
    "no": "127",
    "ja": "牛舎（中）",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "barn-l": {
    "no": "128",
    "ja": "牛舎（大）",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "freestall": {
    "no": "129",
    "ja": "フリーストール牛舎",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "parlor": {
    "no": "130",
    "ja": "搾乳パーラー",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "robot": {
    "no": "131",
@@ -678,8 +670,7 @@
   "fan": {
    "no": "133",
    "ja": "送風機",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "mist": {
    "no": "134",
@@ -689,8 +680,7 @@
   "hutch": {
    "no": "135",
    "ja": "カーフハッチ",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "heifer-barn": {
    "no": "136",
@@ -705,14 +695,12 @@
   "compost-shed": {
    "no": "138",
    "ja": "堆肥舎",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "bunker": {
    "no": "139",
    "ja": "バンカーサイロ",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "tower": {
    "no": "140",
@@ -727,8 +715,7 @@
   "bulk-tank": {
    "no": "142",
    "ja": "バルククーラー",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "milk-truck": {
    "no": "143",
@@ -738,8 +725,7 @@
   "milk-can": {
    "no": "144",
    "ja": "牛乳缶",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "fence": {
    "no": "145",
@@ -764,8 +750,7 @@
   "tree": {
    "no": "149",
    "ja": "木",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "trough-empty": {
    "no": "150",
@@ -785,8 +770,7 @@
   "machine-shed": {
    "no": "153",
    "ja": "機械庫",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "office": {
    "no": "154",
@@ -811,20 +795,17 @@
   "bale1": {
    "no": "158",
    "ja": "ロールベール1個",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "bale-pile": {
    "no": "159",
    "ja": "ロールベールの山",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "wrap-row": {
    "no": "160",
    "ja": "ラップサイレージの列",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "moldy-bale": {
    "no": "161",
@@ -889,8 +870,7 @@
   "wcs-roll": {
    "no": "173",
    "ja": "WCS用イネのロール",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "weedy": {
    "no": "174",
@@ -1030,8 +1010,7 @@
   "broadcaster": {
    "no": "201",
    "ja": "ブロードキャスタ",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "seeder": {
    "no": "202",
@@ -1051,8 +1030,7 @@
   "mixer": {
    "no": "205",
    "ja": "TMRミキサー",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "loader": {
    "no": "206",
@@ -1067,8 +1045,7 @@
   "drone": {
    "no": "208",
    "ja": "ドローン",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "contractor": {
    "no": "209",
@@ -1357,14 +1334,12 @@
   "bird-net": {
    "no": "265",
    "ja": "防鳥ネット",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "wire-mesh": {
    "no": "266",
    "ja": "侵入防止の金網",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "tv-crew": {
    "no": "267",
@@ -1409,8 +1384,7 @@
   "freestall-xl": {
    "no": "275",
    "ja": "大型フリーストール牛舎",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "calf-feeder": {
    "no": "276",
@@ -1420,20 +1394,17 @@
   "tunnel-vent": {
    "no": "277",
    "ja": "トンネル換気",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "compost-plant": {
    "no": "278",
    "ja": "堆肥化施設",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "biogas": {
    "no": "279",
    "ja": "バイオガスプラント",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "sensor-collar": {
    "no": "280",
@@ -1448,14 +1419,12 @@
   "solar": {
    "no": "282",
    "ja": "太陽光発電",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "cafe": {
    "no": "283",
    "ja": "牧場カフェ",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "tourist-farm": {
    "no": "284",
@@ -4360,8 +4329,7 @@
   "feed-tank": {
    "no": "864",
    "ja": "飼料タンク",
-   "ready": true,
-   "webp": true
+   "ready": true
   },
   "cattle-scale": {
    "no": "865",

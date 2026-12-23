@@ -3,7 +3,7 @@
  "items": [
   {
    "key": "barn-m",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "建物",
    "note": "繋ぎ飼い牛舎（間口約10m・軒高3m・切妻3.5寸）。ブロックの腰壁、窓の列、棟換気、明かり取り。",
@@ -12,11 +12,13 @@
     512,
     512
    ],
-   "batch": 1
+   "batch": 1,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "barn-l",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "建物",
    "note": "大きい繋ぎ牛舎。長手の上半分を開けて巻き上げカーテン（換気）。",
@@ -25,11 +27,13 @@
     512,
     512
    ],
-   "batch": 1
+   "batch": 1,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "biogas",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "建物",
    "note": "円筒の発酵槽に膜のガスドーム、貯留槽、機械室、配管、余剰ガスの燃焼筒。",
@@ -38,11 +42,13 @@
     512,
     512
    ],
-   "batch": 1
+   "batch": 1,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "barn-s",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "建物",
    "note": "赤い外国風の納屋から、木造の小さな繋ぎ牛舎（板張り・切妻・波板屋根）に。",
@@ -51,11 +57,13 @@
     512,
     512
    ],
-   "batch": 1
+   "batch": 1,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "freestall",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "建物",
    "note": "フリーストール牛舎（間口22m・軒高4.2m・柱間6m）。側面は腰壁とカーテン、中に牛床の列と飼槽。",
@@ -64,11 +72,13 @@
     512,
     512
    ],
-   "batch": 1
+   "batch": 1,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "freestall-xl",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "建物",
    "note": "大型は2スパンの連棟（間口34m）。牛床6列と中央の給餌通路。",
@@ -77,11 +87,13 @@
     512,
     512
    ],
-   "batch": 1
+   "batch": 1,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "tree",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "全体図",
    "note": "丸い木を、枝先ごとの葉の房に光が当たる形に。",
@@ -90,11 +102,13 @@
     512,
     512
    ],
-   "batch": 1
+   "batch": 1,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "machine-shed",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "全体図",
    "note": "正面が開いた鉄骨の機械庫。中にトラクタとロール（メーカーが分からない形）。",
@@ -103,11 +117,13 @@
     512,
     512
    ],
-   "batch": 1
+   "batch": 1,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "compost-shed",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "建物",
    "note": "屋根付きで、奥と仕切りがコンクリートの擁壁の3区画。熟度の違う堆肥の山。",
@@ -116,11 +132,13 @@
     512,
     512
    ],
-   "batch": 1
+   "batch": 1,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "bunker",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "建物",
    "note": "コンクリートの側壁2枚、黒いシートと重しの古タイヤ、手前に取り出し面。",
@@ -129,7 +147,9 @@
     512,
     512
    ],
-   "batch": 1
+   "batch": 1,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "gate",
@@ -149,7 +169,7 @@
   },
   {
    "key": "solar",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "建物",
    "note": "牛舎の南側の屋根いっぱいに太陽光パネル（1.0×1.65m）を並べ、架台とパワーコンディショナも。",
@@ -158,11 +178,13 @@
     512,
     512
    ],
-   "batch": 2
+   "batch": 2,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "compost-plant",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "建物",
    "note": "長い屋根の下に、レールを走る攪拌機つきの発酵槽2本。手前に仕上がった堆肥の山とホイールローダ。",
@@ -171,7 +193,9 @@
     512,
     512
    ],
-   "batch": 2
+   "batch": 2,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "bg-map-spring",
@@ -303,7 +327,7 @@
   },
   {
    "key": "hutch",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "建物",
    "note": "白い樹脂のカーフハッチ2基。前に亜鉛めっきパイプの囲い、敷きわら、水とスターターのバケツ。",
@@ -312,11 +336,13 @@
     512,
     512
    ],
-   "batch": 3
+   "batch": 3,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "cafe",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "建物",
    "note": "板張りの平屋に大きな窓、木のテラスに丸テーブルとパラソル。",
@@ -325,11 +351,13 @@
     512,
     512
    ],
-   "batch": 3
+   "batch": 3,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "bale1",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "道具・小物",
    "note": "ネット巻きの乾草ロール（直径1.2m）。切り口のうず巻きと草の筋。",
@@ -338,11 +366,13 @@
     512,
     512
    ],
-   "batch": 3
+   "batch": 3,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "bale-pile",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "道具・小物",
    "note": "乾草ロールを3・2・1段に積んだ山。",
@@ -351,11 +381,13 @@
     512,
     512
    ],
-   "batch": 3
+   "batch": 3,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "wrap-row",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "道具・小物",
    "note": "白いラップサイレージを6個並べた列。フィルムの重なりの帯。",
@@ -364,11 +396,13 @@
     512,
     512
    ],
-   "batch": 3
+   "batch": 3,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "wcs-roll",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "道具・小物",
    "note": "白いラップで包んだ稲WCSのロールに、見分け用の色テープ（文字なし）。",
@@ -377,11 +411,13 @@
     512,
     512
    ],
-   "batch": 3
+   "batch": 3,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "milk-can",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "道具・小物",
    "note": "ステンレスの牛乳缶。ふた、取っ手、補強の輪。",
@@ -390,11 +426,13 @@
     512,
     512
    ],
-   "batch": 3
+   "batch": 3,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "bulk-tank",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "設備",
    "note": "横置きのステンレスのバルククーラー（脚・点検口・撹拌モーター・操作盤・冷凍機）。",
@@ -403,11 +441,13 @@
     512,
     512
    ],
-   "batch": 3
+   "batch": 3,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "feed-tank",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "設備",
    "note": "亜鉛めっきの飼料タンク。円すいのふた、下のホッパー、4本脚、はしご、搬送のパイプ。",
@@ -416,11 +456,13 @@
     512,
     512
    ],
-   "batch": 3
+   "batch": 3,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "good-hay",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "道具・小物",
    "note": "青みの残る小さな角形の乾草ベール。ひも2本。",
@@ -429,7 +471,9 @@
     512,
     512
    ],
-   "batch": 3
+   "batch": 3,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "feedlot-s",
@@ -724,7 +768,7 @@
   },
   {
    "key": "tunnel-vent",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "設備",
    "note": "牛舎の妻壁に大型の換気扇3台。外に広がるラッパ形の吹き出しと保護網。",
@@ -733,11 +777,13 @@
     512,
     512
    ],
-   "batch": 5
+   "batch": 5,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "bird-net",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "設備",
    "note": "並べたラップサイレージに緑の防鳥ネットをかぶせ、すそを土のうで押さえた姿。",
@@ -746,11 +792,13 @@
     512,
     512
    ],
-   "batch": 5
+   "batch": 5,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "wire-mesh",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "設備",
    "note": "牛舎の開口部に、枠付きの溶接金網のパネル。",
@@ -759,11 +807,13 @@
     512,
     512
    ],
-   "batch": 5
+   "batch": 5,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "parlor",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "設備",
    "note": "ヘリンボーン：中央の作業ピット、両側に斜めの仕切り、上にミルクラインと下がるミルカー。",
@@ -772,11 +822,13 @@
     512,
     512
    ],
-   "batch": 5
+   "batch": 5,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "drone",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "設備",
    "note": "6枚翼の散布ドローン。中央に薬剤タンク、下に散布ノズルの棒と着陸脚。",
@@ -785,11 +837,13 @@
     512,
     512
    ],
-   "batch": 5
+   "batch": 5,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "bucket-milker",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "設備",
    "note": "ステンレスのバケツとふた、拍動器、ふたに掛けたクローと4本のティートカップ、ホース。",
@@ -798,11 +852,13 @@
     512,
     512
    ],
-   "batch": 5
+   "batch": 5,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "mixer",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "設備",
    "note": "縦型のけん引式TMRミキサー。上が広がった槽、縦のスクリュー、2軸の車輪、排出口とはかり。",
@@ -811,11 +867,13 @@
     512,
     512
    ],
-   "batch": 5
+   "batch": 5,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "broadcaster",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "設備",
    "note": "円すいのホッパーに肥料、下に回転円盤、3点リンクの枠。",
@@ -824,11 +882,13 @@
     512,
     512
    ],
-   "batch": 5
+   "batch": 5,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "bottle",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "道具・小物",
    "note": "子牛の哺乳びん。半透明のびんに牛乳、目盛り、赤い乳首、取っ手。",
@@ -837,7 +897,9 @@
     512,
     512
    ],
-   "batch": 5
+   "batch": 5,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "water-cup",
@@ -890,7 +952,7 @@
   },
   {
    "key": "fan",
-   "status": "replaced",
+   "status": "reverted",
    "method": "3d",
    "group": "設備",
    "note": "",
@@ -899,7 +961,9 @@
     512,
     512
    ],
-   "batch": 5
+   "batch": 5,
+   "reverted": "2026-12-23",
+   "revertNote": "はるさんの判断で前の絵に戻した（機械・建物などは前の絵の方が良い）"
   },
   {
    "key": "game-cheese",
