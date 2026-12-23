@@ -591,6 +591,136 @@
    "group": "作物",
    "note": "圃場に小さく並べて使う絵で、立体の細い葉は前の絵より見分けにくいため",
    "date": "2026-12-23"
+  },
+  {
+   "key": "streak-7",
+   "status": "replaced",
+   "method": "3d",
+   "group": "賞",
+   "note": "7日連続：銅のメダルに橙と黄の七宝の炎、緑の首ひも。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 4
+  },
+  {
+   "key": "streak-30",
+   "status": "replaced",
+   "method": "3d",
+   "group": "賞",
+   "note": "30日連続：銀のメダル。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 4
+  },
+  {
+   "key": "streak-100",
+   "status": "replaced",
+   "method": "3d",
+   "group": "賞",
+   "note": "100日連続：金のメダル。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 4
+  },
+  {
+   "key": "streak-365",
+   "status": "replaced",
+   "method": "3d",
+   "group": "賞",
+   "note": "365日連続：白銀のメダルに葉の輪。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 4
+  },
+  {
+   "key": "ros-gc",
+   "status": "replaced",
+   "method": "3d",
+   "group": "賞",
+   "note": "名誉賞：紫と金のひだの輪、金の中央に王冠の浮き彫り、3本のリボン。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 4
+  },
+  {
+   "key": "ros-rgc",
+   "status": "replaced",
+   "method": "3d",
+   "group": "賞",
+   "note": "準名誉賞：赤と薄桃のひだの輪、金の中央に星。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 4
+  },
+  {
+   "key": "ros-hon",
+   "status": "replaced",
+   "method": "3d",
+   "group": "賞",
+   "note": "優等賞：青と白のひだの輪、銀の中央に葉の輪。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 4
+  },
+  {
+   "key": "ros-1",
+   "status": "replaced",
+   "method": "3d",
+   "group": "賞",
+   "note": "1等賞：赤のひだの輪、金の中央に点1つ（前の絵の等級の印を受け継ぐ）。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 4
+  },
+  {
+   "key": "ros-2",
+   "status": "replaced",
+   "method": "3d",
+   "group": "賞",
+   "note": "2等賞：青のひだの輪、銀の中央に点2つ。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 4
+  },
+  {
+   "key": "ros-3",
+   "status": "replaced",
+   "method": "3d",
+   "group": "賞",
+   "note": "3等賞：からし色のひだの輪、銅の中央に点3つ。",
+   "date": "2026-12-23",
+   "size": [
+    512,
+    512
+   ],
+   "batch": 4
   }
  ]
 }

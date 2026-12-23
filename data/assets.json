@@ -555,32 +555,38 @@
   "ros-gc": {
    "no": "111",
    "ja": "ロゼット 名誉賞",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "ros-rgc": {
    "no": "112",
    "ja": "ロゼット 準名誉賞",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "ros-hon": {
    "no": "113",
    "ja": "ロゼット 優等賞",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "ros-1": {
    "no": "114",
    "ja": "ロゼット 1等賞",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "ros-2": {
    "no": "115",
    "ja": "ロゼット 2等賞",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "ros-3": {
    "no": "116",
    "ja": "ロゼット 3等賞",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "trophy": {
    "no": "117",
@@ -1145,22 +1151,26 @@
   "streak-7": {
    "no": "226",
    "ja": "連続メダル 7日",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "streak-30": {
    "no": "227",
    "ja": "連続メダル 30日",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "streak-100": {
    "no": "228",
    "ja": "連続メダル 100日",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "streak-365": {
    "no": "229",
    "ja": "連続メダル 365日",
-   "ready": true
+   "ready": true,
+   "webp": true
   },
   "levelup": {
    "no": "230",
