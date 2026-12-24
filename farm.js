@@ -381,6 +381,8 @@ function earnPP(n, tag) { if (n <= 0) return; if (KIDS) return earn(n, tag); led
    from〜to のあいだにホームを表示した人だけが対象（f.lev[id] に記録）。対象になったとき1回だけ gift を配り、お知らせのオーバーレイを出す。
    対象の人は until まで、ホームの上にカードが出て、学習でもらえるLPが lpx 倍（増えた分は tag の名前で別に入れる＝掛け算を重ねない） */
 const evT = s => Date.parse(s);
+/* 期間限定の飾り（shop の until）：その時刻からは全体図・設備の一覧に出さない（f.fac のデータは残す） */
+const facOn = s => !s || !s.until || Date.now() < evT(s.until);
 const levList = () => KIDS ? [] : (F.limitedEvents || []).filter(e => e && e.id && e.from && e.to && evT(e.from) < evT(e.to));
 function levCheck() {   // ホームを表示したときに呼ぶ
   if (KIDS || !f || f.dead) return; const now = Date.now(); f.lev = f.lev || {};
@@ -497,7 +499,7 @@ document.addEventListener('click', ev => {
   ev.preventDefault(); ev.stopPropagation(); flyerOpen(t.dataset.flyerSrc, t.dataset.flyerAlt);
 }, true);
 function levCard() {
-  return levActive().map(e => `<div class="card evcard evtop good major lev" id="lev-${esc(e.id)}"><div class="evhead">${esc(e.head)}</div><div class="evbody">${pic(e.img, e.emoji || '📣', 'spr md', e.tag || '')}<div><div class="small lev-body">${esc(e.body || '')}${rallyNote(e) ? esc('\n\n' + rallyNote(e)) : ''}</div>${flyerRow(e, false)}${(Number(e.lpx) || 1) > 1 && e.badge ? `<div class="evtitle lev-badge">🎁 ${esc(e.badge)}</div>` : ''}</div></div>${rallyBox(e)}</div>`).join('');
+  return levActive().map(e => `<div class="card evcard evtop good major lev${e.occ ? ' occ occ-' + esc(e.occ) : ''}" id="lev-${esc(e.id)}"><div class="evhead">${esc(e.head)}</div><div class="evbody">${pic(e.img, e.emoji || '📣', 'spr md', e.tag || '')}<div><div class="small lev-body">${esc(e.body || '')}${rallyNote(e) ? esc('\n\n' + rallyNote(e)) : ''}</div>${flyerRow(e, false)}${(Number(e.lpx) || 1) > 1 && e.badge ? `<div class="evtitle lev-badge">🎁 ${esc(e.badge)}</div>` : ''}</div></div>${rallyBox(e)}</div>`).join('');
 }
 function spend(n, tag) { if (n <= 0) return; led('out', tag, n); f.month.outLp += n; let x = n; const pp = f.pp || 0; if (pp > 0) { const p = Math.min(pp, x); f.pp = pp - p; x -= p; } if (f.lp >= x) f.lp -= x; else { f.debt += x - f.lp; f.lp = 0; } }
 /* 学習ポイントだけで払う（LP→PP に替えて提携牧場へ送るとき。PP やつけでは払えない） */
@@ -2464,7 +2466,7 @@ function viewShop() {
   V().innerHTML = back() + `<h2>🏗️ 設備・機械</h2>
   ${KIDS ? '' : '<!--'}<div class="card small"><b>規模と設備</b>：頭数が増えると、それに見合う設備が必要になります（堆肥の保管・搾乳・給餌・暑熱）。${iss.length ? `<br><span style="color:var(--red)">今足りないもの：${iss.map(r => esc(r.label)).join('、')}</span>` : '<br>今の規模に必要な設備はそろっています。'}<br><span class="muted">頭数の目安：10頭で堆肥舎（家畜排せつ物法）、搾乳牛3頭でバケットミルカ・6頭でパイプラインミルカ・11頭でパーラー、10頭で小型のミキサー・13頭でけん引式・21頭で自走式、8頭で送風機、20頭で堆肥化施設</span></div>${KIDS ? '' : '-->'}<div class="card small"><b>🚜 ${KIDS ? '機械は大きさをえらぶ' : '機械は規模に合わせて選ぶ'}</b>：${KIDS ? '牧場が小さいうちは小さい機械で十分です。小さすぎると しごとに時間がかかり、大きすぎると 毎月おかねがかかります。中古は安いけれど、こわれやすいです。' : '小さすぎる機械は作業に時間がかかり（圃場作業の出来・搾乳・給餌の効果が下がる）、大きすぎる機械は毎月の維持費がかさみます。トラクタ・ロールベーラ・ミキサーは中古（約6割の価格）も選べますが、故障しやすくなります。'}</div>
   <p class="small">💰 ${moneyStr()}${f.debt ? `（つけ ${lpStr(f.debt)}。返済が先です）` : ''}・牧場Lv${lv}</p>${(f.pp || 0) > 0 && !KIDS ? '<p class="small muted" style="display:flex;gap:8px;align-items:center">' + pic('item-pp', '🎁', 'spr md', 'プレゼントポイント') + '<span>🎁PP（プレゼントポイント）は運営からのプレゼントで届いたポイントです。学習ポイントと同じように使え、支払いではPPから先に使います。</span></p>' : ''}
-  ${(() => { let lastGrp = null, lastLine = null; return F.shop.filter(s => (!s.gift || (s.kind === 'fac' && f.fac[s.id])) && !(KIDS && s.kidsHide)).map(s => {
+  ${(() => { let lastGrp = null, lastLine = null; return F.shop.filter(s => (!s.gift || (s.kind === 'fac' && f.fac[s.id] && facOn(s))) && !(KIDS && s.kidsHide)).map(s => {
     if (s.gift) { lastLine = null; return `<div class="card row" style="align-items:center;flex-wrap:nowrap">${pic(s.img, s.emoji, 'spr md', s.label)}<div style="flex:1"><b>${esc(s.label)}</b><div class="small muted">${esc(s.desc)}</div></div><span class="badge b-ok">非売品</span></div>`; }
     const isDown = !!(f.mt[s.id] && f.mt[s.id].down); const wt = waiting(s.id); const owned = isDown || wt || (s.tool ? (f.tools[s.id] || 0) > 0 : s.multi ? (f.fields.length - 1) >= s.multi : !!f.fac[s.id]);
     const cost = shopCost(s);
@@ -3208,7 +3210,7 @@ function annKeys() {   // 今、農場の画面に出ている（残り続ける
   if (f.net && apiBase()) (f.net.gifts || []).forEach(g => { const it = giftItem(g) || {}; const o = giftOcc(g);
     out.push({ key: 'gift:' + g.id, kick: o ? `${o.emoji} ${o.label}` : '🎁 プレゼント', img: o && asset('occ-' + o.id) ? 'occ-' + o.id : it.img || 'ann-gift', emoji: (o && o.emoji) || it.emoji || '🎁', alt: (o && o.label) || it.label || 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : (o && o.head) || 'プレゼントが届きました', sub: [giftWhat(g), g.m].filter(Boolean).join('：'), need: 1, sel: '[href="#farm/gift"].evtop', tone: 'good', occ: o ? o.id : '' }); });
   if (!showTutOk() && showWindow() && f.showWatch !== showKey()) out.push({ key: 'show:' + showKey(), kick: '🏆 共進会', img: 'show-venue', emoji: '🏆', alt: '共進会', head: KIDS ? '共進会が ひらかれます' : '共進会が開催されます', sub: KIDS ? '牛のコンテストです。見に行ってみましょう' : '牛を見て順位を予想したり、自分の牛を出品したりできます', need: 1, sel: 'a.showtop', tone: 'good' });
-  levActive().forEach(e => out.push({ key: 'lev:' + e.id, kick: e.kick || '📣 お知らせ', img: e.img, emoji: e.emoji || '📣', alt: e.tag || '', head: e.head, sub: (e.body || '') + (rallyNote(e) ? '\n\n' + rallyNote(e) : ''), full: 1, rally: e.rally ? e.id : '', flyer: !KIDS && Array.isArray(e.flyers) && e.flyers.length ? e.id : '', need: 0, sel: '', tone: 'good' }));
+  levActive().forEach(e => out.push({ key: 'lev:' + e.id, kick: e.kick || '📣 お知らせ', img: e.img, emoji: e.emoji || '📣', alt: e.tag || '', head: e.head, sub: (e.body || '') + (rallyNote(e) ? '\n\n' + rallyNote(e) : ''), full: 1, rally: e.rally ? e.id : '', flyer: !KIDS && Array.isArray(e.flyers) && e.flyers.length ? e.id : '', need: 0, sel: '', tone: 'good', occ: e.occ || '' }));
   if (!KIDS && F.pasture && F.subsidy && f.sub && f.sub.adv) out.push({ key: 'subadv:' + (f.sub.adv.fy || f.sub.adv.id || fyOf(fToday())), kick: '📝 補助金', img: 'advisor-stop', emoji: '🧑‍🌾', alt: '普及指導員', head: '普及指導員が補助金の件で来ました', sub: subAdvCfg().title || '', need: 1, sel: '.evcard[href="#farm/subsidy"]', tone: 'bad' });
   return out;
 }
@@ -3805,6 +3807,7 @@ function viewItems() {
     if (id === 'welfare-pack' && f.corp) { f.corp.morale = clamp(f.corp.morale + 30, 0, 100); A.toast('従業員のやる気が上がりました'); }
     if (id === 'thanks-letter') { f.ev.fam = clamp(f.ev.fam + 8, 0, 100); f.ev.gw = clamp(f.ev.gw + 2, 0, 100); A.toast('家族みんなで読みました。家族のゆとりと地域の信頼が上がりました'); }
     if (id === 'openday-rice') { if (f.ev && f.ev.fam != null) { f.ev.fam = clamp(f.ev.fam + 6, 0, 100); A.toast('みんなでおいしくいただきました。家族のゆとりが上がりました'); } else { f.wx = (f.wx || 0) + 1; A.toast('みんなでおいしくいただきました。次のお世話の日は作業枠が1つ増えます'); } }
+    if (id === 'xmas-sled') { const n = (window.KOURYU && KOURYU.MONTH_CONC) || 25; f.stock.conc += n; A.toast(`トナカイのそり便が届きました。配合飼料 +${n}（飼料1か月分）`); }
     if (id === 'golden-brush') { all().forEach(c => { c.coat = 100; }); A.toast('全頭の毛づやが満点になりました'); }
     A.save(); keep(viewItems);
   });
@@ -3824,6 +3827,16 @@ function facInfo(id) {
   ov.onclick = e => { if (e.target === ov) done(); }; ov.querySelector('[data-a="x"]').onclick = done; ov.querySelector('[data-a="s"]').onclick = done;
   ov.querySelector('[data-a="x"]').focus();
 }
+/* 放牧地の柵のイルミネーション（shop の fenceLights を持っている人だけ・until まで）。柵は背景の絵（img/bg/map-*.webp）に描かれていて、
+   上下の横木が 68%・87.1%、左右の柱が 34.5%・96.25%（.fs-pad とほぼ同じ位置）。その線の上に電球を並べる。KIDS では出さない */
+function fenceLights() {
+  if (KIDS || !F.shop.some(s => s.fenceLights && f.fac[s.id] && facOn(s))) return '';
+  const C = ['#ff4d4d', '#3ddc6a', '#ffd23f', '#ffffff', '#5ab4ff'], pts = [];
+  const nx = 22, ny = 6;
+  for (let i = 0; i <= nx; i++) { pts.push([i / nx * 100, 0]); pts.push([i / nx * 100, 100]); }
+  for (let j = 1; j < ny; j++) { pts.push([0, j / ny * 100]); pts.push([100, j / ny * 100]); }
+  return `<div class="fs-lights" aria-hidden="true">${pts.map(([x, y], n) => `<i style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--c:${C[n % C.length]};--d:${((n * 0.37) % 2.4).toFixed(2)}s"></i>`).join('')}</div>`;
+}
 function viewMap() {
   tutMark('map');
   const zones = [
@@ -3837,7 +3850,7 @@ function viewMap() {
   ].concat(fatOn() ? [['肥育', ['feedlot-s', 'feedlot-l', 'feed-tank', 'cattle-scale', 'water-cup'], 'z-barn']] : []);
   const lot = id => { const s = F.shop.find(x => x.id === id); if (!s) return ''; const own = !!f.fac[id];
     return `<div class="lot ${own ? 'own' : ''}" title="${esc(s.label)}">${own ? pic(s.img, s.emoji, 'lotimg', s.label) : farmLv() >= s.lv ? '<span class="lotlock">＋<br>未設置</span>' : `<span class="lotlock">🔒<br>Lv${s.lv}</span>`}<span class="lotname">${esc(s.label)}</span></div>`; };
-  const gifts = F.shop.filter(s => s.gift && s.kind === 'fac' && f.fac[s.id]);
+  const gifts = F.shop.filter(s => s.gift && s.kind === 'fac' && f.fac[s.id] && facOn(s));
   const owned = F.shop.filter(s => !s.gift && !s.multi && !s.tool && !(KIDS && s.kidsHide) && f.fac[s.id]).length; const total = F.shop.filter(s => !s.gift && !s.multi && !s.tool && !(KIDS && s.kidsHide)).length;
   const herd = all().slice(0, 20).map(c => `<span class="mapcow">${cowPic(c, 'ok', 'mimg')}</span>`).join('');
   const sp = (id, cls, t) => { const it = F.shop.find(x => x.id === id); return it ? `<span class="ms tapfac ${cls || ''}" title="${esc(it.label)}" data-fac="${id}" role="button" tabindex="0">${pic(it.img, it.emoji, 'msi', it.label)}${t ? `<i>${t}</i>` : ''}</span>` : ''; };
@@ -3884,6 +3897,7 @@ function viewMap() {
   const gst = f.guests.map((g, n) => `<span class="fo pc" style="left:${84 - n * 9}%;top:${74 - 9 * K}%;width:9%;z-index:74">${cowPic(g, 'ok', 'mimg')}<em>🚩</em></span>`).join('');
   const hut = has('hutch') ? [0, 1].slice(0, Math.max(1, Math.min(2, Math.ceil(calves.length / 2)))).map(n => fa('hutch', 22, 78 + n * 9, 10)).join('') : '';
   const cv = calves.slice(0, 4).map((c, n) => `<a class="fo" href="#farm/cow/${c.id}" style="left:${has('hutch') ? 27 + (n % 2) * 4 : 23 + (n % 2) * 5}%;top:${(79 + Math.floor(n / 2) * 9 - 7 * K).toFixed(1)}%;width:7%;z-index:${80 + Math.floor(n / 2) * 9}">${cowPic(c, 'ok', 'mimg')}</a>`).join('');
+  /* クリスマスツリー（xmas-tree・期間限定の飾り）は牛舎の入口の左前に置く（集乳車の通り道・子牛の場所・門をよける） */
   const outdoor = `<div class="fscene s-${sea} ${has('wire-mesh') ? 'mesh' : ''}">
     <div class="fs-sky"></div><div class="fs-hill"></div>
     <span class="fs-sun">${{ spring: '🌤️', summer: '☀️', autumn: '🌥️', winter: '❄️' }[sea]}</span><span class="fm-cap">${esc(calLabel())}${work ? '・' + work : ''}</span>
@@ -3893,6 +3907,7 @@ function viewMap() {
     ${at('tree', '🌳', 0, 46, 9)}${at('tree', '🌳', 91, 72, 9)}
     <div class="fs-drive"></div><div class="fs-road"></div>
     <a class="fo barnspr" href="#farm/map" data-in="1" style="left:5%;top:${(67 - barnW2 * K).toFixed(1)}%;width:${barnW2}%;z-index:67" title="牛舎（タップで中を見る）">${pic(barnId, '🛖', 'msi', '牛舎')}<i>牛舎 ${stallCows.length}頭 ▶</i></a>
+    ${f.fac['xmas-tree'] && facOn(F.shop.find(q => q.id === 'xmas-tree')) ? fa('xmas-tree', 0.5, 76, 10.5) : ''}
     ${has('solar') ? fa('solar', 49, 50, 11) : ''}
     ${has('bunker') ? fa('bunker', 60, 51, 15) : ''}
     ${anyMach ? at('machine-shed', '🏚️', 78, 51, 17, '', 'title="機械庫"') : ''}
@@ -3900,7 +3915,7 @@ function viewMap() {
     ${fatOn() && (has('feedlot-s') || has('feedlot-1')) ? `<a class="fo" href="#farm/fat" data-fatbarn="s" data-fatmap="1" style="left:46%;top:${(64 - 12 * K).toFixed(1)}%;width:12%;z-index:64" title="肥育牛舎（${f.fat.list.length}頭・タップで中を見る）">${pic('feedlot-s', '🐂', 'msi', '肥育牛舎')}</a>` : ''}
     ${fatOn() && has('feedlot-l') ? `<a class="fo" href="#farm/fat" data-fatbarn="l" data-fatmapl="1" style="left:31%;top:${(64 - 12 * K).toFixed(1)}%;width:15%;z-index:63" title="肥育牛舎（大）（${fatPens().length}房・タップで中を見る）">${pic('feedlot-l', '🏚️', 'msi', '肥育牛舎（大）')}</a>` : ''}
     ${has('compost-plant') ? fa('compost-plant', 75, 68, 22) + (has('compost-shed') ? fa('compost-shed', 62, 69.5, 12) : '') : has('compost-shed') ? fa('compost-shed', 77, 68, 18) : ''}
-    <div class="fs-pad"></div>${pad}${gst}${hut}${cv}
+    <div class="fs-pad"></div>${fenceLights()}${pad}${gst}${hut}${cv}
     ${outCows.length > 14 ? `<span class="fm-tag fs-more">ほか${outCows.length - 14}頭</span>` : ''}${(f.away || []).length ? `<span class="fs-away">${(n => n ? `<span class="fm-tag">🚚 預託中 ${n}頭</span>` : '')(f.away.filter(a => !a.pub).length)}${(n => n ? `<span class="fm-tag">🏞️ 公共牧場 ${n}頭</span>` : '')(f.away.filter(a => a.pub).length)}</span>` : ''}
     ${at('gate', '🚪', 10, 91.5, 11, 'gate')}${f.corp ? at('corp-sign', '🏢', 2, 91, 8) : ''}
     ${has('dairy-plant') ? fa('dairy-plant', 26, 100, 15) : ''}${has('shop') ? fa('shop', 42, 100, 14) : ''}${has('cafe') ? fa('cafe', 57, 100, 14) : ''}${has('tourist') ? fa('tourist', 72, 100, 16) : ''}

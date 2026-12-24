@@ -7,6 +7,7 @@
 window.KOURYU = (() => {
 let H = null;
 const esc = s => SH.esc(s);
+const MONTH_CONC = 25;                  // 「飼料1か月分」の配合飼料（クリスマスのトナカイのそり便も同じ量）
 const R = 1.3;                         // 自分で得る費用に対する倍率（1.2〜1.5 の目安の中ほど）
 const HOLD_DAYS = 14;                  // 受け取り期限（サーバーと同じ）
 const T4_MONTH = 2;                    // 特別な品：1か月に2回まで
@@ -106,7 +107,7 @@ function apply(r) {
     case 'straw': addRough(10, 0.4); lines.push('粗飼料 +10'); break;
     case 'grass': addRough(10, 0.85); lines.push('粗飼料 +10（良質）'); break;
     case 'conc': ff.stock.conc += 10; lines.push('配合飼料 +10'); break;
-    case 'month': addRough(40, 0.6); ff.stock.conc += 25; lines.push('粗飼料 +40・配合飼料 +25'); break;
+    case 'month': addRough(40, 0.6); ff.stock.conc += MONTH_CONC; lines.push('粗飼料 +40・配合飼料 +25'); break;
     case 'bed': ff.ev.dirty = 0; ff.bedFree = (ff.bedFree || 0) + 5; lines.push('敷料交換5回分は作業枠を使いません'); break;
     case 'svc': { const ids = Object.keys(ff.mt || {}).filter(id => ff.fac[id] && ff.mt[id] && !ff.mt[id].down && !(ff.borrow && ff.borrow[id])).sort((a, b) => ff.mt[b].w - ff.mt[a].w).slice(0, 3);
       ids.forEach(id => { ff.mt[id].w = 0; ff.mt[id].svc = ff.careDays; });
@@ -484,5 +485,5 @@ function homeCard() {
 }
 function tile() { const n = f().net && f().net.kr; return n && (n.pr || n.ask) ? `<b style="color:var(--red)">${n.pr ? `贈り物 ${n.pr}件` : ''}${n.pr && n.ask ? '・' : ''}${n.ask ? `頼まれごと ${n.ask}件` : ''}</b>` : ''; }
 
-return { bind, items, ext, afterSync, render, renderTonari, onCare, isBorrowed, autoReturn, hubHtml, homeCard, tile, onBreak, ITEMS, price, item, MSGS, apply };
+return { MONTH_CONC, bind, items, ext, afterSync, render, renderTonari, onCare, isBorrowed, autoReturn, hubHtml, homeCard, tile, onBreak, ITEMS, price, item, MSGS, apply };
 })();

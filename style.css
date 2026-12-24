@@ -636,3 +636,8 @@ details.fold{border-top:1px solid var(--line);margin:0}details.fold>summary{disp
 .fscene .fs-pad,.fscene.s-winter .fs-pad,.fscene.s-autumn .fs-pad{background:none;border:0;box-shadow:none}.fscene .fs-pad::before{display:none}
 .scene{background:#7f9d5a url(img/bg/top-spring.webp) center/cover no-repeat}
 .scene.s-summer{background:#7f9d5a url(img/bg/top-summer.webp) center/cover no-repeat}.scene.s-autumn{background:#a6a067 url(img/bg/top-autumn.webp) center/cover no-repeat}.scene.s-winter{background:#e9edec url(img/bg/top-winter.webp) center/cover no-repeat}
+/* 放牧地の柵のイルミネーション（クリスマスの贈り物を受け取った人だけ・1月になると消える。farm.js の fenceLights） */
+.fs-lights{position:absolute;left:34.5%;top:68%;width:61.75%;height:19.1%;z-index:15;pointer-events:none}
+.fs-lights i{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--c);box-shadow:0 0 3px 1px var(--c),0 0 1px #0006;animation:fslight 2.4s ease-in-out var(--d) infinite alternate}
+@keyframes fslight{from{opacity:1}to{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.fs-lights i{animation:none}}
