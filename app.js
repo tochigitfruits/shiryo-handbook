@@ -223,7 +223,7 @@ function viewSub() {
   ${sen.rates.map(r => `<tr><td>${esc(r.crop)}${r.note ? `<div class="muted small">${esc(r.note)}</div>` : ''}</td><td class="num"><b>${r.amount ? SH.man(r.amount) : SH.man(r.amountMin) + '〜' + SH.man(r.amountMax)}</b>${r.standard ? `<div class="muted small">標準${SH.man(r.standard)}</div>` : ''}</td></tr>`).join('')}
   </table><p class="muted small">戦略作物助成（水田活用の直接支払交付金）。地域の産地交付金が上乗せされる場合があります。</p></div>
   <h2>早見表 <span class="badge b-fy">令和9年度</span>${badgeStatus('proposed')}</h2>
-  ${sb.programs.filter(p => p.tiers).map(p => `<div class="card"><a class="q" href="#sub/p/${p.id}">${esc(p.name)}</a>${tierTable(p)}<p class="muted small">${esc(p.docDate)}時点の資料による案。今後変わる可能性があります。</p></div>`).join('')}
+  ${sb.programs.filter(p => p.tiers).map(p => `<div class="card"><a class="q" style="display:block;padding:8px 0" href="#sub/p/${p.id}">${esc(p.name)} ›</a>${tierTable(p)}<p class="muted small">${esc(p.docDate)}時点の資料による案。今後変わる可能性があります。</p></div>`).join('')}
   <h2>制度の一覧</h2>
   ${sb.programs.map(p => `<a class="card tap" style="display:block;text-decoration:none;color:inherit" href="#sub/p/${p.id}">
     <p class="q">${esc(p.name)} <span class="badge b-fy">${esc(p.fy)}</span>${p.status !== 'confirmed' ? badgeStatus(p.status) : ''}</p>
