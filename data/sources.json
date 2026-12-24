@@ -191,6 +191,60 @@
    "readable": "text"
   },
   {
+   "id": "maff-kojo-r9",
+   "org": "農林水産省",
+   "title": "生産性・付加価値向上直接支払交付金（向上支払）について（未定稿、令和8年12月23日版）",
+   "url": "https://www.maff.go.jp/j/nousan/attach/pdf/kouzyo_siharai-13.pdf",
+   "priority": 2,
+   "checked": "2026-12-24",
+   "readable": "text（未定稿。変更の可能性あり）"
+  },
+  {
+   "id": "maff-kojo-r9-youken",
+   "org": "農林水産省",
+   "title": "向上支払に関する詳細な要件等（案）（令和8年12月23日版）",
+   "url": "https://www.maff.go.jp/j/nousan/attach/pdf/kouzyo_siharai-14.pdf",
+   "priority": 2,
+   "checked": "2026-12-24",
+   "readable": "text（案・詳細検討中。飼料作物はWCS用稲の専用品種の部分を確認）"
+  },
+  {
+   "id": "maff-kojo-r9-qa",
+   "org": "農林水産省",
+   "title": "向上支払 Q&A（令和8年12月22日版）",
+   "url": "https://www.maff.go.jp/j/nousan/attach/pdf/kouzyo_siharai-11.pdf",
+   "priority": 2,
+   "checked": "2026-12-24",
+   "readable": "text（飼料作物の問を確認。変更の可能性あり）"
+  },
+  {
+   "id": "maff-hatashiryo-r9",
+   "org": "農林水産省",
+   "title": "飼料基盤活用生産性向上産地助成（畑の飼料作物）（令和8年12月22日時点）",
+   "url": "https://www.maff.go.jp/j/chikusan/sinko/lin/l_siryo/attach/pdf/index-1646.pdf",
+   "priority": 2,
+   "checked": "2026-12-24",
+   "readable": "text（変更の可能性あり）"
+  },
+  {
+   "id": "maff-sanchi-ikusei-r9",
+   "org": "農林水産省",
+   "title": "令和9年度以降の産地育成交付金（案）について（令和8年12月22日時点）",
+   "url": "https://www.maff.go.jp/j/nousan/attach/pdf/kouzyo_siharai-10.pdf",
+   "priority": 2,
+   "checked": "2026-12-24",
+   "readable": "text（案・詳細検討中。変更の可能性あり）"
+  },
+  {
+   "id": "maff-bokujo-r812",
+   "org": "農林水産省",
+   "title": "公共牧場・放牧をめぐる情勢（令和8年12月）",
+   "url": "https://www.maff.go.jp/j/chikusan/sinko/lin/l_siryo/attach/pdf/index-1630.pdf",
+   "priority": 2,
+   "checked": "2026-12-24",
+   "readable": "text"
+  },
+  {
    "id": "jacom-20261120",
    "org": "農業協同組合新聞",
    "title": "飼料用米 生産性向上で10a9万円 新水田政策の単価示す 農水省（2026-11-20）",

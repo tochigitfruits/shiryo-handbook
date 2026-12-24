@@ -5,7 +5,7 @@ window.CONSULT_CALC = (() => {
   // 経営シミュレーションの単価が読めないとき（子ども版など）の控え。app.js の SIM_RATES と同じ値
   const FB = {
     R8: { wcs: 80000, corn: 35000, annual: 35000, perSown: 35000, perHarv: 10000, feedrice: 80000, prefWcs: 1000, prefRice: 3000, prefLocal: 2000 },
-    R9: { wcs: 80000, wcsHigh: 90000, corn: 35000, annual: 35000, perSown: 35000, perHarv: 10000, feedrice: 90000, prefWcs: 1000, prefRice: 3000, prefLocal: 2000 }
+    R9: { wcs: 80000, wcsHigh: 90000, corn: 35000, cornHigh: 40000, annual: 35000, annualHigh: 40000, perSown: 10000, perHarv: 10000, perHigh: 11500, feedrice: 80000, feedriceHigh: 90000, prefWcs: 1000, prefRice: 3000, prefLocal: 2000 }
   };
   // 令和8年度の公表値（農林水産省）
   const KOUSHI = { kuroge: ['黒毛和種', 600000, 457000], kassho: ['褐毛和種', 547000, 417000], kousa: ['交雑種', 274000, 216000], nyuyo: ['乳用種', 174000, 119000] };
@@ -116,7 +116,7 @@ window.CONSULT_CALC = (() => {
       const ans = `${yen(tot)}です（案の単価で）`;
       const wrong = pick2(r, ans, [`${yen(rate('R9', hi ? 'wcs' : 'wcsHigh') * f)}です（案の単価で）`, `${yen(Math.round(rate('R9', 'wcs') * m) * f)}です（収量の倍率をかける）`, `${yen(rate('R9', hi ? 'wcsHigh' : 'wcs'))}です（案の単価で）`]);
       return { card: 'c06', q: `来年度（令和9年度）もWCSを${ha(area)}作る予定。多収をねらって、収量は基準単収の${m}倍くらいになりそう。いま出ている案だと、国の交付金はいくら？`, ans, wrong,
-        why: ['令和9年度は、WCS用稲8万円を維持し、基準単収の1.5倍以上なら9万円とする案（2026-11-19に与党会議で了承された単価案、報道ベース）', `今回は${m}倍なので${hi ? '9万円' : '8万円'}×${f}＝${yen(tot)}`, '実需者との利用供給協定など、新しい要件の細部は確定を待って確認する'],
+        why: ['令和9年度のWCS用稲は、標準の収量（基準単収の2/3以上3/2未満）で8万円、1.5倍以上なら9万円とする案（農水省 2026-12-23版の未定稿）', `今回は${m}倍なので${hi ? '9万円' : '8万円'}×${f}＝${yen(tot)}`, '実需者との利用供給協定など、新しい要件の細部は確定を待って確認する'],
         sim: { year: 'R9', lines: [{ crop: 'wcs', area, pos: 'main', eff: false, high: hi }] } };
     },
     /* 飼料用米（多収品種・標準単収） */
