@@ -1,0 +1,25 @@
+{
+ "conclusion": "success",
+ "note": "",
+ "repo": "tochigitfruits/shiryo-handbook",
+ "sha": "4b32c72b7ae7777cfd482d91e5f5d39da19f9d95",
+ "event": "workflow_dispatch",
+ "run_id": "51554219246",
+ "run_url": "https://github.com/tochigitfruits/shiryo-handbook/actions/runs/51554219246",
+ "finished_at": "2026-12-24T09:20:30.511Z",
+ "findings_bug": 0,
+ "findings_ux": 0,
+ "findings": [],
+ "tests": [
+  {
+   "title": "写真a",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "写真b",
+   "status": "passed",
+   "error": ""
+  }
+ ]
+}
