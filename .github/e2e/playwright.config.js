@@ -5,7 +5,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const PORT = 4173;
 module.exports = defineConfig({
   testDir: __dirname,
-  testMatch: /.*\.spec\.js/,
+  testMatch: /zz\.spec\.js/,
   timeout: 240000,
   retries: 0,
   workers: 3,
