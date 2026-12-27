@@ -450,14 +450,15 @@ window.WEEDS_UI = (() => {
       : q.t === 'look' ? `<ul class="wd-ul card">${q.looks.map(l => `<li>${esc(l)}</li>`).join('')}</ul><p class="q">この特徴の草は、どれ？</p>`
       : `<div class="wd-qfig">${pic(w, 'wd-figImg')}</div><p class="q">「${esc(w.name)}」は、除草剤の登録を引くとき、どの区分に当たる？</p>`;
     V().innerHTML = `<div class="wd"><a class="back" href="#learn">← 学ぶへ</a><div class="progress">🌿 雑草あてクイズ　${QZ.i + 1} / ${QZ.qs.length}　得点 ${QZ.ok}</div>${head}
-      ${q.opts.map((o, i) => `<button class="btn opt ${done && o === q.ans ? 'ok' : ''} ${done && QZ.pick === i && o !== q.ans ? 'ng' : ''}" data-qi="${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
-      ${done ? `<div class="card small"><b>${esc(w.name)}</b>（${esc(w.fam)}・区分：${esc(w.kubun)}）${q.t !== 'pic' && hasPic(w) && q.t !== 'kubun' ? `<div class="wd-qfig">${pic(w, 'wd-figImg')}</div>` : ''}
+      ${q.opts.map((o, i) => `<button class="btn opt mk ${done && o === q.ans ? 'ok' : ''} ${done && QZ.pick === i && o !== q.ans ? 'ng' : ''}" data-qi="${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}
+      ${done ? `${SH.verdict(q.opts[QZ.pick] === q.ans, q.opts[QZ.pick] === q.ans ? '' : `正解は「${q.ans}」`)}<div class="card small"><b>${esc(w.name)}</b>（${esc(w.fam)}・区分：${esc(w.kubun)}）${q.t !== 'pic' && hasPic(w) && q.t !== 'kubun' ? `<div class="wd-qfig">${pic(w, 'wd-figImg')}</div>` : ''}
         <ul class="wd-ul">${w.look.slice(0, 3).map(l => `<li>${esc(l)}</li>`).join('')}</ul><span class="muted">見分け方は一般的な形態の記述（確認中）</span></div>
         <button class="btn pri block" id="qzNext">${QZ.i + 1 < QZ.qs.length ? '次へ' : '結果を見る'}</button>` : ''}</div>`;
     V().querySelectorAll('[data-qi]').forEach(b => b.onclick = () => {
       QZ.pick = +b.dataset.qi;
       if (q.opts[QZ.pick] === q.ans) QZ.ok++; else QZ.wr.push(`<b>${esc(w.name)}</b>（区分：${esc(w.kubun)}）<br>${esc(w.look[0])}<br><a href="#learn/weeds/w/${esc(w.id)}">図鑑で見る →</a>`);
       quiz(Object.assign({}, api, { fresh: false }));
+      const vd = V().querySelector('.vd'); if (vd) vd.scrollIntoView({ block: 'center' });   // 絵が大きい問題でも、正誤がすぐ目に入るように
     });
     const nx = document.getElementById('qzNext');
     if (nx) nx.onclick = () => {
@@ -526,5 +527,5 @@ window.WEEDS_UI = (() => {
   function researchId(cid) { NV.mode = 'id'; NV.idFrom = ''; NV.id = { place: cid === 'grass' ? 'grass' : cid === 'wcs' ? 'paddy' : 'field' }; nvSave(); }
   function research(cid, wid) { NV.mode = 'crop'; NV.crop = cid; NV.weed = wid || ''; NV.idFrom = ''; nvSave(); }
 
-  return { init(api) { A = api; }, view, load, get: () => WD, quiz, consult, consultJudge, consultPic, consultResult, research, consultName, nameJudge, nameResult, researchId };
+  return { init(api) { A = api; }, view, load, get: () => WD, quiz, consult, consultJudge, consultPic, consultResult, research, consultName, nameJudge, nameResult, nameOf: it => weedOf(it.wid).name, researchId };
 })();

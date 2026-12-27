@@ -106,10 +106,10 @@ function init(app) {
 /* 開いた日数：日が変わって最初に開いたときに1つ増える（古いセーブは fill() で、お世話の日数かクイズをした日数の多いほうから始める） */
 function loginTick() { const t = today(); if (f.lastOpen !== t) { f.loginDays = (f.loginDays || 0) + 1; f.lastOpen = t; A.save(); } }
 function totalCorrect() { return Object.values(A.catCorrect()).reduce((a, b) => a + b, 0); }
-function heiferPreg(name, daysLeft) {      // 初妊牛（妊娠中の育成牛）
+function heiferPreg(name, daysLeft, br) {      // 初妊牛（妊娠中の育成牛）。おなかの子は同じ品種
   const used = new Set(all ? all().filter(Boolean).map(c => c.name) : []);
   const nm = name || CALF_NAMES.find(n => !used.has(n)) || 'みらい';
-  return newCow({ name: nm, age: F.time.breedAge + F.time.gestation - daysLeft, preg: F.time.gestation - daysLeft, bred: { sire: 'S01', ok: true, checked: true, day: 0 }, bcs: 3.25 });
+  return newCow({ name: nm, age: F.time.breedAge + F.time.gestation - daysLeft, preg: F.time.gestation - daysLeft, bred: { sire: br && br !== 'hol' ? (F.sires.find(s => s.breed === br && !s.retired) || F.sires[0]).id : 'S01', ok: true, checked: true, day: 0 }, bcs: 3.25, breed: br || 'hol' });
 }
 function newCow(o) {
   const t = {}; F.traits.forEach(([k]) => { t[k] = r1(gauss() * 0.5); });
@@ -1670,15 +1670,22 @@ function f1Price(c) { const B = F.beefCfg; return Math.max(1, Math.round(F.sell.
 const calfP = () => Math.max(1, Math.round(F.sell.holM * smul('calfPrice')));   // 子牛（ホルスタイン雄）の売値
 function pedText(s) { return s.ped ? `父 ${F.beefLines[s.ped[0]].label} × 母の父 ${F.beefLines[s.ped[1]].label} × 祖母の父 ${F.beefLines[s.ped[2]].label}` : ''; }
 function sireById(id) { return F.sires.find(s => s.id === id) || f.sires.find(s => s.id === id); }
+/* 乳用種どうしの交配で、母牛と品種がちがうとき（赤白ホルスタインはホルスタインの仲間）。
+   精液だけでは雑種になるので、純粋な子牛は「受精卵移植（ET）」で生む。遺伝は種雄牛と同じ品種の供卵牛から受けつぎ、産む母牛（受卵牛）とは血がつながらない */
+const brGrp = b => (b === 'red' ? 'hol' : b);
+const needET = (dam, s) => !KIDS && !s.beef && brGrp(s.breed) !== brGrp(dam.breed);
 function breed(c, s, sexed, auto) {
+  // 授精師に任せる群の牛：ホルスタイン以外の母牛には、同じ品種の種雄牛を使う（群の設定がちがう品種でも、雑種や別の品種にしない）
+  if (auto && needET(c, s) && brGrp(c.breed) !== 'hol') s = F.sires.find(x => x.breed === c.breed && !x.retired) || s;
   const okp = (kl(5) ? 1.05 : 1) * (kl(9) ? 1.05 : 1) * (f.corp && f.corp.ai ? 1.1 : 1) * F.time.conception * (c.hoof < 40 ? 0.8 : 1) * (c.bcs < 2.5 || c.bcs > 4 ? 0.8 : 1) * (f.ail && c.main ? 0.7 : 1);
   c.preg = 1; c.bred = { sire: s.id, sexed: !!sexed, ok: rnd() < okp, day: f.careDays, checked: false };
+  if (needET(c, s)) c.bred.et = 1;
   if (!f.seen.sires.includes(s.id)) f.seen.sires.push(s.id);
-  void auto;
 }
 function handleBirth(dam, log) {
   const s = sireById(dam.bred && dam.bred.sire) || F.sires[0];
-  const calf = makeCalf(dam, s, dam.bred && dam.bred.sexed);
+  const et = !!(dam.bred && dam.bred.et);
+  const calf = makeCalf(dam, s, dam.bred && dam.bred.sexed, et);
   if (s.beef && s.c) {
     calf.cc = {}; F.carcass.forEach(([k]) => { calf.cc[k] = r1((s.c[k] || 0) + gauss() * 0.3); });
     const D = F.beefCfg.dyst; const pd = clamp(D.base + D.perBw * (s.bw || 0) + (dam.parity === 0 ? D.heifer : 0), 0, D.max);
@@ -1686,7 +1693,7 @@ function handleBirth(dam, log) {
   }
   dam.parity++; dam.dim = 0; dam.dry = false; dam.preg = 0; dam.cyc = 0; dam.bred = null;
   dam.calv.push(f.careDays); f.month.calv++; if (SY()) STORY.bump('calf');
-  log.push(`🎉 ${dam.name}が分娩しました（${dam.parity}産目）。${calf.sex === 'F' ? '雌' : '雄'}の${F.breeds[calf.breed].label}の子牛です`);
+  log.push(`🎉 ${dam.name}が分娩しました（${dam.parity}産目）。${calf.sex === 'F' ? '雌' : '雄'}の${F.breeds[calf.breed].label}の子牛です${et ? '（受精卵移植）' : ''}`);
   if (!f.seen.breeds.includes(calf.breed)) f.seen.breeds.push(calf.breed);
   const an = { k: 'birth', name: calf.name, dam: dam.name, sex: calf.sex, breed: calf.breed, cid: calf.id };
   if (calf.sex === 'M' && calf.breed !== 'f1') { const p = calfP(); earnF(p, '牛の販売'); log.push(`雄の子牛は子牛市場へ出荷しました（+${p}LP）`); an.sold = p; }
@@ -1700,8 +1707,9 @@ function handleBirth(dam, log) {
   }
 }
 const CALF_NAMES = ['もも', 'さくら', 'すみれ', 'こはる', 'ゆき', 'みるく', 'つばき', 'ひなた', 'あおい', 'かえで', 'なずな', 'すず', 'わかば', 'ことり', 'まる', 'ふく', 'いちご', 'ぽぽ'];
-function makeCalf(dam, s, sexed) {
-  const beef = !!s.beef;
+function makeCalf(dam, s, sexed, et) {
+  const beef = !!s.beef; const rcp = et ? dam : null;
+  if (et) { const t0 = {}; F.traits.forEach(([key]) => { t0[key] = 0; }); dam = { id: 'ET' + uid(), breed: s.breed, t: t0, anc: {}, name: `供卵牛（${F.breeds[s.breed].label}）` }; }   // 供卵牛：同じ品種の平均的な牛
   const sex = beef ? (rnd() < 0.5 ? 'F' : 'M') : (rnd() < (sexed ? F.time.sexedFemale : 0.5) ? 'F' : 'M');
   const breed = beef ? 'f1' : s.breed === dam.breed ? dam.breed : (dam.breed === 'hol' ? s.breed : dam.breed);
   const As = Object.assign({ [s.id]: 0 }, shiftAnc(s.anc || {}, 0));
@@ -1722,7 +1730,7 @@ function makeCalf(dam, s, sexed) {
   f.names[s.id] = s.name; f.names[dam.id] = dam.name;
   const used = new Set(all().concat((f.calfHold || []).map(h => h.cow)).map(c => c.name));
   const name = CALF_NAMES.find(n => !used.has(n)) || 'こうし' + (f.herd.length + 1);
-  return newCow(Object.assign({ name, sex: sx, breed, t, anc, F: Fi, sire: s.id, dam: dam.id, age: 0 }, bo ? { gift: bo.from || '提携牧場' } : {}));
+  return newCow(Object.assign({ name, sex: sx, breed, t, anc, F: Fi, sire: s.id, dam: dam.id, age: 0 }, rcp ? { rcp: rcp.name } : {}, bo ? { gift: bo.from || '提携牧場' } : {}));
 }
 function shiftAnc(anc) { return Object.assign({}, anc); }
 function monthRoll() {
@@ -2218,7 +2226,7 @@ function viewConsult() {
     <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center">${pic(who, '🧑‍🌾', 'spr md', '農家')}<p class="q" style="margin:0">「${esc(it.q)}」</p></div>
     ${WEEDS_UI.consultPic(it)}
     <p class="small muted">${esc(it.label)}・${prac ? '練習なので、ポイントと信頼度は変わりません' : `信頼度 ${f.trust}`}</p>
-    ${done ? `<div class="say">${st.ok ? `⭕ ${nm ? '「へえ、そういう名前なのか。助かったよ」' : '「なるほど、助かったよ。ラベルもよく読んで使うよ」'}${prac ? '' : `信頼度が上がりました（+${F.lp.consult}LP）`}` : '△ 「うーん、ちょっと調べてまた教えて」'}</div>
+    ${done ? `${SH.verdict(st.ok, st.ok ? '' : `正解は「${nm ? WEEDS_UI.nameOf(it) : 'その作物と草に登録のある剤'}」`)}<div class="say">${st.ok ? `${nm ? '「へえ、そういう名前なのか。助かったよ」' : '「なるほど、助かったよ。ラベルもよく読んで使うよ」'}${prac ? '' : `信頼度が上がりました（+${F.lp.consult}LP）`}` : '「うーん、ちょっと調べてまた教えて」'}</div>
       ${nm ? WEEDS_UI.nameResult(it, st.ans || '') : WEEDS_UI.consultResult(it, st.ans || '')}
       <button class="btn pri block" id="more" style="margin-top:6px">📞 もう1件うける（練習・ポイントなし）</button>`
     : `<label class="small" for="cwIn"><b>${nm ? '草の名前を入力' : '使える除草剤の名前（商品名）を入力'}</b>　${nm ? '別名でもかまいません' : '名前の一部でもかまいません'}</label>
@@ -2302,19 +2310,25 @@ function cowRow(c) {
   <div style="flex:1"><b>${esc(c.name)}</b>${c.main ? ' <span class="badge b-ok">主役</span>' : ''} <span class="small muted">${esc(F.breeds[c.breed].label)}・${c.sex === 'F' ? '雌' : '雄'}・${STN[st]}</span>
   <div class="small">${c.parity ? `${c.parity}産・` : ''}${esc(F.feed.phase[phase(c)].label)}${lactating(c) ? `・${r1(c.milkToday || 0)}kg` : ''}${c.preg ? `・妊娠${Math.min(c.preg, F.time.gestation) * F.time.farmDays}日${c.bred && c.bred.checked === false ? '（鑑定前）' : `（分娩まであと約${Math.max(1, F.time.gestation - c.preg) * F.time.farmDays}日＝お世話${Math.max(1, F.time.gestation - c.preg)}回）`}` : ''}・BCS ${c.bcs.toFixed(2)}${c.F ? `・近交 ${(c.F * 100).toFixed(1)}%` : ''}${c.prize ? `・🏆${esc(c.prize)}` : ''}</div></div></a>`;
 }
+let herdBuyBr = 'hol';   // 初妊牛の導入で選んでいる品種
 function viewHerd() {
   const HB = F.heiferBuy; const room = all().length < cap();
+  const hbs = KIDS ? HB.breeds.slice(0, 1) : HB.breeds; const hbOk = hbs.filter(x => farmLv() >= x.lv); const hbLock = hbs.filter(x => farmLv() < x.lv);
+  const hbP = id => (hbs.find(x => x.id === id) || {}).price || HB.price; if (!hbOk.some(x => x.id === herdBuyBr)) herdBuyBr = 'hol'; const price = hbP(herdBuyBr);
   V().innerHTML = back() + `<h2>📒 牛台帳（${all().length}/${cap()}頭）</h2>${all().map(cowRow).join('')}
   ${fatOn() && fatAllCattle().length ? `<h3>肥育牛（${fatAllCattle().length}頭）</h3><div class="card small" id="herdfat">${fatAllCattle().map(c => { const sr = sireById(c.sire); return `<a href="#farm/fcow/${c.id}" style="display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0;text-decoration:none;color:inherit">${pic('fat-' + fatStage(c).id, '🐂', 'tiny', '肥育牛')}<span style="flex:1"><b>${esc(c.name)}</b>　${c.sex === 'M' ? '去勢' : 'めす'}・${Math.floor(fatMonth(c))}か月齢・${esc(fatStage(c).label)}${c.mode === 'group' ? '・群' : ''}<br><span class="muted">父 ${esc(sr ? sr.name : '黒毛和種')}</span></span><span class="muted">›</span></a>`; }).join('')}<div class="muted" style="padding-top:4px">世話と出荷は「🐂 肥育牛舎」で行います。</div></div>` : ''}
   <div class="card"><b>🐄 初妊牛を導入する</b><p class="small">${esc(HB.note)}</p>
-    <button class="btn ${room && money() >= HB.price ? 'pri' : ''} block" id="hbuy" ${room && money() >= HB.price ? '' : 'disabled'}>${HB.price}LPで導入する</button>
-    ${room ? (money() >= HB.price ? '' : '<p class="small muted">学習ポイントが足りません。</p>') : '<p class="small muted">牛舎がいっぱいです（設備で牛舎を広げると導入できます）。</p>'}</div>
+    ${hbs.length > 1 ? `<label class="small" for="hbr"><b>品種</b></label><select id="hbr" style="width:100%;margin:4px 0 8px">${hbOk.map(x => `<option value="${x.id}" ${x.id === herdBuyBr ? 'selected' : ''}>${esc(F.breeds[x.id].label)}（${hbP(x.id)}LP）</option>`).join('')}</select>${hbLock.length ? `<p class="small muted" style="margin:0 0 8px">牧場Lvが上がると選べる品種：${hbLock.map(x => `${esc(F.breeds[x.id].label)}（Lv${x.lv}）`).join('、')}</p>` : ''}` : ''}
+    <button class="btn ${room && money() >= price ? 'pri' : ''} block" id="hbuy" ${room && money() >= price ? '' : 'disabled'}>${price}LPで導入する</button>
+    ${room ? (money() >= price ? '' : '<p class="small muted">学習ポイントが足りません。</p>') : '<p class="small muted">牛舎がいっぱいです（設備で牛舎を広げると導入できます）。</p>'}</div>
   ${f.hall.length ? `<h3>殿堂入り</h3><div class="card small">${f.hall.map(h => `${pic('hall-of-fame', '💐', 'tiny')} ${esc(h.name)}（${h.parity}産${h.prize ? '・' + esc(h.prize) : ''}）`).join('<br>')}</div>` : ''}
   ${f.past.length ? `<h3>畜魂碑</h3><div class="card small">${f.past.map(p => `${esc(p.name)}（${esc(p.stage)}・${p.born}〜${p.died}）`).join('<br>')}</div>` : ''}`;
+  const hbr = $('hbr'); if (hbr) hbr.onchange = () => { herdBuyBr = hbr.value; keep(viewHerd); };
   const hb = $('hbuy'); if (hb) hb.onclick = async () => {
-    if (!await askOk(`初妊牛を${HB.price}LPで導入しますか？`)) return;
-    const c = heiferPreg(null, 6 + Math.floor(rnd() * 15)); spend(HB.price, '牛の導入'); f.herd.push(c); f.names[c.id] = c.name;
-    if (!f.seen.breeds.includes('hol')) f.seen.breeds.push('hol');
+    const br = herdBuyBr;
+    if (!await askOk(`${br === 'hol' ? '' : F.breeds[br].label + 'の'}初妊牛を${price}LPで導入しますか？`)) return;
+    const c = heiferPreg(null, 6 + Math.floor(rnd() * 15), br); spend(price, '牛の導入'); f.herd.push(c); f.names[c.id] = c.name;
+    if (!f.seen.breeds.includes(br)) f.seen.breeds.push(br);
     A.save(); A.toast(`${c.name}を導入しました`); viewHerd();
   };
 }
@@ -2360,7 +2374,7 @@ function viewCowDetail(id) {
   <div class="card"><div class="cow">${cowPic(c, 'ok')}<div class="small">耳標 ${esc(c.id)}<br>${esc(F.breeds[c.breed].label)}・${c.sex === 'F' ? '雌' : '雄'}・${STN[stageOf(c)]}<br>
   ${c.parity}産・${esc(F.feed.phase[phase(c)].label)}<br>BCS ${c.bcs.toFixed(2)}・毛づや ${Math.round(c.coat)}・蹄 ${Math.round(c.hoof)}<br>乳質 ${F.sccLabel[c.scc]}${c.F ? `<br>近交係数 ${(c.F * 100).toFixed(1)}%` : ''}${c.prize ? `<br>🏆 ${esc(c.prize)}` : ''}</div></div></div>
   <h3>遺伝的な特徴</h3><div class="card">${tr}<p class="muted small">ゲーム上の育種価（平均0）。共進会の審査は体貌と骨格・肢蹄・乳用強健性・乳器で決まります。</p></div>
-  <h3>血統（3代）</h3><div class="card small">${c.sire ? `父：${nm(c.sire)}<br>` : ''}${c.dam ? `母：${nm(c.dam)}<br>` : ''}${anc.filter(([, g]) => g >= 2).map(([a, g]) => `${g === 2 ? '祖' : '曽祖'}：${nm(a)}`).join('<br>') || (c.sire ? '' : '記録なし')}</div>
+  <h3>血統（3代）</h3><div class="card small">${c.sire ? `父：${nm(c.sire)}<br>` : ''}${c.dam ? `母：${nm(c.dam)}<br>` : ''}${c.rcp ? `産んだ牛（受卵牛）：${esc(c.rcp)}・受精卵移植のため血のつながりはありません<br>` : ''}${anc.filter(([, g]) => g >= 2).map(([a, g]) => `${g === 2 ? '祖' : '曽祖'}：${nm(a)}`).join('<br>') || (c.sire ? '' : '記録なし')}</div>
   <div class="row"><button class="btn" id="rn">名前を変える</button>${!c.main && c.sex === 'F' && c.breed !== 'f1' ? '<button class="btn" id="mk">主役にする</button>' : ''}${!c.main ? '<button class="btn" id="sl">出荷する</button>' : ''}</div>`;
   $('rn').onclick = async () => { const n = await askText('名前', c.name); if (n && n.trim() && nameOk(n)) { c.name = n.trim().slice(0, 12); f.names[c.id] = c.name; A.save(); viewCowDetail(c.id); } };
   const mk = $('mk'); if (mk) mk.onclick = async () => { if (!await askOk(`${c.name}を主役にします。今の主役は群に入ります。`)) return; swapMain(c); A.save(); location.hash = '#farm'; };
@@ -2418,16 +2432,18 @@ function viewBreed(mode) {
   const dam = f.cow;
   V().innerHTML = back() + `<h2>🧬 ${main ? `${esc(dam.name)}の交配` : '種雄牛と血統'}</h2>
   ${main ? '<p class="small">発情を見つけました。授精する種雄牛を選んでください。</p>' : `<p class="small">群の牛は、授精師がここで選んだ種雄牛で授精します（主役の牛は見回りで発情を見つけたときに選びます）。</p>`}
+  <p class="small">🧫 <b>母牛と品種がちがう乳用種</b>（ホルスタインにジャージーなど）は、精液を付けると雑種になります。そのため、その品種の<b>受精卵を移植</b>して、純粋な子牛を産ませます。</p>
   <label class="btn"><input type="checkbox" id="sx" ${f.sexed ? 'checked' : ''}> 性選別精液を使う（+${F.semen.sexed}LP）</label>
   <p class="muted small">${esc(F.semen.sexedNote)}。${esc(F.inbreeding.note)}</p>
   ${list.map(s => {
-    const Fi = prospectF(dam, s);
+    const Fi = prospectF(dam, s); const et = needET(dam, s);
     const sel = !main && f.sire === s.id;
     return `<div class="card ${sel ? 'sel' : ''}"><div class="row" style="flex-wrap:nowrap;align-items:center">${pic({ hol: 'sire-' + (s.type.includes('体型') ? 'type' : s.type.includes('長命') ? 'long' : 'milk'), wag: 'sire-wagyu', jer: 'sire-jersey' }[s.breed] || 'sire-milk', '🐂', 'spr md', s.name)}
     <div style="flex:1"><b>${esc(s.name)}</b><div class="small muted">${esc(F.breeds[s.breed].label)}・${esc(s.type)}${s.from ? `・${esc(s.from)}` : ''}・${s.price}LP</div>
     ${s.beef ? `<div class="small">子は交雑種（F1）。肉用子牛として出荷します${s.c ? `（出荷の目安 ${f1Price({ cc: s.c })}LP）` : ''}${fatHas() ? '。肥育牛舎があれば、出荷せずに肥育できます' : ''}。</div>${s.real ? `<div class="small" data-gebv="${s.id}">育種価：${esc(sireGText(s))}</div><div class="small muted">家畜改良事業団の評価で供用中53頭のうち総合${s.rank}位</div>` : ''}${s.ped ? `<div class="small">血統：${pedText(s)}</div><div class="small">${F.carcass.map(([k, l]) => `${l}${s.c[k] > 0 ? '+' : ''}${s.c[k]}`).join('・')}</div><div class="small" style="color:${s.bw >= 1 ? 'var(--red)' : 'var(--sub)'}">生時体重 ${s.bw > 0 ? '+' : ''}${s.bw}（${s.bw >= 1 ? '大きめ。初産の牛は難産に注意' : s.bw <= -0.5 ? '小さめ。初産の牛に向く' : '標準'}）</div>` : ''}` : `<div class="small">${F.traits.map(([k, l]) => `${l}${(s.t[k] || 0) > 0 ? '+' : ''}${s.t[k] || 0}`).join('・')}</div>`}
-    <div class="small" style="color:${Fi > F.inbreeding.warn ? 'var(--red)' : 'var(--sub)'}">${esc(dam.name)}との子の近交係数 ${(Fi * 100).toFixed(1)}%${Fi > F.inbreeding.warn ? '（高い）' : ''}</div></div></div>
-    <button class="btn ${main ? 'pri' : ''} block" data-s="${s.id}">${main ? 'この種雄牛で授精する' : sel ? '選択中' : '群の授精に使う'}</button></div>`;
+    ${et ? `<div class="small" data-et="${s.id}">🧫 ${esc(dam.name)}（${esc(F.breeds[dam.breed].label)}）には、${esc(F.breeds[s.breed].label)}の受精卵を移植します${main ? `（+${F.semen.et}LP）` : ''}。子牛は純粋な${esc(F.breeds[s.breed].label)}で、${esc(dam.name)}の血は入りません</div>`
+      : `<div class="small" style="color:${Fi > F.inbreeding.warn ? 'var(--red)' : 'var(--sub)'}">${esc(dam.name)}との子の近交係数 ${(Fi * 100).toFixed(1)}%${Fi > F.inbreeding.warn ? '（高い）' : ''}</div>`}</div></div>
+    <button class="btn ${main ? 'pri' : ''} block" data-s="${s.id}">${main ? (et ? `この受精卵を移植する（${s.price + F.semen.et}LP）` : 'この種雄牛で授精する') : sel ? '選択中' : '群の授精に使う'}</button></div>`;
   }).join('')}
   ${list.some(s => s.real) ? `<p class="muted small" id="gebvsrc">肉用種雄牛の${esc(FAT_SRC_SIRE)}母はホルスタインなので、子には父の育種価の半分が伝わります（子の期待育種価＝両親の平均）。</p>` : ''}
   ${list.some(s => s.ped || s.real) ? `<details class="card small"><summary><b>黒毛和種の系統と枝肉形質の見方</b></summary>${Object.values(F.beefLines).map(l => `<p><b>${l.label}</b>（${l.from}）：${l.note}</p>`).join('')}<p>枝肉形質は平均を0とした目安です。F1の出荷価格には、枝肉重量と脂肪交雑が大きく効きます。${esc(F.beefCfg.sfNote)}</p><p class="muted">${esc(F.beefCfg.note)}</p></details>` : ''}
@@ -2439,11 +2455,12 @@ function viewBreed(mode) {
     if (main) {
       const freeSexed = !s.beef && useItem('sexed-free');
       const sexed = (f.sexed || freeSexed) && !s.beef;
-      spendF(s.price + (sexed && !freeSexed ? F.semen.sexed : 0), '繁殖');
+      const et = needET(dam, s);
+      spendF(s.price + (sexed && !freeSexed ? F.semen.sexed : 0) + (et ? F.semen.et : 0), '繁殖');
       const prog = useItem('ai-program');
       breed(dam, s, sexed); if (prog && dam.bred && !dam.bred.ok && rnd() < 0.2 / (1 - F.time.conception)) dam.bred.ok = true;
       if (freeSexed) f.msg.push('記念品の性選別精液を使いました'); if (prog) f.msg.push('定時授精プログラムで受胎率を上げました'); f.pendingBreed = null; f.names[s.id] = s.name;
-      f.msg.push(`${dam.name}に${s.name}で授精しました。約${F.time.pregCheck * F.time.farmDays}日後に妊娠鑑定です（お世話${F.time.pregCheck}回後）`);
+      f.msg.push(`${dam.name}に${et ? `${F.breeds[s.breed].label}の受精卵（父 ${s.name}）を移植` : `${s.name}で授精`}しました。約${F.time.pregCheck * F.time.farmDays}日後に妊娠鑑定です（お世話${F.time.pregCheck}回後）`);
       A.save(); location.hash = '#farm';
     } else { f.sire = s.id; f.names[s.id] = s.name; A.save(); keep(() => viewBreed(mode)); }
   });
@@ -4622,6 +4639,6 @@ function devSimDay(o) {
   }
   return out;
 }
-if (LOCALHOST) window.FARM_DEV = { rallyCodes: (um, d) => rallyCodes(um, d), rally: id => { const e = levList().find(x => x.id === (id || 'openday2026')); return e && f.lev && f.lev[e.id] ? { open: rallyOpen(e), st: f.lev[e.id].r || null, url: e.rally ? rallyUrl(e) : '' } : null; }, lev: () => ({ list: levList().map(e => e.id), active: levActive().map(e => e.id), rec: f.lev || {} }), onSession: (n, ok) => onSession(n, ok), onAnswer: (ok, first) => onAnswer(ok, first), onGame: c => onGame(c), earnF: (n, t) => earnF(n, t), tier: () => ({ iss: scaleIssues(), big: bigList().map(x => x.id), inUse: inUse().map(x => [x.id, fitOf(x)]), usedMult: usedEventMult(), evW: id => evWeight(F.events.find(e => e.id === id)), milkKg: c => milkKg(c || f.cow, 1), feed: c => feedScoreFor(c || f.cow), month: () => { f.month.m = '1999-01'; monthRoll(); } }), get f() { return f; }, get prep() { return prep; }, get showRun() { return showRun; }, day: devSimDay, incomeYear: () => incomeYear(), lv: () => farmLv(), cal: () => calLabel(), all: () => all(), genki: () => genkiScore(), pasHome: (a, e) => pasHome(a, e), awayFit: a => awayFit(a), get F() { return F; }, earnPP: (n, t) => earnPP(n, t), earn: (n, t) => earn(n, t), spend: (n, t) => spend(n, t), money: () => money(), giftRefresh: () => giftRefresh(), addDays: n => SH.addDays(today(), n), save: () => A.save(), fat: { add: devFatAdd, run: devFatRun, ship: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatShip(c, null, false) : null; }, score: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatScore(c, Math.floor(fatMonth(c))) : null; }, month: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatMonth(c) : null; }, pen: devFatPen, offers: () => fatOffers(), buy: (i, w) => fatBuy(i, w), shipPen: id => { const p = fatPens().find(x => x.id === id); return p ? fatShipPen(p, null, false) : null; }, toMonth: devFatToMonth, showState: () => fatShowState(), show: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatShowEnter(c) : null; }, showMonth: m => fatShowMonth(m), all: () => fatAllCattle() } };
+if (LOCALHOST) window.FARM_DEV = { calfOf: (br, sid, auto) => { const d = newCow({ breed: br, name: '母牛' }); breed(d, sireById(sid), false, auto); const c = makeCalf(d, sireById(d.bred.sire), false, !!d.bred.et); return { et: !!d.bred.et, sire: d.bred.sire, breed: c.breed, rcp: c.rcp || '', kin: d.id in c.anc }; }, rallyCodes: (um, d) => rallyCodes(um, d), rally: id => { const e = levList().find(x => x.id === (id || 'openday2026')); return e && f.lev && f.lev[e.id] ? { open: rallyOpen(e), st: f.lev[e.id].r || null, url: e.rally ? rallyUrl(e) : '' } : null; }, lev: () => ({ list: levList().map(e => e.id), active: levActive().map(e => e.id), rec: f.lev || {} }), onSession: (n, ok) => onSession(n, ok), onAnswer: (ok, first) => onAnswer(ok, first), onGame: c => onGame(c), earnF: (n, t) => earnF(n, t), tier: () => ({ iss: scaleIssues(), big: bigList().map(x => x.id), inUse: inUse().map(x => [x.id, fitOf(x)]), usedMult: usedEventMult(), evW: id => evWeight(F.events.find(e => e.id === id)), milkKg: c => milkKg(c || f.cow, 1), feed: c => feedScoreFor(c || f.cow), month: () => { f.month.m = '1999-01'; monthRoll(); } }), get f() { return f; }, get prep() { return prep; }, get showRun() { return showRun; }, day: devSimDay, incomeYear: () => incomeYear(), lv: () => farmLv(), cal: () => calLabel(), all: () => all(), genki: () => genkiScore(), pasHome: (a, e) => pasHome(a, e), awayFit: a => awayFit(a), get F() { return F; }, earnPP: (n, t) => earnPP(n, t), earn: (n, t) => earn(n, t), spend: (n, t) => spend(n, t), money: () => money(), giftRefresh: () => giftRefresh(), addDays: n => SH.addDays(today(), n), save: () => A.save(), fat: { add: devFatAdd, run: devFatRun, ship: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatShip(c, null, false) : null; }, score: id => { const c = f.fat.list.find(x => x.id === id); return c ? fatScore(c, Math.floor(fatMonth(c))) : null; }, month: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatMonth(c) : null; }, pen: devFatPen, offers: () => fatOffers(), buy: (i, w) => fatBuy(i, w), shipPen: id => { const p = fatPens().find(x => x.id === id); return p ? fatShipPen(p, null, false) : null; }, toMonth: devFatToMonth, showState: () => fatShowState(), show: id => { const c = fatAllCattle().find(x => x.id === id); return c ? fatShowEnter(c) : null; }, showMonth: m => fatShowMonth(m), all: () => fatAllCattle() } };
 return { init, view, onAnswer, onSession, onGame, kidsEarn, badName, summary, level, tick, grant, itemLabel, ownedMachines };
 })();

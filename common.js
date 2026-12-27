@@ -4,6 +4,10 @@ const SH = {
   esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   },
+  /* 正誤をはっきり見せる帯：大きな ○／✕ と「正解」「不正解」。note は正解の中身など */
+  verdict(ok, note) {
+    return `<div class="vd ${ok ? 'o' : 'x'}" role="status"><i aria-hidden="true">${ok ? '○' : '✕'}</i><div><b>${ok ? '正解' : '不正解'}</b>${note ? `<span>${SH.esc(note)}</span>` : ''}</div></div>`;
+  },
   async load(name) {
     const r = await fetch('data/' + name + '.json', { cache: 'no-cache' }).catch(() => fetch('data/' + name + '.json'));
     if (!r.ok) throw new Error(name + ' の読み込みに失敗');
