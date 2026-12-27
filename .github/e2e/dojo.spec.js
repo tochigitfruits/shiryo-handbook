@@ -1,5 +1,5 @@
 // 交付金マスター道場の出題と採点、雑草の問題の正誤表示、人工授精師道場、品種のちがう授精（受精卵移植）と初妊牛の品種選びを確かめる（牛指導マスター）
-const { test, expect, freshGoto, expectNotStuck, settleServiceWorker, safeEval } = require('./harness');
+const { test, expect, freshGoto, expectNotStuck, settleServiceWorker, safeEval, shot } = require('./harness');
 test.use({ viewport: { width: 390, height: 844 } });
 
 async function clear(page) {
@@ -138,4 +138,40 @@ test('農場：受精卵移植が使えないときも、妊娠中の牛・主�
   expect(await page.evaluate(() => FARM_DEV.f.herd.some(c => c.breed === 'jer'))).toBe(true);
   // ジャージーの牛がいれば、群の種雄牛にジャージーを選べる
   await go(page, 'farm/breed/herd'); await expect(page.locator('[data-s="S06"]')).toBeVisible();
+});
+
+/* 変更点のお知らせ：ログイン3日以上・1回だけ */
+const setFarm = async (page, x, j) => {
+  await page.evaluate(([x, j]) => { const s = JSON.parse(localStorage.getItem('shiryo.v1')); Object.assign(s.farm, x); s.farm.ann.seen = s.farm.ann.seen.filter(k => !k.startsWith('upd:')); if (j) s.jusei = j; localStorage.setItem('shiryo.v1', JSON.stringify(s)); }, [x, j]);
+  await page.evaluate(() => { location.hash = '#farm'; }); await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1500);
+};
+async function cards(page) {   // 出たカードの見出しを全部集める
+  const heads = [];
+  for (let k = 0; k < 30 && await page.locator('.annov').count(); k++) { heads.push(await page.locator('#annh').innerText()); await page.waitForTimeout(300); await page.locator('.annbtn').click(); await page.waitForTimeout(150); }
+  return heads;
+}
+const ET_HEAD = '受精卵移植は、試験に受かってからになりました', NEW_HEAD = 'ほかにも、こんなところが変わりました';
+test('変更点のお知らせ：ログイン3日以上の人に1回だけ', async ({ page, watch }) => {
+  await start(page, watch);
+  const day = await page.evaluate(() => SH.today()); const base = { created: '2026-12-20', careDays: 5, tour: 1, lastOpen: day };
+  // 2日：出ない
+  await setFarm(page, { ...base, loginDays: 2 }); let h = await cards(page); expect(h).not.toContain(ET_HEAD); expect(h).not.toContain(NEW_HEAD);
+  // 3日：2枚出る。文面が切れない。読み直しても、もう出ない
+  await setFarm(page, { ...base, loginDays: 3 });
+  await expect(page.locator('#annh')).toHaveText(ET_HEAD); await expect(page.locator('.annsub')).toContainText('そのまま生まれる'); await expect(page.locator('.annbtn')).toBeInViewport();
+  h = await cards(page); expect(h.slice(0, 2)).toEqual([ET_HEAD, NEW_HEAD]);
+  await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1500); h = await cards(page); expect(h).not.toContain(ET_HEAD); expect(h).not.toContain(NEW_HEAD);
+  // 前の日までで2日の人が今日開いたら3日目：出る
+  await setFarm(page, { ...base, loginDays: 2, lastOpen: '2026-12-20' }); h = await cards(page); expect(h).toContain(ET_HEAD);
+  // ログインの記録がない古いデータ：お世話の日数から数えて出る
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('shiryo.v1')); delete s.farm.loginDays; delete s.farm.ann; localStorage.setItem('shiryo.v1', JSON.stringify(s)); });
+  await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1500); h = await cards(page); expect(h).toContain(ET_HEAD); expect(h).toContain(NEW_HEAD);
+  // もう合格している人には、受精卵移植の分は出ない。あとから始めた牧場には出ない
+  await setFarm(page, { ...base, loginDays: 9 }, { v: 1, pass: { 8: 1, 13: 1 } }); h = await cards(page); expect(h).not.toContain(ET_HEAD); expect(h).toContain(NEW_HEAD);
+  await setFarm(page, { ...base, loginDays: 9, created: '2026-12-28' }, { v: 1 }); h = await cards(page); expect(h).not.toContain(ET_HEAD); expect(h).not.toContain(NEW_HEAD);
+});
+test('変更点のお知らせ：小さい画面でもボタンが押せる', async ({ page, watch }) => {
+  await page.setViewportSize({ width: 320, height: 568 }); await start(page, watch); const day = await page.evaluate(() => SH.today());
+  await setFarm(page, { created: '2026-12-20', careDays: 5, tour: 1, lastOpen: day, loginDays: 3 });
+  for (const t of [ET_HEAD, NEW_HEAD]) { await expect(page.locator('#annh')).toHaveText(t); await page.waitForTimeout(300); await page.locator('.annbtn').scrollIntoViewIfNeeded(); await expect(page.locator('.annbtn')).toBeInViewport(); await shot(page, `お知らせ_${t === ET_HEAD ? 1 : 2}・スマホ小（320）`); await page.locator('.annbtn').click(); await page.waitForTimeout(150); }
 });

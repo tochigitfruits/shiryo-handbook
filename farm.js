@@ -138,7 +138,7 @@ function fill() {
     f.linkMig = { ids: f.partners.map(p => p.id).filter(id => id && id !== f.uid), until: SH.addDays(today(), 60) };
   }
   ['partners', 'cardsUsed', 'sent', 'sentLog'].forEach(k => { delete f[k]; });
-  if (!f.ann || !Array.isArray(f.ann.seen)) f.ann = { seen: annKeys().map(x => x.key), lv: farmLv(), q: [] };   // お知らせカードを入れる前のセーブ：今あるものは「お知らせ済み」にして、昔の分は出さない
+  if (!f.ann || !Array.isArray(f.ann.seen)) f.ann = { seen: annKeys().filter(x => !x.upd).map(x => x.key), lv: farmLv(), q: [] };   // お知らせカードを入れる前のセーブ：今あるものは「お知らせ済み」にして、昔の分は出さない
   if (!Array.isArray(f.ann.q)) f.ann.q = [];
   if (f.corp && f.corp.morale == null) f.corp.morale = 50;
   if (f.corp === undefined) f.corp = null;
@@ -3229,8 +3229,11 @@ function evAnnounce(e) {   // できごとの見出し：announce があれば�
   if (e.type === 'later') return KIDS ? `「${t}」の しらせが とどきました` : `「${t}」の知らせが届きました`;
   return KIDS ? `「${t}」が おきました` : `「${t}」が起きました`;
 }
+/* 変更点のお知らせ（data/farm.json の updates）：ログイン minLogin 日以上の人だけ、1回だけ。前の版を知らない（date より後に始めた）牧場と、子ども向けには出さない */
+const updList = () => (KIDS || !f ? [] : (F.updates || []).filter(e => (f.loginDays || 0) >= (e.minLogin || 3) && !(f.created && f.created > e.date) && !(e.hide === 'et' && etOK())));
 function annKeys() {   // 今、農場の画面に出ている（残り続ける）知らせ
   const out = [];
+  updList().forEach(e => out.push({ key: 'upd:' + e.id, upd: 1, kick: '📣 アップデートのお知らせ', img: e.img, emoji: e.emoji || '📣', alt: '', head: e.head, sub: e.body || '', full: 1, list: e.list, need: 0, sel: '', tone: 'good' }));
   const p = f.ev && f.ev.pending; const e = p && F.events.find(x => x.id === p.id);
   if (e) { const mini = e.type === 'mini';
     out.push({ key: `ev:${p.id}:${p.d}`, kick: mini ? '📣 小さな' + (KIDS ? 'できごと' : '出来事') : (EV_BAD.includes(e.type) ? '⚠️ ' : '🎉 ') + (KIDS ? 'できごと' : '牧場の出来事'), img: e.img, emoji: e.emoji, alt: e.title, head: evAnnounce(e), sub: e.text, need: 1, sel: '.evcard[href="#farm/event"]', tone: EV_BAD.includes(e.type) ? 'bad' : 'good' }); }
