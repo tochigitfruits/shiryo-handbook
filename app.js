@@ -444,6 +444,8 @@ function viewLearn() {
   <a class="tile" href="#learn/k" style="display:block"><b>🐄 牛群検定マスター道場</b><span>成績表の読み方をLv.1〜10で。毎回違う数値で出題（正解で学習ポイント）</span></a>
   <h3>農業簿記</h3>
   <a class="tile" href="#learn/b" style="display:block"><b>📒 農業簿記道場</b><span>言葉の基本からB/S・P/Lを読んで判断するまでLv.1〜12。毎回違う数値で出題</span></a>
+  <h3>牛の繁殖</h3>
+  <a class="tile" href="#learn/a" style="display:block"><b>🎓 人工授精師道場</b><span>発情の発見から人工授精・受精卵移植・法律まで、講習会の科目にそって。修業試験つき</span></a>
   <h3>ミニゲーム</h3>
   <div class="grid2">
     <a class="tile" href="#learn/g/price" data-g><b>💴 単価あて</b><span>スライダーで交付単価を当てる</span></a>
@@ -595,7 +597,7 @@ function viewRec() {
   ${D.qa.categories.filter(c => !c.extra).map(c => { const a = acc[c.id]; const p = a.n ? Math.round(a.c / a.n * 100) : 0; return `<div class="meter"><span>${c.icon}${esc(c.label)}</span><div class="bar"><i style="width:${p}%"></i></div><span class="small">${a.n ? p + '%' : '－'}</span></div>`; }).join('')}</div>
   ${worst.length ? `<h3>苦手な問題</h3><div class="card">${worst.map(x => `<p class="small" style="margin:6px 0">${esc(x.q.q)}<br><span class="muted">${x.s.c}/${x.s.n}回正解</span></p>`).join('')}</div>` : ''}
   ${S.games && Object.keys(S.games).length ? `<h3>ミニゲームの自己ベスト</h3><div class="card small">${[['price', '単価あて', '点'], ['sort', '仕分け', '問'], ['time', '適期あて60秒', '問'], ['echo', '肉質の超音波診断', '点'], ['mch_name', '機械あて（名前）', '点'], ['mch_work', '機械あて（はたらき）', '点'], ['mch_care', '機械あて（注意）', '点'], ['mch_mix', '機械あて（まとめて）', '点']].filter(([k]) => S.games[k]).map(([k, l, u]) => `<div>${l}：<b>${S.games[k].best}${u}</b>（${S.games[k].plays}回）</div>`).join('')}</div>` : ''}
-  ${window.BOKI_UI ? BOKI_UI.recHtml() : ''}${window.KOFU_UI ? KOFU_UI.recHtml() : ''}
+  ${window.BOKI_UI ? BOKI_UI.recHtml() : ''}${window.KOFU_UI ? KOFU_UI.recHtml() : ''}${window.JUSEI_UI ? JUSEI_UI.recHtml() : ''}
   <h3>持ち帰り（宿題）</h3>
   ${S.take.length ? S.take.map((t, i) => `<div class="card"><p class="q">${t.done ? '✅ ' : ''}${esc(t.q)}</p><div class="muted small">${esc(t.d)}</div>
     <input type="text" data-memo="${i}" placeholder="メモ（誰に・何を調べる）" value="${esc(t.memo)}">
@@ -907,7 +909,7 @@ function route() {
   if (tab === 'ask') h[1] === 'c' ? viewCard(h[2]) : viewAsk();
   else if (tab === 'sub') h[1] === 'sim' ? viewSim() : h[1] === 'p' ? viewProgram(h[2]) : h[1] === 'diag' ? viewDiag() : h[1] === 'next' ? viewNext() : viewSub();
   else if (tab === 'lib') h[1] === 'var' ? viewVar() : h[1] === 'sehi' ? viewSehi() : h[1] === 's' ? viewLibSrc(h[2]) : viewLib();
-  else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2], h[3], h[4]) : h[1] === 'k' ? KENTEI_UI.view(h) : h[1] === 'b' ? BOKI_UI.view(h) : h[1] === 's' ? KOFU_UI.view(h) : h[1] === 'weeds' ? WEEDS_UI.view(h) : viewLearn();
+  else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2], h[3], h[4]) : h[1] === 'k' ? KENTEI_UI.view(h) : h[1] === 'b' ? BOKI_UI.view(h) : h[1] === 's' ? KOFU_UI.view(h) : h[1] === 'a' ? JUSEI_UI.view(h) : h[1] === 'weeds' ? WEEDS_UI.view(h) : viewLearn();
   else if (tab === 'farm') FARM.view(h);
   else if (tab === 'about') viewAbout(false);
   else viewAsk();
@@ -947,7 +949,7 @@ async function init() {
     return;
   }
   buildIndex();
-  FARM.init(APP); KENTEI_UI.init(APP); BOKI_UI.init(APP); KOFU_UI.init(APP); WEEDS_UI.init(APP);
+  FARM.init(APP); KENTEI_UI.init(APP); BOKI_UI.init(APP); KOFU_UI.init(APP); JUSEI_UI.init(APP); WEEDS_UI.init(APP);
   window.addEventListener('hashchange', route);
   window.addEventListener('online', () => { netState(); route(); });
   window.addEventListener('offline', () => { netState(); route(); });

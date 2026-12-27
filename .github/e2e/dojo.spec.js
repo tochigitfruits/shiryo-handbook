@@ -1,4 +1,4 @@
-// 交付金マスター道場の出題と採点、雑草の問題の正誤表示、品種のちがう授精（受精卵移植）と初妊牛の品種選びを確かめる（牛指導マスター）
+// 交付金マスター道場の出題と採点、雑草の問題の正誤表示、人工授精師道場、品種のちがう授精（受精卵移植）と初妊牛の品種選びを確かめる（牛指導マスター）
 const { test, expect, freshGoto, expectNotStuck, settleServiceWorker, safeEval } = require('./harness');
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -59,7 +59,7 @@ test('雑草あてクイズ：○✕がはっきり出る', async ({ page, watch
 
 test('農場：品種のちがう授精は受精卵移植、初妊牛は品種を選べる', async ({ page, watch }) => {
   await start(page, watch);
-  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('shiryo.v1')); s.farm.xp = 999999; s.farm.lp = 99999; s.farm.fac = s.farm.fac || {}; s.farm.fac['barn-m'] = '2026-01-01'; localStorage.setItem('shiryo.v1', JSON.stringify(s)); });
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('shiryo.v1')); s.farm.xp = 999999; s.farm.lp = 99999; s.farm.fac = s.farm.fac || {}; s.farm.fac['barn-m'] = '2026-01-01'; s.jusei = { v: 1, pass: { 8: 1, 13: 1 } }; localStorage.setItem('shiryo.v1', JSON.stringify(s)); });
   await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1500); await clear(page);
   const r = await page.evaluate(() => ({ jer: FARM_DEV.calfOf('hol', 'S06', false), bs: FARM_DEV.calfOf('hol', 'S07', true), hol: FARM_DEV.calfOf('hol', 'S01', false), red: FARM_DEV.calfOf('hol', 'S08', false), own: FARM_DEV.calfOf('jer', 'S01', true), jj: FARM_DEV.calfOf('jer', 'S06', false), f1: FARM_DEV.calfOf('hol', 'S04', false) }));
   expect(r.jer).toMatchObject({ et: true, breed: 'jer', kin: false, rcp: '母牛' }); expect(r.bs).toMatchObject({ et: true, breed: 'bs', kin: false });
@@ -71,4 +71,71 @@ test('農場：品種のちがう授精は受精卵移植、初妊牛は品種�
   await page.locator('#hbuy').scrollIntoViewIfNeeded();
   await page.click('#hbuy'); await page.locator('.askbox button.pri, dialog[open] button.pri').first().click(); await page.waitForTimeout(400);
   expect(await page.evaluate(() => FARM_DEV.f.herd.filter(c => c.breed === 'jer' && c.preg > 0).length)).toBe(1);
+});
+
+/* 人工授精師道場 */
+async function run(page, lv, n, wrongs) {
+  await go(page, `learn/a/lv/${lv}`); await page.click('#jsTest');
+  for (let i = 0; i < n; i++) {
+    await expect(page.locator('.progress')).toContainText(`${i + 1} / ${n}`);
+    const q = await page.evaluate(() => { const c = JUSEI_UI.cur(); return { ans: c.ans, n: c.opts.length }; });
+    expect(q.n).toBe(4); const miss = i < wrongs;
+    await page.click(`#jsOpts [data-k="${miss ? (q.ans + 1) % 4 : q.ans}"]`);
+    await expect(page.locator('.vd b')).toHaveText(miss ? '不正解' : '正解'); await expect(page.locator('.vd')).toBeInViewport();
+    await page.click('#jsNx');
+  }
+  await expect(page.locator('.bk-res')).toContainText(`${n - wrongs} / ${n}問 正解`);
+}
+const prep = async (page, extra) => {
+  await page.evaluate(x => { const s = JSON.parse(localStorage.getItem('shiryo.v1')); s.farm.xp = 999999; s.farm.lp = 99999; s.farm.fac = s.farm.fac || {}; s.farm.fac['barn-m'] = '2026-01-01'; Object.assign(s.farm, x || {}); localStorage.setItem('shiryo.v1', JSON.stringify(s)); }, extra);
+  await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1500); await clear(page);
+};
+const HERDS = () => ({ jer: FARM_DEV.calfOf('hol', 'S06', false), bs: FARM_DEV.calfOf('hol', 'S07', true), jj: FARM_DEV.calfOf('jer', 'S06', true), jh: FARM_DEV.calfOf('jer', 'S01', true), f1: FARM_DEV.calfOf('hol', 'S04', false) });
+
+test('人工授精師道場：2つの修業試験に合格すると、農場で受精卵移植が使える', async ({ page, watch }) => {
+  await start(page, watch); await prep(page);
+  // 合格前：品種のちがう乳用種は選べず、理由と行き先が出る。授精は同じ品種の種雄牛で進む
+  let r = await page.evaluate(HERDS);
+  expect(r.jer).toMatchObject({ et: false, breed: 'hol', sire: 'S01' }); expect(r.bs).toMatchObject({ et: false, breed: 'hol', sire: 'S01' });
+  expect(r.jj).toMatchObject({ et: false, breed: 'jer', sire: 'S06' }); expect(r.jh).toMatchObject({ et: false, breed: 'jer', sire: 'S06' }); expect(r.f1).toMatchObject({ et: false, breed: 'f1' });
+  await go(page, 'farm/breed/herd');
+  await expect(page.locator('#etLock')).toContainText('受精卵移植まで行える免許'); await expect(page.locator('[data-etlock="S06"]')).toBeVisible();
+  await expect(page.locator('[data-s="S06"]')).toHaveCount(0); await expect(page.locator('[data-s="S01"]')).toBeVisible();
+  await page.click('#etLock a[href="#learn/a"]'); await expect(page.locator('h2')).toContainText('人工授精師道場'); await expect(page.locator('#jsEt')).toContainText('まだ使えません');
+  // 受精卵移植の修業試験は、人工授精の修業試験のあと
+  await go(page, 'learn/a/lv/13'); await expect(page.locator('#jsLock')).toBeVisible(); await expect(page.locator('#jsTest')).toHaveCount(0);
+  await run(page, 1, 10, 0); await expect(page.locator('.bk-res h2')).toContainText('合格');
+  await run(page, 8, 20, 5); await expect(page.locator('.bk-res h2')).toContainText('もう一歩');
+  await run(page, 8, 20, 4); await expect(page.locator('.bk-res h2')).toContainText('人工授精の修業試験 合格'); await expect(page.locator('#jsOpen')).toHaveCount(0);
+  expect((await page.evaluate(HERDS)).jer.et).toBe(false);
+  await run(page, 13, 20, 0); await expect(page.locator('#jsOpen')).toContainText('受精卵移植が使えるようになりました');
+  // 合格後
+  r = await page.evaluate(HERDS); expect(r.jer).toMatchObject({ et: true, breed: 'jer' }); expect(r.bs).toMatchObject({ et: true, breed: 'bs' }); expect(r.jh).toMatchObject({ et: false, breed: 'jer' });
+  await go(page, 'farm/breed/herd'); await expect(page.locator('#etLock')).toHaveCount(0); await expect(page.locator('[data-et="S06"]')).toBeVisible(); await page.click('[data-s="S06"]');
+  expect(await page.evaluate(() => FARM_DEV.f.sire)).toBe('S06');
+  await go(page, 'learn/a/note'); await page.locator('[data-key]').first().click(); await expect(page.locator('#jsOpts')).toBeVisible();
+  await go(page, 'learn/a/sum'); await expect(page.locator('h2')).toContainText('要点のまとめ');
+  await go(page, 'learn/a/lv/5'); await page.click('#jsPrac'); await page.locator('#jsOpts [data-k]').first().click(); await page.click('#jsStop'); await expect(page.locator('.bk-res')).toContainText('1問');
+  const j = await page.evaluate(() => JSON.parse(localStorage.getItem('shiryo.v1')).jusei); expect(j.pass['8']).toBe(1); expect(j.pass['13']).toBe(1); expect(j.n).toBe(71);
+});
+
+test('農場：受精卵移植が使えないときも、妊娠中の牛・主役の交配・導入は止まらない', async ({ page, watch }) => {
+  await start(page, watch);
+  // 前の版で、群の設定がジャージー・主役が受精卵移植で妊娠中のデータ
+  await prep(page, { sire: 'S06' });
+  await go(page, 'farm/breed/herd'); await expect(page.locator('#etLock')).toContainText('群の設定は');
+  const c = await page.evaluate(() => { const f = FARM_DEV.f, F = FARM_DEV.F; f.cow.preg = F.time.gestation - 1; f.cow.bred = { sire: 'S06', sexed: false, ok: true, day: 0, checked: true, et: 1 }; f.cow.dry = true; const n = f.seen.breeds.filter(x => x === 'jer').length, p = f.cow.parity; for (let i = 0; i < 4 && f.cow.parity === p; i++) FARM_DEV.day({}); return { n, p, p2: f.cow.parity, seen: f.seen.breeds.includes('jer') }; });
+  expect(c.p2).toBe(c.p + 1); expect(c.seen).toBe(true);
+  // 主役の交配：ホルスタインは授精でき、ジャージーは選べない
+  await page.evaluate(() => { const f = FARM_DEV.f; f.cow.preg = 0; f.cow.bred = null; f.cow.dry = false; f.cow.dim = 100; f.cow.cyc = 21; f.pendingBreed = SH.today(); FARM_DEV.save(); });
+  await go(page, 'farm'); await go(page, 'farm/breed/main');
+  await expect(page.locator('h2').first()).toContainText('の交配'); await expect(page.locator('[data-etlock="S06"]')).toBeVisible(); await expect(page.locator('[data-s="S06"]')).toHaveCount(0);
+  await page.click('[data-s="S01"]'); await page.waitForTimeout(300);
+  expect(await page.evaluate(() => FARM_DEV.f.cow.bred && FARM_DEV.f.cow.bred.sire)).toBe('S01');
+  // 初妊牛の導入は、これまでどおり品種を選べる
+  await go(page, 'farm/herd'); await page.selectOption('#hbr', 'jer'); await expect(page.locator('#hbuy')).toBeEnabled();
+  await page.click('#hbuy'); await page.locator('.askbox button.pri, dialog[open] button.pri').first().click(); await page.waitForTimeout(400);
+  expect(await page.evaluate(() => FARM_DEV.f.herd.some(c => c.breed === 'jer'))).toBe(true);
+  // ジャージーの牛がいれば、群の種雄牛にジャージーを選べる
+  await go(page, 'farm/breed/herd'); await expect(page.locator('[data-s="S06"]')).toBeVisible();
 });

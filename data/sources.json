@@ -1251,6 +1251,258 @@
    "priority": 2,
    "checked": "2026-12-21",
    "readable": "text"
+  },
+  {
+   "id": "jusei-ho",
+   "org": "e-Gov法令検索（デジタル庁）",
+   "title": "家畜改良増殖法",
+   "url": "https://laws.e-gov.go.jp/law/325AC0000000209",
+   "priority": 1,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-kisoku",
+   "org": "農林水産省",
+   "title": "家畜改良増殖法・施行令・施行規則 三段表",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/attach/pdf/kachiku_iden-103.pdf",
+   "priority": 1,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-kosyu",
+   "org": "農林水産省畜産局長通知",
+   "title": "家畜人工授精に関する講習会等の運営等について",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/attach/pdf/kachiku_iden-95.pdf",
+   "priority": 1,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-chushi",
+   "org": "中国四国農政局",
+   "title": "和牛遺伝資源関連2法の遵守について",
+   "url": "https://www.maff.go.jp/chushi/seisan/chikusan/attach/pdf/katiku_iden-11.pdf",
+   "priority": 1,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-kokuji",
+   "org": "農林水産省",
+   "title": "特定家畜人工授精用精液等の指定",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/attach/pdf/kachiku_iden-24.pdf",
+   "priority": 1,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-wagyu",
+   "org": "農林水産省",
+   "title": "和牛遺伝資源関連2法のポイント",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/attach/pdf/kachiku_iden-3.pdf",
+   "priority": 1,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-qa",
+   "org": "農林水産省",
+   "title": "家畜人工授精所などの Q&A",
+   "url": "https://www.maff.go.jp/j/chikusan/kikaku/kachiku_iden_QA.html",
+   "priority": 1,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-naro",
+   "org": "農研機構",
+   "title": "人工授精技術者のための牛人工授精マニュアル",
+   "url": "https://www.naro.go.jp/publicity_report/publication/files/nilgs_report_15_1-manual.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-tochi",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "和牛の分娩間隔短縮に向けて",
+   "url": "https://www.pref.tochigi.lg.jp/g70/kenkyuseika/documents/bunbennkankakumanyuaru.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-hiro",
+   "org": "広島県",
+   "title": "牛の受精卵移植マニュアル 広島県版（2021年3月改訂）",
+   "url": "https://www.pref.hiroshima.lg.jp/uploaded/life/1036437_9176762_misc.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-hirof",
+   "org": "広島県",
+   "title": "凍結精液ができるまで",
+   "url": "https://www.pref.hiroshima.lg.jp/uploaded/attachment/557030.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-ljq",
+   "org": "家畜改良事業団",
+   "title": "受精卵移植技術 実践マニュアル Q&A集",
+   "url": "https://liaj.lin.gr.jp/wp-content/uploads/2023/11/manual-qanda.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-ljv",
+   "org": "家畜改良事業団",
+   "title": "体外受精卵 取り扱いマニュアル",
+   "url": "https://liaj.lin.gr.jp/wp-content/uploads/2023/11/manual-new.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-lj73",
+   "org": "家畜改良事業団",
+   "title": "牛群検定通信 No.73",
+   "url": "https://liaj.lin.gr.jp/wp-content/uploads/2024/04/gyukentusin73.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-aichi",
+   "org": "愛知県農業総合試験場",
+   "title": "乳牛における雌判別精液の利用技術について",
+   "url": "https://www.pref.aichi.jp/uploaded/attachment/481142.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-aichie",
+   "org": "愛知県畜産総合センター",
+   "title": "和牛受精卵の安定供給と近交回避に向けた取組み",
+   "url": "https://www.pref.aichi.jp/uploaded/attachment/225626.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-niig",
+   "org": "新潟県畜産研究センター",
+   "title": "迅速なフリーマーチン判定法の検討",
+   "url": "https://www.pref.niigata.lg.jp/uploaded/attachment/220428.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-alic",
+   "org": "農畜産業振興機構（委託調査）",
+   "title": "リピートブリーダーの受胎率に関する調査報告書",
+   "url": "https://www.alic.go.jp/content/000141908.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-zenn",
+   "org": "2015年11月号",
+   "title": "JA全農ET研究所ニュース",
+   "url": "https://www.zennoh.or.jp/et/news_pdf/news201511.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-aiaj",
+   "org": "日本家畜人工授精師協会",
+   "title": "家畜人工授精 305号",
+   "url": "https://aiaj.lin.gr.jp/assets/pdf/kikan_archive/kikan_305.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-nara",
+   "org": "奈良県畜産技術センター",
+   "title": "卵胞波調節による過剰排卵処理法の検討 第1報",
+   "url": "https://www.pref.nara.jp/secure/207863/kajyohairan1.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-ibar",
+   "org": "茨城県畜産センター",
+   "title": "農場の優良な雌牛から採卵をしてみませんか",
+   "url": "https://www.pref.ibaraki.jp/nourinsuisan/chikuse/kikaku/zyuseiran/documents/yagaisairan.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-miss",
+   "org": "ミズーリ大学",
+   "title": "Reproductive Anatomy and Physiology of Cattle, G2015",
+   "url": "https://extension.missouri.edu/publications/g2015",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-nmsu",
+   "org": "ニューメキシコ州立大学",
+   "title": "Reproductive Tract Anatomy and Physiology of the Cow, B-212",
+   "url": "https://pubs.nmsu.edu/_b/B212/",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-psu",
+   "org": "ペンシルベニア州立大学",
+   "title": "Artificial Insemination Technique: Cattle",
+   "url": "https://extension.psu.edu/artificial-insemination-technique-cattle",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-msus",
+   "org": "ミシシッピ州立大学",
+   "title": "Semen Handling, P2628",
+   "url": "https://extension.msstate.edu/sites/default/files/publications/P2628_web.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-msue",
+   "org": "ミシシッピ州立大学",
+   "title": "Embryo Transfer in Cattle, P2681",
+   "url": "https://extension.msstate.edu/sites/default/files/publications/P2681_web.pdf",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
+  },
+  {
+   "id": "jusei-msd",
+   "org": "MSD獣医マニュアル",
+   "title": "Breeding Soundness Examination of Bulls",
+   "url": "https://www.msdvetmanual.com/management-and-nutrition/breeding-soundness-examination-of-the-male/breeding-soundness-examination-of-bulls",
+   "priority": 2,
+   "checked": "2026-12-27",
+   "readable": "text"
   }
  ]
 }

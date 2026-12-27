@@ -52,7 +52,7 @@ const FARM = ['farm', 'farm/care', 'farm/consult', 'farm/map', 'farm/herd', 'far
   'farm/maint', 'farm/field', 'farm/show', 'farm/fat', 'farm/fat/r', 'farm/swap', 'farm/swap/p', 'farm/swap/present', 'farm/swap/help', 'farm/swap/lend',
   'farm/swap/cow', 'farm/swap/tonari', 'farm/play', 'farm/pasture', 'farm/subsidy', 'farm/corp', 'farm/report', 'farm/honors', 'farm/items', 'farm/zukan', 'farm/card',
   'farm/rec', 'farm/set', 'farm/news'];
-const LEARN = ['learn', 'learn/g', 'learn/g/machine/zukan', 'learn/weeds', 'learn/b', 'learn/k'];
+const LEARN = ['learn', 'learn/g', 'learn/g/machine/zukan', 'learn/weeds', 'learn/b', 'learn/k', 'learn/a'];
 const SMALL = VIEWPORTS.filter(v => /320|390/.test(v.name));
 
 for (const vp of SMALL) {
