@@ -124,7 +124,7 @@ test('農場：受精卵移植が使えないときも、妊娠中の牛・主�
   // 前の版で、群の設定がジャージー・主役が受精卵移植で妊娠中のデータ
   await prep(page, { sire: 'S06' });
   await go(page, 'farm/breed/herd'); await expect(page.locator('#etLock')).toContainText('群の設定は');
-  const c = await page.evaluate(() => { const f = FARM_DEV.f, F = FARM_DEV.F; f.cow.preg = F.time.gestation - 1; f.cow.bred = { sire: 'S06', sexed: false, ok: true, day: 0, checked: true, et: 1 }; f.cow.dry = true; const n = f.seen.breeds.filter(x => x === 'jer').length, p = f.cow.parity; for (let i = 0; i < 4 && f.cow.parity === p; i++) FARM_DEV.day({}); return { n, p, p2: f.cow.parity, seen: f.seen.breeds.includes('jer') }; });
+  const c = await page.evaluate(() => { const f = FARM_DEV.f, F = FARM_DEV.F; f.cow.preg = F.time.gestation - 1; f.cow.bred = { sire: 'S06', sexed: false, ok: true, day: 0, checked: true, et: 1 }; f.cow.dry = true; const n = f.seen.breeds.filter(x => x === 'jer').length, p = f.cow.parity; for (let i = 0; i < 4 && f.cow.parity === p; i++) FARM_DEV.day({ q: 0, buy: [], story: false }); return { n, p, p2: f.cow.parity, seen: f.seen.breeds.includes('jer') }; });
   expect(c.p2).toBe(c.p + 1); expect(c.seen).toBe(true);
   // 主役の交配：ホルスタインは授精でき、ジャージーは選べない
   await page.evaluate(() => { const f = FARM_DEV.f; f.cow.preg = 0; f.cow.bred = null; f.cow.dry = false; f.cow.dim = 100; f.cow.cyc = 21; f.pendingBreed = SH.today(); FARM_DEV.save(); });

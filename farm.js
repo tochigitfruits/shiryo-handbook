@@ -2443,7 +2443,7 @@ function viewBreed(mode) {
   V().innerHTML = back() + `<h2>🧬 ${main ? `${esc(dam.name)}の交配` : '種雄牛と血統'}</h2>
   ${main ? '<p class="small">発情を見つけました。授精する種雄牛を選んでください。</p>' : `<p class="small">群の牛は、授精師がここで選んだ種雄牛で授精します（主役の牛は見回りで発情を見つけたときに選びます）。</p>`}
   <p class="small">🧫 <b>母牛と品種がちがう乳用種</b>（ホルスタインにジャージーなど）は、精液を付けると雑種になります。そのため、その品種の<b>受精卵を移植</b>して、純粋な子牛を産ませます。</p>
-  ${etk ? '' : `<div class="notice small" id="etLock">🔒 ${noET}<br><a href="#learn/a">🎓 人工授精師道場へ</a>${curS && !curS.beef && brGrp(curS.breed) !== 'hol' ? `<br>群の設定は${esc(curS.name)}（${esc(F.breeds[curS.breed].label)}）です。ほかの品種の牛には、その牛と同じ品種の種雄牛で授精します。` : ''}</div>`}
+  ${etk ? '' : `<div class="notice small" id="etLock">🔒 ${noET}<br><a class="btn" href="#learn/a" style="margin-top:6px">🎓 人工授精師道場へ</a>${curS && !curS.beef && brGrp(curS.breed) !== 'hol' ? `<br>群の設定は${esc(curS.name)}（${esc(F.breeds[curS.breed].label)}）です。ほかの品種の牛には、その牛と同じ品種の種雄牛で授精します。` : ''}</div>`}
   <label class="btn"><input type="checkbox" id="sx" ${f.sexed ? 'checked' : ''}> 性選別精液を使う（+${F.semen.sexed}LP）</label>
   <p class="muted small">${esc(F.semen.sexedNote)}。${esc(F.inbreeding.note)}</p>
   ${list.map(s => {
