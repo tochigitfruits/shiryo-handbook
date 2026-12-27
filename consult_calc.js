@@ -22,7 +22,7 @@ window.CONSULT_CALC = (() => {
   // 選択肢：正答＋重ならない誤答2つ（候補が足りなければ null を返し、作り直す）
   const key = t => String(t).replace(/（[^）]*）/g, '').trim();   // かっこ書きの理由を除いた中身で、重なりを判定
   const pick2 = (r, ans, cands) => { const u = []; const ks = [key(ans)]; cands.forEach(c => { if (c && !ks.includes(key(c))) { u.push(c); ks.push(key(c)); } }); if (u.length < 2) return null;
-    for (let i = u.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [u[i], u[j]] = [u[j], u[i]]; } return u.slice(0, 2); };
+    for (let i = u.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [u[i], u[j]] = [u[j], u[i]]; } const o = u.slice(0, 2); o.all = u; return o; };   // all：4択（交付金マスター道場）で使う、重ならない誤答の全部
 
   const T = {
     /* 戦略作物助成＋県の産地交付金（基幹作） */

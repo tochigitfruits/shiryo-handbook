@@ -218,6 +218,7 @@ function viewSub() {
   $view.innerHTML = `
   <a class="notice tap" style="display:block;text-decoration:none;color:inherit" href="#sub/next"><b>⚠ ${esc(sb.transition.title)}</b><br><span class="small">何が変わるか見る →</span></a>
   <div class="grid2"><a class="btn pri" href="#sub/diag">🧭 簡単診断</a><a class="btn pri" href="#sub/sim">📊 経営シミュレーション</a></div>
+  <a class="btn block" href="#learn/s" style="margin-top:10px">💴 交付金マスター道場（クイズで覚える）</a>
   <h2>早見表 <span class="badge b-fy">${esc(sen.fy)}年度</span></h2>
   <div class="card tw"><table><tr><th>作物（交付対象水田・基幹作）</th><th class="num">10a当たり</th></tr>
   ${sen.rates.map(r => `<tr><td>${esc(r.crop)}${r.note ? `<div class="muted small">${esc(r.note)}</div>` : ''}</td><td class="num"><b>${r.amount ? SH.man(r.amount) : SH.man(r.amountMin) + '〜' + SH.man(r.amountMax)}</b>${r.standard ? `<div class="muted small">標準${SH.man(r.standard)}</div>` : ''}</td></tr>`).join('')}
@@ -432,6 +433,8 @@ function viewLearn() {
     <button class="btn" data-m="seido">💴 交付金だけ</button>
     <button class="btn" data-m="new">🔰 新任コース</button>
   </div>
+  <h3>交付金</h3>
+  <a class="tile" href="#learn/s" style="display:block"><b>💴 交付金マスター道場</b><span>どの制度か・対象か・いくらかを4択中心でLv.1〜10。令和9年度の案も</span></a>
   <h3>図鑑</h3>
   <div class="grid2">
     <a class="tile" href="#learn/g/machine/zukan"><b>🚜 機械図鑑</b><span>機械の名前・はたらき・注意</span></a>
@@ -478,14 +481,14 @@ function viewRun() {
   const qq = document.getElementById('quit'); if (qq) qq.onclick = () => { if (run.i > 0) finish(); else { run = null; location.hash = '#learn'; } };
 }
 // 1問の結果を記録（クイズ・手当て・圃場作業で共通）。ライトナーの箱を進め、農場に学習ポイントを渡す
-function record(q, ok) {
+function record(q, ok, noPoint) {
   const today = SH.today();
   const s = S.quiz[q.id] || { b: 0, d: today, n: 0, c: 0 };
   s.n++; if (ok) { s.c++; s.b = Math.min(s.b + 1, 4); } else s.b = 0;
   s.d = SH.addDays(today, ok ? INTERVALS[s.b] : 1);
   s.l = today;
   S.quiz[q.id] = s;
-  if (window.FARM) FARM.onAnswer(ok, ok && s.c === 1);
+  if (window.FARM && !noPoint) FARM.onAnswer(ok, ok && s.c === 1);
 }
 function answer(k) {
   const it = run.qs[run.i]; if (it.chosen !== null) return;
@@ -592,7 +595,7 @@ function viewRec() {
   ${D.qa.categories.filter(c => !c.extra).map(c => { const a = acc[c.id]; const p = a.n ? Math.round(a.c / a.n * 100) : 0; return `<div class="meter"><span>${c.icon}${esc(c.label)}</span><div class="bar"><i style="width:${p}%"></i></div><span class="small">${a.n ? p + '%' : '－'}</span></div>`; }).join('')}</div>
   ${worst.length ? `<h3>苦手な問題</h3><div class="card">${worst.map(x => `<p class="small" style="margin:6px 0">${esc(x.q.q)}<br><span class="muted">${x.s.c}/${x.s.n}回正解</span></p>`).join('')}</div>` : ''}
   ${S.games && Object.keys(S.games).length ? `<h3>ミニゲームの自己ベスト</h3><div class="card small">${[['price', '単価あて', '点'], ['sort', '仕分け', '問'], ['time', '適期あて60秒', '問'], ['echo', '肉質の超音波診断', '点'], ['mch_name', '機械あて（名前）', '点'], ['mch_work', '機械あて（はたらき）', '点'], ['mch_care', '機械あて（注意）', '点'], ['mch_mix', '機械あて（まとめて）', '点']].filter(([k]) => S.games[k]).map(([k, l, u]) => `<div>${l}：<b>${S.games[k].best}${u}</b>（${S.games[k].plays}回）</div>`).join('')}</div>` : ''}
-  ${window.BOKI_UI ? BOKI_UI.recHtml() : ''}
+  ${window.BOKI_UI ? BOKI_UI.recHtml() : ''}${window.KOFU_UI ? KOFU_UI.recHtml() : ''}
   <h3>持ち帰り（宿題）</h3>
   ${S.take.length ? S.take.map((t, i) => `<div class="card"><p class="q">${t.done ? '✅ ' : ''}${esc(t.q)}</p><div class="muted small">${esc(t.d)}</div>
     <input type="text" data-memo="${i}" placeholder="メモ（誰に・何を調べる）" value="${esc(t.memo)}">
@@ -904,7 +907,7 @@ function route() {
   if (tab === 'ask') h[1] === 'c' ? viewCard(h[2]) : viewAsk();
   else if (tab === 'sub') h[1] === 'sim' ? viewSim() : h[1] === 'p' ? viewProgram(h[2]) : h[1] === 'diag' ? viewDiag() : h[1] === 'next' ? viewNext() : viewSub();
   else if (tab === 'lib') h[1] === 'var' ? viewVar() : h[1] === 'sehi' ? viewSehi() : h[1] === 's' ? viewLibSrc(h[2]) : viewLib();
-  else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2], h[3], h[4]) : h[1] === 'k' ? KENTEI_UI.view(h) : h[1] === 'b' ? BOKI_UI.view(h) : h[1] === 'weeds' ? WEEDS_UI.view(h) : viewLearn();
+  else if (tab === 'learn') h[1] === 'run' ? viewRun() : h[1] === 'g' ? viewGame(h[2], h[3], h[4]) : h[1] === 'k' ? KENTEI_UI.view(h) : h[1] === 'b' ? BOKI_UI.view(h) : h[1] === 's' ? KOFU_UI.view(h) : h[1] === 'weeds' ? WEEDS_UI.view(h) : viewLearn();
   else if (tab === 'farm') FARM.view(h);
   else if (tab === 'about') viewAbout(false);
   else viewAsk();
@@ -944,7 +947,7 @@ async function init() {
     return;
   }
   buildIndex();
-  FARM.init(APP); KENTEI_UI.init(APP); BOKI_UI.init(APP); WEEDS_UI.init(APP);
+  FARM.init(APP); KENTEI_UI.init(APP); BOKI_UI.init(APP); KOFU_UI.init(APP); WEEDS_UI.init(APP);
   window.addEventListener('hashchange', route);
   window.addEventListener('online', () => { netState(); route(); });
   window.addEventListener('offline', () => { netState(); route(); });

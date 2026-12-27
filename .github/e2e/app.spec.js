@@ -52,6 +52,7 @@ const GROUPS = [
   ['交付金', ['sub', 'sub/sim', 'sub/diag', 'sub/next']],
   ['資料', ['lib', 'lib/var', 'lib/sehi']],
   ['学ぶ', ['learn', 'learn/k', 'learn/b', 'learn/weeds']],
+  ['交付金マスター道場', ['learn/s', 'learn/s/lv/9', 'learn/s/sum']],
   ['このアプリについて', ['about']],
 ];
 for (const [name, routes] of GROUPS) {
