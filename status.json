@@ -1,0 +1,30 @@
+{
+ "conclusion": "success",
+ "note": "",
+ "repo": "tochigitfruits/shiryo-handbook",
+ "sha": "b22b4938b69e1e5e94762dad1e1b7daedfda300b",
+ "event": "workflow_dispatch",
+ "run_id": "52087173957",
+ "run_url": "https://github.com/tochigitfruits/shiryo-handbook/actions/runs/52087173957",
+ "finished_at": "2026-12-27T09:20:49.949Z",
+ "findings_bug": 0,
+ "findings_ux": 0,
+ "findings": [],
+ "tests": [
+  {
+   "title": "交付金マスター道場：出題・採点・記録",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "雑草あてクイズ：○✕がはっきり出る",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "農場：品種のちがう授精は受精卵移植、初妊牛は品種を選べる",
+   "status": "passed",
+   "error": ""
+  }
+ ]
+}
