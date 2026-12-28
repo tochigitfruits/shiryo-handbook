@@ -98,6 +98,8 @@ CREATE TABLE IF NOT EXISTS usage (
   PRIMARY KEY (id, d)
 );
 CREATE INDEX IF NOT EXISTS usage_d ON usage (d);
+-- 道場ごとの進み具合：dj は {道場: [回答数, 正解数, 合格したレベル数, 全レベル数]}（累計）
+CREATE TABLE IF NOT EXISTS usage_dj (id TEXT NOT NULL, d TEXT NOT NULL, dj TEXT NOT NULL, PRIMARY KEY (id, d));
 
 -- 牧場の控え（引き継ぎ失敗の救済用）：アプリが1日1回送る牧場と学習の記録（鍵・メモは除く）。牧場IDごとに最新の1つだけ。
 CREATE TABLE IF NOT EXISTS backups (

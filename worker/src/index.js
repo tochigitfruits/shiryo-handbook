@@ -38,6 +38,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS gift_takes (gift_id TEXT NOT NULL, farm_id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (gift_id, farm_id))`,
   `CREATE TABLE IF NOT EXISTS usage (id TEXT NOT NULL, d TEXT NOT NULL, ld INTEGER NOT NULL, cd INTEGER NOT NULL, lv INTEGER NOT NULL, lp INTEGER NOT NULL, db INTEGER NOT NULL, qn INTEGER NOT NULL, qc INTEGER NOT NULL, qd INTEGER NOT NULL, ss INTEGER NOT NULL, kl INTEGER NOT NULL, ka INTEGER NOT NULL, cat TEXT NOT NULL, g TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (id, d))`,
   `CREATE INDEX IF NOT EXISTS usage_d ON usage (d)`,
+  `CREATE TABLE IF NOT EXISTS usage_dj (id TEXT NOT NULL, d TEXT NOT NULL, dj TEXT NOT NULL, PRIMARY KEY (id, d))`,
   `CREATE TABLE IF NOT EXISTS backups (id TEXT PRIMARY KEY, data TEXT NOT NULL, lv INTEGER NOT NULL, size INTEGER NOT NULL, at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS restores (to_id TEXT PRIMARY KEY, fr TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS presents (id TEXT PRIMARY KEY, fr TEXT NOT NULL, to_id TEXT NOT NULL, g TEXT NOT NULL, a TEXT NOT NULL DEFAULT '', own INTEGER NOT NULL DEFAULT 0, pp INTEGER NOT NULL DEFAULT 0, msg INTEGER NOT NULL DEFAULT 0, tier INTEGER NOT NULL, day TEXT NOT NULL, st TEXT NOT NULL, created INTEGER NOT NULL, exp INTEGER NOT NULL, updated INTEGER NOT NULL)`,
@@ -597,8 +598,8 @@ async function giftAdmin(req, env, path) {
    アプリは同期のときに u を付けて送る。牧場IDごとに1日1行（その日の最後の同期が残る）。
    受け取るのは決まった項目の整数だけ。名前・まちがえた問題・問題のID・メモ・自由記述は受け取らない。 */
 const U_INT = { ld: 100000, cd: 100000, lv: 99, lp: 1e9, db: 1e9, qn: 1e7, qc: 1e7, qd: 1e6, ss: 1e6, kl: 10, ka: 5 };
-const U_KEYS = new Set(['d', 'cat', 'g', ...Object.keys(U_INT)]);
-const U_CAT_MAX = 24, U_G_MAX = 8, U_KEEP = 400;
+const U_KEYS = new Set(['d', 'cat', 'g', 'dj', ...Object.keys(U_INT)]);
+const U_CAT_MAX = 24, U_G_MAX = 8, U_DJ_MAX = 12, U_KEEP = 400;
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const cl = (v, hi) => Math.max(0, Math.min(hi, v));
 const ymdUtc = ms => new Date(ms).toISOString().slice(0, 10);
@@ -621,6 +622,13 @@ function readUsage(u, now) {
     if (!isObj(u.g)) return null; const e = Object.entries(u.g); if (e.length > U_G_MAX) return null;
     for (const [k, v] of e) { if (!/^[a-z]{2,12}$/.test(k) || !Number.isInteger(v)) return null; g[k] = cl(v, 1e6); }
   }
+  // 道場ごとの [回答数, 正解数, 合格したレベル数, 全レベル数]（どれも累計）
+  const dj = {};
+  if (u.dj !== undefined) {
+    if (!isObj(u.dj)) return null; const e = Object.entries(u.dj); if (e.length > U_DJ_MAX) return null;
+    for (const [k, v] of e) { if (!/^[a-z]{2,12}$/.test(k) || !Array.isArray(v) || v.length !== 4 || !v.every(Number.isInteger)) return null; const n = cl(v[0], 1e7), mx = cl(v[3], 99); dj[k] = [n, Math.min(n, cl(v[1], 1e7)), Math.min(mx, cl(v[2], 99)), mx]; }
+  }
+  o.dj = u.dj === undefined ? '' : JSON.stringify(dj);
   o.cat = JSON.stringify(cat); o.g = JSON.stringify(g);
   return o;
 }
@@ -629,6 +637,7 @@ async function saveUsage(env, id, u, now) {
     ON CONFLICT(id, d) DO UPDATE SET ld = excluded.ld, cd = excluded.cd, lv = excluded.lv, lp = excluded.lp, db = excluded.db, qn = excluded.qn, qc = excluded.qc,
       qd = excluded.qd, ss = excluded.ss, kl = excluded.kl, ka = excluded.ka, cat = excluded.cat, g = excluded.g, at = excluded.at`)
     .bind(id, u.d, u.ld, u.cd, u.lv, u.lp, u.db, u.qn, u.qc, u.qd, u.ss, u.kl, u.ka, u.cat, u.g, now).run();
+  if (u.dj) await env.DB.prepare('INSERT INTO usage_dj (id, d, dj) VALUES (?1, ?2, ?3) ON CONFLICT(id, d) DO UPDATE SET dj = excluded.dj').bind(id, u.d, u.dj).run();
 }
 const USAGE_PAGE = 3000;
 /* 発行用キーで署名した一覧の取得。o.m = "時刻|開始日|終了日|何件目から"（すべて署名の対象）。
@@ -642,13 +651,13 @@ async function usageAdmin(req, env) {
   if (from > to || Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z') > U_KEEP * DAY) throw bad('期間が正しくありません（400日まで）');
   const skip = Math.max(0, Math.min(1e6, parseInt(off || '0', 10) || 0));
   const [r, fs, fc] = await db.batch([
-    db.prepare(`SELECT id, d, ld, cd, lv, lp, db, qn, qc, qd, ss, kl, ka, cat, g FROM usage WHERE d >= ? AND d <= ? ORDER BY id, d LIMIT ? OFFSET ?`).bind(from, to, USAGE_PAGE + 1, skip),
+    db.prepare(`SELECT u.id, u.d, u.ld, u.cd, u.lv, u.lp, u.db, u.qn, u.qc, u.qd, u.ss, u.kl, u.ka, u.cat, u.g, j.dj FROM usage u LEFT JOIN usage_dj j ON j.id = u.id AND j.d = u.d WHERE u.d >= ? AND u.d <= ? ORDER BY u.id, u.d LIMIT ? OFFSET ?`).bind(from, to, USAGE_PAGE + 1, skip),
     db.prepare(`SELECT id, created, seen FROM farms WHERE id IN (SELECT DISTINCT id FROM usage WHERE d >= ? AND d <= ?)`).bind(from, to),
     db.prepare('SELECT COUNT(*) AS n FROM farms')
   ]);
   const more = r.results.length > USAGE_PAGE;
-  const rows = r.results.slice(0, USAGE_PAGE).map(x => { let cat = {}, g = {}; try { cat = JSON.parse(x.cat); g = JSON.parse(x.g); } catch (e) { /* なし */ }
-    return { id: x.id, d: x.d, ld: x.ld, cd: x.cd, lv: x.lv, lp: x.lp, db: x.db, qn: x.qn, qc: x.qc, qd: x.qd, ss: x.ss, kl: x.kl, ka: x.ka, cat, g }; });
+  const rows = r.results.slice(0, USAGE_PAGE).map(x => { let cat = {}, g = {}, dj = null; try { cat = JSON.parse(x.cat); g = JSON.parse(x.g); dj = x.dj ? JSON.parse(x.dj) : null; } catch (e) { /* なし */ }
+    return { id: x.id, d: x.d, ld: x.ld, cd: x.cd, lv: x.lv, lp: x.lp, db: x.db, qn: x.qn, qc: x.qc, qd: x.qd, ss: x.ss, kl: x.kl, ka: x.ka, cat, g, dj }; });
   // at：最後に同期した時刻（ミリ秒）。管理用の画面で時刻まで出す
   const farms = {}; fs.results.forEach(x => { farms[x.id] = { first: ymdJst(x.created), last: ymdJst(x.seen), at: x.seen }; });
   return { ok: true, from, to, rows, farms, total: (fc.results[0] || {}).n || 0, more, next: more ? skip + USAGE_PAGE : 0 };
@@ -759,6 +768,7 @@ async function cleanup(env) {
     db.prepare("DELETE FROM links WHERE lo IN (SELECT id FROM farms WHERE seen < ?1) OR hi IN (SELECT id FROM farms WHERE seen < ?1)").bind(now - 400 * DAY),
     db.prepare('DELETE FROM farms WHERE seen < ?').bind(now - 400 * DAY),
     db.prepare('DELETE FROM usage WHERE d < ?').bind(ymdUtc(now - U_KEEP * DAY)),
+    db.prepare('DELETE FROM usage_dj WHERE d < ?').bind(ymdUtc(now - U_KEEP * DAY)),
     db.prepare('DELETE FROM gift_takes WHERE gift_id NOT IN (SELECT id FROM gifts)'),
     db.prepare('DELETE FROM backups WHERE at < ?').bind(now - 400 * DAY),
     db.prepare('DELETE FROM restores WHERE at < ?').bind(now - 30 * DAY),

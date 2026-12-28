@@ -3502,7 +3502,12 @@ function usage() {
   });
   const k = s.kentei || {}; const g = {};
   Object.entries(s.games || {}).forEach(([id, x]) => { if (/^[a-z]{2,12}$/.test(id) && x && Object.keys(g).length < 8) g[id] = Math.max(0, Math.floor(x.plays || 0)); });
-  return { d: today(), ld: Math.floor(f.loginDays || 1), cd: Math.floor(f.careDays || 0), lv: farmLv(), lp: Math.max(0, Math.round(f.lp || 0)), db: Math.max(0, Math.round(f.debt || 0)),
+  // 道場ごとの [回答数, 正解数, 合格したレベル数, 全レベル数]。クイズの回答数（qn）には入っていない
+  const djo = (o, mx, ps) => { const n = Math.max(0, Math.floor((o && o.n) || 0)); return [n, Math.min(n, Math.max(0, Math.floor((o && o.ok) || 0))), Math.min(mx, ps), mx]; };
+  const psN = p => Object.values(p || {}).filter(x => (x && typeof x === 'object' ? x.n : x) >= 1).length;
+  const bk = s.boki || {}, ju = s.jusei || {}, kf = s.kofu || {};
+  const dj = { kentei: djo(k, 15, psN(k.pass) + psN(k.adv)), boki: djo(bk, 12, psN(bk.pass)), jusei: djo(ju, 13, psN(ju.pass)), kofu: djo(kf, 10, psN(kf.pass)) };
+  return { d: today(), dj, ld: Math.floor(f.loginDays || 1), cd: Math.floor(f.careDays || 0), lv: farmLv(), lp: Math.max(0, Math.round(f.lp || 0)), db: Math.max(0, Math.round(f.debt || 0)),
     qn, qc, qd, ss: (s.sessions || []).length, cat: Object.fromEntries(Object.entries(cat).slice(0, 24)), g,
     kl: Math.min(10, Object.values(k.pass || {}).filter(x => x && x.n >= 2).length), ka: Math.min(5, Object.values(k.adv || {}).filter(x => x && x.n >= 1).length) };
 }

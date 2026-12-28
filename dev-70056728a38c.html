@@ -195,7 +195,23 @@ const esc = SH.esc;
   /* ---------- 利用状況（牧場IDと数値だけ。牧場名は取得しない） ---------- */
   const CAT = { zasso: '雑草対策', sehi: '施肥', hinshu: '品種', shukaku: '収穫・調製', eiyo: '栄養・給与', seido: '支援制度', rakuno: '酪農', niku: '肉用牛', kankyo: '堆肥・環境', smart: 'スマート畜産', tokei: '統計', hourei: '法令' };
   const GAME = { price: '単価あて', sort: '仕分け', time: '適期あて', echo: '超音波診断' };
+  const DOJO = { kentei: '牛群検定', boki: '農業簿記', jusei: '人工授精師', kofu: '交付金' };
   const ymdL = d => SH.today(d);
+  /* 道場の進み具合：期間内で最後に届いた道場の記録（累計）。まだ新しい版で開いていない牧場は「未受信」 */
+  const djCell = v => !v || !v[0] ? '<span class="muted">—</span>' : `<b>${v[0]}</b>問（${pct(v[1], v[0])}）<br><span class="small">合格 ${v[2]}/${v[3]}</span>`;
+  function dojoHtml(fs) {
+    const L = fs.map(r => ({ r, dj: (r.rs.slice().reverse().find(x => x.dj) || {}).dj || null }));
+    const got = L.filter(x => x.dj), ks = Object.keys(DOJO).concat([...new Set(got.flatMap(x => Object.keys(x.dj)))].filter(k => !DOJO[k]));
+    const tot = x => ks.reduce((a, k) => a + ((x.dj[k] || [0])[0]), 0);
+    const act = got.filter(x => tot(x) > 0).sort((a, b) => tot(b) - tot(a));
+    const sum = ks.map(k => { const u = got.map(x => x.dj[k]).filter(v => v && v[0] > 0); const n = u.reduce((a, v) => a + v[0], 0), c = u.reduce((a, v) => a + v[1], 0);
+      return `<tr><td>${esc(DOJO[k] || k)}</td><td>${u.length}軒</td><td>${n}問</td><td>${pct(c, n)}</td><td>${u.length ? r1(u.reduce((a, v) => a + v[2], 0) / u.length) + '/' + Math.max(...u.map(v => v[3])) : '—'}</td></tr>`; }).join('');
+    return `<h3 style="margin:16px 0 4px;font-size:15px">🥋 道場の進み具合</h3>
+      <p class="muted small">回答数は始めてからの累計です。上の「回答数」（クイズ）には入っていません。道場の記録が届いた牧場 ${got.length}軒／未受信 ${L.length - got.length}軒（新しい版で農場を開くと届きます）。</p>
+      <div class="tw"><table id="djsum"><tr><th>道場</th><th>取り組んだ牧場</th><th>回答数</th><th>正答率</th><th>合格レベル（平均）</th></tr>${sum}</table></div>
+      ${act.length ? `<div class="tw" style="margin-top:8px"><table id="djtab"><tr><th>牧場ID</th><th>メモ</th><th>合計</th>${ks.map(k => `<th>${esc(DOJO[k] || k)}</th>`).join('')}</tr>
+      ${act.map(x => `<tr data-dj="${esc(x.r.id)}"><td><b>${esc(x.r.id)}</b></td><td>${esc(memos[x.r.id] || '')}</td><td>${tot(x)}問</td>${ks.map(k => `<td style="white-space:nowrap">${djCell(x.dj[k])}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="small">道場に取り組んだ牧場の記録は、まだありません。</p>'}`;
+  }
   { const sel = document.getElementById('gmSel'), gm = document.getElementById('gm'); const syncMsg = () => { if (sel.value === '__free') { gm.hidden = false; if ([...sel.options].some(o => o.value === gm.value)) gm.value = ''; gm.focus(); } else { gm.hidden = true; gm.value = sel.value; } }; sel.onchange = syncMsg; }
   const dmemos = LS.get('shiryo.daymemo') || {};
   const U = { rows: [], farms: {}, total: 0, from: '', to: '', sort: 'last', desc: true, open: '' };
@@ -223,7 +239,7 @@ const esc = SH.esc;
       <details><summary>日ごとの開いた牧場の数</summary><div class="tw" style="max-height:260px;overflow-y:auto"><table id="udays"><tr><th>メモ</th><th>日付</th><th>牧場</th><th></th></tr>${days.slice().reverse().map(d => `<tr><td><input data-dmemo="${d}" value="${esc(dmemos[d] || '')}" maxlength="40" placeholder="メモ" style="min-width:110px"></td><td style="white-space:nowrap">${d}</td><td>${per[d] || 0}</td><td style="width:40%"><div style="height:10px;background:var(--green);border-radius:3px;width:${Math.round((per[d] || 0) * 100 / mx)}%"></div></td></tr>`).join('')}</table></div></details>
       <p class="muted">見出しを押すと並べ替えます。牧場IDを押すと日ごとの記録が出ます。メモはこの端末だけに保存され、サーバーには送られません（牧場のメモは「送った人の一覧」のメモと共通）。</p>
       <div class="tw"><table id="utab"><tr>${COLS.map(([c, l]) => `<th data-us="${c}" style="cursor:pointer;white-space:nowrap">${l}${U.sort === c ? (U.desc ? ' ▼' : ' ▲') : ''}</th>`).join('')}</tr>
-      ${fs.map(r => `<tr>${COLS.map(([c]) => `<td>${cell(r, c)}</td>`).join('')}</tr>${U.open === r.id ? `<tr><td colspan="${COLS.length}">${detail(r)}</td></tr>` : ''}`).join('')}</table></div>`;
+      ${fs.map(r => `<tr>${COLS.map(([c]) => `<td>${cell(r, c)}</td>`).join('')}</tr>${U.open === r.id ? `<tr><td colspan="${COLS.length}">${detail(r)}</td></tr>` : ''}`).join('')}</table></div>${dojoHtml(fs)}`;
     el.querySelectorAll('[data-umemo]').forEach(i => i.onchange = () => { const v = i.value.trim(); if (v) memos[i.dataset.umemo] = v; else delete memos[i.dataset.umemo]; LS.set('shiryo.giftmemo', memos); });
     el.querySelectorAll('[data-dmemo]').forEach(i => i.onchange = () => { const v = i.value.trim(); if (v) dmemos[i.dataset.dmemo] = v; else delete dmemos[i.dataset.dmemo]; LS.set('shiryo.daymemo', dmemos); });
     const dd = el.querySelector('details'); if (dd) { dd.open = !!U.daysOpen; dd.ontoggle = () => { U.daysOpen = dd.open; }; }
@@ -235,7 +251,8 @@ const esc = SH.esc;
     const L = f.rs[f.rs.length - 1];
     const cats = Object.entries(L.cat || {}).sort((a, b) => b[1][0] - a[1][0]).map(([k, [n, c]]) => `${esc(CAT[k] || k)} ${n}問（${pct(c, n)}）`).join('・') || 'なし';
     const gs = Object.entries(L.g || {}).map(([k, n]) => `${esc(GAME[k] || k)} ${n}回`).join('・') || 'なし';
-    return `<div id="udetail"><b>${esc(f.id)}</b>（登録 ${esc(f.first || '—')}・最後のアクセス ${f.at ? hm(f.at) : esc(f.seen || '—')}）<br>分野ごとの回答：${cats}<br>ミニゲーム：${gs}
+    const ld = (f.rs.slice().reverse().find(x => x.dj) || {}).dj; const dj = !ld ? '未受信' : Object.entries(ld).filter(([, v]) => v[0]).map(([k, v]) => `${esc(DOJO[k] || k)} ${v[0]}問（${pct(v[1], v[0])}・合格${v[2]}/${v[3]}）`).join('・') || 'なし';
+    return `<div id="udetail"><b>${esc(f.id)}</b>（登録 ${esc(f.first || '—')}・最後のアクセス ${f.at ? hm(f.at) : esc(f.seen || '—')}）<br>分野ごとの回答：${cats}<br>ミニゲーム：${gs}<br>道場：${dj}
       <div class="tw"><table><tr><th>日付</th><th>開いた日数</th><th>お世話</th><th>Lv</th><th>LP</th><th>つけ</th><th>回答</th><th>正解</th><th>問題の種類</th><th>クイズ回数</th><th>検定</th></tr>
       ${f.rs.slice().reverse().map(r => `<tr><td>${r.d}</td><td>${r.ld}</td><td>${r.cd}</td><td>${r.lv}</td><td>${r.lp}</td><td>${r.db}</td><td>${r.qn}</td><td>${r.qc}</td><td>${r.qd}</td><td>${r.ss}</td><td>${r.kl}${r.ka ? '+' + r.ka : ''}</td></tr>`).join('')}</table></div></div>`;
   }
@@ -376,11 +393,11 @@ const esc = SH.esc;
   document.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => aLoad(+b.dataset.ap));
   document.getElementById('ug').onclick = fetchUsage;
   document.getElementById('ucsv').onclick = () => {
-    const ck = [...new Set(U.rows.flatMap(r => Object.keys(r.cat || {})))].sort(); const gk = [...new Set(U.rows.flatMap(r => Object.keys(r.g || {})))].sort();
+    const ck = [...new Set(U.rows.flatMap(r => Object.keys(r.cat || {})))].sort(); const gk = [...new Set(U.rows.flatMap(r => Object.keys(r.g || {})))].sort(); const jk = [...new Set(U.rows.flatMap(r => Object.keys(r.dj || {})))].sort();
     const head = ['牧場ID', '日付', '開いた日数', 'お世話日数', 'Lv', 'LP', 'つけ', '回答数', '正解数', '問題の種類', 'クイズ回数', '牛群検定習得', '牛群検定上級', '登録日', '最終同期日']
-      .concat(ck.flatMap(k => [`${CAT[k] || k}_回答`, `${CAT[k] || k}_正解`]), gk.map(k => `${GAME[k] || k}_回数`));
+      .concat(ck.flatMap(k => [`${CAT[k] || k}_回答`, `${CAT[k] || k}_正解`]), gk.map(k => `${GAME[k] || k}_回数`), jk.flatMap(k => ['回答', '正解', '合格レベル'].map(x => `道場_${DOJO[k] || k}_${x}`)));
     const rows = U.rows.slice().sort((a, b) => a.id === b.id ? (a.d < b.d ? -1 : 1) : a.id < b.id ? -1 : 1).map(r => { const fm = U.farms[r.id] || {};
-      return [r.id, r.d, r.ld, r.cd, r.lv, r.lp, r.db, r.qn, r.qc, r.qd, r.ss, r.kl, r.ka, fm.first || '', fm.last || ''].concat(ck.flatMap(k => (r.cat || {})[k] || ['', '']), gk.map(k => (r.g || {})[k] ?? '')); });
+      return [r.id, r.d, r.ld, r.cd, r.lv, r.lp, r.db, r.qn, r.qc, r.qd, r.ss, r.kl, r.ka, fm.first || '', fm.last || ''].concat(ck.flatMap(k => (r.cat || {})[k] || ['', '']), gk.map(k => (r.g || {})[k] ?? ''), jk.flatMap(k => ((r.dj || {})[k] || ['', '', '']).slice(0, 3))); });
     SH.download(`usage_${U.from}_${U.to}.csv`, SH.csv([head].concat(rows)));
   };
 })();
