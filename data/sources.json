@@ -191,6 +191,15 @@
    "readable": "text"
   },
   {
+   "id": "maff-r9kettei-kojo",
+   "org": "農林水産省",
+   "title": "生産性・付加価値向上直接支払交付金等（令和9年度予算概算決定PR版、令和8年12月25日公表）",
+   "url": "https://www.maff.go.jp/j/budget/pdf/r9kettei_pr1.pdf",
+   "priority": 2,
+   "checked": "2026-12-31",
+   "readable": "image（画面で確認。予算案で、国会の成立前）"
+  },
+  {
    "id": "maff-kojo-r9",
    "org": "農林水産省",
    "title": "生産性・付加価値向上直接支払交付金（向上支払）について（未定稿、令和8年12月23日版）",
@@ -270,6 +279,15 @@
    "priority": 2,
    "checked": "2026-12-05",
    "readable": "html"
+  },
+  {
+   "id": "maff-r9kettei-cluster",
+   "org": "農林水産省",
+   "title": "畜産・酪農収益力強化整備等特別対策事業等（畜産クラスター事業等）（令和9年度予算概算決定PR版、令和8年12月25日公表）",
+   "url": "https://www.maff.go.jp/j/budget/pdf/r9kettei_pr20.pdf",
+   "priority": 2,
+   "checked": "2026-12-31",
+   "readable": "image（画面で確認。予算案で、国会の成立前）"
   },
   {
    "id": "maff-cluster-r9",
@@ -450,6 +468,15 @@
    "priority": 2,
    "checked": "2026-12-09",
    "readable": "text"
+  },
+  {
+   "id": "tochigi-nikugyu-shonetsu-r8",
+   "org": "栃木県畜産酪農研究センター",
+   "title": "肉用牛の暑熱対策 令和8年度版",
+   "url": "https://www.pref.tochigi.lg.jp/g70/documents/nikusyonetsu20260622.pdf",
+   "priority": 1,
+   "checked": "2026-12-31",
+   "readable": "image（画面で確認。発行日の記載なし）"
   },
   {
    "id": "tochigi-chikusan-kankyo",
@@ -1046,12 +1073,12 @@
    "readable": "text"
   },
   {
-   "id": "maff-shiryo-jousei-r811",
+   "id": "maff-shiryo-jousei-r812",
    "org": "農林水産省",
-   "title": "飼料をめぐる情勢（データ版）（令和8年11月）",
-   "url": "https://www.maff.go.jp/j/chikusan/sinko/lin/l_siryo/attach/pdf/index-1626.pdf",
+   "title": "飼料をめぐる情勢（データ版）（令和8年12月）",
+   "url": "https://www.maff.go.jp/j/chikusan/sinko/lin/l_siryo/attach/pdf/index-1637.pdf",
    "priority": 2,
-   "checked": "2026-12-18",
+   "checked": "2026-12-31",
    "readable": "text"
   },
   {

@@ -47,7 +47,7 @@ async function copy(text) {
   }
 }
 function badgeStatus(st) {
-  return st === 'proposed' ? '<span class="badge b-prop">案</span>'
+  return st === 'proposed' ? '<span class="badge b-prop">予算案</span>'
     : st === 'unverified' ? '<span class="badge b-draft">未確認</span>'
     : '<span class="badge b-ok">公表資料で確認</span>';
 }
@@ -205,14 +205,14 @@ function viewCard(id) {
 }
 
 /* ================= 交付金 ================= */
-// 収量で3段階に分かれる単価の表（令和9年度の案）
+// 収量で3段階に分かれる単価の表（令和9年度の予算案）
 function tierTable(p) {
   const y = n => n.toLocaleString('ja-JP');
   return `<div class="tw"><table class="small"><tr><th>作物</th><th class="num">1/2以上<br>2/3未満</th><th class="num">標準<br>2/3以上<br>3/2未満</th><th class="num">多収<br>3/2以上</th></tr>
   ${p.tiers.map(r => `<tr><td>${esc(r.crop)}${r.note ? `<div class="muted small">${esc(r.note)}</div>` : ''}</td>${r.amounts.map((a, i) => `<td class="num">${i === 1 ? `<b>${y(a)}</b>` : y(a)}</td>`).join('')}</tr>`).join('')}</table></div>
   <p class="muted small">円/10a。区分は基準単収に対する収量。1/2未満は原則として支援なし。</p>`;
 }
-const draftNote = p => p.status === 'proposed' ? `<div class="notice small">案：${p.docDate ? `農林水産省の${esc(p.docDate)}時点の資料によるもので、` : ''}今後変わる可能性があります。</div>` : '';
+const draftNote = p => p.status === 'proposed' ? `<div class="notice small">予算案：${p.docDate ? `農林水産省の${esc(p.docDate)}公表の資料によるもので、` : ''}国会の成立前です。今後変わる可能性があります。</div>` : '';
 function viewSub() {
   const sb = D.sub; const sen = sb.programs.find(p => p.id === 'senryaku');
   $view.innerHTML = `
@@ -224,14 +224,14 @@ function viewSub() {
   ${sen.rates.map(r => `<tr><td>${esc(r.crop)}${r.note ? `<div class="muted small">${esc(r.note)}</div>` : ''}</td><td class="num"><b>${r.amount ? SH.man(r.amount) : SH.man(r.amountMin) + '〜' + SH.man(r.amountMax)}</b>${r.standard ? `<div class="muted small">標準${SH.man(r.standard)}</div>` : ''}</td></tr>`).join('')}
   </table><p class="muted small">戦略作物助成（水田活用の直接支払交付金）。地域の産地交付金が上乗せされる場合があります。</p></div>
   <h2>早見表 <span class="badge b-fy">令和9年度</span>${badgeStatus('proposed')}</h2>
-  ${sb.programs.filter(p => p.tiers).map(p => `<div class="card"><a class="q" style="display:block;padding:8px 0" href="#sub/p/${p.id}">${esc(p.name)} ›</a>${tierTable(p)}<p class="muted small">${esc(p.docDate)}時点の資料による案。今後変わる可能性があります。</p></div>`).join('')}
+  ${sb.programs.filter(p => p.tiers).map(p => `<div class="card"><a class="q" style="display:block;padding:8px 0" href="#sub/p/${p.id}">${esc(p.name)} ›</a>${tierTable(p)}<p class="muted small">${esc(p.docDate)}公表の予算案。今後変わる可能性があります。</p></div>`).join('')}
   <h2>制度の一覧</h2>
   ${sb.programs.map(p => `<a class="card tap" style="display:block;text-decoration:none;color:inherit" href="#sub/p/${p.id}">
     <p class="q">${esc(p.name)} <span class="badge b-fy">${esc(p.fy)}</span>${p.status !== 'confirmed' ? badgeStatus(p.status) : ''}</p>
     <div class="muted">${esc(p.oneLine)}</div></a>`).join('')}
   <h2>問い合わせ先</h2>
   <div class="card">${sb.contacts.map(c => `<p style="margin:6px 0"><b>${esc(c.name)}</b>${c.tel ? ` <a href="tel:${esc(c.tel)}">${esc(c.tel)}</a>` : ''}<br><span class="muted small">${esc(c.for)}</span></p>`).join('')}</div>
-  <p class="muted small">${esc(sb.disclaimer)}（令和8年度は${esc(sb.asOf)}、令和9年度の案は${esc(sb.asOfNext)} 時点）</p>`;
+  <p class="muted small">${esc(sb.disclaimer)}（令和8年度は${esc(sb.asOf)}、令和9年度の予算案は${esc(sb.asOfNext)} 公表）</p>`;
 }
 function viewProgram(id) {
   const p = D.sub.programs.find(x => x.id === id);
@@ -242,7 +242,7 @@ function viewProgram(id) {
     <span class="badge b-fy">${esc(p.fy)}</span>${badgeStatus(p.status)}<span class="muted small">${esc(p.parent || '')}・${esc(p.type || '')}</span>
     <p class="ans">${esc(p.oneLine)}</p>`;
   html += draftNote(p);
-  if (p.tiers) html += `<h3>単価（10a当たり・案）</h3>${tierTable(p)}`;
+  if (p.tiers) html += `<h3>単価（10a当たり・予算案）</h3>${tierTable(p)}`;
   if (p.rates) html += `<h3>単価（10a当たり）</h3><div class="tw"><table>${p.rates.map(r => `<tr><td>${esc(r.crop)}${r.note ? `<div class="muted small">${esc(r.note)}</div>` : ''}</td><td class="num"><b>${r.amount ? SH.man(r.amount) : r.amountMin ? SH.man(r.amountMin) + '〜' + SH.man(r.amountMax) : '上限' + SH.man(r.amountMax)}</b></td></tr>`).join('')}</table></div>`;
   html += list('要件', p.requirements) + list('メニュー', p.menus) + list('仕組み', p.mechanism) + list('落とし穴', p.pitfalls);
   if (p.window) html += `<h3>窓口</h3><p>${esc(p.window)}</p>`;
@@ -266,8 +266,8 @@ function viewNext() {
   $view.innerHTML = `<a class="back" href="#sub">← 交付金へ</a><div class="card">
   <p class="q" style="font-size:18px">${esc(t.title)}</p>${badgeStatus(t.status)}
   <ul class="dots">${t.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-  ${D.sub.programs.filter(p => p.status === 'proposed').map(p => `<a class="btn block" style="margin:6px 0" href="#sub/p/${p.id}">${esc(p.name)}（案）</a>`).join('')}
-  <div class="notice small">農林水産省の${esc(D.sub.asOfNext)}時点までの資料による案です。今後変わる可能性があり、要綱の公表後に更新します。</div>${srcLine(t.sources)}</div>`;
+  ${D.sub.programs.filter(p => p.status === 'proposed').map(p => `<a class="btn block" style="margin:6px 0" href="#sub/p/${p.id}">${esc(p.name)}（予算案）</a>`).join('')}
+  <div class="notice small">農林水産省の${esc(D.sub.asOfNext)}公表の予算案です。細かい要件は、12-22・23時点の案によります。今後変わる可能性があり、要綱の公表後に更新します。</div>${srcLine(t.sources)}</div>`;
 }
 let diag = {};
 function diagResult() {
@@ -434,7 +434,7 @@ function viewLearn() {
     <button class="btn" data-m="new">🔰 新任コース</button>
   </div>
   <h3>交付金</h3>
-  <a class="tile" href="#learn/s" style="display:block"><b>💴 交付金マスター道場</b><span>どの制度か・対象か・いくらかを4択中心でLv.1〜10。令和9年度の案も</span></a>
+  <a class="tile" href="#learn/s" style="display:block"><b>💴 交付金マスター道場</b><span>どの制度か・対象か・いくらかを4択中心でLv.1〜10。令和9年度の予算案も</span></a>
   <h3>図鑑</h3>
   <div class="grid2">
     <a class="tile" href="#learn/g/machine/zukan"><b>🚜 機械図鑑</b><span>機械の名前・はたらき・注意</span></a>
@@ -764,14 +764,14 @@ const SIM_CROPS = [
   { id: 'perHarv', key: 'perennial', label: '多年生牧草（収穫のみの年）', unit: 'kg' },
   { id: 'feedrice', key: 'feedrice', label: '飼料用米（多収品種・標準単価）', unit: 'kg' }
 ];
-// 仮置き単価（円/10a）。R8は公表単価、R9は案（農水省 2026-12-23版の未定稿。標準の収量の単価、High は多収など）。県の分は未公表のためR8を据え置き
+// 仮置き単価（円/10a）。R8は公表単価、R9は予算案（農水省 2026-12-25公表。標準の収量の単価、High は多収など）。県の分は未公表のためR8を据え置き
 const HIGH_KEY = { wcs: 'wcsHigh', corn: 'cornHigh', annual: 'annualHigh', perSown: 'perHigh', perHarv: 'perHigh', feedrice: 'feedriceHigh' };
 const SIM_RATES = {
   R8: { wcs: 80000, corn: 35000, annual: 35000, perSown: 35000, perHarv: 10000, feedrice: 80000, prefWcs: 1000, prefRice: 3000, prefLocal: 2000 },
   R9: { wcs: 80000, wcsHigh: 90000, corn: 35000, cornHigh: 40000, annual: 35000, annualHigh: 40000, perSown: 10000, perHarv: 10000, perHigh: 11500, feedrice: 80000, feedriceHigh: 90000, prefWcs: 1000, prefRice: 3000, prefLocal: 2000 }
 };
 const RATE_LABEL = { wcs: 'WCS用稲', wcsHigh: 'WCS用稲（基準単収1.5倍以上）', corn: '青刈りとうもろこし', cornHigh: '青刈りとうもろこし（1.5倍以上）', annual: 'イタリアン・ソルガム等', annualHigh: 'イタリアン・ソルガム等（1.5倍以上）', perSown: '多年生牧草（播種年）', perHarv: '多年生牧草（収穫のみ）', perHigh: '多年生牧草（1.5倍以上）', feedrice: '飼料用米（多収）', feedriceHigh: '飼料用米（多収・チャレンジ支援あり）', prefWcs: '県産地交付金：WCS用稲', prefRice: '県産地交付金：飼料用米', prefLocal: '県産地交付金：地域内流通' };
-const RATE_NOTE = { R8: '令和8年度の公表単価', R9: '令和9年度の案（農水省 2026-12-23版の未定稿）。標準の収量の単価で、基準単収の2/3未満なら下がり、1/2未満は原則なし。県の分は未公表のためR8を仮置き' };
+const RATE_NOTE = { R8: '令和8年度の公表単価', R9: '令和9年度の予算案（農水省 2026-12-25公表）。標準の収量の単価で、基準単収の2/3未満なら下がり、1/2未満は原則なし。県の分は未公表のためR8を仮置き' };
 const COSTS = [['seed', '種苗'], ['fert', '肥料・堆肥'], ['chem', '農薬'], ['work', '作業委託・機械'], ['other', 'その他']];
 function simInit() {
   if (!S.sim) S.sim = { year: 'R8', city: '', rates: {}, lines: [simLine('wcs')] };
@@ -818,7 +818,7 @@ function viewSim() {
   <div class="notice small">交付対象水田での作付を前提にした試算です。単価は<b>仮置き</b>（${esc(RATE_NOTE[sm.year])}）で、下の「単価の設定」で変えられます。結果は収支を保証するものではありません。</div>
   <div class="card">
     <label class="small">単価の基準</label>
-    <div class="chips">${['R8', 'R9'].map(y => `<button class="chip ${sm.year === y ? 'on' : ''}" data-year="${y}">${y === 'R8' ? '令和8年度' : '令和9年度（案）'}</button>`).join('')}</div>
+    <div class="chips">${['R8', 'R9'].map(y => `<button class="chip ${sm.year === y ? 'on' : ''}" data-year="${y}">${y === 'R8' ? '令和8年度' : '令和9年度（予算案）'}</button>`).join('')}</div>
     <label class="small" for="city">市町（産地交付金の上乗せ）</label>
     <select id="city"><option value="">市町の上乗せを入れない</option>${D.muni.cities.map(c => `<option ${c.name === city ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
     ${city ? `<p class="small">${cityRec && cityRec.status === 'confirmed' ? `<span class="badge b-ok">確認済 ${esc(cityRec.checked)}</span>${cityRec.src ? `<a href="${esc(cityRec.src)}" target="_blank" rel="noopener">根拠</a>` : ''}` : '<span class="badge b-draft">未確認</span>この市町の単価はまだ登録されていません。確認した単価を下で入力できます（この端末のみ）。'}</p>
@@ -838,20 +838,20 @@ function viewSim() {
     <div><label class="small">作期</label><select data-p="lines.${i}.pos"><option value="main" ${l.pos === 'main' ? 'selected' : ''}>基幹作</option><option value="second" ${l.pos === 'second' ? 'selected' : ''}>二毛作（裏作）</option></select></div></div>
     ${l.crop === 'wcs' || l.crop === 'feedrice' ? `<label class="small" style="display:block;margin-top:6px"><input type="checkbox" data-c="lines.${i}.eff" ${l.eff ? 'checked' : ''}> 生産性向上の取組を1つ以上行う（県産地交付金の要件）</label>` : ''}
     ${l.crop === 'feedrice' ? `<label class="small" style="display:block"><input type="checkbox" data-c="lines.${i}.local" ${l.local ? 'checked' : ''}> 県内の実需者へ供給（地域内流通）</label>` : ''}
-    ${sm.year === 'R9' ? `<label class="small" style="display:block"><input type="checkbox" data-c="lines.${i}.high" ${l.high ? 'checked' : ''}> ${l.crop === 'feedrice' ? 'チャレンジ支援の取組も行う（案）' : '基準単収の1.5倍以上（案）'}</label>` : ''}
+    ${sm.year === 'R9' ? `<label class="small" style="display:block"><input type="checkbox" data-c="lines.${i}.high" ${l.high ? 'checked' : ''}> ${l.crop === 'feedrice' ? 'チャレンジ支援の取組も行う（予算案）' : '基準単収の1.5倍以上（予算案）'}</label>` : ''}
     ${ok.length ? `<div class="small" style="margin-top:6px">市町の上乗せ：${ok.map(it => `<label style="display:block"><input type="checkbox" data-m="${i}" value="${it.uid}" ${l.muni.includes(it.uid) ? 'checked' : ''}> ${esc(it.use)} ${yen0(it.amount)}円${it.mine ? '（端末入力）' : ''}</label>`).join('')}</div>` : ''}
     <details><summary>販売額と経費（10a当たり・任意）</summary>
       <div class="grid2"><div><label class="small">数量（${esc(ct.unit)}/10a）</label>${inp(`lines.${i}.qty`, l.qty, '例：20')}</div><div><label class="small">販売単価（円/${esc(ct.unit)}）</label>${inp(`lines.${i}.price`, l.price, '例：0')}</div></div>
       <div class="grid2" style="margin-top:6px">${COSTS.map(([k, lab]) => `<div><label class="small">${lab}（円/10a）</label>${inp(`lines.${i}.cost.${k}`, l.cost[k])}</div>`).join('')}</div>
     </details>
     <div class="tw" style="margin-top:6px"><table class="small"><tr><th></th><th class="num">10a当たり</th><th class="num">この作付</th></tr>
-      <tr><td>${sm.year === 'R9' ? '国の助成（向上支払・案）' : '戦略作物助成'}</td><td class="num">${yen0(r.per10.national)}</td><td class="num">${yen0(r.per10.national * r.f)}</td></tr>
+      <tr><td>${sm.year === 'R9' ? '国の助成（向上支払・予算案）' : '戦略作物助成'}</td><td class="num">${yen0(r.per10.national)}</td><td class="num">${yen0(r.per10.national * r.f)}</td></tr>
       <tr><td>県の産地交付金</td><td class="num">${yen0(r.per10.pref)}</td><td class="num">${yen0(r.per10.pref * r.f)}</td></tr>
       <tr><td>市町の上乗せ</td><td class="num">${yen0(r.per10.muni)}</td><td class="num">${yen0(r.per10.muni * r.f)}</td></tr>
       <tr><td>販売額</td><td class="num">${yen0(r.per10.sale)}</td><td class="num">${yen0(r.total.sale)}</td></tr>
       <tr><td>経費</td><td class="num">−${yen0(r.per10.cost)}</td><td class="num">−${yen0(r.total.cost)}</td></tr>
       <tr><td><b>差引</b></td><td class="num"><b>${yen0(r.sub + r.per10.sale - r.per10.cost)}</b></td><td class="num"><b>${yen0(r.total.net)}</b></td></tr></table></div>
-    ${l.pos === 'second' ? `<p class="muted small">${sm.year === 'R9' ? '飼料作物の裏作の扱いは、令和9年度の案の資料に書かれていないため、国の助成は0円で計算しています。' : '二毛作の裏作は戦略作物助成の対象外です。'}</p>` : ''}</div>`; }).join('')}
+    ${l.pos === 'second' ? `<p class="muted small">${sm.year === 'R9' ? '飼料作物の裏作の扱いは、令和9年度の予算案の資料に書かれていないため、国の助成は0円で計算しています。' : '二毛作の裏作は戦略作物助成の対象外です。'}</p>` : ''}</div>`; }).join('')}
   <button class="btn block" id="addLine">＋ 作付を追加</button>
   <h3>合計（${(area / 100).toLocaleString('ja-JP', { maximumFractionDigits: 2 })} ha）</h3>
   <div class="card tw"><table><tr><td>交付金</td><td class="num"><b>${yen0(T.sub)}円</b></td></tr><tr><td>販売額</td><td class="num">${yen0(T.sale)}円</td></tr><tr><td>経費</td><td class="num">−${yen0(T.cost)}円</td></tr>
