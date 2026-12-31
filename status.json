@@ -1,0 +1,55 @@
+{
+ "conclusion": "success",
+ "note": "",
+ "repo": "tochigitfruits/shiryo-handbook",
+ "sha": "9d47b2abd56489b0b35c3f7630c511b42f2737af",
+ "event": "workflow_dispatch",
+ "run_id": "52902546974",
+ "run_url": "https://github.com/tochigitfruits/shiryo-handbook/actions/runs/52902546974",
+ "finished_at": "2026-12-31T04:39:49.554Z",
+ "findings_bug": 0,
+ "findings_ux": 0,
+ "findings": [],
+ "tests": [
+  {
+   "title": "交付金マスター道場：出題・採点・記録",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "雑草あてクイズ：○✕がはっきり出る",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "農場：品種のちがう授精は受精卵移植、初妊牛は品種を選べる",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "人工授精師道場：2つの修業試験に合格すると、農場で受精卵移植が使える",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "農場：受精卵移植が使えないときも、妊娠中の牛・主役の交配・導入は止まらない",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "変更点のお知らせ：ログイン3日以上の人に1回だけ",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "変更点のお知らせ：小さい画面でもボタンが押せる",
+   "status": "passed",
+   "error": ""
+  },
+  {
+   "title": "v245 画面",
+   "status": "passed",
+   "error": ""
+  }
+ ]
+}
