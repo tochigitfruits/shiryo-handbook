@@ -21,12 +21,13 @@ test('交付金マスター道場：出題・採点・記録', async ({ page, wa
   await start(page, watch); await go(page, 'learn');
   await page.click('a[href="#learn/s"]'); await expect(page.locator('h2')).toContainText('交付金マスター道場');
  
-  for (const [lv, wrongs] of [[1, 0], [5, 3], [9, 1], [10, 0]]) {
+  // 間違いは最後に置く（あとで同じ要点に2回続けて正解すると「克服」になり、復習ノートの練習ボタンが消えるため）
+  for (const [lv, wrongs] of [[1, 0], [5, 3], [10, 0], [9, 1]]) {
     await go(page, `learn/s/lv/${lv}`); await page.click('#kfTest');
     for (let i = 0; i < 10; i++) {
       await expect(page.locator('.progress')).toContainText(`${i + 1} / 10`);
       const q = await page.evaluate(() => { const c = KOFU_UI.cur(); return { t: c.type || 'c', ans: c.ans, n: (c.opts || []).length }; });
-      const miss = i < wrongs;
+      const miss = i >= 10 - wrongs;
       if (q.t === 'n') { await page.fill('#kfIn', String(miss ? q.ans + 1 : q.ans)); await page.click('#kfGo'); }
       else { expect(q.n).toBe(4); await page.click(`#kfOpts [data-k="${miss ? (q.ans + 1) % 4 : q.ans}"]`); }
       await expect(page.locator('.vd b')).toHaveText(miss ? '不正解' : '正解'); await expect(page.locator('.vd')).toBeInViewport();

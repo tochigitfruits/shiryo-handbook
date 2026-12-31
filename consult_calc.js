@@ -113,10 +113,10 @@ window.CONSULT_CALC = (() => {
     r9(r) {
       const area = [50, 100, 150, 200][Math.floor(r() * 4)]; const f = area / 10; const m = [1.2, 1.3, 1.4, 1.5, 1.6, 1.8][Math.floor(r() * 6)]; const hi = m >= 1.5;
       const tot = rate('R9', hi ? 'wcsHigh' : 'wcs') * f;
-      const ans = `${yen(tot)}です（案の単価で）`;
-      const wrong = pick2(r, ans, [`${yen(rate('R9', hi ? 'wcs' : 'wcsHigh') * f)}です（案の単価で）`, `${yen(Math.round(rate('R9', 'wcs') * m) * f)}です（収量の倍率をかける）`, `${yen(rate('R9', hi ? 'wcsHigh' : 'wcs'))}です（案の単価で）`]);
-      return { card: 'c06', q: `来年度（令和9年度）もWCSを${ha(area)}作る予定。多収をねらって、収量は基準単収の${m}倍くらいになりそう。いま出ている案だと、国の交付金はいくら？`, ans, wrong,
-        why: ['令和9年度のWCS用稲は、標準の収量（基準単収の2/3以上3/2未満）で8万円、1.5倍以上なら9万円とする案（農水省 2026-12-23版の未定稿）', `今回は${m}倍なので${hi ? '9万円' : '8万円'}×${f}＝${yen(tot)}`, '実需者との利用供給協定など、新しい要件の細部は確定を待って確認する'],
+      const ans = `${yen(tot)}です（予算案の単価で）`;
+      const wrong = pick2(r, ans, [`${yen(rate('R9', hi ? 'wcs' : 'wcsHigh') * f)}です（予算案の単価で）`, `${yen(Math.round(rate('R9', 'wcs') * m) * f)}です（収量の倍率をかける）`, `${yen(rate('R9', hi ? 'wcsHigh' : 'wcs'))}です（予算案の単価で）`]);
+      return { card: 'c06', q: `来年度（令和9年度）もWCSを${ha(area)}作る予定。多収をねらって、収量は基準単収の${m}倍くらいになりそう。国の予算案だと、国の交付金はいくら？`, ans, wrong,
+        why: ['令和9年度のWCS用稲は、標準の収量（基準単収の2/3以上3/2未満）で8万円、1.5倍以上なら9万円の予定（農水省の予算案 2026-12-25公表）', `今回は${m}倍なので${hi ? '9万円' : '8万円'}×${f}＝${yen(tot)}`, '実需者との利用供給協定など、新しい要件の細部は確定を待って確認する'],
         sim: { year: 'R9', lines: [{ crop: 'wcs', area, pos: 'main', eff: false, high: hi }] } };
     },
     /* 飼料用米（多収品種・標準単収） */

@@ -19,7 +19,7 @@ function st() {
 const gens = l => (l === MAXLV ? K.GEN : K.GEN.filter(g => g.lv === l));
 const got = (b, l) => gens(l).filter(g => b.g[g.id] === 1).length;
 const back = (href = BASE, label = '交付金マスター道場へ') => `<a class="back" href="${href}">← ${label}</a>`;
-const fyBadge = fy => (fy ? `<span class="badge ${fy === 'R9案' ? 'b-prop' : 'b-fy'}">${esc(fy)}</span>` : '');
+const fyBadge = fy => (fy ? `<span class="badge ${fy === 'R9予算案' ? 'b-prop' : 'b-fy'}">${esc(fy)}</span>` : '');
 const RANK = [[0, 'これから'], [10, '入門'], [30, '見習い'], [50, '相談に乗れる'], [70, '頼られる'], [90, '交付金マスター']];
 const rankOf = p => RANK.filter(r => p >= r[0]).pop()[1];
 const weak = () => { const b = st(); return Object.keys(b.miss).filter(x => K.KEYS[x] && b.miss[x].n > 0 && (b.miss[x].st || 0) < 2); };
@@ -45,7 +45,7 @@ function home() {
   <div class="grid2"><a class="btn" href="${BASE}/note">📒 復習ノート${w ? `（${w}）` : ''}</a><a class="btn" href="${BASE}/sum">📖 要点と単価のまとめ</a></div>
   <h3>レベル</h3><p class="small muted">どこからでも始められます。${NQ}問中${PASS}問正解で合格です。</p>
   <div class="bk-lvs">${Array.from({ length: MAXLV }, (_, i) => tile(b, i + 1)).join('')}</div>
-  <p class="muted small bk-foot">令和8年度の公表資料と、令和9年度の案（農林水産省の2026-12-22・23時点の資料）をもとにした問題です。「確認中」の問題は、まだ担当者の確認が済んでいません。案の内容は今後変わる可能性があります。</p>`;
+  <p class="muted small bk-foot">令和8年度の公表資料と、令和9年度の予算案（農林水産省 2026-12-25公表）などをもとにした問題です。「確認中」の問題は、まだ担当者の確認が済んでいません。予算案は国会の成立前で、内容が変わる可能性があります。</p>`;
   $('kfMix').onclick = startMix;
   V().querySelectorAll('[data-lv]').forEach(el => el.onclick = () => { location.hash = `${BASE}/lv/${el.dataset.lv}`; });
 }
@@ -62,7 +62,7 @@ function levelPage(l) {
   <div class="card"><div class="bk-stat"><span>最高 <b>${b.sc[l] != null ? b.sc[l] : '－'}</b>/${NQ}</span><span>合格 <b>${b.pass[l] || 0}</b>回</span><span>覚えた <b>${got(b, l)}</b>/${gens(l).length}問</span></div>
   <button class="btn pri block" id="kfTest">📝 ${NQ}問テスト（${PASS}問正解で合格）</button>
   ${l < MAXLV ? '<button class="btn block" id="kfPrac" style="margin-top:8px">🔁 一問一答（好きなだけ練習）</button>' : ''}</div>
-  ${l === 9 ? '<div class="notice small">案：農林水産省の2026-12-22・23時点の資料によるもので、今後変わる可能性があります。</div>' : ''}
+  ${l === 9 ? '<div class="notice small">予算案：農林水産省の2026-12-25公表の資料と、12-22・23時点の細かい要件の案によるものです。国会の成立前で、今後変わる可能性があります。</div>' : ''}
   ${keys.length ? `<h3>先に要点を見る</h3>${keys.map(k => `<div class="card">${kimo(k)}</div>`).join('')}` : ''}`;
   $('kfTest').onclick = () => startLevel(l);
   const p = $('kfPrac'); if (p) p.onclick = () => { ctx = { mode: 'prac', lv: l, ok: 0, n: 0, wr: [] }; nextPrac(); go(); };
@@ -171,9 +171,9 @@ function summaryPage() {
   const rows = [['WCS用稲', '80,000', 'kojo-shiryo', 1], ['青刈りとうもろこし・単年生牧草・ソルゴー', '35,000', 'kojo-shiryo', 0], ['多年生（永年生）牧草', '播種年 35,000<br>収穫のみ 10,000', 'kojo-shiryo', 2], ['畑の飼料作物', '－', 'hata-shiryo', 0]];
   const T = (p, i) => { const pr = A.D.sub.programs.find(x => x.id === p); return pr && pr.tiers && pr.tiers[i] ? pr.tiers[i].amounts : null; };
   V().innerHTML = back() + `<h2>📖 要点と単価のまとめ</h2>
-  <div class="card tw"><b>国の単価（円/10a）</b><table class="small"><tr><th>作物</th><th class="num">令和8年度</th><th class="num">令和9年度（案）<br>標準の収量</th></tr>
+  <div class="card tw"><b>国の単価（円/10a）</b><table class="small"><tr><th>作物</th><th class="num">令和8年度</th><th class="num">令和9年度（予算案）<br>標準の収量</th></tr>
   ${rows.map(([n, a, p, i]) => { const t = T(p, i); return `<tr><td>${n}</td><td class="num">${a}</td><td class="num">${t ? `<b>${y(t[1])}</b><div class="muted small">${y(t[0])}〜${y(t[2])}</div>` : '－'}</td></tr>`; }).join('')}</table>
-  <p class="muted small">令和8年度は交付対象水田の基幹作。令和9年度は農林水産省の2026-12-22・23時点の資料による案で、今後変わる可能性があります。</p></div>
+  <p class="muted small">令和8年度は交付対象水田の基幹作。令和9年度は農林水産省の予算案（2026-12-25公表）で、今後変わる可能性があります。</p></div>
   ${K.LV.map((L, l) => (l >= 1 && l < MAXLV ? `<h3>Lv.${l}　${esc(L.n)} ${fyBadge(L.fy)}</h3>${Object.keys(K.KEYS).filter(k => K.KEYS[k].lv === l).map(k => `<div class="card">${kimo(k)}<a class="small" href="${K.KEYS[k].go}">根拠を見る</a></div>`).join('')}` : '')).join('')}`;
 }
 /* 学習記録（#farm/rec）に差し込むカード。記録がなければ空文字 */
