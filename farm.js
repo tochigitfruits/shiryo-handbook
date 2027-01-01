@@ -460,6 +460,27 @@ function rallyAct(box) {
 }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.rally-ok'); if (b) { const box = b.closest('.rally'); if (box) rallyAct(box); } });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.classList && ev.target.classList.contains('rally-in')) { ev.preventDefault(); ev.stopPropagation(); const box = ev.target.closest('.rally'); if (box) rallyAct(box); } }, true);
+/* お年玉くじ（limitedEvents の kuji：{pps: [PP…]（どれも同じ確率）, tag, n: 袋の数}）：袋を1つ選ぶと1回だけPPが当たる。
+   対象（f.lev[id]）で、イベントの終わり（until か to）まで・大人版だけ。結果は引いたときに決めて f.lev[id].k に残す（開き直しても引き直せない） */
+function kujiOpen(e) { return !!(e && e.kuji && !KIDS && f && !f.dead && f.lev && f.lev[e.id] && Date.now() < evT(e.until || e.to)); }
+function kujiInner(e) {
+  const k = f.lev[e.id].k;
+  if (k) return `<div class="kuji-got" role="status" style="text-align:center"><div class="small">お年玉くじの結果</div><div style="font-size:26px;font-weight:800;color:var(--red)">🎉 ${k.pp}PP</div><div class="small">プレゼントポイントに入りました</div></div>`;
+  return `<div style="text-align:center"><b>お年玉くじ</b><div class="small">ぽち袋を1つ選んでください（1回だけ）</div></div>
+    <div style="display:flex;justify-content:center;gap:8px;margin-top:8px">${Array.from({ length: e.kuji.n || 3 }, (_, i) => `<button type="button" class="btn kuji-go" aria-label="${i + 1}番のぽち袋を選ぶ" style="flex:1 1 0;max-width:96px;min-height:92px;padding:6px;font-size:16px;flex-direction:column;gap:2px"><span style="display:block"><svg viewBox="0 0 40 52" width="40" height="52" aria-hidden="true"><rect x="2" y="2" width="36" height="48" rx="4" fill="#fff" stroke="#3a2a22" stroke-width="2"/><path d="M3 3h34v9H3z" fill="#c9423a"/><path d="M3 30h34M3 34h34" stroke="#c9423a" stroke-width="2"/><path d="M20 32c-9-9-12 3 0 0 12 3 9-9 0 0l-5 9m5-9 5 9" fill="none" stroke="#c9a02e" stroke-width="2.2" stroke-linecap="round"/></svg></span>${i + 1}番</button>`).join('')}</div>`;
+}
+function kujiBox(e) { return kujiOpen(e) ? `<div class="kuji" data-kuji="${esc(e.id)}" style="margin-top:8px;padding:10px;border:2px dashed var(--line);border-radius:10px;background:var(--card,#fff)">${kujiInner(e)}</div>` : ''; }
+function kujiDraw(e) {
+  const L = kujiOpen(e) && f.lev[e.id]; if (!L) { A.toast('お年玉くじは終わりました'); return; } if (L.k) return;
+  const P = e.kuji.pps, pp = P[Math.floor(Math.random() * P.length)];
+  L.k = { pp, at: Date.now() }; earnPP(pp, e.kuji.tag || 'くじ'); A.save(); A.toast(`🎉 ${pp}PPが当たりました`);
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('.kuji-go'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
+  const id = b.closest('.kuji').dataset.kuji, e = levList().find(x => x.id === id); if (!e) return; kujiDraw(e);
+  document.querySelectorAll(`.kuji[data-kuji="${id}"]`).forEach(x => { if (kujiOpen(e)) x.innerHTML = kujiInner(e); else x.remove(); });
+  document.querySelectorAll('.money-now').forEach(x => { x.textContent = moneyStr() + (f.debt ? `　つけ ${lpStr(f.debt)}` : ''); });   // ホームの残高
+}, true);
 /* 公開デーのチラシ（limitedEvents の flyers）：1枚目は縮小した絵、2枚目からはボタン。押すと全画面で拡大（＋－・ピンチで細かい字も読める。閉じるとお知らせに戻る）。
    絵は事前キャッシュしない（開いたときに読み込む）。読み込めないときは、絵の代わりにボタン（オーバーレイでは絵文字）を出す */
 function flyerRow(e, big) {
@@ -499,7 +520,7 @@ document.addEventListener('click', ev => {
   ev.preventDefault(); ev.stopPropagation(); flyerOpen(t.dataset.flyerSrc, t.dataset.flyerAlt);
 }, true);
 function levCard() {
-  return levActive().map(e => `<div class="card evcard evtop good major lev${e.occ ? ' occ occ-' + esc(e.occ) : ''}" id="lev-${esc(e.id)}"><div class="evhead">${esc(e.head)}</div><div class="evbody">${pic(e.img, e.emoji || '📣', 'spr md', e.tag || '')}<div><div class="small lev-body">${esc(e.body || '')}${rallyNote(e) ? esc('\n\n' + rallyNote(e)) : ''}</div>${flyerRow(e, false)}${(Number(e.lpx) || 1) > 1 && e.badge ? `<div class="evtitle lev-badge">🎁 ${esc(e.badge)}</div>` : ''}</div></div>${rallyBox(e)}</div>`).join('');
+  return levActive().map(e => `<div class="card evcard evtop good major lev${e.occ ? ' occ occ-' + esc(e.occ) : ''}" id="lev-${esc(e.id)}"><div class="evhead">${esc(e.head)}</div><div class="evbody">${pic(e.img, e.emoji || '📣', 'spr md', e.tag || '')}<div><div class="small lev-body">${esc(e.body || '')}${rallyNote(e) ? esc('\n\n' + rallyNote(e)) : ''}</div>${flyerRow(e, false)}${(Number(e.lpx) || 1) > 1 && e.badge ? `<div class="evtitle lev-badge">🎁 ${esc(e.badge)}</div>` : ''}</div></div>${rallyBox(e)}${kujiBox(e)}</div>`).join('');
 }
 function spend(n, tag) { if (n <= 0) return; led('out', tag, n); f.month.outLp += n; let x = n; const pp = f.pp || 0; if (pp > 0) { const p = Math.min(pp, x); f.pp = pp - p; x -= p; } if (f.lp >= x) f.lp -= x; else { f.debt += x - f.lp; f.lp = 0; } }
 /* 学習ポイントだけで払う（LP→PP に替えて提携牧場へ送るとき。PP やつけでは払えない） */
@@ -669,7 +690,7 @@ function viewHome() {
     <div class="small">📅 ${calLabel()}　<span class="muted">（お世話1日で4日進む）</span></div>
     <div class="small">🤝 地域の信頼：${gwLabel()}　👪 家族のゆとり：${famLabel()}${f.corp ? `　🏛️ 法人（やる気：${moraleLabel()}）` : ''}</div>
     ${f.honors.nogyoshi || f.honors.award || f.honors.emperor ? `<div class="small">${f.honors.nogyoshi ? '🎖️農業士 ' : ''}${f.honors.award ? '🏆とちぎ元気大賞 ' : ''}${f.honors.emperor ? '🏅天皇杯' : ''}</div>` : ''}
-    <div class="small">💰 ${moneyStr()}${f.debt ? `　<span style="color:var(--red)">つけ ${lpStr(f.debt)}</span>` : ''}　🌾 粗飼料 ${Math.floor(f.stock.rough)}　🥣 配合 ${Math.floor(f.stock.conc)}　🐄 ${all().length}/${cap()}頭</div>
+    <div class="small">💰 <span class="money-now">${moneyStr()}${f.debt ? `　<span style="color:var(--red)">つけ ${lpStr(f.debt)}</span>` : ''}</span>　🌾 粗飼料 ${Math.floor(f.stock.rough)}　🥣 配合 ${Math.floor(f.stock.conc)}　🐄 ${all().length}/${cap()}頭</div>
     ${f.show && !rest ? `<div class="small" style="color:${death <= 7 ? 'var(--red)' : 'var(--sub)'}">あと${death}日お世話がないと、${esc(c.name)}は${KIDS ? '重い病気になって' : '死んで'}しまいます</div>` : ''}
     ${!KIDS && mult() > 1 ? `<div class="small muted">ベテラン管理：知識の定着が進んでいるので、不調になるまで${th[0]}日の余裕があります</div>` : ''}
   </div>
@@ -3243,7 +3264,7 @@ function annKeys() {   // 今、農場の画面に出ている（残り続ける
   if (f.net && apiBase()) (f.net.gifts || []).forEach(g => { const it = giftItem(g) || {}; const o = giftOcc(g);
     out.push({ key: 'gift:' + g.id, kick: o ? `${o.emoji} ${o.label}` : '🎁 プレゼント', img: o && asset('occ-' + o.id) ? 'occ-' + o.id : it.img || 'ann-gift', emoji: (o && o.emoji) || it.emoji || '🎁', alt: (o && o.label) || it.label || 'プレゼント', head: KIDS ? 'プレゼントが とどきました' : (o && o.head) || 'プレゼントが届きました', sub: [giftWhat(g), g.m].filter(Boolean).join('：'), need: 1, sel: '[href="#farm/gift"].evtop', tone: 'good', occ: o ? o.id : '' }); });
   if (!showTutOk() && showWindow() && f.showWatch !== showKey()) out.push({ key: 'show:' + showKey(), kick: '🏆 共進会', img: 'show-venue', emoji: '🏆', alt: '共進会', head: KIDS ? '共進会が ひらかれます' : '共進会が開催されます', sub: KIDS ? '牛のコンテストです。見に行ってみましょう' : '牛を見て順位を予想したり、自分の牛を出品したりできます', need: 1, sel: 'a.showtop', tone: 'good' });
-  levActive().forEach(e => out.push({ key: 'lev:' + e.id, kick: e.kick || '📣 お知らせ', img: e.img, emoji: e.emoji || '📣', alt: e.tag || '', head: e.head, sub: (e.body || '') + (rallyNote(e) ? '\n\n' + rallyNote(e) : ''), full: 1, rally: e.rally ? e.id : '', flyer: !KIDS && Array.isArray(e.flyers) && e.flyers.length ? e.id : '', need: 0, sel: '', tone: 'good', occ: e.occ || '' }));
+  levActive().forEach(e => out.push({ key: 'lev:' + e.id, kick: e.kick || '📣 お知らせ', img: e.img, emoji: e.emoji || '📣', alt: e.tag || '', head: e.head, sub: (e.body || '') + (rallyNote(e) ? '\n\n' + rallyNote(e) : ''), full: 1, rally: e.rally ? e.id : '', kuji: e.kuji ? e.id : '', flyer: !KIDS && Array.isArray(e.flyers) && e.flyers.length ? e.id : '', need: 0, sel: '', tone: 'good', occ: e.occ || '' }));
   if (!KIDS && F.pasture && F.subsidy && f.sub && f.sub.adv) out.push({ key: 'subadv:' + (f.sub.adv.fy || f.sub.adv.id || fyOf(fToday())), kick: '📝 補助金', img: 'advisor-stop', emoji: '🧑‍🌾', alt: '普及指導員', head: '普及指導員が補助金の件で来ました', sub: subAdvCfg().title || '', need: 1, sel: '.evcard[href="#farm/subsidy"]', tone: 'bad' });
   return out;
 }
@@ -3293,8 +3314,8 @@ function annRun() {
   ann = { list, i: 0, el: null, prevOverflow: document.body.style.overflow };
   const el = document.createElement('div'); el.className = 'annov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'annh');
   document.body.appendChild(el); ann.el = el; document.body.style.overflow = 'hidden';
-  el.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('.rally, .flyers')) return; ev.preventDefault(); annNext(); });   // スタンプラリーの欄（入力・リンク）は押しても次へ進まない
-  el.addEventListener('keydown', ev => { if (ev.target.closest && ev.target.closest('.rally, .flyers') && ev.key !== 'Escape') return; if (ev.key === 'Escape') { ev.preventDefault(); annNext(); } else if (ev.key === 'Tab') { ev.preventDefault(); const b = el.querySelector('.annbtn'); if (b) b.focus(); } });
+  el.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('.rally, .flyers, .kuji')) return; ev.preventDefault(); annNext(); });   // スタンプラリーの欄（入力・リンク）は押しても次へ進まない
+  el.addEventListener('keydown', ev => { if (ev.target.closest && ev.target.closest('.rally, .flyers, .kuji') && ev.key !== 'Escape') return; if (ev.key === 'Escape') { ev.preventDefault(); annNext(); } else if (ev.key === 'Tab') { ev.preventDefault(); const b = el.querySelector('.annbtn'); if (b) b.focus(); } });
   annDraw();
 }
 function annDraw() {
@@ -3309,6 +3330,7 @@ function annDraw() {
     <h2 class="annh" id="annh">${esc(x.head)}</h2>
     ${x.sub ? `<p class="annsub${x.full ? ' full' : ''}">${esc(x.sub)}</p>` : ''}
     ${x.rally ? (() => { const e = levList().find(y => y.id === x.rally); return e ? rallyBox(e) : ''; })() : ''}
+    ${x.kuji ? (() => { const e = levList().find(y => y.id === x.kuji); return e ? kujiBox(e) : ''; })() : ''}
     ${x.list && x.list.length ? `<ul class="annul">${x.list.map(s => `<li>${esc(s)}</li>`).join('')}${x.more ? `<li class="muted">ほか ${x.more}件</li>` : ''}</ul>` : ''}
     <div class="annfoot">${n > 1 ? `<span class="anncnt" aria-label="${n}件中${ann.i + 1}件目">${ann.i + 1} / ${n}</span>` : ''}<button type="button" class="btn pri block annbtn">${label}</button></div></div>`;
   ann.t0 = Date.now();
